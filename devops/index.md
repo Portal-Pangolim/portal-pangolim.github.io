@@ -1,6 +1,6 @@
 ---
 layout: default
-description: "Trilhas de DevOps do Pangolim: Git, Docker, Kubernetes, Ansible e fundamentos de CI/CD."
+description: "Trilhas de DevOps do Pangolim: Git, CLI, Docker, Kubernetes, Ansible e fundamentos de CI/CD."
 title: DevOps
 ---
 
@@ -18,7 +18,7 @@ title: DevOps
 
 DevOps reúne práticas que aproximam o desenvolvimento de software e as operações de infraestrutura.
 
-Esta seção apresenta versionamento, CI/CD, automação, containers, orquestração e observabilidade em um fluxo integrado de entrega e operação.
+Esta seção apresenta versionamento, interfaces de linha de comando (CLI), CI/CD, automação, containers, orquestração e observabilidade em um fluxo integrado de entrega e operação.
 
 O objetivo é entender a relação entre as ferramentas antes de avançar para implementações mais complexas.
 
@@ -26,13 +26,18 @@ O objetivo é entender a relação entre as ferramentas antes de avançar para i
 
 ## Conteúdo
 
-Siga esta sequência para compreender o fluxo de entrega de aplicações, do versionamento à operação em Kubernetes.
+Use os tópicos conforme sua necessidade: a CLI conecta o versionamento, a automação, as ferramentas de nuvem e as operações em containers e Kubernetes.
 
 <div class="wiki-topic-list">
 
   <a class="wiki-topic" href="{{ 'devops/git/index.html' | relative_url }}">
     <span class="wiki-topic-title">Git</span>
     <span class="wiki-topic-description">Versionamento de código, branches, Pull Requests e publicação na main.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ 'devops/cli/index.html' | relative_url }}">
+    <span class="wiki-topic-title">CLI</span>
+    <span class="wiki-topic-description">Shell, automação e ferramentas de desenvolvimento e infraestrutura pela linha de comando.</span>
   </a>
 
   <a class="wiki-topic" href="{{ 'devops/docker/index.html' | relative_url }}">
@@ -64,6 +69,9 @@ O fluxo pode ser resumido assim:
 ```mermaid
 flowchart LR
     Git --> Docker
+    Git --> CLI
+    CLI --> CICD["CI/CD"]
+    CLI --> Cloud["Ferramentas de nuvem"]
     Docker --> Kubernetes
     Kubernetes --> CICD["CI/CD"]
     CICD --> Ansible
