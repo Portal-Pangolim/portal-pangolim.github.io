@@ -43,7 +43,7 @@ description: Base de conhecimento técnico sobre infraestrutura e tecnologia.
 
   <a class="wiki-topic" href="{{ 'devops/' | relative_url }}">
     <span class="wiki-topic-title">DevOps</span>
-    <span class="wiki-topic-description">Git, CI/CD, Jenkins, Ansible, Docker, Kubernetes e automação.</span>
+    <span class="wiki-topic-description">Git, CLI, CI/CD, Jenkins, Ansible, Docker, Kubernetes e automação.</span>
   </a>
 
   <a class="wiki-topic" href="{{ 'programacao/' | relative_url }}">
