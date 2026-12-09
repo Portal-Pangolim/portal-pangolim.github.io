@@ -1,0 +1,14 @@
+# Glossário português–inglês americano
+
+| Português | en-US | Aplicação |
+|---|---|---|
+| registro de imagens | image registry | Serviço que hospeda repositórios de imagens. |
+| repositório de imagens | image repository | Conjunto de imagens relacionadas dentro de um registro. |
+| construir uma imagem | build an image | Use “build” para a operação do Dockerfile. |
+| contêiner | container | Preserve nomes e argumentos de comandos. |
+| persistência de dados | data persistence | Volumes e armazenamento. |
+| diagnóstico de problemas | troubleshooting | Use “troubleshoot” como verbo. |
+| unidade organizacional | organizational unit (OU) | Active Directory. Mantenha OU nos nomes distintos LDAP. |
+| encaminhamento DNS | DNS forwarding | Encaminhamento de consultas a outro resolvedor. |
+| compartilhamento de arquivos | file sharing | Use “file share” para o recurso compartilhado. |
+| configuração | configuration | Preserve as chaves e os valores literais dos arquivos. |
