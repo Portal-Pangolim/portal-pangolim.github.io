@@ -1,16 +1,16 @@
 export const MERMAID_URL = 'https://cdn.jsdelivr.net/npm/mermaid@11.15.0/dist/mermaid.esm.min.mjs';
 
-export async function startDiagrams() {
+export async function startDiagrams(strings) {
   const blocks = [...document.querySelectorAll('pre code.language-mermaid')].map(code => {
     const source = code.textContent;
     const pre = code.parentElement;
     const figure = document.createElement('figure');
     const caption = document.createElement('figcaption');
-    caption.textContent = 'Diagrama — representação textual disponível abaixo.';
+    caption.textContent = strings.diagram_caption;
     const details = document.createElement('details');
     details.open = true;
     const summary = document.createElement('summary');
-    summary.textContent = 'Fonte textual do diagrama';
+    summary.textContent = strings.diagram_source;
     const output = document.createElement('div');
     output.className = 'diagram-output';
     pre.before(figure);
@@ -21,7 +21,7 @@ export async function startDiagrams() {
   let mermaid;
   try { ({ default: mermaid } = await import(MERMAID_URL)); }
   catch {
-    for (const b of blocks) b.figure.querySelector('figcaption').textContent = 'Diagrama indisponível; consulte a fonte textual abaixo.';
+    for (const b of blocks) b.figure.querySelector('figcaption').textContent = strings.diagram_unavailable;
     return;
   }
   let revision = 0;
@@ -41,7 +41,7 @@ export async function startDiagrams() {
       } catch {
         b.output.replaceChildren();
         b.details.open = true;
-        b.figure.querySelector('figcaption').textContent = 'Não foi possível renderizar; consulte a fonte textual.';
+        b.figure.querySelector('figcaption').textContent = strings.diagram_error;
       }
     }
     document.dispatchEvent(new Event('diagramsready'));

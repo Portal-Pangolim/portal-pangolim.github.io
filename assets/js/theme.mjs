@@ -1,5 +1,5 @@
 // O bootstrap no <head> resolve a preferência antes de carregar o CSS.
-export function initializeTheme(document = globalThis.document, window = globalThis.window) {
+export function initializeTheme(document = globalThis.document, window = globalThis.window, strings) {
   const button = document.getElementById('tema');
   const system = window.matchMedia('(prefers-color-scheme: dark)');
   let explicitChoice = false;
@@ -9,7 +9,7 @@ export function initializeTheme(document = globalThis.document, window = globalT
 
   function render(value, notify = true) {
     document.documentElement.dataset.theme = value;
-    const label = value === 'pangolim-dark' ? 'Ativar tema claro Pangolim' : 'Ativar tema escuro';
+    const label = value === 'pangolim-dark' ? strings.theme_light : strings.theme_dark;
     button.setAttribute('aria-label', label);
     button.title = label;
     document.querySelector('meta[name="theme-color"]').content = window.getComputedStyle(document.documentElement)

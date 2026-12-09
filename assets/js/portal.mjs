@@ -1,7 +1,38 @@
 import { filterMenu } from './search.mjs';
 import { initializeTheme } from './theme.mjs';
 
-initializeTheme();
+const strings = JSON.parse(document.getElementById('portalStrings').textContent);
+initializeTheme(document, window, strings);
+initializeLanguage();
+
+function initializeLanguage() {
+  const selector = document.querySelector('.language-switch');
+  const options = [...selector.querySelectorAll('a')];
+  const markPreferred = language => {
+    for (const option of options) {
+      const preferred = option.dataset.language === language;
+      option.toggleAttribute('data-preferred', preferred);
+      option.setAttribute('aria-description', preferred ? selector.dataset.preferredLabel : '');
+    }
+  };
+
+  try { markPreferred(localStorage.getItem('portal-language')); } catch { /* Armazenamento opcional. */ }
+  for (const option of options) {
+    option.addEventListener('click', () => {
+      markPreferred(option.dataset.language);
+      try { localStorage.setItem('portal-language', option.dataset.language); } catch { /* O link continua funcionando. */ }
+    });
+  }
+
+  const fallback = new URLSearchParams(location.search).get('fallback');
+  const notice = document.getElementById('languageFallback');
+  const message = [...(notice?.children ?? [])].find(item => item.dataset.fallbackLanguage === fallback);
+  if (message) {
+    notice.hidden = false;
+    message.hidden = false;
+  }
+}
+
 
 const menu = document.querySelector('.sidebar-menu');
 const search = document.getElementById('sidebarSearchInput');
@@ -13,7 +44,7 @@ let savedGroups;
 function setCollapsed(collapsed) {
   document.body.classList.toggle('sidebar-collapsed', collapsed);
   collapse.setAttribute('aria-expanded', String(!collapsed));
-  collapse.setAttribute('aria-label', collapsed ? 'Expandir barra lateral' : 'Minimizar barra lateral');
+  collapse.setAttribute('aria-label', collapsed ? strings.expand : strings.collapse);
   collapse.title = collapse.getAttribute('aria-label');
   collapse.querySelector('span').textContent = collapsed ? '›' : '‹';
 }
@@ -35,7 +66,7 @@ for (const link of menu.querySelectorAll('a')) {
 search.addEventListener('input', () => {
   if (search.value.trim() && !savedGroups) savedGroups = groups.map(g => g.open);
   const any = filterMenu(menu, search.value);
-  status.textContent = search.value.trim() && !any ? 'Nenhum resultado no menu.' : '';
+  status.textContent = search.value.trim() && !any ? strings.no_results : '';
   if (!search.value.trim() && savedGroups) {
     groups.forEach((g,i) => { g.open = savedGroups[i]; });
     savedGroups = undefined;
@@ -92,19 +123,19 @@ for (const pre of document.querySelectorAll('main pre')) {
   button.type = 'button';
   button.className = 'copy-btn';
   button.textContent = '⧉';
-  button.setAttribute('aria-label', 'Copiar código');
-  button.title = 'Copiar código';
+  button.setAttribute('aria-label', strings.copy);
+  button.title = strings.copy;
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(code.textContent);
       button.classList.add('copied');
-      button.setAttribute('aria-label', 'Código copiado');
+      button.setAttribute('aria-label', strings.copied);
     } catch {
       button.classList.add('copy-error');
-      button.setAttribute('aria-label', 'Não foi possível copiar; selecione o código manualmente');
+      button.setAttribute('aria-label', strings.copy_error);
     }
     button.title = button.getAttribute('aria-label');
-    setTimeout(() => { button.classList.remove('copied', 'copy-error'); button.setAttribute('aria-label', 'Copiar código'); button.title = 'Copiar código'; }, 1800);
+    setTimeout(() => { button.classList.remove('copied', 'copy-error'); button.setAttribute('aria-label', strings.copy); button.title = strings.copy; }, 1800);
   });
   const wrapper = document.createElement('div');
   wrapper.className = 'code-wrapper';
@@ -114,7 +145,7 @@ for (const pre of document.querySelectorAll('main pre')) {
 
 // Importação dinâmica não participa da inicialização dos controles locais.
 if (document.querySelector('code.language-mermaid')) {
-  import('./diagrams.mjs').then(module => module.startDiagrams()).catch(() => {
+  import('./diagrams.mjs').then(module => module.startDiagrams(strings)).catch(() => {
     // O texto fonte dos diagramas permanece legível se o módulo local falhar.
   });
 }

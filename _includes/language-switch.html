@@ -1,0 +1,18 @@
+<nav class="language-switch" aria-label="{{ t.languages | escape }}" data-preferred-label="{{ t.preferred | escape }}">
+  {% for entry in site.data.languages %}
+    {% assign code = entry[0] %}
+    {% assign option = entry[1] %}
+    {% assign equivalent = translations | where: 'lang', code | first %}
+    {% assign target = source_url | relative_url %}
+    {% if equivalent %}
+      {% assign target = equivalent.url | relative_url %}
+    {% elsif code != site.lang %}
+      {% assign target = target | append: '?fallback=' | append: code %}
+    {% endif %}
+    <a href="{{ target | escape }}" data-language="{{ code }}" lang="{{ code }}"
+      hreflang="{% if equivalent %}{{ code }}{% else %}{{ site.lang }}{% endif %}"
+      {% if code == lang %}aria-current="true"{% endif %}
+      aria-label="{{ option.name | escape }}"
+      title="{% if code != site.lang and equivalent == nil %}{{ option.name | escape }} · {{ site.data.i18n[code].portuguese_link | escape }}{% else %}{{ option.name | escape }}{% endif %}">{{ option.short }}</a>
+  {% endfor %}
+</nav>

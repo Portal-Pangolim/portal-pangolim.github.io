@@ -1,0 +1,21 @@
+{%- assign parts = include.url | split: '#' -%}
+{%- assign path = parts | first -%}
+{%- assign fragment = parts[1] -%}
+{%- assign target = path | relative_url -%}
+{%- if lang != site.lang -%}
+  {%- assign canonical_url = path | prepend: '/' | replace_first: '//', '/' -%}
+  {%- assign suffix = canonical_url | slice: -11, 11 -%}
+  {%- if suffix == '/index.html' -%}
+    {%- assign canonical_url = canonical_url | remove: 'index.html' -%}
+  {%- endif -%}
+  {%- assign translated = localized_pages | where: 'translation_of', canonical_url | first -%}
+  {%- if translated -%}
+    {%- assign target = translated.url | relative_url -%}
+  {%- else -%}
+    {%- assign target = target | append: '?fallback=' | append: lang -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if fragment -%}
+  {%- assign target = target | append: '#' | append: fragment -%}
+{%- endif -%}
+{{- target | escape -}}

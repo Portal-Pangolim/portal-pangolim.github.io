@@ -5,6 +5,10 @@ import vm from 'node:vm';
 import { initializeTheme } from '../assets/js/theme.mjs';
 
 const layout = fs.readFileSync('_layouts/default.html', 'utf8');
+const strings = {
+  theme_light: 'Ativar tema claro Pangolim',
+  theme_dark: 'Ativar tema escuro'
+};
 const bootstrap = layout.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 function fixture({ saved = null, dark = false, blocked = false } = {}) {
@@ -42,7 +46,7 @@ test('Bootstrap aplica sistema antes do CSS, sem gravar preferência automática
 test('Preferência salva tem prioridade sobre sistema, inclusive após navegação', () => {
   for (const saved of ['pangolim', 'pangolim-dark']) {
     const f = fixture({ saved, dark: saved === 'pangolim' });
-    initializeTheme(f.document, f.window);
+    initializeTheme(f.document, f.window, strings);
     assert.equal(f.document.documentElement.dataset.theme, saved);
     assert.equal(fixture({ saved: f.values.get('theme') }).document.documentElement.dataset.theme, saved);
   }
@@ -52,7 +56,7 @@ test('Cada clique alterna, salva, atualiza rótulos/metadados e notifica diagram
   const f = fixture();
   let events = 0;
   f.document.addEventListener('themechange', () => events++);
-  initializeTheme(f.document, f.window);
+  initializeTheme(f.document, f.window, strings);
   assert.equal(events, 0);
   for (const [theme, label, color] of [
     ['pangolim-dark', 'Ativar tema claro Pangolim', '#191919'],
@@ -70,7 +74,7 @@ test('Cada clique alterna, salva, atualiza rótulos/metadados e notifica diagram
 
 test('Sistema acompanha preferência inicial, mas não sobrescreve escolha explícita', () => {
   const f = fixture();
-  initializeTheme(f.document, f.window);
+  initializeTheme(f.document, f.window, strings);
   const change = matches => { const e = new Event('change'); e.matches = matches; f.system.dispatchEvent(e); };
   change(true);
   assert.equal(f.document.documentElement.dataset.theme, 'pangolim-dark');
@@ -82,14 +86,14 @@ test('Sistema acompanha preferência inicial, mas não sobrescreve escolha expl�
 
 test('Armazenamento bloqueado preserva sistema inicial e cliques em memória', () => {
   const f = fixture({ blocked: true, dark: true });
-  initializeTheme(f.document, f.window);
+  initializeTheme(f.document, f.window, strings);
   assert.equal(f.document.documentElement.dataset.theme, 'pangolim-dark');
   f.button.dispatchEvent(new Event('click'));
   assert.equal(f.document.documentElement.dataset.theme, 'pangolim');
 });
 
 test('Controle é botão nativo com nome acessível e ícones decorativos, sem seletor', () => {
-  assert.match(layout, /<button[^>]*id="tema"[^>]*type="button"[\s\S]*?aria-label="Ativar tema escuro"/);
+  assert.match(layout, /<button[^>]*id="tema"[^>]*type="button"[\s\S]*?aria-label="{{ t\.controls\.theme_dark \| escape }}"/);
   assert.doesNotMatch(layout, /<select|aria-haspopup|role="menu"/);
   for (const icon of ['moon', 'sun']) assert.match(layout, new RegExp(`<svg class="theme-icon-${icon}"[^>]*aria-hidden="true"`));
 });

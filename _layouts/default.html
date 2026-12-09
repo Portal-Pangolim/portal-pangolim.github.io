@@ -1,5 +1,14 @@
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign t = site.data.i18n[lang] -%}
+{%- assign language = site.data.languages[lang] -%}
+{%- assign source_url = page.translation_of | default: page.url -%}
+{%- assign translations = site.pages | where: 'translation_of', source_url -%}
+{%- if lang != site.lang -%}
+  {%- assign localized_pages = site.pages | where: 'lang', lang -%}
+{%- endif -%}
+{%- assign description = page.description | default: t.description -%}
 <!doctype html>
-<html lang="pt-BR" data-theme="pangolim">
+<html lang="{{ lang }}" data-theme="pangolim">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +29,7 @@
   
   <meta
     name="description"
-    content="{{ page.description | default: site.description | escape }}"
+    content="{{ description | escape }}"
   >
   <meta
     property="og:title"
@@ -28,12 +37,19 @@
   >
   <meta
     property="og:description"
-    content="{{ page.description | default: site.description | escape }}"
+    content="{{ description | escape }}"
   >
   <meta property="og:type" content="website">
   {% if site.url and site.url != '' %}
   <link rel="canonical" href="{{ page.url | absolute_url | escape }}">
   <meta property="og:url" content="{{ page.url | absolute_url | escape }}">
+  {% if translations.size > 0 %}
+  <link rel="alternate" hreflang="{{ site.lang }}" href="{{ source_url | absolute_url | escape }}">
+  <link rel="alternate" hreflang="x-default" href="{{ source_url | absolute_url | escape }}">
+  {% for translation in translations %}
+  <link rel="alternate" hreflang="{{ translation.lang }}" href="{{ translation.url | absolute_url | escape }}">
+  {% endfor %}
+  {% endif %}
   {% endif %}
 
   <title>
@@ -65,6 +81,7 @@
 </head>
 
 <body>
+  <script type="application/json" id="portalStrings">{{ t.controls | jsonify }}</script>
 
   <script>
     // Estado móvel antes da primeira pintura, evitando sobrepor o artigo ao carregar.
@@ -82,7 +99,7 @@
   </noscript>
 
   <a class="skip-link" href="#conteudo">
-    Ir para o conteúdo
+    {{ t.skip | escape }}
   </a>
 
   <aside class="sidebar" id="sidebar">
@@ -97,8 +114,8 @@
 
       <a
         class="brand"
-        href="{{ '/' | relative_url }}"
-        aria-label="Página inicial do Pangolim"
+        href="{{ language.home | relative_url }}"
+        aria-label="{{ t.brand | escape }}"
       >
         {% include logo.html class="brand-icon" %}
       </a>
@@ -124,8 +141,8 @@
         <input
           type="search"
           id="sidebarSearchInput"
-          placeholder="Pesquisar"
-          aria-label="Pesquisar"
+          placeholder="{{ t.search | escape }}"
+          aria-label="{{ t.search | escape }}"
           autocomplete="off"
         >
 
@@ -137,26 +154,27 @@
         class="sidebar-collapse"
         id="sidebarCollapse"
         type="button"
-        aria-label="Minimizar barra lateral"
+        aria-label="{{ t.controls.collapse | escape }}"
         aria-expanded="true"
         aria-controls="sidebarMenu"
-        title="Minimizar barra lateral"
+        title="{{ t.controls.collapse | escape }}"
       >
         <span aria-hidden="true">‹</span>
       </button>
 
     </div>
 
+    {% include language-switch.html %}
 
     <!-- =====================================================
          Dock de ícones
          ===================================================== -->
 
-    <nav class="sidebar-dock" aria-label="Seções (atalhos)">
+    <nav class="sidebar-dock" aria-label="{{ t.shortcuts | escape }}">
 
       <a
         class="dock-item"
-        href="{{ 'devops/' | relative_url }}"
+        href="{% if lang == site.lang %}{{ 'devops/' | relative_url }}{% else %}{% include localized-url.html url='devops/' %}{% endif %}"
         data-label="DevOps"
         aria-label="DevOps"
       >
@@ -165,16 +183,16 @@
 
       <a
         class="dock-item"
-        href="{{ 'programacao/' | relative_url }}"
-        data-label="Programação"
-        aria-label="Programação"
+        href="{% if lang == site.lang %}{{ 'programacao/' | relative_url }}{% else %}{% include localized-url.html url='programacao/' %}{% endif %}"
+        data-label="{{ t.menu['Programação'] | default: 'Programação' | escape }}"
+        aria-label="{{ t.menu['Programação'] | default: 'Programação' | escape }}"
       >
         {% include category-icon.html section="programacao" %}
       </a>
 
       <a
         class="dock-item"
-        href="{{ 'linux/index.html' | relative_url }}"
+        href="{% if lang == site.lang %}{{ 'linux/index.html' | relative_url }}{% else %}{% include localized-url.html url='linux/index.html' %}{% endif %}"
         data-label="Linux"
         aria-label="Linux"
       >
@@ -183,16 +201,16 @@
 
       <a
         class="dock-item"
-        href="{{ 'redes/index.html' | relative_url }}"
-        data-label="Redes"
-        aria-label="Redes"
+        href="{% if lang == site.lang %}{{ 'redes/index.html' | relative_url }}{% else %}{% include localized-url.html url='redes/index.html' %}{% endif %}"
+        data-label="{{ t.menu['Redes'] | default: 'Redes' | escape }}"
+        aria-label="{{ t.menu['Redes'] | default: 'Redes' | escape }}"
       >
         {% include category-icon.html section="redes" %}
       </a>
 
       <a
         class="dock-item"
-        href="{{ 'squid/index.html' | relative_url }}"
+        href="{% if lang == site.lang %}{{ 'squid/index.html' | relative_url }}{% else %}{% include localized-url.html url='squid/index.html' %}{% endif %}"
         data-label="Squid"
         aria-label="Squid"
       >
@@ -201,16 +219,16 @@
 
       <a
         class="dock-item"
-        href="{{ 'monitoramento/index.html' | relative_url }}"
-        data-label="Monitoramento"
-        aria-label="Monitoramento"
+        href="{% if lang == site.lang %}{{ 'monitoramento/index.html' | relative_url }}{% else %}{% include localized-url.html url='monitoramento/index.html' %}{% endif %}"
+        data-label="{{ t.menu['Monitoramento'] | default: 'Monitoramento' | escape }}"
+        aria-label="{{ t.menu['Monitoramento'] | default: 'Monitoramento' | escape }}"
       >
         {% include category-icon.html section="monitoramento" %}
       </a>
 
       <a
         class="dock-item"
-        href="{{ 'nutanix/index.html' | relative_url }}"
+        href="{% if lang == site.lang %}{{ 'nutanix/index.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/index.html' %}{% endif %}"
         data-label="Nutanix"
         aria-label="Nutanix"
       >
@@ -219,7 +237,7 @@
 
       <a
         class="dock-item"
-        href="{{ 'vmware/index.html' | relative_url }}"
+        href="{% if lang == site.lang %}{{ 'vmware/index.html' | relative_url }}{% else %}{% include localized-url.html url='vmware/index.html' %}{% endif %}"
         data-label="VMware"
         aria-label="VMware"
       >
@@ -228,7 +246,7 @@
 
       <a
         class="dock-item"
-        href="{{ 'watchguard/index.html' | relative_url }}"
+        href="{% if lang == site.lang %}{{ 'watchguard/index.html' | relative_url }}{% else %}{% include localized-url.html url='watchguard/index.html' %}{% endif %}"
         data-label="WatchGuard"
         aria-label="WatchGuard"
       >
@@ -237,7 +255,7 @@
 
       <a
         class="dock-item"
-        href="{{ 'windows/index.html' | relative_url }}"
+        href="{% if lang == site.lang %}{{ 'windows/index.html' | relative_url }}{% else %}{% include localized-url.html url='windows/index.html' %}{% endif %}"
         data-label="Windows"
         aria-label="Windows"
       >
@@ -246,9 +264,9 @@
 
       <a
         class="dock-item"
-        href="{{ 'troubleshooting/index.html' | relative_url }}"
-        data-label="Troubleshooting"
-        aria-label="Troubleshooting"
+        href="{% if lang == site.lang %}{{ 'troubleshooting/index.html' | relative_url }}{% else %}{% include localized-url.html url='troubleshooting/index.html' %}{% endif %}"
+        data-label="{{ t.menu['Troubleshooting'] | default: 'Troubleshooting' | escape }}"
+        aria-label="{{ t.menu['Troubleshooting'] | default: 'Troubleshooting' | escape }}"
       >
         {% include category-icon.html section="troubleshooting" %}
       </a>
@@ -259,7 +277,7 @@
         target="_blank"
         rel="noopener noreferrer"
         data-label="GitHub"
-        aria-label="Abrir projeto Pangolim no GitHub"
+        aria-label="{{ t.open_github | escape }}"
       >
         <svg
           viewBox="0 0 16 16"
@@ -278,7 +296,7 @@
          ===================================================== -->
 
     <p id="searchStatus" role="status" class="visually-hidden"></p>
-    <nav id="sidebarMenu" class="sidebar-menu" aria-label="Navegação principal">
+    <nav id="sidebarMenu" class="sidebar-menu" aria-label="{{ t.navigation | escape }}">
 
       <!-- DevOps -->
 
@@ -292,8 +310,8 @@
         <ul>
 
           <li>
-            <a href="{{ 'devops/' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'devops/' | relative_url }}{% else %}{% include localized-url.html url='devops/' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
@@ -307,32 +325,32 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'devops/git/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'devops/git/index.html' | relative_url }}{% else %}{% include localized-url.html url='devops/git/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/git/guia-pratico.html' | relative_url }}">
-                    Guia prático
+                  <a href="{% if lang == site.lang %}{{ 'devops/git/guia-pratico.html' | relative_url }}{% else %}{% include localized-url.html url='devops/git/guia-pratico.html' %}{% endif %}">
+                    {{ t.menu["Guia prático"] | default: "Guia prático" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/git/git-branch-para-main.html' | relative_url }}">
-                    Branch e publicação na main
+                  <a href="{% if lang == site.lang %}{{ 'devops/git/git-branch-para-main.html' | relative_url }}{% else %}{% include localized-url.html url='devops/git/git-branch-para-main.html' %}{% endif %}">
+                    {{ t.menu["Branch e publicação na main"] | default: "Branch e publicação na main" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/git/git-clone-branch-pull-request.html' | relative_url }}">
-                    Clone, Branch, Pull Request e Merge
+                  <a href="{% if lang == site.lang %}{{ 'devops/git/git-clone-branch-pull-request.html' | relative_url }}{% else %}{% include localized-url.html url='devops/git/git-clone-branch-pull-request.html' %}{% endif %}">
+                    {{ t.menu["Clone, Branch, Pull Request e Merge"] | default: "Clone, Branch, Pull Request e Merge" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/git/atualizando-projeto-git.html' | relative_url }}">
-                    Atualizando projeto Git
+                  <a href="{% if lang == site.lang %}{{ 'devops/git/atualizando-projeto-git.html' | relative_url }}{% else %}{% include localized-url.html url='devops/git/atualizando-projeto-git.html' %}{% endif %}">
+                    {{ t.menu["Atualizando projeto Git"] | default: "Atualizando projeto Git" | escape }}
                   </a>
                 </li>
 
@@ -345,19 +363,19 @@
             <details>
 
               <summary>
-                <span>CLI — linha de comando</span>
+                <span>{{ t.menu["CLI — linha de comando"] | default: "CLI — linha de comando" | escape }}</span>
               </summary>
 
               <ul>
-                <li><a href="{{ 'devops/cli/index.html' | relative_url }}">Visão geral da CLI</a></li>
-                <li><a href="{{ 'devops/cli/fundamentos.html' | relative_url }}">Fundamentos: comandos, shell e pipes</a></li>
-                <li><a href="{{ 'devops/cli/github-cli.html' | relative_url }}">GitHub CLI (gh)</a></li>
-                <li><a href="{{ 'devops/cli/firebase-cli.html' | relative_url }}">Firebase CLI</a></li>
-                <li><a href="{{ 'devops/cli/cloudflare-cli.html' | relative_url }}">Cloudflare Wrangler</a></li>
-                <li><a href="{{ 'devops/cli/npm-npx.html' | relative_url }}">Node.js, npm e npx</a></li>
-                <li><a href="{{ 'devops/cli/automacao.html' | relative_url }}">Automação com Bash e PowerShell</a></li>
-                <li><a href="{{ 'devops/cli/troubleshooting.html' | relative_url }}">Troubleshooting de CLI</a></li>
-                <li><a href="{{ 'devops/cli/referencia-rapida.html' | relative_url }}">Referência rápida de comandos</a></li>
+                <li><a href="{% if lang == site.lang %}{{ 'devops/cli/index.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cli/index.html' %}{% endif %}">{{ t.menu["Visão geral da CLI"] | default: "Visão geral da CLI" | escape }}</a></li>
+                <li><a href="{% if lang == site.lang %}{{ 'devops/cli/fundamentos.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cli/fundamentos.html' %}{% endif %}">{{ t.menu["Fundamentos: comandos, shell e pipes"] | default: "Fundamentos: comandos, shell e pipes" | escape }}</a></li>
+                <li><a href="{% if lang == site.lang %}{{ 'devops/cli/github-cli.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cli/github-cli.html' %}{% endif %}">GitHub CLI (gh)</a></li>
+                <li><a href="{% if lang == site.lang %}{{ 'devops/cli/firebase-cli.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cli/firebase-cli.html' %}{% endif %}">Firebase CLI</a></li>
+                <li><a href="{% if lang == site.lang %}{{ 'devops/cli/cloudflare-cli.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cli/cloudflare-cli.html' %}{% endif %}">Cloudflare Wrangler</a></li>
+                <li><a href="{% if lang == site.lang %}{{ 'devops/cli/npm-npx.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cli/npm-npx.html' %}{% endif %}">Node.js, npm e npx</a></li>
+                <li><a href="{% if lang == site.lang %}{{ 'devops/cli/automacao.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cli/automacao.html' %}{% endif %}">{{ t.menu["Automação com Bash e PowerShell"] | default: "Automação com Bash e PowerShell" | escape }}</a></li>
+                <li><a href="{% if lang == site.lang %}{{ 'devops/cli/troubleshooting.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cli/troubleshooting.html' %}{% endif %}">{{ t.menu["Troubleshooting de CLI"] | default: "Troubleshooting de CLI" | escape }}</a></li>
+                <li><a href="{% if lang == site.lang %}{{ 'devops/cli/referencia-rapida.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cli/referencia-rapida.html' %}{% endif %}">{{ t.menu["Referência rápida de comandos"] | default: "Referência rápida de comandos" | escape }}</a></li>
               </ul>
 
             </details>
@@ -373,57 +391,51 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'devops/docker/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'devops/docker/index.html' | relative_url }}{% else %}{% include localized-url.html url='devops/docker/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/docker/docker-image.html' | relative_url }}">
-                    Imagens
+                  <a href="{% if lang == site.lang %}{{ 'devops/docker/docker-image.html' | relative_url }}{% else %}{% include localized-url.html url='devops/docker/docker-image.html' %}{% endif %}">
+                    {{ t.menu["Imagens"] | default: "Imagens" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/docker/docker-container.html' | relative_url }}">
-                    Containers
+                  <a href="{% if lang == site.lang %}{{ 'devops/docker/docker-container.html' | relative_url }}{% else %}{% include localized-url.html url='devops/docker/docker-container.html' %}{% endif %}">
+                    {{ t.menu["Containers"] | default: "Containers" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/docker/docker-compose.html' | relative_url }}">
-                    Docker Compose
-                   (planejado) </a>
+                  <a href="{% if lang == site.lang %}{{ 'devops/docker/docker-compose.html' | relative_url }}{% else %}{% include localized-url.html url='devops/docker/docker-compose.html' %}{% endif %}">
+                    {{ t.menu["Docker Compose (planejado)"] | default: "Docker Compose (planejado)" | escape }} </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/docker/docker-network.html' | relative_url }}">
-                    Networks
-                   (planejado) </a>
+                  <a href="{% if lang == site.lang %}{{ 'devops/docker/docker-network.html' | relative_url }}{% else %}{% include localized-url.html url='devops/docker/docker-network.html' %}{% endif %}">
+                    {{ t.menu["Networks (planejado)"] | default: "Networks (planejado)" | escape }} </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/docker/docker-volume.html' | relative_url }}">
-                    Volumes
-                   (planejado) </a>
+                  <a href="{% if lang == site.lang %}{{ 'devops/docker/docker-volume.html' | relative_url }}{% else %}{% include localized-url.html url='devops/docker/docker-volume.html' %}{% endif %}">
+                    {{ t.menu["Volumes (planejado)"] | default: "Volumes (planejado)" | escape }} </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/docker/dockerfile.html' | relative_url }}">
-                    Dockerfile
-                   (planejado) </a>
+                  <a href="{% if lang == site.lang %}{{ 'devops/docker/dockerfile.html' | relative_url }}{% else %}{% include localized-url.html url='devops/docker/dockerfile.html' %}{% endif %}">
+                    {{ t.menu["Dockerfile (planejado)"] | default: "Dockerfile (planejado)" | escape }} </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/docker/docker-registry.html' | relative_url }}">
-                    Registry
-                   (planejado) </a>
+                  <a href="{% if lang == site.lang %}{{ 'devops/docker/docker-registry.html' | relative_url }}{% else %}{% include localized-url.html url='devops/docker/docker-registry.html' %}{% endif %}">
+                    {{ t.menu["Registry (planejado)"] | default: "Registry (planejado)" | escape }} </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/docker/docker-troubleshooting.html' | relative_url }}">
-                    Troubleshooting
-                   (planejado) </a>
+                  <a href="{% if lang == site.lang %}{{ 'devops/docker/docker-troubleshooting.html' | relative_url }}{% else %}{% include localized-url.html url='devops/docker/docker-troubleshooting.html' %}{% endif %}">
+                    {{ t.menu["Troubleshooting (planejado)"] | default: "Troubleshooting (planejado)" | escape }} </a>
                 </li>
 
               </ul>
@@ -441,62 +453,62 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'devops/kubernetes/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'devops/kubernetes/index.html' | relative_url }}{% else %}{% include localized-url.html url='devops/kubernetes/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/kubernetes/kubeconfig.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'devops/kubernetes/kubeconfig.html' | relative_url }}{% else %}{% include localized-url.html url='devops/kubernetes/kubeconfig.html' %}{% endif %}">
                     KUBECONFIG
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/kubernetes/kubectl.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'devops/kubernetes/kubectl.html' | relative_url }}{% else %}{% include localized-url.html url='devops/kubernetes/kubectl.html' %}{% endif %}">
                     Kubectl
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/kubernetes/instalacao-cluster-rocky-containerd-calico.html' | relative_url }}">
-                    Instalação do cluster (Rocky, containerd, Calico)
+                  <a href="{% if lang == site.lang %}{{ 'devops/kubernetes/instalacao-cluster-rocky-containerd-calico.html' | relative_url }}{% else %}{% include localized-url.html url='devops/kubernetes/instalacao-cluster-rocky-containerd-calico.html' %}{% endif %}">
+                    {{ t.menu["Instalação do cluster (Rocky, containerd, Calico)"] | default: "Instalação do cluster (Rocky, containerd, Calico)" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/kubernetes/tutorial-kubernetes-rocky-linux.html' | relative_url }}">
-                    Kubernetes 1.31 (histórico)
+                  <a href="{% if lang == site.lang %}{{ 'devops/kubernetes/tutorial-kubernetes-rocky-linux.html' | relative_url }}{% else %}{% include localized-url.html url='devops/kubernetes/tutorial-kubernetes-rocky-linux.html' %}{% endif %}">
+                    {{ t.menu["Kubernetes 1.31 (histórico)"] | default: "Kubernetes 1.31 (histórico)" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/kubernetes/pods.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'devops/kubernetes/pods.html' | relative_url }}{% else %}{% include localized-url.html url='devops/kubernetes/pods.html' %}{% endif %}">
                     Pods
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/kubernetes/deployments.html' | relative_url }}">
-                    Deployments
+                  <a href="{% if lang == site.lang %}{{ 'devops/kubernetes/deployments.html' | relative_url }}{% else %}{% include localized-url.html url='devops/kubernetes/deployments.html' %}{% endif %}">
+                    {{ t.menu["Deployments"] | default: "Deployments" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/kubernetes/services.html' | relative_url }}">
-                    Services
+                  <a href="{% if lang == site.lang %}{{ 'devops/kubernetes/services.html' | relative_url }}{% else %}{% include localized-url.html url='devops/kubernetes/services.html' %}{% endif %}">
+                    {{ t.menu["Services"] | default: "Services" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/kubernetes/ingress.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'devops/kubernetes/ingress.html' | relative_url }}{% else %}{% include localized-url.html url='devops/kubernetes/ingress.html' %}{% endif %}">
                     Ingress
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/kubernetes/troubleshooting.html' | relative_url }}">
-                    Troubleshooting
+                  <a href="{% if lang == site.lang %}{{ 'devops/kubernetes/troubleshooting.html' | relative_url }}{% else %}{% include localized-url.html url='devops/kubernetes/troubleshooting.html' %}{% endif %}">
+                    {{ t.menu["Troubleshooting"] | default: "Troubleshooting" | escape }}
                   </a>
                 </li>
 
@@ -515,14 +527,14 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'devops/cicd/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'devops/cicd/index.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cicd/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/cicd/fundamentos-cicd.html' | relative_url }}">
-                    Fundamentos de CI/CD
+                  <a href="{% if lang == site.lang %}{{ 'devops/cicd/fundamentos-cicd.html' | relative_url }}{% else %}{% include localized-url.html url='devops/cicd/fundamentos-cicd.html' %}{% endif %}">
+                    {{ t.menu["Fundamentos de CI/CD"] | default: "Fundamentos de CI/CD" | escape }}
                   </a>
                 </li>
 
@@ -541,25 +553,25 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'devops/ansible/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'devops/ansible/index.html' | relative_url }}{% else %}{% include localized-url.html url='devops/ansible/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/ansible/inventarios.html' | relative_url }}">
-                    Inventários
+                  <a href="{% if lang == site.lang %}{{ 'devops/ansible/inventarios.html' | relative_url }}{% else %}{% include localized-url.html url='devops/ansible/inventarios.html' %}{% endif %}">
+                    {{ t.menu["Inventários"] | default: "Inventários" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/ansible/modulos.html' | relative_url }}">
-                    Módulos
+                  <a href="{% if lang == site.lang %}{{ 'devops/ansible/modulos.html' | relative_url }}{% else %}{% include localized-url.html url='devops/ansible/modulos.html' %}{% endif %}">
+                    {{ t.menu["Módulos"] | default: "Módulos" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'devops/ansible/playbooks.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'devops/ansible/playbooks.html' | relative_url }}{% else %}{% include localized-url.html url='devops/ansible/playbooks.html' %}{% endif %}">
                     Playbooks
                   </a>
                 </li>
@@ -580,14 +592,14 @@
 
         <summary>
           {% include category-icon.html section="programacao" %}
-          <span>Programação</span>
+          <span>{{ t.menu["Programação"] | default: "Programação" | escape }}</span>
         </summary>
 
         <ul>
 
           <li>
-            <a href="{{ 'programacao/' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'programacao/' | relative_url }}{% else %}{% include localized-url.html url='programacao/' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
@@ -601,14 +613,14 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'programacao/html/' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'programacao/html/' | relative_url }}{% else %}{% include localized-url.html url='programacao/html/' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/html/guia-de-estudo.html' | relative_url }}">
-                    Guia de Estudo
+                  <a href="{% if lang == site.lang %}{{ 'programacao/html/guia-de-estudo.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/html/guia-de-estudo.html' %}{% endif %}">
+                    {{ t.menu["Guia de Estudo"] | default: "Guia de Estudo" | escape }}
                   </a>
                 </li>
 
@@ -627,14 +639,14 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'programacao/css/' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'programacao/css/' | relative_url }}{% else %}{% include localized-url.html url='programacao/css/' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/css/guia-de-estudo.html' | relative_url }}">
-                    Guia de Estudo
+                  <a href="{% if lang == site.lang %}{{ 'programacao/css/guia-de-estudo.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/css/guia-de-estudo.html' %}{% endif %}">
+                    {{ t.menu["Guia de Estudo"] | default: "Guia de Estudo" | escape }}
                   </a>
                 </li>
 
@@ -653,14 +665,14 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'programacao/javascript/' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'programacao/javascript/' | relative_url }}{% else %}{% include localized-url.html url='programacao/javascript/' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/javascript/guia-de-estudo.html' | relative_url }}">
-                    Guia de Estudo
+                  <a href="{% if lang == site.lang %}{{ 'programacao/javascript/guia-de-estudo.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/javascript/guia-de-estudo.html' %}{% endif %}">
+                    {{ t.menu["Guia de Estudo"] | default: "Guia de Estudo" | escape }}
                   </a>
                 </li>
 
@@ -679,26 +691,26 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'programacao/markdown/' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'programacao/markdown/' | relative_url }}{% else %}{% include localized-url.html url='programacao/markdown/' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/markdown/markdown.html' | relative_url }}">
-                    Guia Completo
+                  <a href="{% if lang == site.lang %}{{ 'programacao/markdown/markdown.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/markdown/markdown.html' %}{% endif %}">
+                    {{ t.menu["Guia Completo"] | default: "Guia Completo" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/markdown/markdown-bloco-de-codigos.html' | relative_url }}">
-                    Blocos de Código
+                  <a href="{% if lang == site.lang %}{{ 'programacao/markdown/markdown-bloco-de-codigos.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/markdown/markdown-bloco-de-codigos.html' %}{% endif %}">
+                    {{ t.menu["Blocos de Código"] | default: "Blocos de Código" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/markdown/tabelas.html' | relative_url }}">
-                    Tabelas
+                  <a href="{% if lang == site.lang %}{{ 'programacao/markdown/tabelas.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/markdown/tabelas.html' %}{% endif %}">
+                    {{ t.menu["Tabelas"] | default: "Tabelas" | escape }}
                   </a>
                 </li>
 
@@ -717,14 +729,14 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'programacao/jekyll/' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'programacao/jekyll/' | relative_url }}{% else %}{% include localized-url.html url='programacao/jekyll/' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/jekyll/jekyll.html' | relative_url }}">
-                    Guia Completo
+                  <a href="{% if lang == site.lang %}{{ 'programacao/jekyll/jekyll.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/jekyll/jekyll.html' %}{% endif %}">
+                    {{ t.menu["Guia Completo"] | default: "Guia Completo" | escape }}
                   </a>
                 </li>
 
@@ -743,80 +755,80 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/#trilha-de-estudo' | relative_url }}">
-                    Trilha de Estudo
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/#trilha-de-estudo' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/#trilha-de-estudo' %}{% endif %}">
+                    {{ t.menu["Trilha de Estudo"] | default: "Trilha de Estudo" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/fundamentos.html' | relative_url }}">
-                    Fundamentos
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/fundamentos.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/fundamentos.html' %}{% endif %}">
+                    {{ t.menu["Fundamentos"] | default: "Fundamentos" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/gnucobol.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/gnucobol.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/gnucobol.html' %}{% endif %}">
                     GnuCOBOL
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/programacao.html' | relative_url }}">
-                    Programação
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/programacao.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/programacao.html' %}{% endif %}">
+                    {{ t.menu["Programação"] | default: "Programação" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/estruturas-dados.html' | relative_url }}">
-                    Estruturas de Dados
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/estruturas-dados.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/estruturas-dados.html' %}{% endif %}">
+                    {{ t.menu["Estruturas de Dados"] | default: "Estruturas de Dados" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/arquivos.html' | relative_url }}">
-                    Arquivos
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/arquivos.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/arquivos.html' %}{% endif %}">
+                    {{ t.menu["Arquivos"] | default: "Arquivos" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/modularizacao.html' | relative_url }}">
-                    Modularização
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/modularizacao.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/modularizacao.html' %}{% endif %}">
+                    {{ t.menu["Modularização"] | default: "Modularização" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/bancos-de-dados.html' | relative_url }}">
-                    Bancos de Dados
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/bancos-de-dados.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/bancos-de-dados.html' %}{% endif %}">
+                    {{ t.menu["Bancos de Dados"] | default: "Bancos de Dados" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/mainframe.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/mainframe.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/mainframe.html' %}{% endif %}">
                     Mainframe
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/jcl.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/jcl.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/jcl.html' %}{% endif %}">
                     JCL
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/cics.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/cics.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/cics.html' %}{% endif %}">
                     CICS
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'programacao/cobol/exercicios.html' | relative_url }}">
-                    Exercícios
+                  <a href="{% if lang == site.lang %}{{ 'programacao/cobol/exercicios.html' | relative_url }}{% else %}{% include localized-url.html url='programacao/cobol/exercicios.html' %}{% endif %}">
+                    {{ t.menu["Exercícios"] | default: "Exercícios" | escape }}
                   </a>
                 </li>
 
@@ -847,8 +859,8 @@
         <ul>
 
           <li>
-            <a href="{{ 'linux/index.html' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'linux/index.html' | relative_url }}{% else %}{% include localized-url.html url='linux/index.html' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
@@ -856,20 +868,20 @@
             <details>
 
               <summary>
-                <span>Armazenamento</span>
+                <span>{{ t.menu["Armazenamento"] | default: "Armazenamento" | escape }}</span>
               </summary>
 
               <ul>
 
                 <li>
-                  <a href="{{ 'linux/armazenamento/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'linux/armazenamento/index.html' | relative_url }}{% else %}{% include localized-url.html url='linux/armazenamento/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'linux/armazenamento/expandir-lvm.html' | relative_url }}">
-                    Expandir LVM
+                  <a href="{% if lang == site.lang %}{{ 'linux/armazenamento/expandir-lvm.html' | relative_url }}{% else %}{% include localized-url.html url='linux/armazenamento/expandir-lvm.html' %}{% endif %}">
+                    {{ t.menu["Expandir LVM"] | default: "Expandir LVM" | escape }}
                   </a>
                 </li>
 
@@ -883,32 +895,32 @@
                     <ul>
 
                       <li>
-                        <a href="{{ 'linux/armazenamento/nfs/index.html' | relative_url }}">
-                          Visão Geral
+                        <a href="{% if lang == site.lang %}{{ 'linux/armazenamento/nfs/index.html' | relative_url }}{% else %}{% include localized-url.html url='linux/armazenamento/nfs/index.html' %}{% endif %}">
+                          {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                         </a>
                       </li>
 
                       <li>
-                        <a href="{{ 'linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html' | relative_url }}">
-                          Cliente NFS Rocky Linux 9
+                        <a href="{% if lang == site.lang %}{{ 'linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html' | relative_url }}{% else %}{% include localized-url.html url='linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html' %}{% endif %}">
+                          {{ t.menu["Cliente NFS Rocky Linux 9"] | default: "Cliente NFS Rocky Linux 9" | escape }}
                         </a>
                       </li>
 
                       <li>
-                        <a href="{{ 'linux/armazenamento/nfs/cliente-nfs-windows-10-11.html' | relative_url }}">
-                          Cliente NFS Windows 10/11
+                        <a href="{% if lang == site.lang %}{{ 'linux/armazenamento/nfs/cliente-nfs-windows-10-11.html' | relative_url }}{% else %}{% include localized-url.html url='linux/armazenamento/nfs/cliente-nfs-windows-10-11.html' %}{% endif %}">
+                          {{ t.menu["Cliente NFS Windows 10/11"] | default: "Cliente NFS Windows 10/11" | escape }}
                         </a>
                       </li>
 
                       <li>
-                        <a href="{{ 'linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html' | relative_url }}">
-                          Servidor NFS Rocky Linux 9
+                        <a href="{% if lang == site.lang %}{{ 'linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html' | relative_url }}{% else %}{% include localized-url.html url='linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html' %}{% endif %}">
+                          {{ t.menu["Servidor NFS Rocky Linux 9"] | default: "Servidor NFS Rocky Linux 9" | escape }}
                         </a>
                       </li>
 
                       <li>
-                        <a href="{{ 'linux/armazenamento/nfs/troubleshooting-nfs.html' | relative_url }}">
-                          Troubleshooting NFS
+                        <a href="{% if lang == site.lang %}{{ 'linux/armazenamento/nfs/troubleshooting-nfs.html' | relative_url }}{% else %}{% include localized-url.html url='linux/armazenamento/nfs/troubleshooting-nfs.html' %}{% endif %}">
+                          {{ t.menu["Troubleshooting NFS"] | default: "Troubleshooting NFS" | escape }}
                         </a>
                       </li>
 
@@ -926,20 +938,20 @@
             <details>
 
               <summary>
-                <span>Redes</span>
+                <span>{{ t.menu["Redes"] | default: "Redes" | escape }}</span>
               </summary>
 
               <ul>
 
                 <li>
-                  <a href="{{ 'linux/redes/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'linux/redes/index.html' | relative_url }}{% else %}{% include localized-url.html url='linux/redes/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'linux/redes/configuracaodns.html' | relative_url }}">
-                    Configuração DNS
+                  <a href="{% if lang == site.lang %}{{ 'linux/redes/configuracaodns.html' | relative_url }}{% else %}{% include localized-url.html url='linux/redes/configuracaodns.html' %}{% endif %}">
+                    {{ t.menu["Configuração DNS"] | default: "Configuração DNS" | escape }}
                   </a>
                 </li>
 
@@ -952,32 +964,32 @@
             <details>
 
               <summary>
-                <span>Segurança</span>
+                <span>{{ t.menu["Segurança"] | default: "Segurança" | escape }}</span>
               </summary>
 
               <ul>
 
                 <li>
-                  <a href="{{ 'linux/seguranca/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'linux/seguranca/index.html' | relative_url }}{% else %}{% include localized-url.html url='linux/seguranca/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
                   <details>
-                    <summary><span>Integração Linux com Active Directory</span></summary>
+                    <summary><span>{{ t.menu["Integração Linux com Active Directory"] | default: "Integração Linux com Active Directory" | escape }}</span></summary>
                     <ul>
                       <li>
-                        <a href="{{ 'linux/seguranca/integracao-linux-active-directory.html' | relative_url }}">Procedimento de integração</a>
+                        <a href="{% if lang == site.lang %}{{ 'linux/seguranca/integracao-linux-active-directory.html' | relative_url }}{% else %}{% include localized-url.html url='linux/seguranca/integracao-linux-active-directory.html' %}{% endif %}">{{ t.menu["Procedimento de integração"] | default: "Procedimento de integração" | escape }}</a>
                       </li>
                       <li>
-                        <a href="{{ 'linux/seguranca/integracao-linux-active-directory/relatorio-homologacao.html' | relative_url }}">Relatório de homologação da PoC</a>
+                        <a href="{% if lang == site.lang %}{{ 'linux/seguranca/integracao-linux-active-directory/relatorio-homologacao.html' | relative_url }}{% else %}{% include localized-url.html url='linux/seguranca/integracao-linux-active-directory/relatorio-homologacao.html' %}{% endif %}">{{ t.menu["Relatório de homologação da PoC"] | default: "Relatório de homologação da PoC" | escape }}</a>
                       </li>
                       <li>
-                        <a href="{{ 'linux/seguranca/integracao-linux-active-directory/procedimento-rollback.html' | relative_url }}">Rollback — não executado</a>
+                        <a href="{% if lang == site.lang %}{{ 'linux/seguranca/integracao-linux-active-directory/procedimento-rollback.html' | relative_url }}{% else %}{% include localized-url.html url='linux/seguranca/integracao-linux-active-directory/procedimento-rollback.html' %}{% endif %}">{{ t.menu["Rollback — não executado"] | default: "Rollback — não executado" | escape }}</a>
                       </li>
                       <li>
-                        <a href="{{ 'linux/seguranca/integracao-linux-active-directory/checklist-expansao.html' | relative_url }}">Checklist de expansão futura</a>
+                        <a href="{% if lang == site.lang %}{{ 'linux/seguranca/integracao-linux-active-directory/checklist-expansao.html' | relative_url }}{% else %}{% include localized-url.html url='linux/seguranca/integracao-linux-active-directory/checklist-expansao.html' %}{% endif %}">{{ t.menu["Checklist de expansão futura"] | default: "Checklist de expansão futura" | escape }}</a>
                       </li>
                     </ul>
                   </details>
@@ -993,14 +1005,14 @@
                     <ul>
 
                       <li>
-                        <a href="{{ 'linux/seguranca/ssl/atualizarSSLwiki.html' | relative_url }}">
-                          Atualizar SSL
+                        <a href="{% if lang == site.lang %}{{ 'linux/seguranca/ssl/atualizarSSLwiki.html' | relative_url }}{% else %}{% include localized-url.html url='linux/seguranca/ssl/atualizarSSLwiki.html' %}{% endif %}">
+                          {{ t.menu["Atualizar SSL"] | default: "Atualizar SSL" | escape }}
                         </a>
                       </li>
 
                       <li>
-                        <a href="{{ 'linux/seguranca/ssl/certificadossl.html' | relative_url }}">
-                          Certificados SSL
+                        <a href="{% if lang == site.lang %}{{ 'linux/seguranca/ssl/certificadossl.html' | relative_url }}{% else %}{% include localized-url.html url='linux/seguranca/ssl/certificadossl.html' %}{% endif %}">
+                          {{ t.menu["Certificados SSL"] | default: "Certificados SSL" | escape }}
                         </a>
                       </li>
 
@@ -1019,14 +1031,14 @@
                     <ul>
 
                       <li>
-                        <a href="{{ 'linux/seguranca/ssh/ssh-acesso-via-nome.html' | relative_url }}">
-                          SSH por nome
+                        <a href="{% if lang == site.lang %}{{ 'linux/seguranca/ssh/ssh-acesso-via-nome.html' | relative_url }}{% else %}{% include localized-url.html url='linux/seguranca/ssh/ssh-acesso-via-nome.html' %}{% endif %}">
+                          {{ t.menu["SSH por nome"] | default: "SSH por nome" | escape }}
                         </a>
                       </li>
 
                       <li>
-                        <a href="{{ 'linux/seguranca/ssh/ssh_key.html' | relative_url }}">
-                          Chaves SSH
+                        <a href="{% if lang == site.lang %}{{ 'linux/seguranca/ssh/ssh_key.html' | relative_url }}{% else %}{% include localized-url.html url='linux/seguranca/ssh/ssh_key.html' %}{% endif %}">
+                          {{ t.menu["Chaves SSH"] | default: "Chaves SSH" | escape }}
                         </a>
                       </li>
 
@@ -1044,14 +1056,14 @@
             <details>
 
               <summary>
-                <span>Troubleshooting</span>
+                <span>{{ t.menu["Troubleshooting"] | default: "Troubleshooting" | escape }}</span>
               </summary>
 
               <ul>
 
                 <li>
-                  <a href="{{ 'linux/troubleshooting/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'linux/troubleshooting/index.html' | relative_url }}{% else %}{% include localized-url.html url='linux/troubleshooting/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
@@ -1071,25 +1083,25 @@
 
         <summary>
           {% include category-icon.html section="redes" %}
-          <span>Redes</span>
+          <span>{{ t.menu["Redes"] | default: "Redes" | escape }}</span>
         </summary>
 
         <ul>
 
           <li>
-            <a href="{{ 'redes/index.html' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'redes/index.html' | relative_url }}{% else %}{% include localized-url.html url='redes/index.html' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
           <li>
-            <a href="{{ 'redes/portaseprotocolos.html' | relative_url }}">
-              Portas e Protocolos
+            <a href="{% if lang == site.lang %}{{ 'redes/portaseprotocolos.html' | relative_url }}{% else %}{% include localized-url.html url='redes/portaseprotocolos.html' %}{% endif %}">
+              {{ t.menu["Portas e Protocolos"] | default: "Portas e Protocolos" | escape }}
             </a>
           </li>
 
           <li>
-            <a href="{{ 'redes/tcpip.html' | relative_url }}">
+            <a href="{% if lang == site.lang %}{{ 'redes/tcpip.html' | relative_url }}{% else %}{% include localized-url.html url='redes/tcpip.html' %}{% endif %}">
               TCP/IP
             </a>
           </li>
@@ -1104,20 +1116,20 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'redes/dns/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'redes/dns/index.html' | relative_url }}{% else %}{% include localized-url.html url='redes/dns/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'redes/dns/bindencaminhamento.html' | relative_url }}">
-                    BIND — Encaminhamento
+                  <a href="{% if lang == site.lang %}{{ 'redes/dns/bindencaminhamento.html' | relative_url }}{% else %}{% include localized-url.html url='redes/dns/bindencaminhamento.html' %}{% endif %}">
+                    {{ t.menu["BIND — Encaminhamento"] | default: "BIND — Encaminhamento" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'redes/dns/bind-encaminhamentodns.html' | relative_url }}">
-                    BIND — Encaminhamento DNS
+                  <a href="{% if lang == site.lang %}{{ 'redes/dns/bind-encaminhamentodns.html' | relative_url }}{% else %}{% include localized-url.html url='redes/dns/bind-encaminhamentodns.html' %}{% endif %}">
+                    {{ t.menu["BIND — Encaminhamento DNS"] | default: "BIND — Encaminhamento DNS" | escape }}
                   </a>
                 </li>
 
@@ -1136,44 +1148,44 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'redes/nmap/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'redes/nmap/index.html' | relative_url }}{% else %}{% include localized-url.html url='redes/nmap/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'redes/nmap/nmap-comandos.html' | relative_url }}">
-                    Nmap — Comandos
+                  <a href="{% if lang == site.lang %}{{ 'redes/nmap/nmap-comandos.html' | relative_url }}{% else %}{% include localized-url.html url='redes/nmap/nmap-comandos.html' %}{% endif %}">
+                    {{ t.menu["Nmap — Comandos"] | default: "Nmap — Comandos" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'redes/nmap/nmap-troubleshooting.html' | relative_url }}">
-                    Nmap — Troubleshooting
+                  <a href="{% if lang == site.lang %}{{ 'redes/nmap/nmap-troubleshooting.html' | relative_url }}{% else %}{% include localized-url.html url='redes/nmap/nmap-troubleshooting.html' %}{% endif %}">
+                    {{ t.menu["Nmap — Troubleshooting"] | default: "Nmap — Troubleshooting" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'redes/nmap/nmap-nse.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'redes/nmap/nmap-nse.html' | relative_url }}{% else %}{% include localized-url.html url='redes/nmap/nmap-nse.html' %}{% endif %}">
                     Nmap — NSE
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'redes/nmap/nmap-seguranca.html' | relative_url }}">
-                    Nmap — Segurança
+                  <a href="{% if lang == site.lang %}{{ 'redes/nmap/nmap-seguranca.html' | relative_url }}{% else %}{% include localized-url.html url='redes/nmap/nmap-seguranca.html' %}{% endif %}">
+                    {{ t.menu["Nmap — Segurança"] | default: "Nmap — Segurança" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'redes/nmap/exploracao-forca-bruta-evasao.html' | relative_url }}">
-                    Nmap — Exploração de Força Bruta e Evasão
+                  <a href="{% if lang == site.lang %}{{ 'redes/nmap/exploracao-forca-bruta-evasao.html' | relative_url }}{% else %}{% include localized-url.html url='redes/nmap/exploracao-forca-bruta-evasao.html' %}{% endif %}">
+                    {{ t.menu["Nmap — Exploração de Força Bruta e Evasão"] | default: "Nmap — Exploração de Força Bruta e Evasão" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'redes/nmap/pentest-e-operacoes-ofensivas.html' | relative_url }}">
-                    Nmap — Pentest Autorizado
+                  <a href="{% if lang == site.lang %}{{ 'redes/nmap/pentest-e-operacoes-ofensivas.html' | relative_url }}{% else %}{% include localized-url.html url='redes/nmap/pentest-e-operacoes-ofensivas.html' %}{% endif %}">
+                    {{ t.menu["Nmap — Pentest Autorizado"] | default: "Nmap — Pentest Autorizado" | escape }}
                   </a>
                 </li>
 
@@ -1199,8 +1211,8 @@
         <ul>
 
           <li>
-            <a href="{{ 'squid/index.html' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'squid/index.html' | relative_url }}{% else %}{% include localized-url.html url='squid/index.html' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
@@ -1209,50 +1221,50 @@
             <details>
 
               <summary>
-                <span>Fundamentos</span>
+                <span>{{ t.menu["Fundamentos"] | default: "Fundamentos" | escape }}</span>
               </summary>
 
               <ul>
 
                 <li>
-                  <a href="{{ 'squid/fundamentos/01-introducao-ao-squid.html' | relative_url }}">
-                    01 — Introdução ao Squid
+                  <a href="{% if lang == site.lang %}{{ 'squid/fundamentos/01-introducao-ao-squid.html' | relative_url }}{% else %}{% include localized-url.html url='squid/fundamentos/01-introducao-ao-squid.html' %}{% endif %}">
+                    {{ t.menu["01 — Introdução ao Squid"] | default: "01 — Introdução ao Squid" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'squid/fundamentos/02-instalacao-e-configuracao.html' | relative_url }}">
-                    02 — Instalação e Configuração
+                  <a href="{% if lang == site.lang %}{{ 'squid/fundamentos/02-instalacao-e-configuracao.html' | relative_url }}{% else %}{% include localized-url.html url='squid/fundamentos/02-instalacao-e-configuracao.html' %}{% endif %}">
+                    {{ t.menu["02 — Instalação e Configuração"] | default: "02 — Instalação e Configuração" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'squid/fundamentos/03-acls-e-regras-de-acesso.html' | relative_url }}">
-                    03 — ACLs e Regras de Acesso
+                  <a href="{% if lang == site.lang %}{{ 'squid/fundamentos/03-acls-e-regras-de-acesso.html' | relative_url }}{% else %}{% include localized-url.html url='squid/fundamentos/03-acls-e-regras-de-acesso.html' %}{% endif %}">
+                    {{ t.menu["03 — ACLs e Regras de Acesso"] | default: "03 — ACLs e Regras de Acesso" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'squid/fundamentos/04-gerenciamento-de-urls.html' | relative_url }}">
-                    04 — Gerenciamento de URLs
+                  <a href="{% if lang == site.lang %}{{ 'squid/fundamentos/04-gerenciamento-de-urls.html' | relative_url }}{% else %}{% include localized-url.html url='squid/fundamentos/04-gerenciamento-de-urls.html' %}{% endif %}">
+                    {{ t.menu["04 — Gerenciamento de URLs"] | default: "04 — Gerenciamento de URLs" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'squid/fundamentos/05-automacao-do-gerenciamento-de-urls.html' | relative_url }}">
-                    05 — Automação do Gerenciamento de URLs
+                  <a href="{% if lang == site.lang %}{{ 'squid/fundamentos/05-automacao-do-gerenciamento-de-urls.html' | relative_url }}{% else %}{% include localized-url.html url='squid/fundamentos/05-automacao-do-gerenciamento-de-urls.html' %}{% endif %}">
+                    {{ t.menu["05 — Automação do Gerenciamento de URLs"] | default: "05 — Automação do Gerenciamento de URLs" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'squid/fundamentos/06-autenticacao.html' | relative_url }}">
-                    06 — Autenticação
+                  <a href="{% if lang == site.lang %}{{ 'squid/fundamentos/06-autenticacao.html' | relative_url }}{% else %}{% include localized-url.html url='squid/fundamentos/06-autenticacao.html' %}{% endif %}">
+                    {{ t.menu["06 — Autenticação"] | default: "06 — Autenticação" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'squid/fundamentos/07-logs-e-diagnosticos.html' | relative_url }}">
-                    07 — Logs e Diagnóstico
+                  <a href="{% if lang == site.lang %}{{ 'squid/fundamentos/07-logs-e-diagnosticos.html' | relative_url }}{% else %}{% include localized-url.html url='squid/fundamentos/07-logs-e-diagnosticos.html' %}{% endif %}">
+                    {{ t.menu["07 — Logs e Diagnóstico"] | default: "07 — Logs e Diagnóstico" | escape }}
                   </a>
                 </li>
 
@@ -1273,19 +1285,19 @@
 
         <summary>
           {% include category-icon.html section="monitoramento" %}
-          <span>Monitoramento</span>
+          <span>{{ t.menu["Monitoramento"] | default: "Monitoramento" | escape }}</span>
         </summary>
 
         <ul>
 
           <li>
-            <a href="{{ 'monitoramento/index.html' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'monitoramento/index.html' | relative_url }}{% else %}{% include localized-url.html url='monitoramento/index.html' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
           <li>
-            <a href="{{ 'monitoramento/grafana.html' | relative_url }}">
+            <a href="{% if lang == site.lang %}{{ 'monitoramento/grafana.html' | relative_url }}{% else %}{% include localized-url.html url='monitoramento/grafana.html' %}{% endif %}">
               Grafana
             </a>
           </li>
@@ -1298,22 +1310,22 @@
 
               <ul>
                 <li>
-                  <a href="{{ 'monitoramento/instalacao-zabbix-server.html' | relative_url }}">
-                    Instalação do Zabbix Server
+                  <a href="{% if lang == site.lang %}{{ 'monitoramento/instalacao-zabbix-server.html' | relative_url }}{% else %}{% include localized-url.html url='monitoramento/instalacao-zabbix-server.html' %}{% endif %}">
+                    {{ t.menu["Instalação do Zabbix Server"] | default: "Instalação do Zabbix Server" | escape }}
                   </a>
                 </li>
                 <li>
-                  <a href="{{ 'monitoramento/instalacao-zabbix-agent-linux.html' | relative_url }}">
-                    Zabbix Agent no Linux
+                  <a href="{% if lang == site.lang %}{{ 'monitoramento/instalacao-zabbix-agent-linux.html' | relative_url }}{% else %}{% include localized-url.html url='monitoramento/instalacao-zabbix-agent-linux.html' %}{% endif %}">
+                    {{ t.menu["Zabbix Agent no Linux"] | default: "Zabbix Agent no Linux" | escape }}
                   </a>
                 </li>
                 <li>
-                  <a href="{{ 'monitoramento/instalacao-zabbix-agent-windows.html' | relative_url }}">
-                    Zabbix Agent no Windows
+                  <a href="{% if lang == site.lang %}{{ 'monitoramento/instalacao-zabbix-agent-windows.html' | relative_url }}{% else %}{% include localized-url.html url='monitoramento/instalacao-zabbix-agent-windows.html' %}{% endif %}">
+                    {{ t.menu["Zabbix Agent no Windows"] | default: "Zabbix Agent no Windows" | escape }}
                   </a>
                 </li>
                 <li>
-                  <a href="{{ 'monitoramento/zabbix/hsc-mailinspector.html' | relative_url }}">
+                  <a href="{% if lang == site.lang %}{{ 'monitoramento/zabbix/hsc-mailinspector.html' | relative_url }}{% else %}{% include localized-url.html url='monitoramento/zabbix/hsc-mailinspector.html' %}{% endif %}">
                     HSC MailInspector
                   </a>
                 </li>
@@ -1338,8 +1350,8 @@
         <ul>
 
           <li>
-            <a href="{{ 'nutanix/index.html' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'nutanix/index.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/index.html' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
@@ -1347,62 +1359,62 @@
             <details>
 
               <summary>
-                <span>Fundamentos</span>
+                <span>{{ t.menu["Fundamentos"] | default: "Fundamentos" | escape }}</span>
               </summary>
 
               <ul>
 
                 <li>
-                  <a href="{{ 'nutanix/fundamentos/01-introducao-ao-nutanix.html' | relative_url }}">
-                    01 — Introdução ao Nutanix
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/fundamentos/01-introducao-ao-nutanix.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/fundamentos/01-introducao-ao-nutanix.html' %}{% endif %}">
+                    {{ t.menu["01 — Introdução ao Nutanix"] | default: "01 — Introdução ao Nutanix" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'nutanix/fundamentos/02-arquitetura-hiperconvergente.html' | relative_url }}">
-                    02 — Arquitetura Hiperconvergente
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/fundamentos/02-arquitetura-hiperconvergente.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/fundamentos/02-arquitetura-hiperconvergente.html' %}{% endif %}">
+                    {{ t.menu["02 — Arquitetura Hiperconvergente"] | default: "02 — Arquitetura Hiperconvergente" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'nutanix/fundamentos/03-prism-element-e-prism-central.html' | relative_url }}">
-                    03 — Prism Element e Prism Central
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/fundamentos/03-prism-element-e-prism-central.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/fundamentos/03-prism-element-e-prism-central.html' %}{% endif %}">
+                    {{ t.menu["03 — Prism Element e Prism Central"] | default: "03 — Prism Element e Prism Central" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'nutanix/fundamentos/04-ahv-aos-e-cvm.html' | relative_url }}">
-                    04 — AHV, AOS e CVM
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/fundamentos/04-ahv-aos-e-cvm.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/fundamentos/04-ahv-aos-e-cvm.html' %}{% endif %}">
+                    {{ t.menu["04 — AHV, AOS e CVM"] | default: "04 — AHV, AOS e CVM" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'nutanix/fundamentos/05-storage-pool-container-e-vdisk.html' | relative_url }}">
-                    05 — Storage Pool, Container e vDisk
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/fundamentos/05-storage-pool-container-e-vdisk.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/fundamentos/05-storage-pool-container-e-vdisk.html' %}{% endif %}">
+                    {{ t.menu["05 — Storage Pool, Container e vDisk"] | default: "05 — Storage Pool, Container e vDisk" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html' | relative_url }}">
-                    06 — Resiliência, RF2, RF3 e Localidade
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html' %}{% endif %}">
+                    {{ t.menu["06 — Resiliência, RF2, RF3 e Localidade"] | default: "06 — Resiliência, RF2, RF3 e Localidade" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'nutanix/fundamentos/07-nutanix-files-e-fsvm.html' | relative_url }}">
-                    07 — Nutanix Files e FSVM
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/fundamentos/07-nutanix-files-e-fsvm.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/fundamentos/07-nutanix-files-e-fsvm.html' %}{% endif %}">
+                    {{ t.menu["07 — Nutanix Files e FSVM"] | default: "07 — Nutanix Files e FSVM" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'nutanix/fundamentos/08-smb-nfs-e-active-directory.html' | relative_url }}">
-                    08 — SMB, NFS e Active Directory
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/fundamentos/08-smb-nfs-e-active-directory.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/fundamentos/08-smb-nfs-e-active-directory.html' %}{% endif %}">
+                    {{ t.menu["08 — SMB, NFS e Active Directory"] | default: "08 — SMB, NFS e Active Directory" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'nutanix/fundamentos/09-fluxos-e-diagnostico-inicial.html' | relative_url }}">
-                    09 — Fluxos e Diagnóstico Inicial
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/fundamentos/09-fluxos-e-diagnostico-inicial.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/fundamentos/09-fluxos-e-diagnostico-inicial.html' %}{% endif %}">
+                    {{ t.menu["09 — Fluxos e Diagnóstico Inicial"] | default: "09 — Fluxos e Diagnóstico Inicial" | escape }}
                   </a>
                 </li>
 
@@ -1415,20 +1427,20 @@
             <details>
 
               <summary>
-                <span>Volumes</span>
+                <span>{{ t.menu["Volumes"] | default: "Volumes" | escape }}</span>
               </summary>
 
               <ul>
 
                 <li>
-                  <a href="{{ 'nutanix/volumes/configurando-volumes-nutanix.html' | relative_url }}">
-                    Configurando Volumes Nutanix
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/volumes/configurando-volumes-nutanix.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/volumes/configurando-volumes-nutanix.html' %}{% endif %}">
+                    {{ t.menu["Configurando Volumes Nutanix"] | default: "Configurando Volumes Nutanix" | escape }}
                   </a>
                 </li>
 
                 <li>
-                  <a href="{{ 'nutanix/volumes/questionario-volumes-nutanix.html' | relative_url }}">
-                    Questionário de Volumes Nutanix
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/volumes/questionario-volumes-nutanix.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/volumes/questionario-volumes-nutanix.html' %}{% endif %}">
+                    {{ t.menu["Questionário de Volumes Nutanix"] | default: "Questionário de Volumes Nutanix" | escape }}
                   </a>
                 </li>
 
@@ -1447,8 +1459,8 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'nutanix/data-lens/index.html' | relative_url }}">
-                    Visão Geral
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/data-lens/index.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/data-lens/index.html' %}{% endif %}">
+                    {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
                   </a>
                 </li>
 
@@ -1467,8 +1479,8 @@
               <ul>
 
                 <li>
-                  <a href="{{ 'nutanix/clone/configuracao-vm-apos-clone.html' | relative_url }}">
-                    Configurando Clones Nutanix
+                  <a href="{% if lang == site.lang %}{{ 'nutanix/clone/configuracao-vm-apos-clone.html' | relative_url }}{% else %}{% include localized-url.html url='nutanix/clone/configuracao-vm-apos-clone.html' %}{% endif %}">
+                    {{ t.menu["Configurando Clones Nutanix"] | default: "Configurando Clones Nutanix" | escape }}
                   </a>
                 </li>
 
@@ -1493,14 +1505,14 @@
         <ul>
 
           <li>
-            <a href="{{ 'vmware/index.html' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'vmware/index.html' | relative_url }}{% else %}{% include localized-url.html url='vmware/index.html' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
           <li>
-            <a href="{{ 'vmware/instalacao-esxi-7-dell-r830-idrac.html' | relative_url }}">
-              Instalação ESXi 7 — Dell R830/iDRAC
+            <a href="{% if lang == site.lang %}{{ 'vmware/instalacao-esxi-7-dell-r830-idrac.html' | relative_url }}{% else %}{% include localized-url.html url='vmware/instalacao-esxi-7-dell-r830-idrac.html' %}{% endif %}">
+              {{ t.menu["Instalação ESXi 7 — Dell R830/iDRAC"] | default: "Instalação ESXi 7 — Dell R830/iDRAC" | escape }}
             </a>
           </li>
 
@@ -1521,13 +1533,13 @@
         <ul>
 
           <li>
-            <a href="{{ 'watchguard/index.html' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'watchguard/index.html' | relative_url }}{% else %}{% include localized-url.html url='watchguard/index.html' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
           <li>
-            <a href="{{ 'watchguard/watchguardndrcollectionagent.html' | relative_url }}">
+            <a href="{% if lang == site.lang %}{{ 'watchguard/watchguardndrcollectionagent.html' | relative_url }}{% else %}{% include localized-url.html url='watchguard/watchguardndrcollectionagent.html' %}{% endif %}">
               NDR Collection Agent
             </a>
           </li>
@@ -1549,32 +1561,32 @@
         <ul>
 
           <li>
-            <a href="{{ 'windows/index.html' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'windows/index.html' | relative_url }}{% else %}{% include localized-url.html url='windows/index.html' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
           <li>
-            <a href="{{ 'windows/activedirectory.html' | relative_url }}">
+            <a href="{% if lang == site.lang %}{{ 'windows/activedirectory.html' | relative_url }}{% else %}{% include localized-url.html url='windows/activedirectory.html' %}{% endif %}">
               Active Directory
             </a>
           </li>
 
           <li>
-            <a href="{{ 'windows/instalacao-aplicativos-exe.html' | relative_url }}">
-              Instalação de aplicativos EXE
+            <a href="{% if lang == site.lang %}{{ 'windows/instalacao-aplicativos-exe.html' | relative_url }}{% else %}{% include localized-url.html url='windows/instalacao-aplicativos-exe.html' %}{% endif %}">
+              {{ t.menu["Instalação de aplicativos EXE"] | default: "Instalação de aplicativos EXE" | escape }}
             </a>
           </li>
 
           <li>
-            <a href="{{ 'windows/instalacao-via-temp.html' | relative_url }}">
-              Instalação via TEMP
+            <a href="{% if lang == site.lang %}{{ 'windows/instalacao-via-temp.html' | relative_url }}{% else %}{% include localized-url.html url='windows/instalacao-via-temp.html' %}{% endif %}">
+              {{ t.menu["Instalação via TEMP"] | default: "Instalação via TEMP" | escape }}
             </a>
           </li>
 
           <li>
-            <a href="{{ 'windows/windowsproxyparalinux.html' | relative_url }}">
-              Proxy Windows para Linux
+            <a href="{% if lang == site.lang %}{{ 'windows/windowsproxyparalinux.html' | relative_url }}{% else %}{% include localized-url.html url='windows/windowsproxyparalinux.html' %}{% endif %}">
+              {{ t.menu["Proxy Windows para Linux"] | default: "Proxy Windows para Linux" | escape }}
             </a>
           </li>
 
@@ -1589,31 +1601,31 @@
 
         <summary>
           {% include category-icon.html section="troubleshooting" %}
-          <span>Troubleshooting</span>
+          <span>{{ t.menu["Troubleshooting"] | default: "Troubleshooting" | escape }}</span>
         </summary>
 
         <ul>
 
           <li>
-            <a href="{{ 'troubleshooting/index.html' | relative_url }}">
-              Visão Geral
+            <a href="{% if lang == site.lang %}{{ 'troubleshooting/index.html' | relative_url }}{% else %}{% include localized-url.html url='troubleshooting/index.html' %}{% endif %}">
+              {{ t.menu["Visão Geral"] | default: "Visão Geral" | escape }}
             </a>
           </li>
 
           <li>
-            <a href="{{ 'troubleshooting/troubleshooting_utf8_wildfly.html' | relative_url }}">
-              UTF-8 no WildFly
+            <a href="{% if lang == site.lang %}{{ 'troubleshooting/troubleshooting_utf8_wildfly.html' | relative_url }}{% else %}{% include localized-url.html url='troubleshooting/troubleshooting_utf8_wildfly.html' %}{% endif %}">
+              {{ t.menu["UTF-8 no WildFly"] | default: "UTF-8 no WildFly" | escape }}
             </a>
           </li>
 
           <li>
-            <a href="{{ 'troubleshooting/troubleshootingcitsmart.html' | relative_url }}">
+            <a href="{% if lang == site.lang %}{{ 'troubleshooting/troubleshootingcitsmart.html' | relative_url }}{% else %}{% include localized-url.html url='troubleshooting/troubleshootingcitsmart.html' %}{% endif %}">
               CitSmart
             </a>
           </li>
 
           <li>
-            <a href="{{ 'troubleshooting/troubleshootingwiki.html' | relative_url }}">
+            <a href="{% if lang == site.lang %}{{ 'troubleshooting/troubleshootingwiki.html' | relative_url }}{% else %}{% include localized-url.html url='troubleshooting/troubleshootingwiki.html' %}{% endif %}">
               Wiki
             </a>
           </li>
@@ -1639,11 +1651,11 @@
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
           <path d="M8 0C3.58 0 0 3.64 0 8.13c0 3.59 2.29 6.64 5.47 7.72.4.08.55-.18.55-.4 0-.2-.01-.85-.01-1.54-2.01.38-2.53-.5-2.69-.96-.09-.24-.48-.96-.82-1.15-.28-.15-.68-.53-.01-.54.63-.01 1.08.59 1.23.83.72 1.23 1.87.88 2.33.67.07-.53.28-.88.51-1.08-1.78-.21-3.64-.92-3.64-4.08 0-.9.32-1.64.84-2.22-.08-.21-.37-1.06.08-2.21 0 0 .68-.22 2.2.85A7.49 7.49 0 0 1 8 4.79c.68 0 1.36.09 2 .27 1.52-1.07 2.2-.85 2.2-.85.45 1.15.16 2 .08 2.21.52.58.84 1.31.84 2.22 0 3.17-1.87 3.87-3.65 4.08.29.25.54.72.54 1.46 0 1.06-.01 1.91-.01 2.18 0 .22.15.48.55.4A8.13 8.13 0 0 0 16 8.13C16 3.64 12.42 0 8 0Z"></path>
         </svg>
-        <span>Ver no GitHub</span>
+        <span>{{ t.view_github | escape }}</span>
       </a>
 
       <button class="theme-switch" id="tema" type="button"
-        aria-label="Ativar tema escuro" title="Ativar tema escuro">
+        aria-label="{{ t.controls.theme_dark | escape }}" title="{{ t.controls.theme_dark | escape }}">
         <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20.9 13a9 9 0 0 1-9.9-9.9A9 9 0 1 0 20.9 13Z"></path>
@@ -1670,13 +1682,25 @@
       id="conteudo"
       tabindex="-1"
     >
+      {% if lang == site.lang %}
+      <aside class="language-notice" id="languageFallback" hidden>
+        {% for entry in site.data.languages %}
+          {% assign code = entry[0] %}
+          {% if code != site.lang %}
+          <p lang="{{ code }}" data-fallback-language="{{ code }}" hidden>{{ site.data.i18n[code].switch_to | escape }}
+            <a href="{{ entry[1].home | relative_url }}">{{ site.data.i18n[code].brand | escape }}</a>
+          </p>
+          {% endif %}
+        {% endfor %}
+      </aside>
+      {% endif %}
       {{ content }}
     </main>
 
     <footer class="site-footer">
 
       <span>
-        {% if page.last_reviewed %}Revisado em {{ page.last_reviewed | date: "%d/%m/%Y" }}{% else %}Página gerada em {{ site.time | date: "%d/%m/%Y" }}{% endif %}
+        {% if page.last_reviewed %}{{ t.reviewed | escape }} {{ page.last_reviewed | date: t.date_format }}{% else %}{{ t.generated | escape }} {{ site.time | date: t.date_format }}{% endif %}
       </span>
 
     </footer>
