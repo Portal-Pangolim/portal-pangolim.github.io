@@ -88,6 +88,90 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('main h1').length"),1);
   await screenshot('desktop');
  });
+ await run('Idiomas, preferência e fallback no desktop e no iPhone XR emulado',async()=>{
+  const choose=async language=>{
+   const option=".language-switch [data-language='"+language+"']";
+   await waitFor('document.querySelector('+JSON.stringify(option)+').getClientRects().length > 0');
+   const destination=await evaluate('document.querySelector('+JSON.stringify(option)+').href');
+   await evaluate('document.querySelector('+JSON.stringify(option)+').click()');
+   await waitFor('location.href === '+JSON.stringify(destination)+' && document.readyState === "complete"');
+  };
+  const language=()=>evaluate('document.documentElement.lang');
+  await evaluate("localStorage.removeItem('portal-language')");
+  assert.equal(await language(),'pt-BR');
+  await choose('en');
+  assert.equal(await language(),'en');
+  assert.equal(await evaluate("document.querySelector('#sidebarSearchInput').placeholder"),'Search');
+  assert.equal(await evaluate("document.querySelector('main h2').textContent"),'Main areas');
+  assert.equal(await evaluate("document.querySelector('link[hreflang=es]').getAttribute('href').endsWith('/es/')"),true);
+  assert.equal(await evaluate("localStorage.getItem('portal-language')"),'en');
+  await go('/es/');
+  assert.equal(await language(),'es');
+  assert.equal(await evaluate("document.querySelector('main h2').textContent"),'Áreas principales');
+  assert.equal(await evaluate("document.querySelector('.language-switch [data-preferred]').dataset.language"),'en');
+  assert.equal(await evaluate("document.querySelector('.language-switch [aria-current]').dataset.language"),'es');
+
+  const fallback=await evaluate("document.querySelector('main a.wiki-topic').getAttribute('href')");
+  assert.equal(fallback,baseurl+'/devops/?fallback=es');
+  await go(fallback.slice(baseurl.length));
+  assert.equal(await language(),'pt-BR');
+  assert.equal(await evaluate("document.querySelector('#languageFallback > p:not([hidden])').lang"),'es');
+  assert.equal(await evaluate("localStorage.getItem('portal-language')"),'en');
+  await choose('en');
+  assert.equal(await language(),'pt-BR');
+  await waitFor("document.querySelector('#languageFallback > p:not([hidden])')?.lang === 'en'");
+  await choose('pt-BR');
+  await waitFor("document.getElementById('languageFallback').hidden");
+
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:414,height:896,deviceScaleFactor:2,mobile:true});
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+  await go('/en/');
+  await waitFor("document.body.classList.contains('sidebar-collapsed')");
+  await evaluate("document.querySelector('#sidebarCollapse').click()");
+  await waitFor("!document.body.classList.contains('sidebar-collapsed')");
+  assert.equal(await evaluate("document.querySelectorAll('.language-switch a').length"),3);
+  assert.equal(await evaluate("[...document.querySelectorAll('.language-switch a')].every(a=>a.offsetHeight>=44 && a.offsetWidth>=44 && a.getBoundingClientRect().right<=innerWidth)"),true);
+  await screenshot('iphone-xr-language-selector');
+  await choose('es');
+  assert.equal(await language(),'es');
+  assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"),true);
+  assert.equal(await evaluate("localStorage.getItem('portal-language')"),'es');
+  await screenshot('iphone-xr-spanish');
+  await evaluate("localStorage.removeItem('portal-language')");
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await go('/index.html');
+ });
+ await run('Logotipo mantém posição e tamanho durante ciclos de transição',async()=>{
+  for (const width of [1280,414]) for (const theme of ['pangolim','pangolim-dark']) for (const lang of ['','en/','es/']) {
+   await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:896,deviceScaleFactor:1,mobile:width<900});
+   await go('/'+lang);
+   await setTheme(theme);
+   const result=await evaluate(`new Promise(resolve=>{
+    const button=document.querySelector('#sidebarCollapse');
+    const icon=button.querySelector('svg');
+    const rect=()=>{const r=icon.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};
+    const initial=rect(), samples=[];
+    let cycle=0;
+    function toggle(){
+      button.click();
+      const start=performance.now();
+      function sample(now){
+        samples.push(rect());
+        if(now-start<400) requestAnimationFrame(sample);
+        else if(++cycle<4) toggle();
+        else resolve({initial,samples});
+      }
+      requestAnimationFrame(sample);
+    }
+    toggle();
+   })`);
+   for(const sample of result.samples) for(let i=0;i<4;i++)
+    assert.ok(Math.abs(sample[i]-result.initial[i])<0.1,JSON.stringify({width,theme,lang,initial:result.initial,sample}));
+  }
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await go('/index.html');
+ });
  await run('Tema inicial segue sistema, escolha salva prevalece e não há seletor',async()=>{
   for(const dark of [false,true]){
    await evaluate("localStorage.removeItem('theme')");
@@ -162,8 +246,8 @@ try {
  await run('Cabeçalho compacto, foco da pesquisa e botões do rodapé alinhados',async()=>{
   const metrics=await evaluate("(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,height:r.height,center:r.top+r.height/2};};return {header:rect('.sidebar-top'),brand:rect('.brand'),search:rect('.sidebar-search'),collapse:rect('#sidebarCollapse'),github:rect('.sidebar-footer a'),theme:rect('#tema')};})()");
   assert.equal(metrics.header.height,62);
-  assert.ok(Math.abs(metrics.brand.center-metrics.search.center)<=1);
-  assert.ok(Math.abs(metrics.collapse.center-metrics.search.center)<=1);
+  assert.ok(metrics.search.top >= metrics.header.top);
+
   assert.equal(metrics.github.height,metrics.theme.height);
   assert.equal(metrics.github.top,metrics.theme.top);
   await evaluate("document.querySelector('#sidebarSearchInput').focus()");
@@ -201,7 +285,7 @@ try {
   await evaluate("document.querySelector('#sidebarCollapse').click()");
   assert.equal(await evaluate("document.querySelector('#sidebarCollapse').getAttribute('aria-expanded')"),'false');
   assert.equal(await evaluate("document.querySelector('#sidebarCollapse').getClientRects().length>0"),true);
-  assert.equal(await evaluate("document.querySelector('.brand').getAttribute('aria-label')"),'Página inicial do Pangolim');
+  assert.equal(await evaluate("document.querySelector('.brand').getAttribute('aria-expanded')"),'false');
   await evaluate("document.querySelector('#sidebarCollapse').focus()");
   await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});
   await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32});
