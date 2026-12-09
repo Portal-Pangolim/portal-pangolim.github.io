@@ -46,7 +46,6 @@ function setCollapsed(collapsed) {
   collapse.setAttribute('aria-expanded', String(!collapsed));
   collapse.setAttribute('aria-label', collapsed ? strings.expand : strings.collapse);
   collapse.title = collapse.getAttribute('aria-label');
-  collapse.querySelector('span').textContent = collapsed ? '›' : '‹';
 }
 collapse.addEventListener('click', () => setCollapsed(!document.body.classList.contains('sidebar-collapsed')));
 setCollapsed(matchMedia('(max-width: 900px)').matches);

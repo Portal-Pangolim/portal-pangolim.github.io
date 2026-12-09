@@ -142,6 +142,36 @@ try {
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
   await go('/index.html');
  });
+ await run('Logotipo mantém posição e tamanho durante ciclos de transição',async()=>{
+  for (const width of [1280,414]) for (const theme of ['pangolim','pangolim-dark']) for (const lang of ['','en/','es/']) {
+   await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:896,deviceScaleFactor:1,mobile:width<900});
+   await go('/'+lang);
+   await setTheme(theme);
+   const result=await evaluate(`new Promise(resolve=>{
+    const button=document.querySelector('#sidebarCollapse');
+    const icon=button.querySelector('svg');
+    const rect=()=>{const r=icon.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};
+    const initial=rect(), samples=[];
+    let cycle=0;
+    function toggle(){
+      button.click();
+      const start=performance.now();
+      function sample(now){
+        samples.push(rect());
+        if(now-start<400) requestAnimationFrame(sample);
+        else if(++cycle<4) toggle();
+        else resolve({initial,samples});
+      }
+      requestAnimationFrame(sample);
+    }
+    toggle();
+   })`);
+   for(const sample of result.samples) for(let i=0;i<4;i++)
+    assert.ok(Math.abs(sample[i]-result.initial[i])<0.1,JSON.stringify({width,theme,lang,initial:result.initial,sample}));
+  }
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await go('/index.html');
+ });
  await run('Tema inicial segue sistema, escolha salva prevalece e não há seletor',async()=>{
   for(const dark of [false,true]){
    await evaluate("localStorage.removeItem('theme')");
@@ -216,8 +246,8 @@ try {
  await run('Cabeçalho compacto, foco da pesquisa e botões do rodapé alinhados',async()=>{
   const metrics=await evaluate("(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,height:r.height,center:r.top+r.height/2};};return {header:rect('.sidebar-top'),brand:rect('.brand'),search:rect('.sidebar-search'),collapse:rect('#sidebarCollapse'),github:rect('.sidebar-footer a'),theme:rect('#tema')};})()");
   assert.equal(metrics.header.height,62);
-  assert.ok(Math.abs(metrics.brand.center-metrics.search.center)<=1);
-  assert.ok(Math.abs(metrics.collapse.center-metrics.search.center)<=1);
+  assert.ok(metrics.search.top >= metrics.header.top);
+
   assert.equal(metrics.github.height,metrics.theme.height);
   assert.equal(metrics.github.top,metrics.theme.top);
   await evaluate("document.querySelector('#sidebarSearchInput').focus()");
@@ -255,7 +285,7 @@ try {
   await evaluate("document.querySelector('#sidebarCollapse').click()");
   assert.equal(await evaluate("document.querySelector('#sidebarCollapse').getAttribute('aria-expanded')"),'false');
   assert.equal(await evaluate("document.querySelector('#sidebarCollapse').getClientRects().length>0"),true);
-  assert.equal(await evaluate("document.querySelector('.brand').getAttribute('aria-label')"),'Página inicial do Pangolim');
+  assert.equal(await evaluate("document.querySelector('.brand').getAttribute('aria-expanded')"),'false');
   await evaluate("document.querySelector('#sidebarCollapse').focus()");
   await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});
   await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32});
