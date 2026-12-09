@@ -1,0 +1,134 @@
+---
+layout: default
+description: Reference for installation of executable applications on Windows and
+  query of installer parameters.
+title: Installation of Applications (.exe) on Windows
+lang: en
+translation_of: /windows/instalacao-aplicativos-exe.html
+permalink: /en/windows/instalacao-aplicativos-exe.html
+---
+<h1 class="no_toc" id="instalação-de-aplicativos-exe-no-windows">Installation of Applications (.exe) on Windows</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a></li>
+  <li><a href="#1-baixar-o-instalador" id="markdown-toc-1-baixar-o-instalador">1. Download installer</a></li>
+  <li><a href="#2-abrir-powershell-como-administrador" id="markdown-toc-2-abrir-powershell-como-administrador">2. Open PowerShell as Administrator</a></li>
+  <li><a href="#3-acessar-a-pasta-do-instalador" id="markdown-toc-3-acessar-a-pasta-do-instalador">3. Access the installer folder</a></li>
+  <li><a href="#4-executar-o-instalador" id="markdown-toc-4-executar-o-instalador">4. Run installer</a></li>
+  <li><a href="#5-concluir-a-instala%C3%A7%C3%A3o" id="markdown-toc-5-concluir-a-instalação">5. Complete installation</a></li>
+  <li><a href="#6-validar-a-instala%C3%A7%C3%A3o" id="markdown-toc-6-validar-a-instalação">6. Validate installation</a></li>
+  <li><a href="#7-executar-o-aplicativo" id="markdown-toc-7-executar-o-aplicativo">7. Execute Application</a></li>
+  <li><a href="#exemplo" id="markdown-toc-exemplo">Example</a></li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Good practice</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objective</h2>
+
+<p>Standard procedure for installing applications distributed in format <code class="language-plaintext highlighter-rouge">.exe</code>.</p>
+
+<hr>
+
+<h2 id="1-baixar-o-instalador">1. Download installer</h2>
+
+<p>Download file <code class="language-plaintext highlighter-rouge">.exe</code> from the manufacturer's official website.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Downloads\programa.exe
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-abrir-powershell-como-administrador">2. Open PowerShell as Administrator</h2>
+
+<ul>
+  <li>Start Menu</li>
+  <li>Search for <strong>PowerShell</strong></li>
+  <li>Click on <strong>Run as Administrator</strong></li>
+</ul>
+
+<hr>
+
+<h2 id="3-acessar-a-pasta-do-instalador">3. Access the installer folder</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERPROFILE</span><span class="nx">\Downloads</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Check file:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dir</span><span class="w"> </span><span class="o">*.</span><span class="nf">exe</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="4-executar-o-instalador">4. Run installer</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">.</span><span class="n">\programa.exe</span><span class="w">
+</span></code></pre></div></div>
+
+<p>or</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Start-Process</span><span class="w"> </span><span class="o">.</span><span class="nx">\programa.exe</span><span class="w"> </span><span class="nt">-Verb</span><span class="w"> </span><span class="nx">RunAs</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="5-concluir-a-instalação">5. Complete installation</h2>
+
+<p>Follow the wizard:</p>
+
+<ul>
+  <li>Next</li>
+  <li>Accept License</li>
+  <li>Install</li>
+  <li>Finish</li>
+</ul>
+
+<hr>
+
+<h2 id="6-validar-a-instalação">6. Validate installation</h2>
+
+<p>Check that the application has been installed:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-StartApps</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">findstr</span><span class="w"> </span><span class="s2">"nome"</span><span class="w">
+</span></code></pre></div></div>
+
+<p>or search for the program in the Start Menu.</p>
+
+<hr>
+
+<h2 id="7-executar-o-aplicativo">7. Execute Application</h2>
+
+<p>Open by Start Menu or run directly:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s2">"C:\Program Files\Aplicativo\programa.exe"</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="exemplo">Example</h2>
+
+<p>Markdown Monster installation:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERPROFILE</span><span class="nx">\Downloads</span><span class="w">
+
+</span><span class="n">Start-Process</span><span class="w"> </span><span class="o">.</span><span class="nx">\MarkdownMonsterSetup.exe</span><span class="w"> </span><span class="nt">-Verb</span><span class="w"> </span><span class="nx">RunAs</span><span class="w">
+</span></code></pre></div></div>
+
+<p>After installation:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Menu Iniciar → Markdown Monster
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="boas-práticas">Good practice</h2>
+
+<ul>
+  <li>Use installers obtained on the official website.</li>
+  <li>Always run as Administrator.</li>
+  <li>Keep apps up to date.</li>
+  <li>Prefer versions approved by the company when applicable.</li>
+</ul>

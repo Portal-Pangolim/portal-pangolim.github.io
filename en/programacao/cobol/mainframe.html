@@ -1,0 +1,476 @@
+---
+layout: default
+description: 'Mainframe concepts for COBOL studies: z/OS, TSO, ISPF, datasets, jobs
+  and SDSF.'
+title: Mainframe
+lang: en
+translation_of: /programacao/cobol/mainframe.html
+permalink: /en/programacao/cobol/mainframe.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+    <path d="M8 7h8M8 11h8"></path>
+    <circle cx="9" cy="16" r="1"></circle>
+    <path d="M13 16h3"></path>
+  </svg>
+  Mainframe
+</h1>
+
+<blockquote>
+  <p>Mainframe concepts, z/OS, TSO, ISPF, datasets, jobs and SDSF.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="objetivos">Objectives</h2>
+
+<p>At the end of this section, you should be able to:</p>
+
+<ul>
+  <li>Explain what a mainframe is and why it is still used.</li>
+  <li>Recognize the main components of z/OS.</li>
+  <li>Browse the TSO/ISPF and understand what datasets and members are.</li>
+  <li>Differentiate batch processing and online.</li>
+  <li>Track the execution of a job in the SDSF.</li>
+</ul>
+
+<hr>
+
+<h2 id="o-que-é-um-mainframe">What is a mainframe</h2>
+
+<p><strong>Mainframe</strong> is a large computer, designed to process huge volumes of transactions with high availability, security and reliability. IBM's current equipment is family <strong>IBM Z</strong>, and the main operating system is the <strong>z/OS</strong>.</p>
+
+<p>Main characteristics:</p>
+
+<ul>
+  <li><strong>High availability:</strong> designed to operate continuously, with redundant components.</li>
+  <li><strong>Large I/O capacity:</strong> He's serving thousands of transactions per second.</li>
+  <li><strong>Security:</strong> centralized access control, with products such as RACF.</li>
+  <li><strong>Compatibility:</strong> Old programs continue to run on new equipment.</li>
+  <li><strong>Shared usage:</strong> many users and workloads in the same equipment, isolated from each other.</li>
+</ul>
+
+<hr>
+
+<h2 id="zos">z/OS</h2>
+
+<p>O <strong>z/OS</strong> is IBM's 64-bit operating system for mainframes. Some of its most important parts:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>JES</strong> (<em>Job Entry Subsystem</em>)</td>
+      <td>Receives the jobs, controls the queue and manages the output</td>
+    </tr>
+    <tr>
+      <td><strong>TSO/ISPF</strong></td>
+      <td>Interactive user interface</td>
+    </tr>
+    <tr>
+      <td><strong>SDSF</strong></td>
+      <td>Job, queue and exit consultation</td>
+    </tr>
+    <tr>
+      <td><strong>RACF</strong></td>
+      <td>Security and access control</td>
+    </tr>
+    <tr>
+      <td><strong>DFSMS</strong></td>
+      <td>Storage and dataset management</td>
+    </tr>
+    <tr>
+      <td><strong>VTAM / TCP/IP</strong></td>
+      <td>Network communication</td>
+    </tr>
+    <tr>
+      <td><strong>CICS, IMS, DB2</strong></td>
+      <td>Transaction and data subsystems (rude over z/OS)</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="batch-e-online">Batch and online</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["Batch Processing&lt;br/&gt;JCL + COBOL programmes"] --&gt; C["z/OS"]
+    B["Online Processing&lt;br/&gt;CICS, IMS"] --&gt; C
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mode</th>
+      <th>Feature</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Batch</strong></td>
+      <td>No user interaction; it processes large batches of data, usually at scheduled times</td>
+      <td>Monthly closing, payroll</td>
+    </tr>
+    <tr>
+      <td><strong>Online</strong></td>
+      <td>Interactive, with response in seconds</td>
+      <td>Balance consultation at the ATM</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The COBOL programs serve both: they run in batch through JCL and in an online environment, for example under CICS.</p>
+
+<hr>
+
+<h2 id="tso-e-ispf">TSO and ISPF</h2>
+
+<p><strong>TSO</strong> (<em>Time Sharing Option</em>) is the environment in which the user connects to the z/OS interactively. O <strong>ISPF</strong> (<em>Interactive System Productivity Facility</em>) is the set of full screen menus used on the TSO to edit, navigate and submit jobs.</p>
+
+<h3 id="opções-frequentes-do-menu-ispf">FAQs in the ISPF menu</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Name</th>
+      <th>Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>View</td>
+      <td>View a dataset or member</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2</code></td>
+      <td>Edit</td>
+      <td>Edit a dataset or member</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">3</code></td>
+      <td>Utilities</td>
+      <td>Utilities such as listing, copying and deleting datasets (<code class="language-plaintext highlighter-rouge">3.2</code> e <code class="language-plaintext highlighter-rouge">3.4</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">6</code></td>
+      <td>Command</td>
+      <td>Run TSO commands</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">S</code></td>
+      <td>SDSF</td>
+      <td>Track jobs (when available in the menu)</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>Tip:</strong> the screen <strong>3.4</strong> (<em>Date Set List</em>) is one of the most used: it lists datasets that start with a prefix and allows opening them.</p>
+</blockquote>
+
+<h3 id="comandos-úteis-no-editor">Useful commands in the editor</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SUB</code> or <code class="language-plaintext highlighter-rouge">SUBMIT</code></td>
+      <td>Submits edited content as job</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SAVE</code></td>
+      <td>Saves changes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CANCEL</code></td>
+      <td>Leaves without saving</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FIND texto</code></td>
+      <td>Find text</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CHANGE a b ALL</code></td>
+      <td>Exchange <code class="language-plaintext highlighter-rouge">a</code> by <code class="language-plaintext highlighter-rouge">b</code> in all occurrences</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COLS</code></td>
+      <td>Show column ruler</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">I</code>, <code class="language-plaintext highlighter-rouge">D</code>, <code class="language-plaintext highlighter-rouge">C</code>, <code class="language-plaintext highlighter-rouge">M</code> in the numbering area</td>
+      <td>Insert, delete, copy and move lines</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="datasets">Datasets</h2>
+
+<p>In the mainframe, the equivalent of “file” is the <strong>dataset</strong>. . Names have up to 44 characters, divided into <strong>qualifiers</strong> up to 8 characters separated by point. The first qualifier usually identifies the user or the application.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>USUARIO.COBOL.FONTE
+USUARIO.COBOL.COPYLIB
+PROD.CLIENTES.MENSAL
+</code></pre></div></div>
+
+<h3 id="tipos-de-dataset">Types of dataset</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Sequential (PS)</strong></td>
+      <td>Sequence records such as a text file</td>
+    </tr>
+    <tr>
+      <td><strong>Partitioned (PDS / PDSE)</strong></td>
+      <td>Library of <strong>members</strong>, in which each member is like a file; used for fonts, copybooks and JCL</td>
+    </tr>
+    <tr>
+      <td><strong>VSAM</strong></td>
+      <td>Organisation with key access (KSDS), among others</td>
+    </tr>
+    <tr>
+      <td><strong>GDG</strong></td>
+      <td><em>Generation Data Group</em>: set of numbered versions of the same dataset</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A PDS member is indicated in parentheses:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>USUARIO.COBOL.FONTE(CLIENTES)
+</code></pre></div></div>
+
+<h3 id="atributos-importantes">Important Attributes</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RECFM</code></td>
+      <td>Log format: <code class="language-plaintext highlighter-rouge">F</code> (fixed), <code class="language-plaintext highlighter-rouge">FB</code> (fixed in block), <code class="language-plaintext highlighter-rouge">V</code> (variable), <code class="language-plaintext highlighter-rouge">VB</code> (Block variable)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LRECL</code></td>
+      <td>Log logical size</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BLKSIZE</code></td>
+      <td>Physical block size</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DSORG</code></td>
+      <td>Organisation: <code class="language-plaintext highlighter-rouge">PS</code>, <code class="language-plaintext highlighter-rouge">PO</code> (partitioned), <code class="language-plaintext highlighter-rouge">VSAM</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>COBOL fonts usually stay in datasets with <code class="language-plaintext highlighter-rouge">RECFM=FB</code> e <code class="language-plaintext highlighter-rouge">LRECL=80</code>, corresponding to 80 columns of fixed format.</p>
+
+<hr>
+
+<h2 id="jobs">Jobs</h2>
+
+<p>One <strong>job</strong> is a work unit submitted to the system, described in <strong>JCL</strong>. . The life cycle is:</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["Submission&lt;br/&gt;SUBMIT"] --&gt; B["Input queue&lt;br/&gt;JES"]
+    B --&gt; C["Implementation&lt;br/&gt;initiator"]
+    C --&gt; D["Output&lt;br/&gt;SYSOUT"]
+</code></pre>
+
+<p>Each job gets a name (defined on the card) <code class="language-plaintext highlighter-rouge">JOB</code>) and a number assigned by the JES as <code class="language-plaintext highlighter-rouge">JOB01234</code>. . The set of names and numbers identifies the execution.</p>
+
+<hr>
+
+<h2 id="sdsf">SDSF</h2>
+
+<p>O <strong>SDSF</strong> (<em>System Display and Search Facility</em>) shows the status of the jobs and allows you to read their output.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Screen</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ST</code></td>
+      <td>Status: jobs running and queued</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DA</code></td>
+      <td>Active system activity</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">H</code></td>
+      <td>Held output: retained exits</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">I</code></td>
+      <td>Input queue</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Most commonly used line commands on screen <code class="language-plaintext highlighter-rouge">ST</code>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Letter</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">S</code></td>
+      <td>Open (<em>select</em>) the job output</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">?</code></td>
+      <td>List job DDs (output sets)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">P</code></td>
+      <td>Discard (<em>purge</em>) the job</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C</code></td>
+      <td>Cancel a running job</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Inside the exit, the most important DDs are <code class="language-plaintext highlighter-rouge">JESMSGLG</code> e <code class="language-plaintext highlighter-rouge">JESJCL</code> (system messages and expanded JCL) and <code class="language-plaintext highlighter-rouge">SYSOUT</code> or <code class="language-plaintext highlighter-rouge">SYSPRINT</code> (exit from the program and compiler). That's where you find out why a job failed.</p>
+
+<h3 id="código-de-retorno">Return code</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Condition code</th>
+      <th>Typical Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0000</code></td>
+      <td>Execution without problems</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0004</code></td>
+      <td>Warnings</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0008</code></td>
+      <td>Error</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0012</code></td>
+      <td>Serious error</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0016</code></td>
+      <td>Severe error</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ABEND</code></td>
+      <td>Abnormal termination (e.g. <code class="language-plaintext highlighter-rouge">S0C7</code>, invalid numerical data; <code class="language-plaintext highlighter-rouge">S806</code>, module not found</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The condition code of a COBOL program is the value of <code class="language-plaintext highlighter-rouge">RETURN-CODE</code> at the end of the execution.</p>
+
+<hr>
+
+<h2 id="ambiente-de-estudo">Study environment</h2>
+
+<p>To practice without access to a corporate mainframe, there are alternatives:</p>
+
+<ul>
+  <li><strong>Emulators</strong>, like Hercules, run old IBM systems such as MVS 3.8j (free).</li>
+  <li><strong>Educational programs</strong> IBM and communities offer access to real z/OS with free accounts such as IBM Z Xplore.</li>
+  <li><strong>GnuCOBOL</strong> allows you to practice the COBOL language locally. See the section <a href="{{ "/en/programacao/cobol/gnucobol.html" | relative_url }}">GnuCOBOL</a>.</li>
+</ul>
+
+<blockquote>
+  <p>Programs and access requirements change over time. Check out the current information on each other's website before you start.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="erros-comuns-de-iniciantes">Common Beginner Errors</h2>
+
+<ul>
+  <li>Confound <strong>sequential dateset</strong> with <strong>PDS member</strong> by informing the name in JCL.</li>
+  <li>Forget that the fonts have 80 columns and leave text in columns 73 to 80.</li>
+  <li>Submit a job and do not consult the output in SDSF.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">RECFM</code> e <code class="language-plaintext highlighter-rouge">LRECL</code> different between program and dataset.</li>
+  <li>Edit a dataset in mode that prevents recording by being used by another user.</li>
+</ul>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<ul>
+  <li>Mainframes are large systems, and z/OS is IBM's operating system for them.</li>
+  <li>The work is divided into <strong>batch</strong> (JCL) and <strong>online</strong> (CICS, IMS).</li>
+  <li>User interacts with <strong>TSO/ISPF</strong>And the files are called <strong>datasets</strong>, which can be sequential, partitioned or VSAM.</li>
+  <li>O <strong>JES</strong> manages the jobs, and the <strong>SDSF</strong> allows tracking status and exits.</li>
+  <li>Condition code indicates job result, and <code class="language-plaintext highlighter-rouge">0000</code> It's a success.</li>
+</ul>
+
+<hr>
+
+<h2 id="próximos-passos">Next steps</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/jcl.html" | relative_url }}">
+    <span class="wiki-topic-title">Next: JCL</span>
+    <span class="wiki-topic-description">Learn to describe and run jobs in batch.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
+    <span class="wiki-topic-title">Exercises</span>
+    <span class="wiki-topic-description">Practice what you saw in this section.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/" | relative_url }}">
+    <span class="wiki-topic-title">Back to COBOL</span>
+    <span class="wiki-topic-description">Return to the overview and study trail.</span>
+  </a>
+
+</div>

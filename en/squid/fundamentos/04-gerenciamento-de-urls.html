@@ -1,0 +1,164 @@
+---
+layout: default
+title: URL Management
+description: Organisation and management of permitted and blocked URLs in Squid.
+lang: en
+translation_of: /squid/fundamentos/04-gerenciamento-de-urls.html
+permalink: /en/squid/fundamentos/04-gerenciamento-de-urls.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9"></circle>
+    <path d="M3 12h18"></path>
+    <path d="M12 3a14 14 0 0 1 0 18"></path>
+    <path d="M12 3a14 14 0 0 0 0 18"></path>
+  </svg>
+  URL Management
+</h1>
+
+<hr>
+
+<h2 id="organização">Organisation</h2>
+
+<p>In a corporate environment, keeping URLs in separate files facilitates the administration of rules.</p>
+
+<p>An example of organization:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/squid/regras/
+├── url.liberadas
+└── url.bloqueadas
+</code></pre></div></div>
+
+<p>Each file has a specific purpose.</p>
+
+<hr>
+
+<h2 id="urls-liberadas">Released URLs</h2>
+
+<p>The file:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/squid/regras/url.liberadas
+</code></pre></div></div>
+
+<p>may contain the domains that should be allowed.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.exemplo.com
+.exemplo.org
+.infraero.gov.br
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="urls-bloqueadas">Blocked URLs</h2>
+
+<p>The file:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/squid/regras/url.bloqueadas
+</code></pre></div></div>
+
+<p>may contain the domains that must be blocked.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.exemplo-bloqueado.com
+.exemplo-restrito.org
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="configuração-no-squid">Squid Settings</h2>
+
+<p>Lists can be associated with ACLs:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">acl</span> <span class="n">urls_liberadas</span> <span class="n">dstdomain</span> <span class="s2">"/squid/regras/url.liberadas"</span>
+<span class="n">acl</span> <span class="n">urls_bloqueadas</span> <span class="n">dstdomain</span> <span class="s2">"/squid/regras/url.bloqueadas"</span>
+</code></pre></div></div>
+
+<p>Access rules can then use these ACLs.</p>
+
+<hr>
+
+<h2 id="adicionando-uma-url-manualmente">Adding a URL manually</h2>
+
+<p>To add a URL to the drop-down list:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">".exemplo.com"</span> <span class="o">&gt;&gt;</span> /squid/regras/url.liberadas
+</code></pre></div></div>
+
+<p>To add a URL to the blocked list:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">".exemplo.com"</span> <span class="o">&gt;&gt;</span> /squid/regras/url.bloqueadas
+</code></pre></div></div>
+
+<p>Then, validate:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> parse
+</code></pre></div></div>
+
+<p>And apply:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> reconfigure
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="removendo-uma-url">Removing a URL</h2>
+
+<p>Before removing an entry, locate it:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s2">".exemplo.com"</span> /squid/regras/url.liberadas
+</code></pre></div></div>
+
+<p>Then remove or edit the entry as needed.</p>
+
+<p>It is also important to check whether the domain is not present simultaneously in the lists of released and blocked.</p>
+
+<hr>
+
+<h2 id="verificando-duplicidades">Checking duplicities</h2>
+
+<p>To identify repeated entries:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sort</span> /squid/regras/url.liberadas | <span class="nb">uniq</span> <span class="nt">-d</span>
+</code></pre></div></div>
+
+<p>E:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sort</span> /squid/regras/url.bloqueadas | <span class="nb">uniq</span> <span class="nt">-d</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificando-uma-url">Checking a URL</h2>
+
+<p>To search for a domain:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s2">"exemplo.com"</span> /squid/regras/url.liberadas
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s2">"exemplo.com"</span> /squid/regras/url.bloqueadas
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="por-que-automatizar">Why automate?</h2>
+
+<p>In an infrastructure with multiple proxies, manually perform these changes on each server increases the risk of:</p>
+
+<ul>
+  <li>forget some server;</li>
+  <li>apply different configurations;</li>
+  <li>make typing errors;</li>
+  <li>forget the <code class="language-plaintext highlighter-rouge">reconfigure</code>;</li>
+  <li>generate inconsistencies between proxies.</li>
+</ul>
+
+<p>Automation solves this problem by centralizing the change and applying it to the servers defined in the inventory.</p>
+
+<blockquote>
+  <p><strong>Next:</strong> <a href="{{ "/en/squid/fundamentos/05-automacao-do-gerenciamento-de-urls.html" | relative_url }}">URL Management Automation</a></p>
+</blockquote>

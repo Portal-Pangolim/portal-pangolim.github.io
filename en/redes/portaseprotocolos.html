@@ -1,0 +1,738 @@
+---
+layout: default
+description: Reference of ports and network protocols for consultation during service
+  configuration and diagnosis.
+title: Door-and-protocol networks
+lang: en
+translation_of: /redes/portaseprotocolos.html
+permalink: /en/redes/portaseprotocolos.html
+---
+<blockquote>
+  <p><strong>Fictitious example:</strong> names under example.com and addresses reserved for documentation; adapt and validate in laboratory before use. These addresses are not Internet testing destinations.</p>
+</blockquote>
+
+<h1 class="no_toc" id="portas-e-protocolos">Doors and Protocols</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#introdu%C3%A7%C3%A3o" id="markdown-toc-introdução">Introduction</a></li>
+  <li><a href="#1-o-que-%C3%A9-uma-porta" id="markdown-toc-1-o-que-é-uma-porta">1. What's a door?</a></li>
+  <li><a href="#2-o-que-%C3%A9-um-protocolo" id="markdown-toc-2-o-que-é-um-protocolo">2. What's protocol?</a></li>
+  <li><a href="#3-tcp" id="markdown-toc-3-tcp">3. TCP</a></li>
+  <li><a href="#4-udp" id="markdown-toc-4-udp">4. UDP</a></li>
+  <li><a href="#5-tcp-x-udp" id="markdown-toc-5-tcp-x-udp">5. TCP x UDP</a></li>
+  <li><a href="#6-ip--porta--protocolo" id="markdown-toc-6-ip--porta--protocolo">6. IP + port + protocol</a></li>
+  <li><a href="#7-como-verificar-portas-abertas-no-linux" id="markdown-toc-7-como-verificar-portas-abertas-no-linux">7. How to check open ports on Linux</a></li>
+  <li><a href="#8-descobrir-qual-processo-utiliza-uma-porta" id="markdown-toc-8-descobrir-qual-processo-utiliza-uma-porta">8. Find out which process uses a port</a></li>
+  <li><a href="#9-testar-uma-porta-tcp" id="markdown-toc-9-testar-uma-porta-tcp">9. Test a TCP port</a></li>
+  <li><a href="#10-testar-tcp-com-telnet" id="markdown-toc-10-testar-tcp-com-telnet">10. Test TCP with Telnet</a></li>
+  <li><a href="#11-testar-udp" id="markdown-toc-11-testar-udp">11. UDP Test</a></li>
+  <li><a href="#12-portas-comuns-de-infraestrutura" id="markdown-toc-12-portas-comuns-de-infraestrutura">12. Common infrastructure doors</a></li>
+  <li><a href="#13-troubleshooting-de-uma-porta" id="markdown-toc-13-troubleshooting-de-uma-porta">13. Troubleshooting of a door</a></li>
+  <li><a href="#14-diferenciando-os-problemas" id="markdown-toc-14-diferenciando-os-problemas">14. Differentiating problems</a></li>
+  <li><a href="#15-exemplo-pr%C3%A1tico" id="markdown-toc-15-exemplo-prático">15. Practical example</a></li>
+  <li><a href="#16-comandos-de-consulta-r%C3%A1pida" id="markdown-toc-16-comandos-de-consulta-rápida">16. Quick query commands</a>    <ul>
+      <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
+    </ul>
+  </li>
+</ul>
+
+<hr>
+<h3 id="introdução">Introduction</h3>
+
+<p>Doors and protocols allow different services to communicate through the network.</p>
+
+<p>An IP address identifies <strong>which device/host</strong> We want to achieve. The door identifies <strong>which service</strong> We want to access this host.</p>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>198.51.100.23:53
+│          │
+│          └── Porta do serviço DNS
+└───────────── IP do servidor
+</code></pre></div></div>
+
+<p>On the other hand the protocol defines <strong>how this communication will be carried out</strong>.</p>
+
+<p>The main transport protocols are:</p>
+
+<ul>
+  <li><strong>TCP</strong> — connected and reliable.</li>
+  <li><strong>UDP</strong> — simpler, faster and without guarantee of delivery.</li>
+</ul>
+
+<hr>
+
+<h2 id="1-o-que-é-uma-porta">1. What's a door?</h2>
+
+<p>A port is a number used to identify a network service.</p>
+
+<p>The doors go from:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0 a 65535
+</code></pre></div></div>
+
+<p>They are divided into three groups:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Track</th>
+      <th>Name</th>
+      <th>Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0–1023</code></td>
+      <td>Well-known</td>
+      <td>Known services</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">1024–49151</code></td>
+      <td>Registered</td>
+      <td>Registered applications and services</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">49152–65535</code></td>
+      <td>Dynamic/Ephemeral</td>
+      <td>Temporary doors, usually used by customers</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Examples:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>22   → SSH
+53   → DNS
+80   → HTTP
+443  → HTTPS
+445  → SMB
+3389 → RDP
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-o-que-é-um-protocolo">2. What's protocol?</h2>
+
+<p>The protocol defines the rules used in the communication.</p>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTTP  → comunicação web
+HTTPS → HTTP protegido por TLS
+DNS   → resolução de nomes
+SSH   → acesso remoto seguro
+SMTP  → envio de e-mails
+</code></pre></div></div>
+
+<p>A communication can be represented as follows:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente
+   │
+   │ TCP
+   │
+   ▼
+Servidor:443
+   │
+   └── HTTPS
+</code></pre></div></div>
+
+<p>Therefore, knowing only the IP is not enough to test a service.</p>
+
+<hr>
+
+<h2 id="3-tcp">3. TCP</h2>
+
+<p>O <strong>TCP (Transmission Control Protocol)</strong> It's connected.</p>
+
+<p>Before transmitting the data, client and server establish a connection.</p>
+
+<p>The basic process is known as <strong>Three-Way Handshake</strong>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente                  Servidor
+   │                        │
+   │────── SYN ────────────&gt;│
+   │&lt;──── SYN/ACK ──────────│
+   │────── ACK ────────────&gt;│
+   │                        │
+   │==== conexão TCP =======│
+</code></pre></div></div>
+
+<p>TCP offers features such as:</p>
+
+<ul>
+  <li>confirmation of receipt;</li>
+  <li>retransmission of packages;</li>
+  <li>flow control;</li>
+  <li>congestion control;</li>
+  <li>orderly delivery of the data.</li>
+</ul>
+
+<p>It is used by services such as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SSH      22/TCP
+HTTP     80/TCP
+HTTPS    443/TCP
+SMTP     25/TCP
+RDP      3389/TCP
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-udp">4. UDP</h2>
+
+<p>O <strong>UDP (User Datagram Protocol)</strong> does not establish a connection before sending the data.</p>
+
+<p>It's simpler and has less overhead than TCP.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente
+   │
+   │────── datagrama ──────&gt; Servidor
+   │
+</code></pre></div></div>
+
+<p>There is no guarantee of:</p>
+
+<ul>
+  <li>delivery;</li>
+  <li>package order;</li>
+  <li>Retransmission.</li>
+</ul>
+
+<p>This does not mean that UDP is “bad”. It is suitable for applications where speed and low latency are important.</p>
+
+<p>Examples:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DNS       53/UDP
+DHCP      67/68 UDP
+NTP       123/UDP
+SNMP      161/UDP
+</code></pre></div></div>
+
+<p>Some services may use <strong>TCP and UDP</strong>- Depends on the situation.</p>
+
+<hr>
+
+<h2 id="5-tcp-x-udp">5. TCP x UDP</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>TCP</th>
+      <th>UDP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Connection</td>
+      <td>Yes.</td>
+      <td>No, no, no, no.</td>
+    </tr>
+    <tr>
+      <td>Handshake</td>
+      <td>Yes.</td>
+      <td>No, no, no, no.</td>
+    </tr>
+    <tr>
+      <td>Delivery Guarantee</td>
+      <td>Yes.</td>
+      <td>No, no, no, no.</td>
+    </tr>
+    <tr>
+      <td>Sorting</td>
+      <td>Yes.</td>
+      <td>No, no, no, no.</td>
+    </tr>
+    <tr>
+      <td>Retransmission</td>
+      <td>Yes.</td>
+      <td>No, no, no, no.</td>
+    </tr>
+    <tr>
+      <td>Overhead</td>
+      <td>Larger</td>
+      <td>Smaller</td>
+    </tr>
+    <tr>
+      <td>Speed/latency</td>
+      <td>Bigger Overhead</td>
+      <td>Minor overhead</td>
+    </tr>
+    <tr>
+      <td>Example</td>
+      <td>HTTPS</td>
+      <td>DNS</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A practical rule:</p>
+
+<blockquote>
+  <p><strong>TCP prioritizes reliability; UDP prioritizes simplicity and lower overhead.</strong></p>
+</blockquote>
+
+<hr>
+
+<h2 id="6-ip--porta--protocolo">6. IP + port + protocol</h2>
+
+<p>Network communication usually involves:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP + protocolo + porta
+</code></pre></div></div>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>198.51.100.23:53/UDP
+</code></pre></div></div>
+
+<p>means:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP       → 198.51.100.23
+Porta    → 53
+Protocolo → UDP
+</code></pre></div></div>
+
+<p>Another example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.19.20:443/TCP
+</code></pre></div></div>
+
+<p>means HTTPS access to the server <code class="language-plaintext highlighter-rouge">10.0.19.20</code>.</p>
+
+<hr>
+
+<h2 id="7-como-verificar-portas-abertas-no-linux">7. How to check open ports on Linux</h2>
+
+<p>The main command is the <code class="language-plaintext highlighter-rouge">ss</code>.</p>
+
+<h4 class="no_toc" id="mostrar-portas-tcp-e-udp-em-escuta">Show listening TCP and UDP ports</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tuln</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Netid State  Local Address:Port
+tcp   LISTEN 0.0.0.0:22
+tcp   LISTEN 0.0.0.0:80
+udp   UNCONN 0.0.0.0:53
+</code></pre></div></div>
+
+<h4 class="no_toc" id="entendendo-as-opções">Understanding options</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-t → TCP
+-u → UDP
+-l → listening
+-n → não resolver nomes
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-descobrir-qual-processo-utiliza-uma-porta">8. Find out which process uses a port</h2>
+
+<p>Use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tulnp</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tcp LISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:(("sshd",pid=1234))
+</code></pre></div></div>
+
+<p>In this case:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Porta → 22
+Processo → sshd
+PID → 1234
+</code></pre></div></div>
+
+<p>Another option:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>lsof <span class="nt">-i</span> :443
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-testar-uma-porta-tcp">9. Test a TCP port</h2>
+
+<p>One of the most useful tools is the <code class="language-plaintext highlighter-rouge">nc</code> (Netcat):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 10.0.19.20 443
+</code></pre></div></div>
+
+<p>Example of success:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connection to 10.0.19.20 443 port [tcp/https] succeeded!
+</code></pre></div></div>
+
+<p>That means there's TCP connectivity to the port. <code class="language-plaintext highlighter-rouge">443</code>.</p>
+
+<h4 class="no_toc" id="importante">Important</h4>
+<p>A door test <strong>does not mean the application is working properly</strong>.</p>
+
+<p>It just confirms that a TCP connection can be established.</p>
+
+<hr>
+
+<h2 id="10-testar-tcp-com-telnet">10. Test TCP with Telnet</h2>
+
+<p>We can also use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>telnet 10.0.19.20 443
+</code></pre></div></div>
+
+<p>Connect:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connected to 10.0.19.20.
+</code></pre></div></div>
+
+<p>This indicates that the TCP port is accessible.</p>
+
+<p>But, <code class="language-plaintext highlighter-rouge">telnet</code> is an old tool and usually the <code class="language-plaintext highlighter-rouge">nc</code> It's more convenient for testing.</p>
+
+<hr>
+
+<h2 id="11-testar-udp">11. UDP Test</h2>
+
+<p>UDP is different.</p>
+
+<p>Because there is no handshake, a simple connection test does not have the same guarantee as in TCP.</p>
+
+<p>For example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vzu</span> 198.51.100.23 53
+</code></pre></div></div>
+
+<p>But be careful:</p>
+
+<blockquote>
+  <p>A succeededed <code class="language-plaintext highlighter-rouge">nc</code> in UDP <strong>doesn't prove it alone</strong> that the service responded.</p>
+</blockquote>
+
+<p>To test DNS, it is best to use the protocol tool itself:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @198.51.100.23 google.com
+</code></pre></div></div>
+
+<p>So we effectively check if the DNS server responded.</p>
+
+<hr>
+
+<h2 id="12-portas-comuns-de-infraestrutura">12. Common infrastructure doors</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Service</th>
+      <th style="text-align: right">Port</th>
+      <th>Protocol</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SSH</td>
+      <td style="text-align: right">22</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>DNS</td>
+      <td style="text-align: right">53</td>
+      <td>UDP/TCP</td>
+    </tr>
+    <tr>
+      <td>DHCP Server</td>
+      <td style="text-align: right">67</td>
+      <td>UDP</td>
+    </tr>
+    <tr>
+      <td>DHCP Client</td>
+      <td style="text-align: right">68</td>
+      <td>UDP</td>
+    </tr>
+    <tr>
+      <td>HTTP</td>
+      <td style="text-align: right">80</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>HTTPS</td>
+      <td style="text-align: right">443</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>NTP</td>
+      <td style="text-align: right">123</td>
+      <td>UDP</td>
+    </tr>
+    <tr>
+      <td>SNMP</td>
+      <td style="text-align: right">161</td>
+      <td>UDP</td>
+    </tr>
+    <tr>
+      <td>LDAP</td>
+      <td style="text-align: right">389</td>
+      <td>TCP/UDP</td>
+    </tr>
+    <tr>
+      <td>LDAPS</td>
+      <td style="text-align: right">636</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>SMB</td>
+      <td style="text-align: right">445</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>SMTP</td>
+      <td style="text-align: right">25</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>RDP</td>
+      <td style="text-align: right">3389</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>PostgreSQL</td>
+      <td style="text-align: right">5432</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>MySQL</td>
+      <td style="text-align: right">3306</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>Kubernetes API</td>
+      <td style="text-align: right">6443</td>
+      <td>TCP</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>The doors above are the standard doors. A service can be configured to use another port.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="13-troubleshooting-de-uma-porta">13. Troubleshooting of a door</h2>
+
+<p>When an application cannot access a server, do not necessarily start with the application.</p>
+
+<p>Follow a sequence:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. DNS
+   ↓
+2. IP
+   ↓
+3. Rota
+   ↓
+4. Firewall
+   ↓
+5. Porta
+   ↓
+6. Serviço
+   ↓
+7. Aplicação
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig servidor.infraero.gov.br
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route get 10.0.19.20
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 10.0.19.20 443
+</code></pre></div></div>
+
+<p>And on the server:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntp</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="14-diferenciando-os-problemas">14. Differentiating problems</h2>
+
+<h4 class="no_toc" id="dns-não-resolve">DNS does not solve</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig servidor.exemplo.com
+→ NXDOMAIN
+</code></pre></div></div>
+
+<p>Problem probably related to <strong>DNS/name</strong>.</p>
+
+<hr>
+
+<h4 class="no_toc" id="ip-não-é-alcançável">IP is not reachable</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping 10.0.19.20
+</code></pre></div></div>
+
+<p>But remember:</p>
+
+<blockquote>
+  <p>Ping uses ICMP and can be blocked. Ping failed does not necessarily mean that the server is unavailable.</p>
+</blockquote>
+
+<hr>
+
+<h4 class="no_toc" id="porta-tcp-bloqueada">Blocked TCP port</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 10.0.19.20 443
+</code></pre></div></div>
+
+<p>Result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connection timed out
+</code></pre></div></div>
+
+<p>It may indicate:</p>
+
+<ul>
+  <li>firewall;</li>
+  <li>ACL;</li>
+  <li>route;</li>
+  <li>network filter;</li>
+  <li>server unavailable.</li>
+</ul>
+
+<hr>
+
+<h4 class="no_toc" id="porta-recusada">Port refused</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connection refused
+</code></pre></div></div>
+
+<p>It's different from timeout.</p>
+
+<p>It usually means <strong>the host was reached, but there is no service accepting that connection on that port.</strong>, or the firewall is explicitly rejecting it.</p>
+
+<hr>
+
+<h4 class="no_toc" id="porta-aberta-aplicação-com-problema">Open door, problem application</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 10.0.19.20 443
+</code></pre></div></div>
+
+<p>returns success, but:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-vk</span> https://10.0.19.20
+</code></pre></div></div>
+
+<p>Failure.</p>
+
+<p>In this case, the TCP network may be working, but the problem may be in:</p>
+
+<ul>
+  <li>TLS;</li>
+  <li>HTTP;</li>
+  <li>authentication;</li>
+  <li>implementation;</li>
+  <li>server configuration.</li>
+</ul>
+
+<hr>
+
+<h2 id="15-exemplo-prático">15. Practical example</h2>
+
+<p>Imagine that a server cannot access:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://pgd.infraero.gov.br
+</code></pre></div></div>
+
+<p>One:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig pgd.infraero.gov.br
+</code></pre></div></div>
+
+<p>Result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.19.20
+</code></pre></div></div>
+
+<p>Now we've checked the route:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route get 10.0.19.20
+</code></pre></div></div>
+
+<p>Then the door:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 10.0.19.20 443
+</code></pre></div></div>
+
+<p>And finally the application:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-vk</span> https://pgd.infraero.gov.br
+</code></pre></div></div>
+
+<p>So we can separate:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DNS
+ ↓
+Rede
+ ↓
+Rota
+ ↓
+Firewall
+ ↓
+Porta 443
+ ↓
+HTTPS
+ ↓
+Aplicação
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="16-comandos-de-consulta-rápida">16. Quick query commands</h2>
+
+<h4 class="no_toc" id="linux">Linux</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tuln</span>
+ss <span class="nt">-tulnp</span>
+ss <span class="nt">-lntp</span>
+nc <span class="nt">-vz</span> HOST PORT
+nc <span class="nt">-vzu</span> HOST PORT
+telnet HOST PORT
+lsof <span class="nt">-i</span> :PORTA
+</code></pre></div></div>
+
+<h4 class="no_toc" id="windows-powershell">Windows PowerShell</h4>
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Test-NetConnection</span><span class="w"> </span><span class="nx">HOST</span><span class="w"> </span><span class="nt">-Port</span><span class="w"> </span><span class="nx">PORTA</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Test-NetConnection</span><span class="w"> </span><span class="nx">10.0.19.20</span><span class="w"> </span><span class="nt">-Port</span><span class="w"> </span><span class="nx">443</span><span class="w">
+</span></code></pre></div></div>
+
+<p>To check local ports:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-NetTCPConnection</span><span class="w"> </span><span class="nt">-State</span><span class="w"> </span><span class="nx">Listen</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h3 id="resumo">Summary</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP       → identifica o host
+Porta    → identifica o serviço
+Protocolo → define como a comunicação acontece
+TCP      → conexão confiável
+UDP      → comunicação sem conexão
+</code></pre></div></div>
+
+<p>For throubleshooting:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DNS → IP → Rota → Firewall → Porta → Serviço → Aplicação
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Golden rule:</strong> when someone says “the application is not accessible”, do not immediately assume that it is a problem of the application. First find out. <strong>which IP, which port and which protocol</strong> They're involved.</p>
+</blockquote>

@@ -1,0 +1,295 @@
+---
+layout: default
+title: Logs and Diagnosis
+description: Log analysis and procedures for the diagnosis of Squid problems.
+lang: en
+translation_of: /squid/fundamentos/07-logs-e-diagnosticos.html
+permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 4h16v16H4z"></path>
+    <path d="M8 8h8"></path>
+    <path d="M8 12h5"></path>
+    <path d="M8 16h8"></path>
+  </svg>
+  Logs and Diagnosis
+</h1>
+
+<hr>
+
+<h2 id="visão-geral">Overview</h2>
+
+<p>Logs are one of the main tools for identifying access problems through Squid.</p>
+
+<p>They allow you to check:</p>
+
+<ul>
+  <li>requests;</li>
+  <li>destinations;</li>
+  <li>response codes;</li>
+  <li>users;</li>
+  <li>errors;</li>
+  <li>connection failures;</li>
+  <li>locks;</li>
+  <li>communication problems.</li>
+</ul>
+
+<hr>
+
+<h2 id="principais-logs">Main logs</h2>
+
+<p>Files can be located at:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/var/log/squid/
+</code></pre></div></div>
+
+<p>One of the main files is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/var/log/squid/access.log
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="acompanhando-o-accesslog">Tracking access.log</h2>
+
+<p>To follow new requests:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tail</span> <span class="nt">-f</span> /var/log/squid/access.log
+</code></pre></div></div>
+
+<p>To see the last lines:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tail</span> <span class="nt">-n</span> 50 /var/log/squid/access.log
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="pesquisando-uma-url">Searching a URL</h2>
+
+<p>To locate a certain domain:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="s2">"exemplo.com"</span> /var/log/squid/access.log
+</code></pre></div></div>
+
+<p>It is also possible to use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-i</span> <span class="s2">"exemplo.com"</span> /var/log/squid/access.log
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificando-o-serviço">Checking the service</h2>
+
+<p>First, confirm that Squid is active:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status squid
+</code></pre></div></div>
+
+<p>If necessary:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active squid
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificando-erros-da-configuração">Checking configuration errors</h2>
+
+<p>Whenever there is a configuration change:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> parse
+</code></pre></div></div>
+
+<p>This command is one of the first checks to be performed when Squid shows unexpected behavior after a change.</p>
+
+<hr>
+
+<h2 id="reconfigure">Reconfigure</h2>
+
+<p>When the configuration is correct:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> reconfigure
+</code></pre></div></div>
+
+<p>If the behavior remains incorrect, see the logs.</p>
+
+<hr>
+
+<h2 id="diagnóstico-por-etapas">Step diagnostics</h2>
+
+<p>A basic diagnostic sequence:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Verificar serviço
+        |
+        v
+2. Verificar configuração
+        |
+        v
+3. Verificar porta
+        |
+        v
+4. Verificar ACLs
+        |
+        v
+5. Verificar arquivos de URLs
+        |
+        v
+6. Verificar access.log
+        |
+        v
+7. Verificar comunicação com destino
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificando-a-porta">Checking the door</h2>
+
+<p>To see if Squid is listening:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntp</span> | <span class="nb">grep </span>squid
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificando-processos">Checking processes</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps aux | <span class="nb">grep </span>squid
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificando-conectividade">Checking connectivity</h2>
+
+<p>When network problem is suspected, test DNS resolution:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts exemplo.com
+</code></pre></div></div>
+
+<p>It may also be necessary to test connectivity directly:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-I</span> https://exemplo.com
+</code></pre></div></div>
+
+<p>The test should consider the network architecture and existing policies.</p>
+
+<hr>
+
+<h2 id="problemas-comuns">Common problems</h2>
+
+<h3 id="squid-não-inicia">Squid does not start</h3>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status squid
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> parse
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="url-permitida-sendo-bloqueada">URL allowed to be blocked</h3>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s2">"exemplo.com"</span> /squid/regras/url.liberadas
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s2">"exemplo.com"</span> /squid/regras/url.bloqueadas
+</code></pre></div></div>
+
+<p>Also analyze the rules <code class="language-plaintext highlighter-rouge">http_access</code> and the order of the ACLs.</p>
+
+<hr>
+
+<h3 id="url-bloqueada-sendo-liberada">Locked URL being released</h3>
+
+<p>Check:</p>
+
+<ul>
+  <li>ACL used;</li>
+  <li>URL file;</li>
+  <li>order of the rules;</li>
+  <li>the existence of an earlier rule allowing access;</li>
+  <li>Squid logs.</li>
+</ul>
+
+<hr>
+
+<h3 id="alteração-não-aplicada">Change not applied</h3>
+
+<p>Confirm:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> parse
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> reconfigure
+</code></pre></div></div>
+
+<p>And follow:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tail</span> <span class="nt">-f</span> /var/log/squid/access.log
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="diagnóstico-em-ambiente-com-múltiplos-proxies">Diagnosis in multiple proxies environment</h2>
+
+<p>When there are multiple proxies, it is important to check if the problem occurs on only one server or on all.</p>
+
+<p>The automation of URL management reduces this type of divergence when applying group changes:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>proxy_squid
+</code></pre></div></div>
+
+<p>Even so, after an important change, one must confirm the status of the servers involved.</p>
+
+<hr>
+
+<h2 id="checklist-de-diagnóstico">Diagnostic checklist</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] Serviço Squid ativo
+[ ] Configuração válida
+[ ] Porta escutando
+[ ] ACLs verificadas
+[ ] URLs liberadas verificadas
+[ ] URLs bloqueadas verificadas
+[ ] Ordem das regras verificada
+[ ] access.log analisado
+[ ] DNS verificado
+[ ] Conectividade verificada
+[ ] Reconfigure executado
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<p>Analyzing a problem in Squid should start with the basics and gradually progress.</p>
+
+<p>The recommended sequence is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Serviço
+  ↓
+Configuração
+  ↓
+ACLs
+  ↓
+Regras
+  ↓
+URLs
+  ↓
+Logs
+  ↓
+Rede / DNS
+</code></pre></div></div>
+
+<blockquote>
+  <p>Efficient diagnosis depends on identifying at which stage of the request the problem is occurring.</p>
+</blockquote>

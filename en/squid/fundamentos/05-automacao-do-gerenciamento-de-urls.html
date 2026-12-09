@@ -1,0 +1,296 @@
+---
+layout: default
+title: URL Management Automation
+description: Automated management of Squid URLs using Ansible.
+lang: en
+translation_of: /squid/fundamentos/05-automacao-do-gerenciamento-de-urls.html
+permalink: /en/squid/fundamentos/05-automacao-do-gerenciamento-de-urls.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 2v4"></path>
+    <path d="M12 18v4"></path>
+    <path d="M4.93 4.93l2.83 2.83"></path>
+    <path d="m16.24 16.24 2.83 2.83"></path>
+    <path d="M2 12h4"></path>
+    <path d="M18 12h4"></path>
+    <path d="m4.93 19.07 2.83-2.83"></path>
+    <path d="m16.24 7.76 2.83-2.83"></path>
+    <circle cx="12" cy="12" r="4"></circle>
+  </svg>
+  URL Management Automation
+</h1>
+
+<hr>
+
+<h2 id="visão-geral">Overview</h2>
+
+<p>Manual URL management becomes laborious when there are several Squid servers.</p>
+
+<p>To avoid individual changes, management can be automated using <strong>Ansible</strong>.</p>
+
+<p>In the documented environment, automation allows you to perform a single operation and apply the change in the proxies defined in the inventory.</p>
+
+<hr>
+
+<h2 id="estrutura">Structure</h2>
+
+<p>The project used for automation is organized in:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/opt/ansible/squid/
+</code></pre></div></div>
+
+<p>The inventory contains the group:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>proxy_squid
+</code></pre></div></div>
+
+<p>This group shall bring together the proxies which shall receive the amendments.</p>
+
+<hr>
+
+<h2 id="servidores">Servers</h2>
+
+<p>The group <code class="language-plaintext highlighter-rouge">proxy_squid</code> includes the following servers:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.27.72
+10.0.27.73
+10.0.27.75
+10.8.17.72
+10.8.17.73
+10.8.17.74
+</code></pre></div></div>
+
+<p>Automation allows you to keep the rules synchronized between these servers.</p>
+
+<hr>
+
+<h2 id="arquivos-de-urls">URL Files</h2>
+
+<p>The files used by the proxies are:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/squid/regras/url.liberadas
+/squid/regras/url.bloqueadas
+</code></pre></div></div>
+
+<p>The playbook action determines which file the URL will be included in.</p>
+
+<hr>
+
+<h2 id="playbook">Playbook</h2>
+
+<p>The playbook responsible for management is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid_url_manager.yml
+</code></pre></div></div>
+
+<p>He works with:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hosts: proxy_squid
+serial: 1
+</code></pre></div></div>
+
+<p>O <code class="language-plaintext highlighter-rouge">serial: 1</code> causes the servers to be processed one at a time.</p>
+
+<p>This allows you to change a proxy, validate the operation and then continue to the next server.</p>
+
+<hr>
+
+<h2 id="parâmetros">Parameters</h2>
+
+<p>Playbook receives two main parameters:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>url
+acao
+</code></pre></div></div>
+
+<p>The URL defines the domain that will be managed.</p>
+
+<p>The action determines the type of operation:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>liberar
+bloquear
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="liberando-uma-url">Releaseing a URL</h2>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook squid_url_manager.yml <span class="se">\</span>
+  <span class="nt">-e</span> <span class="s2">"url=.exemplo.com acao=liberar"</span>
+</code></pre></div></div>
+
+<p>In this case, the URL will be added to the list of released URLs.</p>
+
+<hr>
+
+<h2 id="bloqueando-uma-url">Blocking a URL</h2>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook squid_url_manager.yml <span class="se">\</span>
+  <span class="nt">-e</span> <span class="s2">"url=.exemplo.com acao=bloquear"</span>
+</code></pre></div></div>
+
+<p>In this case, the URL will be added to the list of blocked URLs.</p>
+
+<hr>
+
+<h2 id="validação">Validation</h2>
+
+<p>Automation should not simply change the file.</p>
+
+<p>After the change, it is necessary to check that the Squid configuration remains valid.</p>
+
+<p>The process uses:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> parse
+</code></pre></div></div>
+
+<p>Only after validation the new configuration is applied.</p>
+
+<hr>
+
+<h2 id="recarregando-o-squid">Reloading Squid</h2>
+
+<p>After validation, Squid can receive:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> reconfigure
+</code></pre></div></div>
+
+<p>This command reloads the configuration without complete reboot.</p>
+
+<hr>
+
+<h2 id="fluxo-da-automação">Automation flow</h2>
+
+<p>The flow can be represented as follows:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário
+   |
+   v
+Ansible
+   |
+   v
+proxy_squid
+   |
+   +--&gt; URL liberada/bloqueada
+   |
+   v
+squid -k parse
+   |
+   v
+squid -k reconfigure
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="execução-em-sequência">Sequence execution</h2>
+
+<p>How playbook uses:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">serial</span><span class="pi">:</span> <span class="m">1</span>
+</code></pre></div></div>
+
+<p>servers are treated individually:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Proxy 01
+   |
+   v
+Validação
+   |
+   v
+Reconfigure
+   |
+   v
+Proxy 02
+   |
+   v
+Validação
+   |
+   v
+Reconfigure
+   |
+  ...
+</code></pre></div></div>
+
+<p>This avoids applying the change simultaneously to all proxies.</p>
+
+<hr>
+
+<h2 id="idempotência">Impotence</h2>
+
+<p>The playbook was developed in an idempotent way.</p>
+
+<p>This means that performing a new operation that has already been applied should not create duplicate entries unnecessarily.</p>
+
+<p>For example, if:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.exemplo.com
+</code></pre></div></div>
+
+<p>is already on the list of releases, a new execution to release the same domain should not generate multiple occurrences of the same entry.</p>
+
+<hr>
+
+<h2 id="verificação">Verification</h2>
+
+<p>After execution, you can check directly on the server:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s2">".exemplo.com"</span> /squid/regras/url.liberadas
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s2">".exemplo.com"</span> /squid/regras/url.bloqueadas
+</code></pre></div></div>
+
+<p>You can also check the status:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status squid
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="execução-de-uma-url-por-vez">Run one URL at a time</h2>
+
+<p>The current version of the playbook has been prepared to receive a URL per run.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook squid_url_manager.yml <span class="se">\</span>
+  <span class="nt">-e</span> <span class="s2">"url=.exemplo.com acao=liberar"</span>
+</code></pre></div></div>
+
+<p>For multiple URLs, you would need to run the process for each domain or later adapt the playbook to receive a list.</p>
+
+<p>A possible future format would be:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>urls:
+  - .exemplo.com
+  - .exemplo.org
+  - .outrodominio.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="vantagens-da-automação">Advantages of automation</h2>
+
+<p>Automation provides:</p>
+
+<ul>
+  <li>standardization;</li>
+  <li>reduction of manual operations;</li>
+  <li>application in several proxies;</li>
+  <li>validation of the configuration;</li>
+  <li>auto-reconfigure;</li>
+  <li>controlled execution;</li>
+  <li>greater audit facility;</li>
+  <li>less possibility of divergence between servers.</li>
+</ul>
+
+<blockquote>
+  <p><strong>Next:</strong> <a href="{{ "/en/squid/fundamentos/06-autenticacao.html" | relative_url }}">Authentication</a></p>
+</blockquote>

@@ -1,0 +1,1059 @@
+---
+layout: default
+description: DNS resolution configuration on Linux and commands to check servers,
+  queries and connectivity.
+title: DNS Configuration
+lang: en
+translation_of: /linux/redes/configuracaodns.html
+permalink: /en/linux/redes/configuracaodns.html
+---
+<blockquote>
+  <p><strong>Fictitious example:</strong> names under example.com and addresses reserved for documentation; adapt and validate in laboratory before use. These addresses are not Internet testing destinations.</p>
+</blockquote>
+
+<h1 class="no_toc" id="configuração-de-dns-com-bind-forwarders-corporativos-e-zona-interna-no-rocky-linux">Configuration of DNS with BIND, Corporate Forwarders and Internal Zone on Rocky Linux</h1>
+
+<p>This tutorial documents the configuration of a server <strong>BIND (named)</strong> on Rocky Linux to work as:</p>
+
+<ul>
+  <li>Internal network DNS <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code></li>
+  <li>Authoritative DNS for <code class="language-plaintext highlighter-rouge">lab.example.com</code></li>
+  <li>Solve/cache DNS for external names</li>
+  <li>Forwarder for corporate DNS <code class="language-plaintext highlighter-rouge">198.51.100.34</code>, <code class="language-plaintext highlighter-rouge">198.51.100.23</code> e <code class="language-plaintext highlighter-rouge">198.51.100.3</code></li>
+  <li>DNS used by the VMs of the laboratory</li>
+  <li>Base for Kubernete environments, containerd and other services</li>
+</ul>
+
+<hr>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#1-cen%C3%A1rio" id="markdown-toc-1-cenário">1. Scene</a>    <ul>
+      <li><a href="#servidores" id="markdown-toc-servidores">Servers</a></li>
+    </ul>
+  </li>
+  <li><a href="#2-objetivo" id="markdown-toc-2-objetivo">2. Objective</a></li>
+  <li><a href="#3-instalar-o-bind" id="markdown-toc-3-instalar-o-bind">3. Install BIND</a></li>
+  <li><a href="#4-verificar-o-servi%C3%A7o" id="markdown-toc-4-verificar-o-serviço">4. Check service</a></li>
+  <li><a href="#5-verificar-a-conectividade-de-rede" id="markdown-toc-5-verificar-a-conectividade-de-rede">5. Check network connectivity</a></li>
+  <li><a href="#6-testar-os-dns-corporativos" id="markdown-toc-6-testar-os-dns-corporativos">6. Test corporate DNS</a></li>
+  <li><a href="#7-importante-dns-p%C3%BAblico-direto-pode-estar-bloqueado" id="markdown-toc-7-importante-dns-público-direto-pode-estar-bloqueado">7. Important: direct public DNS may be blocked</a></li>
+  <li><a href="#8-configurar-o-bind" id="markdown-toc-8-configurar-o-bind">8. Configure BIND</a></li>
+  <li><a href="#9-entendendo-os-principais-par%C3%A2metros" id="markdown-toc-9-entendendo-os-principais-parâmetros">9. Understanding the main parameters</a>    <ul>
+      <li><a href="#listen-on" id="markdown-toc-listen-on"><code class="language-plaintext highlighter-rouge">listen-on</code></a></li>
+      <li><a href="#allow-query" id="markdown-toc-allow-query"><code class="language-plaintext highlighter-rouge">allow-query</code></a></li>
+      <li><a href="#forwarders" id="markdown-toc-forwarders"><code class="language-plaintext highlighter-rouge">forwarders</code></a></li>
+      <li><a href="#forward-only" id="markdown-toc-forward-only"><code class="language-plaintext highlighter-rouge">forward only</code></a></li>
+    </ul>
+  </li>
+  <li><a href="#10-criar-a-zona-interna" id="markdown-toc-10-criar-a-zona-interna">10. Create internal area</a></li>
+  <li><a href="#11-verificar-permiss%C3%B5es-da-zona" id="markdown-toc-11-verificar-permissões-da-zona">11. Check zone permissions</a></li>
+  <li><a href="#12-validar-a-configura%C3%A7%C3%A3o" id="markdown-toc-12-validar-a-configuração">12. Validate configuration</a></li>
+  <li><a href="#13-reiniciar-o-bind" id="markdown-toc-13-reiniciar-o-bind">13. Reset BIND</a></li>
+  <li><a href="#14-verificar-se-o-bind-est%C3%A1-escutando-na-porta-53" id="markdown-toc-14-verificar-se-o-bind-está-escutando-na-porta-53">14. Check to see if BIND is listening at port 53.</a></li>
+  <li><a href="#15-testar-a-zona-interna" id="markdown-toc-15-testar-a-zona-interna">15. Test the internal area</a></li>
+  <li><a href="#16-configurar-o-pr%C3%B3prio-servidor-para-usar-o-bind" id="markdown-toc-16-configurar-o-próprio-servidor-para-usar-o-bind">16. Configure your own server to use BIND</a></li>
+  <li><a href="#17-testar-resolu%C3%A7%C3%A3o-externa" id="markdown-toc-17-testar-resolução-externa">17. Test external resolution</a></li>
+  <li><a href="#18-testar-atrav%C3%A9s-do-resolver-do-sistema" id="markdown-toc-18-testar-através-do-resolver-do-sistema">18. Test through system resolution</a></li>
+  <li><a href="#19-testar-a-partir-de-outra-vm" id="markdown-toc-19-testar-a-partir-de-outra-vm">19. Test from another VM</a></li>
+  <li><a href="#20-diagn%C3%B3stico-com-tcpdump" id="markdown-toc-20-diagnóstico-com-tcpdump">20. Diagnosis with <code class="language-plaintext highlighter-rouge">tcpdump</code></a></li>
+  <li><a href="#21-diagn%C3%B3stico-do-bind" id="markdown-toc-21-diagnóstico-do-bind">21. Diagnosis of BIND</a></li>
+  <li><a href="#22-diagn%C3%B3stico-de-dns-em-uma-%C3%BAnica-sequ%C3%AAncia" id="markdown-toc-22-diagnóstico-de-dns-em-uma-única-sequência">22. Diagnosis of DNS in a single sequence</a></li>
+  <li><a href="#23-problema-encontrado-durante-a-configura%C3%A7%C3%A3o" id="markdown-toc-23-problema-encontrado-durante-a-configuração">23. Problem encountered during configuration</a></li>
+  <li><a href="#24-proxy-http-n%C3%A3o-%C3%A9-proxy-dns" id="markdown-toc-24-proxy-http-não-é-proxy-dns">24. HTTP proxy is not DNS proxy</a></li>
+  <li><a href="#25-configura%C3%A7%C3%A3o-final" id="markdown-toc-25-configuração-final">25. Final Configuration</a></li>
+  <li><a href="#26-checklist-final" id="markdown-toc-26-checklist-final">26. Final Checklist</a>    <ul>
+      <li><a href="#bind" id="markdown-toc-bind">BIND</a></li>
+      <li><a href="#configura%C3%A7%C3%A3o" id="markdown-toc-configuração">Settings</a></li>
+      <li><a href="#zona" id="markdown-toc-zona">Zone</a></li>
+      <li><a href="#porta-53" id="markdown-toc-porta-53">Door 53</a></li>
+      <li><a href="#dns-interno" id="markdown-toc-dns-interno">Internal DNS</a></li>
+      <li><a href="#dns-externo" id="markdown-toc-dns-externo">External DNS</a></li>
+      <li><a href="#resolver-do-sistema" id="markdown-toc-resolver-do-sistema">System Solve</a></li>
+      <li><a href="#internet" id="markdown-toc-internet">Internet</a></li>
+    </ul>
+  </li>
+  <li><a href="#27-resultado" id="markdown-toc-27-resultado">27. Result</a></li>
+</ul>
+
+<hr>
+<h3 id="1-cenário">1. Scene</h3>
+
+<h4 id="servidores">Servers</h4>
+
+<table>
+  <thead>
+    <tr>
+      <th>Host</th>
+      <th style="text-align: right">IP</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dns-server</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">192.0.2.22</code></td>
+      <td>BIND DNS</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">rocky-lab</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">192.0.2.24</code></td>
+      <td>Client VM</td>
+    </tr>
+    <tr>
+      <td>Gateway</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">192.0.2.254</code></td>
+      <td>Network Gateway</td>
+    </tr>
+    <tr>
+      <td>Corporate DNS 1</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">198.51.100.34</code></td>
+      <td>Forwarder</td>
+    </tr>
+    <tr>
+      <td>Corporate DNS 2</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">198.51.100.23</code></td>
+      <td>Forwarder</td>
+    </tr>
+    <tr>
+      <td>Corporate DNS 3</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">198.51.100.3</code></td>
+      <td>Forwarder</td>
+    </tr>
+    <tr>
+      <td>Proxy/Squid</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">192.0.2.57:3128</code></td>
+      <td>HTTP/HTTPS proxy</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Topology:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                         INTERNET
+                            |
+                     Rede corporativa
+                            |
+              +-------------+-------------+
+              |                           |
+      DNS corporativo              Proxy Squid
+  198.51.100.34/.23/.3              192.0.2.57:3128
+              ^
+              |
+        forward only
+              |
+      +-------+-------+
+      |               |
+192.0.2.22       192.0.2.24
+ dns-server       rocky-lab
+   BIND              VM
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-objetivo">2. Objective</h2>
+
+<p>Make VMs use:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.22
+</code></pre></div></div>
+
+<p>like DNS.</p>
+
+<p>For internal names:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dns-server.lab.example.com
+rocky-lab.lab.example.com
+</code></pre></div></div>
+
+<p>The BIND responds directly.</p>
+
+<p>For external names:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>google.com
+github.com
+registry-1.docker.io
+</code></pre></div></div>
+
+<p>BIND forwards the queries to corporate DNS:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>198.51.100.34
+198.51.100.23
+198.51.100.3
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-instalar-o-bind">3. Install BIND</h2>
+
+<p>On the DNS server:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> <span class="nb">bind </span>bind-utils
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpm <span class="nt">-qa</span> | <span class="nb">grep</span> <span class="s1">'^bind'</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-verificar-o-serviço">4. Check service</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status named
+</code></pre></div></div>
+
+<p>Enable boot:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable </span>named
+</code></pre></div></div>
+
+<p>Start:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl start named
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable</span> <span class="nt">--now</span> named
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-verificar-a-conectividade-de-rede">5. Check network connectivity</h2>
+
+<p>Confirm IP:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip addr show
+</code></pre></div></div>
+
+<p>Confirm route:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route
+</code></pre></div></div>
+
+<p>Check route for corporate DNS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route get 198.51.100.34
+ip route get 198.51.100.23
+ip route get 198.51.100.3
+</code></pre></div></div>
+
+<p>Check gateway:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route get 8.8.8.8
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>8.8.8.8 via 192.0.2.254 dev enp0s3 src 192.0.2.22
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="6-testar-os-dns-corporativos">6. Test corporate DNS</h2>
+
+<p>Before setting up BIND, confirm that the server can consult corporate DNS.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @198.51.100.34 google.com
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @198.51.100.23 google.com
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @198.51.100.3 google.com
+</code></pre></div></div>
+
+<p>Everyone must return:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>status: NOERROR
+</code></pre></div></div>
+
+<p>Summary test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for </span>dns <span class="k">in </span>198.51.100.34 198.51.100.23 198.51.100.3<span class="p">;</span> <span class="k">do
+    </span><span class="nb">echo</span> <span class="s2">"===== </span><span class="nv">$dns</span><span class="s2"> ====="</span>
+    dig @<span class="s2">"</span><span class="nv">$dns</span><span class="s2">"</span> google.com +short
+<span class="k">done</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>===== 198.51.100.34 =====
+142.251.129.238
+
+===== 198.51.100.23 =====
+142.251.129.238
+
+===== 198.51.100.3 =====
+142.250.78.206
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-importante-dns-público-direto-pode-estar-bloqueado">7. Important: direct public DNS may be blocked</h2>
+
+<p>Test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @8.8.8.8 google.com +time<span class="o">=</span>3 +tries<span class="o">=</span>1
+</code></pre></div></div>
+
+<p>If you return:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>connection timed out
+</code></pre></div></div>
+
+<p>This doesn't necessarily mean that BIND is in trouble.</p>
+
+<p>In corporate networks it is common to block:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>UDP/53
+TCP/53
+</code></pre></div></div>
+
+<p>for public DNS servers.</p>
+
+<p>For example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @1.1.1.1 google.com
+</code></pre></div></div>
+
+<p>It can also fail.</p>
+
+<p>In this scenario, use corporate DNS as <code class="language-plaintext highlighter-rouge">forwarders</code>.</p>
+
+<hr>
+
+<h2 id="8-configurar-o-bind">8. Configure BIND</h2>
+
+<p>Main file:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vim /etc/named.conf
+</code></pre></div></div>
+
+<p>Settings used:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">options</span> &#123;
+        <span class="n">listen</span>-<span class="n">on</span> <span class="n">port</span> <span class="m">53</span> &#123; <span class="m">127</span>.<span class="m">0</span>.<span class="m">0</span>.<span class="m">1</span>; <span class="m">192</span>.<span class="m">0</span>.<span class="m">2</span>.<span class="m">22</span>; };
+        <span class="n">listen</span>-<span class="n">on</span>-<span class="n">v6</span> <span class="n">port</span> <span class="m">53</span> &#123; ::<span class="m">1</span>; };
+
+        <span class="n">directory</span> <span class="s2">"/var/named"</span>;
+
+        <span class="n">dump</span>-<span class="n">file</span> <span class="s2">"/var/named/data/cache_dump.db"</span>;
+        <span class="n">statistics</span>-<span class="n">file</span> <span class="s2">"/var/named/data/named_stats.txt"</span>;
+        <span class="n">memstatistics</span>-<span class="n">file</span> <span class="s2">"/var/named/data/named_mem_stats.txt"</span>;
+        <span class="n">secroots</span>-<span class="n">file</span> <span class="s2">"/var/named/data/named.secroots"</span>;
+        <span class="n">recursing</span>-<span class="n">file</span> <span class="s2">"/var/named/data/named.recursing"</span>;
+
+        <span class="n">allow</span>-<span class="n">query</span> &#123;
+                <span class="n">localhost</span>;
+                <span class="m">192</span>.<span class="m">0</span>.<span class="m">2</span>.<span class="m">0</span>/<span class="m">24</span>;
+        };
+
+        <span class="n">forwarders</span> &#123;
+                <span class="m">198</span>.<span class="m">51</span>.<span class="m">100</span>.<span class="m">34</span>;
+                <span class="m">198</span>.<span class="m">51</span>.<span class="m">100</span>.<span class="m">23</span>;
+                <span class="m">198</span>.<span class="m">51</span>.<span class="m">100</span>.<span class="m">3</span>;
+        };
+
+        <span class="n">forward</span> <span class="n">only</span>;
+
+        <span class="n">recursion</span> <span class="n">yes</span>;
+
+        <span class="n">dnssec</span>-<span class="n">validation</span> <span class="n">no</span>;
+
+        <span class="n">managed</span>-<span class="n">keys</span>-<span class="n">directory</span> <span class="s2">"/var/named/dynamic"</span>;
+        <span class="n">geoip</span>-<span class="n">directory</span> <span class="s2">"/usr/share/GeoIP"</span>;
+
+        <span class="n">pid</span>-<span class="n">file</span> <span class="s2">"/run/named/named.pid"</span>;
+        <span class="n">session</span>-<span class="n">keyfile</span> <span class="s2">"/run/named/session.key"</span>;
+
+        <span class="n">include</span> <span class="s2">"/etc/crypto-policies/back-ends/bind.config"</span>;
+};
+
+<span class="n">logging</span> &#123;
+        <span class="n">channel</span> <span class="n">default_debug</span> &#123;
+                <span class="n">file</span> <span class="s2">"data/named.run"</span>;
+                <span class="n">severity</span> <span class="n">dynamic</span>;
+        };
+};
+
+<span class="n">zone</span> <span class="s2">"."</span> <span class="n">IN</span> &#123;
+        <span class="n">type</span> <span class="n">hint</span>;
+        <span class="n">file</span> <span class="s2">"named.ca"</span>;
+};
+
+<span class="n">zone</span> <span class="s2">"lab.example.com"</span> <span class="n">IN</span> &#123;
+        <span class="n">type</span> <span class="n">master</span>;
+        <span class="n">file</span> <span class="s2">"lab.example.com.zone"</span>;
+
+        <span class="n">allow</span>-<span class="n">query</span> &#123;
+                <span class="n">localhost</span>;
+                <span class="m">192</span>.<span class="m">0</span>.<span class="m">2</span>.<span class="m">0</span>/<span class="m">24</span>;
+        };
+};
+
+<span class="n">include</span> <span class="s2">"/etc/named.rfc1912.zones"</span>;
+<span class="n">include</span> <span class="s2">"/etc/named.root.key"</span>;
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-entendendo-os-principais-parâmetros">9. Understanding the main parameters</h2>
+
+<h3 id="listen-on"><code class="language-plaintext highlighter-rouge">listen-on</code></h3>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">listen</span>-<span class="n">on</span> <span class="n">port</span> <span class="m">53</span> &#123;
+    <span class="m">127</span>.<span class="m">0</span>.<span class="m">0</span>.<span class="m">1</span>;
+    <span class="m">192</span>.<span class="m">0</span>.<span class="m">2</span>.<span class="m">22</span>;
+};
+</code></pre></div></div>
+
+<p>Makes BIND listen to DNS in:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>127.0.0.1:53
+192.0.2.22:53
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="allow-query"><code class="language-plaintext highlighter-rouge">allow-query</code></h3>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">allow</span>-<span class="n">query</span> &#123;
+    <span class="n">localhost</span>;
+    <span class="m">192</span>.<span class="m">0</span>.<span class="m">2</span>.<span class="m">0</span>/<span class="m">24</span>;
+};
+</code></pre></div></div>
+
+<p>Allows queries only:</p>
+
+<ul>
+  <li>locally</li>
+  <li>over the network <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code></li>
+</ul>
+
+<p>This avoids turning the server into an open DNS resolve.</p>
+
+<hr>
+
+<h3 id="forwarders"><code class="language-plaintext highlighter-rouge">forwarders</code></h3>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">forwarders</span> &#123;
+    <span class="m">198</span>.<span class="m">51</span>.<span class="m">100</span>.<span class="m">34</span>;
+    <span class="m">198</span>.<span class="m">51</span>.<span class="m">100</span>.<span class="m">23</span>;
+    <span class="m">198</span>.<span class="m">51</span>.<span class="m">100</span>.<span class="m">3</span>;
+};
+</code></pre></div></div>
+
+<p>Sets the DNS that will receive external consultations.</p>
+
+<hr>
+
+<h3 id="forward-only"><code class="language-plaintext highlighter-rouge">forward only</code></h3>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">forward</span> <span class="n">only</span>;
+</code></pre></div></div>
+
+<p>This parameter is important in the corporate environment.</p>
+
+<p>It determines that the BIND should forward consultations to the <code class="language-plaintext highlighter-rouge">forwarders</code>.</p>
+
+<p>Him. <strong>you should not try to resolve directly on the Internet</strong> In case the forwarders don't respond.</p>
+
+<p>This avoids situations like:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BIND
+ |
+ +---&gt; 198.51.100.34
+ |
+ +---&gt; 198.51.100.23
+ |
+ +---&gt; 198.51.100.3
+</code></pre></div></div>
+
+<p>for:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BIND
+ |
+ +---&gt; DNS corporativo
+ |
+ +---&gt; Internet diretamente
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="10-criar-a-zona-interna">10. Create internal area</h2>
+
+<p>Create:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vim /var/named/lab.example.com.zone
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<pre><code class="language-dns">$TTL 86400
+
+@       IN      SOA     dns-server.lab.example.com. root.lab.example.com. (
+                        2026082101
+                        3600
+                        900
+                        604800
+                        86400
+)
+
+        IN      NS      dns-server.lab.example.com.
+
+dns-server      IN      A       192.0.2.22
+rocky-lab       IN      A       192.0.2.24
+</code></pre>
+
+<hr>
+
+<h2 id="11-verificar-permissões-da-zona">11. Check zone permissions</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> /var/named/lab.example.com.zone
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-rw-r-----. 1 root named ... lab.example.com.zone
+</code></pre></div></div>
+
+<p>That's acceptable.</p>
+
+<p>If necessary:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chown </span>root:named /var/named/lab.example.com.zone
+<span class="nb">chmod </span>640 /var/named/lab.example.com.zone
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="12-validar-a-configuração">12. Validate configuration</h2>
+
+<p>Before restarting BIND:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>named-checkconf
+</code></pre></div></div>
+
+<p>If no message appears:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>OK
+</code></pre></div></div>
+
+<p>this means that the syntax of the <code class="language-plaintext highlighter-rouge">named.conf</code> That's correct.</p>
+
+<p>It is also recommended to check the areas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>named-checkconf <span class="nt">-z</span> /etc/named.conf
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="13-reiniciar-o-bind">13. Reset BIND</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart named
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status named
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Active: active (running)
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="14-verificar-se-o-bind-está-escutando-na-porta-53">14. Check to see if BIND is listening at port 53.</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntup</span> | <span class="nb">grep</span> <span class="s1">':53'</span>
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>udp   UNCONN ... 192.0.2.22:53
+tcp   LISTEN ... 192.0.2.22:53
+</code></pre></div></div>
+
+<p>It can also appear:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>127.0.0.1:53
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="15-testar-a-zona-interna">15. Test the internal area</h2>
+
+<p>Test DNS itself:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @192.0.2.22 dns-server.lab.example.com
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>status: NOERROR
+</code></pre></div></div>
+
+<p>E:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ANSWER SECTION:
+
+dns-server.lab.example.com. 86400 IN A 192.0.2.22
+</code></pre></div></div>
+
+<p>Summary test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @192.0.2.22 dns-server.lab.example.com +short
+</code></pre></div></div>
+
+<p>Result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.22
+</code></pre></div></div>
+
+<p>Test <code class="language-plaintext highlighter-rouge">rocky-lab</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @192.0.2.22 rocky-lab.lab.example.com +short
+</code></pre></div></div>
+
+<p>Result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.24
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="16-configurar-o-próprio-servidor-para-usar-o-bind">16. Configure your own server to use BIND</h2>
+
+<p>No <code class="language-plaintext highlighter-rouge">dns-server</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /etc/resolv.conf
+</code></pre></div></div>
+
+<p>The ideal is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Generated by NetworkManager
+nameserver 192.0.2.22
+</code></pre></div></div>
+
+<p>Like this:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Aplicação
+   |
+   v
+/etc/resolv.conf
+   |
+   v
+192.0.2.22
+   |
+   v
+BIND
+   |
+   v
+DNS corporativo
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="17-testar-resolução-externa">17. Test external resolution</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @192.0.2.22 google.com
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>status: NOERROR
+</code></pre></div></div>
+
+<p>Simplified test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @192.0.2.22 google.com +short
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>142.251.129.238
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="18-testar-através-do-resolver-do-sistema">18. Test through system resolution</h2>
+
+<p>After setting up:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nameserver 192.0.2.22
+</code></pre></div></div>
+
+<p>execute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts google.com
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>142.251.129.238 google.com
+</code></pre></div></div>
+
+<p>Also:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 2 google.com
+</code></pre></div></div>
+
+<p>If it appears:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PING google.com (142.251.129.238)
+</code></pre></div></div>
+
+<p>DNS resolution is working.</p>
+
+<hr>
+
+<h2 id="19-testar-a-partir-de-outra-vm">19. Test from another VM</h2>
+
+<p>No <code class="language-plaintext highlighter-rouge">rocky-lab</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /etc/resolv.conf
+</code></pre></div></div>
+
+<p>Configure:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nameserver 192.0.2.22
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig google.com +short
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts google.com
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 2 google.com
+</code></pre></div></div>
+
+<p>Test also the internal area:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig dns-server.lab.example.com +short
+</code></pre></div></div>
+
+<p>Result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.22
+</code></pre></div></div>
+
+<p>E:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig rocky-lab.lab.example.com +short
+</code></pre></div></div>
+
+<p>Result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.24
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="20-diagnóstico-com-tcpdump">20. Diagnosis with <code class="language-plaintext highlighter-rouge">tcpdump</code></h2>
+
+<p>To check if BIND is actually forwarding queries:</p>
+
+<p>No <code class="language-plaintext highlighter-rouge">dns-server</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tcpdump <span class="nt">-ni</span> enp0s3 <span class="s1">'port 53'</span>
+</code></pre></div></div>
+
+<p>In another terminal:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @192.0.2.22 google.com
+</code></pre></div></div>
+
+<p>You should observe traffic similar to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.22.xxxxx &gt; 198.51.100.34.53
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.22.xxxxx &gt; 198.51.100.23.53
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.22.xxxxx &gt; 198.51.100.3.53
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="21-diagnóstico-do-bind">21. Diagnosis of BIND</h2>
+
+<p>Check logs:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> named <span class="nt">--since</span> <span class="s2">"10 minutes ago"</span> <span class="nt">--no-pager</span>
+</code></pre></div></div>
+
+<p>In real time:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> named <span class="nt">-f</span>
+</code></pre></div></div>
+
+<p>Check Errors:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> named <span class="nt">--no-pager</span> | <span class="nb">grep</span> <span class="nt">-Ei</span> <span class="se">\</span>
+<span class="s1">'error|fail|denied|timeout|servfail|unreachable'</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="22-diagnóstico-de-dns-em-uma-única-sequência">22. Diagnosis of DNS in a single sequence</h2>
+
+<p>You can use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">"===== INTERFACE ====="</span>
+ip <span class="nt">-br</span> addr
+
+<span class="nb">echo</span> <span class="s2">"===== ROUTES ====="</span>
+ip route
+
+<span class="nb">echo</span> <span class="s2">"===== RESOLV.CONF ====="</span>
+<span class="nb">cat</span> /etc/resolv.conf
+
+<span class="nb">echo</span> <span class="s2">"===== BIND ====="</span>
+systemctl is-active named
+
+<span class="nb">echo</span> <span class="s2">"===== LISTEN ====="</span>
+ss <span class="nt">-lntup</span> | <span class="nb">grep</span> <span class="s1">':53'</span>
+
+<span class="nb">echo</span> <span class="s2">"===== INTERNAL DNS ====="</span>
+dig @192.0.2.22 dns-server.lab.example.com +short
+dig @192.0.2.22 rocky-lab.lab.example.com +short
+
+<span class="nb">echo</span> <span class="s2">"===== EXTERNAL DNS ====="</span>
+dig @192.0.2.22 google.com +short
+
+<span class="nb">echo</span> <span class="s2">"===== SYSTEM RESOLUTION ====="</span>
+getent hosts google.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="23-problema-encontrado-durante-a-configuração">23. Problem encountered during configuration</h2>
+
+<p>Initially, it was used:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/etc/resolv.conf
+
+nameserver 8.8.8.8
+nameserver 1.1.1.1
+</code></pre></div></div>
+
+<p>However:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @8.8.8.8 google.com
+</code></pre></div></div>
+
+<p>returned:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>connection timed out
+</code></pre></div></div>
+
+<p>E:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @1.1.1.1 google.com
+</code></pre></div></div>
+
+<p>also:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>connection timed out
+</code></pre></div></div>
+
+<p>This indicated that direct access to public DNS was blocked by the network.</p>
+
+<hr>
+
+<h2 id="24-proxy-http-não-é-proxy-dns">24. HTTP proxy is not DNS proxy</h2>
+
+<p>The server has:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTTP_PROXY=http://192.0.2.57:3128
+HTTPS_PROXY=http://192.0.2.57:3128
+</code></pre></div></div>
+
+<p>This allows proxy-compatible applications such as <code class="language-plaintext highlighter-rouge">curl</code>, access the Internet through Squid.</p>
+
+<p>For example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-I</span> https://www.google.com
+</code></pre></div></div>
+
+<p>It could work.</p>
+
+<p>That's it. <strong>does not mean</strong> that:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DNS UDP/53
+</code></pre></div></div>
+
+<p>You're free to go.</p>
+
+<p>O <code class="language-plaintext highlighter-rouge">dig</code> does not use HTTP proxy:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig
+ |
+ +---- X HTTP_PROXY
+ |
+ +----&gt; UDP/TCP 53
+</code></pre></div></div>
+
+<p>While:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl
+ |
+ +----&gt; Squid 192.0.2.57:3128
+ |
+ +----&gt; Internet
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="25-configuração-final">25. Final Configuration</h2>
+
+<p>The final architecture is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                     INTERNET
+                        |
+                REDE CORPORATIVA
+                        |
+          +-------------+-------------+
+          |             |             |
+    198.51.100.34     198.51.100.23    198.51.100.3
+       DNS             DNS           DNS
+          \             |             /
+           \            |            /
+            +-----------+-----------+
+                        ^
+                        |
+                  forwarders
+                        |
+                  forward only
+                        |
+                +---------------+
+                |  BIND/named   |
+                | 192.0.2.22:53 |
+                +-------+-------+
+                        |
+              +---------+---------+
+              |                   |
+        192.0.2.22          192.0.2.24
+        dns-server            rocky-lab
+              |                   |
+              +------ DNS --------+
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="26-checklist-final">26. Final Checklist</h2>
+
+<h3 id="bind">BIND</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active named
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>active
+</code></pre></div></div>
+
+<h3 id="configuração">Settings</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>named-checkconf
+</code></pre></div></div>
+
+<p>No exit = OK.</p>
+
+<h3 id="zona">Zone</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>named-checkconf <span class="nt">-z</span> /etc/named.conf
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>zone lab.example.com/IN: loaded serial ...
+</code></pre></div></div>
+
+<h3 id="porta-53">Door 53</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntup</span> | <span class="nb">grep</span> <span class="s1">':53'</span>
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.22:53
+</code></pre></div></div>
+
+<h3 id="dns-interno">Internal DNS</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @192.0.2.22 dns-server.lab.example.com +short
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.22
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @192.0.2.22 rocky-lab.lab.example.com +short
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.24
+</code></pre></div></div>
+
+<h3 id="dns-externo">External DNS</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @192.0.2.22 google.com +short
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP do Google
+</code></pre></div></div>
+
+<h3 id="resolver-do-sistema">System Solve</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts google.com
+</code></pre></div></div>
+
+<p>You must return an address.</p>
+
+<h3 id="internet">Internet</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 2 google.com
+</code></pre></div></div>
+
+<p>You must resolve the name and respond when ICMP is allowed.</p>
+
+<hr>
+
+<h2 id="27-resultado">27. Result</h2>
+
+<p>At the end, the server <code class="language-plaintext highlighter-rouge">dns-server</code> works as a <strong>Central DNS of laboratory</strong>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                 VM / Kubernetes
+                       |
+                       v
+                192.0.2.22:53
+                       |
+             +---------+---------+
+             |                   |
+             v                   v
+        lab.example.com             Internet
+        zona local                |
+             |                    v
+             |             DNS corporativo
+             |          198.51.100.34/.23/.3
+             |
+             v
+       192.0.2.x
+</code></pre></div></div>

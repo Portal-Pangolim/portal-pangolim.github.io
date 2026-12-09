@@ -1,0 +1,921 @@
+---
+layout: default
+description: 'Kubernetes entry: publication of HTTP applications and relationship
+  between rules, services and controller.'
+title: Ingress
+lang: en
+translation_of: /devops/kubernetes/ingress.html
+permalink: /en/devops/kubernetes/ingress.html
+---
+<h1 class="no_toc" id="ingress-no-kubernetes">Kubernetes entry</h1>
+
+<p>One <strong>Ingress</strong> in Kubernetes is the resource used to expose HTTP and HTTPS applications out of the cluster using domain names and routing rules.</p>
+
+<p>He usually stands in front of a <strong>Service</strong> and allows access to applications by friendly URLs such as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://app.exemplo.com.br
+https://api.exemplo.com.br
+</code></pre></div></div>
+
+<p>Common flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário externo
+   |
+   v
+DNS
+   |
+   v
+Ingress Controller
+   |
+   v
+Ingress
+   |
+   v
+Service
+   |
+   v
+Pods
+</code></pre></div></div>
+
+<hr>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#para-que-serve-um-ingress" id="markdown-toc-para-que-serve-um-ingress">What's an Ingress for?</a></li>
+  <li><a href="#ingress-n%C3%A3o-funciona-sozinho" id="markdown-toc-ingress-não-funciona-sozinho">Ingress doesn't work alone</a></li>
+  <li><a href="#ingress-service-e-deployment" id="markdown-toc-ingress-service-e-deployment">Ingress, Service and Deployment</a></li>
+  <li><a href="#exemplo-b%C3%A1sico" id="markdown-toc-exemplo-básico">Basic example</a></li>
+  <li><a href="#explicando-o-yaml-do-ingress" id="markdown-toc-explicando-o-yaml-do-ingress">Explaining the YAML of Ingress</a>    <ul>
+      <li><a href="#apiversion" id="markdown-toc-apiversion">apiVersion</a></li>
+      <li><a href="#kind" id="markdown-toc-kind">kind</a></li>
+      <li><a href="#metadata" id="markdown-toc-metadata">methalate</a></li>
+      <li><a href="#rules" id="markdown-toc-rules">rules</a></li>
+      <li><a href="#paths" id="markdown-toc-paths">paths</a></li>
+      <li><a href="#backend" id="markdown-toc-backend">backend</a></li>
+    </ul>
+  </li>
+  <li><a href="#pathtype" id="markdown-toc-pathtype">pathType</a></li>
+  <li><a href="#roteamento-por-host" id="markdown-toc-roteamento-por-host">Host routing</a></li>
+  <li><a href="#roteamento-por-caminho" id="markdown-toc-roteamento-por-caminho">Route by path</a></li>
+  <li><a href="#ingress-com-tls" id="markdown-toc-ingress-com-tls">Ingress with TLS</a></li>
+  <li><a href="#ingressclass" id="markdown-toc-ingressclass">IngressClass</a></li>
+  <li><a href="#annotations" id="markdown-toc-annotations">Annotations</a></li>
+  <li><a href="#dns" id="markdown-toc-dns">DNS</a></li>
+  <li><a href="#testando-o-ingress" id="markdown-toc-testando-o-ingress">Testing the Ingress</a></li>
+  <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Useful commands</a></li>
+  <li><a href="#troubleshooting" id="markdown-toc-troubleshooting">Troubleshooting</a>    <ul>
+      <li><a href="#ingress-n%C3%A3o-recebe-address" id="markdown-toc-ingress-não-recebe-address">Ingress does not receive ADDRESS</a></li>
+      <li><a href="#erro-404" id="markdown-toc-erro-404">Error 404</a></li>
+      <li><a href="#erro-502-ou-503" id="markdown-toc-erro-502-ou-503">Error 502 or 503</a></li>
+      <li><a href="#certificado-tls-n%C3%A3o-funciona" id="markdown-toc-certificado-tls-não-funciona">TLS certificate does not work</a></li>
+      <li><a href="#dom%C3%ADnio-n%C3%A3o-resolve" id="markdown-toc-domínio-não-resolve">Domain does not solve</a></li>
+      <li><a href="#redirecionamento-https-inesperado" id="markdown-toc-redirecionamento-https-inesperado">Unexpected HTTPS redirect</a></li>
+    </ul>
+  </li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Good practice</a></li>
+  <li><a href="#checklist-antes-de-aplicar" id="markdown-toc-checklist-antes-de-aplicar">Checklist before applying</a></li>
+  <li><a href="#fluxo-recomendado" id="markdown-toc-fluxo-recomendado">Recommended flow</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
+</ul>
+
+<hr>
+<h2 id="para-que-serve-um-ingress">What's an Ingress for?</h2>
+
+<p>Use an Ingress when you need:</p>
+
+<ul>
+  <li>expose web applications by domain</li>
+  <li>use HTTPS with TLS certificate</li>
+  <li>routing multiple applications by the same IP</li>
+  <li>create rules by host</li>
+  <li>create rules by path</li>
+  <li>centralize cluster HTTP/HTTPS input</li>
+  <li>avoid creating a LoadBalancer for each application</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>app.exemplo.com.br  --&gt; service-app
+api.exemplo.com.br  --&gt; service-api
+site.exemplo.com.br --&gt; service-site
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="ingress-não-funciona-sozinho">Ingress doesn't work alone</h2>
+
+<p>The Ingress feature needs a <strong>Ingress Controller</strong> installed in the cluster.</p>
+
+<p>Ingress is just the rule. The Ingress Controller is the component that reads this rule and receives external traffic.</p>
+
+<p>Common Examples of Ingress Controller:</p>
+
+<ul>
+  <li>NGINX Ingress Controller</li>
+  <li>Traefik</li>
+  <li>HAProxy Ingress</li>
+  <li>Kong Ingress Controller</li>
+  <li>AWS Load Balancer Controller</li>
+  <li>Azure Application Gateway Ingress Controller</li>
+  <li>GKE Ingress Controller</li>
+</ul>
+
+<p>Without Ingress Controller, the Ingress manifest may even be created, but there will be no component processing the rules.</p>
+
+<hr>
+
+<h2 id="ingress-service-e-deployment">Ingress, Service and Deployment</h2>
+
+<p>Ingress doesn't send traffic directly to Pods.</p>
+
+<p>The correct path is usually:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ingress --&gt; Service --&gt; Pods
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Deployment cria Pods com label app=nginx
+Service encontra os Pods pelo selector app=nginx
+Ingress aponta para o Service nginx-service
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="exemplo-básico">Basic example</h2>
+
+<p>Before Ingress, we need a Deployment and a Service.</p>
+
+<p>File:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx-com-ingress.yaml
+</code></pre></div></div>
+
+<p>Content:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">apps/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Deployment</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-deployment</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+  <span class="na">labels</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">replicas</span><span class="pi">:</span> <span class="m">2</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">matchLabels</span><span class="pi">:</span>
+      <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">template</span><span class="pi">:</span>
+    <span class="na">metadata</span><span class="pi">:</span>
+      <span class="na">labels</span><span class="pi">:</span>
+        <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">spec</span><span class="pi">:</span>
+      <span class="na">containers</span><span class="pi">:</span>
+        <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+          <span class="na">image</span><span class="pi">:</span> <span class="s">nginx:1.25</span>
+          <span class="na">ports</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">80</span>
+<span class="nn">---</span>
+<span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Service</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-service</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">type</span><span class="pi">:</span> <span class="s">ClusterIP</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">ports</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">targetPort</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">protocol</span><span class="pi">:</span> <span class="s">TCP</span>
+<span class="nn">---</span>
+<span class="na">apiVersion</span><span class="pi">:</span> <span class="s">networking.k8s.io/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Ingress</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-ingress</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">rules</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">nginx.exemplo.com.br</span>
+      <span class="na">http</span><span class="pi">:</span>
+        <span class="na">paths</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<p>Applying:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> nginx-com-ingress.yaml
+</code></pre></div></div>
+
+<p>Checking:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployment
+kubectl get svc
+kubectl get ingress
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="explicando-o-yaml-do-ingress">Explaining the YAML of Ingress</h2>
+
+<h3 id="apiversion">apiVersion</h3>
+
+<p>Sets the API version of the resource.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">networking.k8s.io/v1</span>
+</code></pre></div></div>
+
+<p>For Ingress, the most common current version is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>networking.k8s.io/v1
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="kind">kind</h3>
+
+<p>Defines the type of resource.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">kind</span><span class="pi">:</span> <span class="s">Ingress</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="metadata">methalate</h3>
+
+<p>Defines Ingress name, namespace and metadata.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-ingress</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="rules">rules</h3>
+
+<p>Define the routing rules.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">rules</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">nginx.exemplo.com.br</span>
+</code></pre></div></div>
+
+<p>In this example, Ingress only meets requests for:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx.exemplo.com.br
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="paths">paths</h3>
+
+<p>Set the URL path.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">paths</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+    <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+</code></pre></div></div>
+
+<p>The Way <code class="language-plaintext highlighter-rouge">/</code> represents the root of the application.</p>
+
+<hr>
+
+<h3 id="backend">backend</h3>
+
+<p>Define which Service the traffic will be sent to.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">backend</span><span class="pi">:</span>
+  <span class="na">service</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-service</span>
+    <span class="na">port</span><span class="pi">:</span>
+      <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<p>In this case, Ingress forwards to the Service <code class="language-plaintext highlighter-rouge">nginx-service</code> at the door <code class="language-plaintext highlighter-rouge">80</code>.</p>
+
+<hr>
+
+<h2 id="pathtype">pathType</h2>
+
+<p>The field <code class="language-plaintext highlighter-rouge">pathType</code> defines how the path will be interpreted.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Prefix</code></td>
+      <td>Matches the URL prefix</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Exact</code></td>
+      <td>It only matches the exact path</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ImplementationSpecific</code></td>
+      <td>Depends on the Ingress Controller</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Example with <code class="language-plaintext highlighter-rouge">Prefix</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">path</span><span class="pi">:</span> <span class="s">/api</span>
+<span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+</code></pre></div></div>
+
+<p>You can answer that.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/api
+/api/v1
+/api/users
+</code></pre></div></div>
+
+<p>Example with <code class="language-plaintext highlighter-rouge">Exact</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">path</span><span class="pi">:</span> <span class="s">/admin</span>
+<span class="na">pathType</span><span class="pi">:</span> <span class="s">Exact</span>
+</code></pre></div></div>
+
+<p>Just answer it.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/admin
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="roteamento-por-host">Host routing</h2>
+
+<p>Different applications can be exposed across different domains.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">networking.k8s.io/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Ingress</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">multiplos-hosts</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">rules</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">app.exemplo.com.br</span>
+      <span class="na">http</span><span class="pi">:</span>
+        <span class="na">paths</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">app-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+    <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">api.exemplo.com.br</span>
+      <span class="na">http</span><span class="pi">:</span>
+        <span class="na">paths</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">api-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<p>Flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>app.exemplo.com.br --&gt; app-service
+api.exemplo.com.br --&gt; api-service
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="roteamento-por-caminho">Route by path</h2>
+
+<p>It is also possible to use the same domain with different paths.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">networking.k8s.io/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Ingress</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">caminhos</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">rules</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">sistema.exemplo.com.br</span>
+      <span class="na">http</span><span class="pi">:</span>
+        <span class="na">paths</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">frontend-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/api</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">api-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<p>Flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sistema.exemplo.com.br/     --&gt; frontend-service
+sistema.exemplo.com.br/api  --&gt; api-service
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="ingress-com-tls">Ingress with TLS</h2>
+
+<p>To use HTTPS, Ingress needs a Secret TLS in the same namespace.</p>
+
+<p>Creating a Secret TLS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl create secret tls nginx-tls <span class="se">\</span>
+  <span class="nt">--cert</span><span class="o">=</span>certificado.crt <span class="se">\</span>
+  <span class="nt">--key</span><span class="o">=</span>chave.key <span class="se">\</span>
+  <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Example of TLS entry:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">networking.k8s.io/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Ingress</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-ingress-tls</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">tls</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">hosts</span><span class="pi">:</span>
+        <span class="pi">-</span> <span class="s">nginx.exemplo.com.br</span>
+      <span class="na">secretName</span><span class="pi">:</span> <span class="s">nginx-tls</span>
+  <span class="na">rules</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">nginx.exemplo.com.br</span>
+      <span class="na">http</span><span class="pi">:</span>
+        <span class="na">paths</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<p>Validating Secret:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get secret nginx-tls <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="ingressclass">IngressClass</h2>
+
+<p>In clusters with more than one Ingress Controller, it is common to define which controller should process Ingress.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">networking.k8s.io/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Ingress</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-ingress</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">ingressClassName</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">rules</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">nginx.exemplo.com.br</span>
+      <span class="na">http</span><span class="pi">:</span>
+        <span class="na">paths</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<p>List Tickets:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingressclass
+</code></pre></div></div>
+
+<p>Output example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME    CONTROLLER
+nginx   k8s.io/ingress-nginx
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="annotations">Annotations</h2>
+
+<p>Annotations are used to configure specific behaviors of the Ingress Controller.</p>
+
+<p>Example with NGINX Ingress Controller:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">networking.k8s.io/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Ingress</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-ingress</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+  <span class="na">annotations</span><span class="pi">:</span>
+    <span class="na">nginx.ingress.kubernetes.io/rewrite-target</span><span class="pi">:</span> <span class="s">/</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">ingressClassName</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">rules</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">nginx.exemplo.com.br</span>
+      <span class="na">http</span><span class="pi">:</span>
+        <span class="na">paths</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/app</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<p>Common annotations in NGINX Ingress:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Annotation</th>
+      <th>Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nginx.ingress.kubernetes.io/rewrite-target</code></td>
+      <td>Rewrite URL path</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nginx.ingress.kubernetes.io/proxy-body-size</code></td>
+      <td>Adjust maximum request body size</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nginx.ingress.kubernetes.io/ssl-redirect</code></td>
+      <td>Force or disable HTTPS redirecting</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nginx.ingress.kubernetes.io/proxy-read-timeout</code></td>
+      <td>Adjust read timeout</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nginx.ingress.kubernetes.io/proxy-send-timeout</code></td>
+      <td>Adjust upload timeout</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>Annotations may vary according to the Ingress Controller used.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="dns">DNS</h2>
+
+<p>To access an application through the domain, the DNS needs to point to the external address of the Ingress Controller.</p>
+
+<p>Check the address:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc <span class="nt">-n</span> ingress-nginx
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME                                 TYPE           EXTERNAL-IP
+ingress-nginx-controller             LoadBalancer   203.0.113.10
+</code></pre></div></div>
+
+<p>The DNS shall point to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>203.0.113.10
+</code></pre></div></div>
+
+<p>Example of registration:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx.exemplo.com.br  A  203.0.113.10
+</code></pre></div></div>
+
+<p>In local environment or laboratory, it is also possible to test using the file <code class="language-plaintext highlighter-rouge">hosts</code> The machine.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>203.0.113.10 nginx.exemplo.com.br
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="testando-o-ingress">Testing the Ingress</h2>
+
+<p>Test using domain:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://nginx.exemplo.com.br
+</code></pre></div></div>
+
+<p>Test reporting the header <code class="language-plaintext highlighter-rouge">Host</code> manually:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-H</span> <span class="s2">"Host: nginx.exemplo.com.br"</span> http://IP_DO_INGRESS
+</code></pre></div></div>
+
+<p>HTTPS test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-vk</span> https://nginx.exemplo.com.br
+</code></pre></div></div>
+
+<p>Check the external IP:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingress
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="comandos-úteis">Useful commands</h2>
+
+<p>List Ingress:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingress
+</code></pre></div></div>
+
+<p>List in a namespace:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingress <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>See details:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe ingress nginx-ingress
+</code></pre></div></div>
+
+<p>List IngressClass:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingressclass
+</code></pre></div></div>
+
+<p>View Services:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc
+</code></pre></div></div>
+
+<p>View Service Endpoints:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ep nginx-service
+</code></pre></div></div>
+
+<p>View Ingress Controller Pods:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> ingress-nginx
+</code></pre></div></div>
+
+<p>View Ingress Controller logs:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs <span class="nt">-n</span> ingress-nginx deployment/ingress-nginx-controller
+</code></pre></div></div>
+
+<p>Remove Ingress:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete ingress nginx-ingress
+</code></pre></div></div>
+
+<p>Remove by file:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete <span class="nt">-f</span> nginx-com-ingress.yaml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+
+<h3 id="ingress-não-recebe-address">Ingress does not receive ADDRESS</h3>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingress
+kubectl describe ingress nginx-ingress
+kubectl get svc <span class="nt">-n</span> ingress-nginx
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>Ingress Controller is not installed</li>
+  <li>Controller service does not have external IP</li>
+  <li>LoadBalancer is pending</li>
+  <li><code class="language-plaintext highlighter-rouge">ingressClassName</code> incorrect</li>
+  <li>Local cluster without LoadBalancer solution</li>
+</ul>
+
+<hr>
+
+<h3 id="erro-404">Error 404</h3>
+
+<p>Ingress responded, but found no consistent route.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe ingress nginx-ingress
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>host different from domain accessed</li>
+  <li>incorrect path</li>
+  <li>path rule doesn't beat</li>
+  <li>header <code class="language-plaintext highlighter-rouge">Host</code> absent in the IP test</li>
+  <li>Ingress Controller using another class</li>
+</ul>
+
+<p>Header test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-H</span> <span class="s2">"Host: nginx.exemplo.com.br"</span> http://IP_DO_INGRESS/
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="erro-502-ou-503">Error 502 or 503</h3>
+
+<p>Ingress received the request, but failed to correctly forward to the backend.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc
+kubectl get ep nginx-service
+kubectl describe svc nginx-service
+kubectl get pods
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>Service without Endpoints</li>
+  <li>Pods aren't rolling.</li>
+  <li>incorrect Service port</li>
+  <li><code class="language-plaintext highlighter-rouge">targetPort</code> incorrect</li>
+  <li>application is not listening to the expected door</li>
+  <li>readinssProbe preventing the Pod from receiving traffic</li>
+</ul>
+
+<hr>
+
+<h3 id="certificado-tls-não-funciona">TLS certificate does not work</h3>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get secret nginx-tls
+kubectl describe ingress nginx-ingress-tls
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>Secret TLS in different namespace</li>
+  <li><code class="language-plaintext highlighter-rouge">secretName</code> incorrect</li>
+  <li>certificate expired</li>
+  <li>certificate does not match domain</li>
+  <li>intermediate chain missing</li>
+  <li>DNS pointing to wrong IP</li>
+</ul>
+
+<hr>
+
+<h3 id="domínio-não-resolve">Domain does not solve</h3>
+
+<p>Check DNS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nslookup nginx.exemplo.com.br
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig nginx.exemplo.com.br
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>non-existent DNS record</li>
+  <li>DNS pointing to wrong IP</li>
+  <li>DNS propagation still ongoing</li>
+  <li>incorrect entry in host file</li>
+</ul>
+
+<hr>
+
+<h3 id="redirecionamento-https-inesperado">Unexpected HTTPS redirect</h3>
+
+<p>Some Ingress Controllers can automatically redirect HTTP to HTTPS.</p>
+
+<p>Check annotations:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe ingress nginx-ingress
+</code></pre></div></div>
+
+<p>Example to disable in NGINX Ingress:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">annotations</span><span class="pi">:</span>
+    <span class="na">nginx.ingress.kubernetes.io/ssl-redirect</span><span class="pi">:</span> <span class="s2">"</span><span class="s">false"</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="boas-práticas">Good practice</h2>
+
+<ul>
+  <li>Use Ingress for HTTP and HTTPS applications.</li>
+  <li>Use Service of the type <code class="language-plaintext highlighter-rouge">ClusterIP</code> After Ingress.</li>
+  <li>Configure <code class="language-plaintext highlighter-rouge">ingressClassName</code> when there's more than one controller.</li>
+  <li>Use TLS for externally exposed applications.</li>
+  <li>Keep valid and monitored certificates.</li>
+  <li>Standardize host and service names.</li>
+  <li>Avoid exposing sensitive applications without authentication.</li>
+  <li>Validate DNS before investigating the application.</li>
+  <li>Check Endpoints when there is error 502 or 503.</li>
+  <li>Document domain, namespace, Service and port.</li>
+</ul>
+
+<hr>
+
+<h2 id="checklist-antes-de-aplicar">Checklist before applying</h2>
+
+<p>Before applying an Ingress, check out:</p>
+
+<ul>
+  <li>Is the Ingress Controller installed?</li>
+  <li>O <code class="language-plaintext highlighter-rouge">ingressClassName</code> Is that correct?</li>
+  <li>Does Service exist in the same namespace?</li>
+  <li>Does the Service have Endpoints?</li>
+  <li>Is the backend door correct?</li>
+  <li>Does the DNS point to the external IP of the Ingress Controller?</li>
+  <li>Does the host on YAML match the real domain?</li>
+  <li>Is the path correct?</li>
+  <li>Does Secret TLS exist in the right namespace?</li>
+  <li>Does the TLS certificate match the domain?</li>
+</ul>
+
+<hr>
+
+<h2 id="fluxo-recomendado">Recommended flow</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 1. Verificar Ingress Controller</span>
+kubectl get pods <span class="nt">-n</span> ingress-nginx
+
+<span class="c"># 2. Verificar endereço externo do controller</span>
+kubectl get svc <span class="nt">-n</span> ingress-nginx
+
+<span class="c"># 3. Aplicar Deployment, Service e Ingress</span>
+kubectl apply <span class="nt">-f</span> nginx-com-ingress.yaml
+
+<span class="c"># 4. Verificar Service e Endpoints</span>
+kubectl get svc
+kubectl get ep nginx-service
+
+<span class="c"># 5. Verificar Ingress</span>
+kubectl get ingress
+kubectl describe ingress nginx-ingress
+
+<span class="c"># 6. Testar com domínio</span>
+curl http://nginx.exemplo.com.br
+
+<span class="c"># 7. Testar usando header Host</span>
+curl <span class="nt">-H</span> <span class="s2">"Host: nginx.exemplo.com.br"</span> http://IP_DO_INGRESS
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<p>Ingress is the HTTP/HTTPS input port for applications in Kubernetes.</p>
+
+<p>It allows:</p>
+
+<ul>
+  <li>display applications by domain</li>
+  <li>configure HTTPS</li>
+  <li>route traffic by host</li>
+  <li>route traffic by path</li>
+  <li>reduce the need for multiple LoadBalancers</li>
+  <li>centralize external access to applications</li>
+</ul>
+
+<p>In real environments, the most common design is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário --&gt; DNS --&gt; Ingress Controller --&gt; Ingress --&gt; Service --&gt; Pods
+</code></pre></div></div>
+
+<blockquote>
+  <p>If Ingress doesn't work, validate in this order: Ingress Controller, DNS, IngressClass, host/path rule, Service, Endpoints and Pods.</p>
+</blockquote>

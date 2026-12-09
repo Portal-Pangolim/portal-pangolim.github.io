@@ -1,0 +1,221 @@
+---
+layout: default
+description: Concepts of SMB, NFS and Active Directory applied to access and identity
+  in Nutanix Files.
+title: SMB, NFS and Active Directory
+lang: en
+translation_of: /nutanix/fundamentos/08-smb-nfs-e-active-directory.html
+permalink: /en/nutanix/fundamentos/08-smb-nfs-e-active-directory.html
+---
+<h1 class="no_toc" id="smb-nfs-e-active-directory">SMB, NFS and Active Directory</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#smb" id="markdown-toc-smb">SMB</a></li>
+  <li><a href="#nfs" id="markdown-toc-nfs">NFS</a></li>
+  <li><a href="#compara%C3%A7%C3%A3o" id="markdown-toc-comparação">Comparison</a></li>
+  <li><a href="#active-directory" id="markdown-toc-active-directory">Active Directory</a></li>
+  <li><a href="#autentica%C3%A7%C3%A3o-e-autoriza%C3%A7%C3%A3o" id="markdown-toc-autenticação-e-autorização">Authentication and authorisation</a>    <ul>
+      <li><a href="#autentica%C3%A7%C3%A3o" id="markdown-toc-autenticação">Authentication</a></li>
+      <li><a href="#autoriza%C3%A7%C3%A3o" id="markdown-toc-autorização">Authorisation</a></li>
+    </ul>
+  </li>
+  <li><a href="#integra%C3%A7%C3%A3o-do-files-com-o-ad" id="markdown-toc-integração-do-files-com-o-ad">File Integration with AD</a></li>
+  <li><a href="#depend%C3%AAncias-importantes" id="markdown-toc-dependências-importantes">Important dependencies</a>    <ul>
+      <li><a href="#dns" id="markdown-toc-dns">DNS</a></li>
+      <li><a href="#ntp" id="markdown-toc-ntp">NTP</a></li>
+      <li><a href="#rede" id="markdown-toc-rede">Network</a></li>
+    </ul>
+  </li>
+  <li><a href="#diagn%C3%B3stico-de-acesso-negado" id="markdown-toc-diagnóstico-de-acesso-negado">Diagnosis of access denied</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
+</ul>
+
+<hr>
+<h2 id="smb">SMB</h2>
+
+<p><strong>SMB</strong>, or <em>Server Message Block</em>, is widely used in Windows environments.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>\\files01\financeiro
+</code></pre></div></div>
+
+<p>Sharing can also be mapped as a unit:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>F:\
+</code></pre></div></div>
+
+<p>SMB may use:</p>
+
+<ul>
+  <li>Active Directory;</li>
+  <li>Users and groups;</li>
+  <li>ACLs;</li>
+  <li>Kerberos;</li>
+  <li>NTLM, depending on the environment;</li>
+  <li>Share permissions;</li>
+  <li>Permissions of files and folders.</li>
+</ul>
+
+<h2 id="nfs">NFS</h2>
+
+<p><strong>NFS</strong>, or <em>Network File System</em>, is widely used in Linux and Unix environments.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>files01:/dados
+</code></pre></div></div>
+
+<p>Assembly:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount files01:/dados /mnt/dados
+</code></pre></div></div>
+
+<p>The NFS may use:</p>
+
+<ul>
+  <li>UID and GID;</li>
+  <li>POSIX permissions;</li>
+  <li>ACLs;</li>
+  <li>authorised networks or customers;</li>
+  <li>Kerberos, when configured;</li>
+  <li>Export options.</li>
+</ul>
+
+<h2 id="comparação">Comparison</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>SMB</th>
+      <th>NFS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Common environment</td>
+      <td>Windows</td>
+      <td>Linux and Unix</td>
+    </tr>
+    <tr>
+      <td>Path</td>
+      <td><code class="language-plaintext highlighter-rouge">\\servidor\share</code></td>
+      <td><code class="language-plaintext highlighter-rouge">servidor:/export</code></td>
+    </tr>
+    <tr>
+      <td>Name of the appeal</td>
+      <td>Share</td>
+      <td>Export</td>
+    </tr>
+    <tr>
+      <td>Common identity</td>
+      <td>Active Directory</td>
+      <td>UID/GID or Kerberos</td>
+    </tr>
+    <tr>
+      <td>Permissions</td>
+      <td>Windows ACLs</td>
+      <td>POSIX/ACLs</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="active-directory">Active Directory</h2>
+
+<p>O <strong>Active Directory</strong>, or AD, centralises identities and resources.</p>
+
+<p>It can store:</p>
+
+<ul>
+  <li>Users;</li>
+  <li>Groups;</li>
+  <li>Computers;</li>
+  <li>Servers;</li>
+  <li>service accounts;</li>
+  <li>organisational units;</li>
+  <li>Politics.</li>
+</ul>
+
+<h2 id="autenticação-e-autorização">Authentication and authorisation</h2>
+
+<h3 id="autenticação">Authentication</h3>
+
+<p>Answer me.</p>
+
+<blockquote>
+  <p>Who are you?</p>
+</blockquote>
+
+<h3 id="autorização">Authorisation</h3>
+
+<p>Answer me.</p>
+
+<blockquote>
+  <p>What can you do?</p>
+</blockquote>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário: maria.oliveira
+        ↓ pertence ao grupo
+GG-RH-Alteracao
+        ↓ recebe permissão
+\\files01\rh
+</code></pre></div></div>
+
+<h2 id="integração-do-files-com-o-ad">File Integration with AD</h2>
+
+<p>In a SMB scenario, Nutanix Files can enter the domain.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Active Directory
+      ↓ autentica usuários
+Nutanix Files
+      ↓ aplica permissões
+Compartilhamento SMB
+</code></pre></div></div>
+
+<h2 id="dependências-importantes">Important dependencies</h2>
+
+<h3 id="dns">DNS</h3>
+
+<p>The Files must resolve correctly:</p>
+
+<ul>
+  <li>domain name;</li>
+  <li>domain controllers;</li>
+  <li>necessary records;</li>
+  <li>Name of the service itself.</li>
+</ul>
+
+<h3 id="ntp">NTP</h3>
+
+<p>Time synchronization is essential, especially in Kerberos environments.</p>
+
+<h3 id="rede">Network</h3>
+
+<p>The necessary ports between Files, DNS and domain controllers must be released.</p>
+
+<h2 id="diagnóstico-de-acesso-negado">Diagnosis of access denied</h2>
+
+<p>When the user authenticates, but does not access the folder:</p>
+
+<ol>
+  <li>Confirm the account used.</li>
+  <li>Check the user groups.</li>
+  <li>Check out the share permission.</li>
+  <li>Check out the ACLs in the folder.</li>
+  <li>Look for explicit denials.</li>
+  <li>Update user credentials.</li>
+  <li>Analyze the audit events.</li>
+</ol>
+
+<h2 id="resumo">Summary</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SMB = compartilhamento comum em Windows
+NFS = export comum em Linux/Unix
+AD = identidades e grupos
+Autenticação = quem é o usuário
+Autorização = o que ele pode fazer
+</code></pre></div></div>

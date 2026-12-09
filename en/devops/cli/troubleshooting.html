@@ -1,0 +1,72 @@
+---
+layout: default
+title: CLI Troubleshooting
+description: Diagnostique PATH, authentication, HTTP, proxy, DNS, connectivity and
+  TLS certificates.
+lang: en
+translation_of: /devops/cli/troubleshooting.html
+permalink: /en/devops/cli/troubleshooting.html
+---
+<h1 id="troubleshooting-de-cli">CLI Troubleshooting</h1>
+
+<h2 id="neste-guia">In this guide</h2>
+<ul>
+  <li><a href="#fluxo-de-diagnostico">Diagnostic flow</a></li>
+  <li><a href="#comando-nao-encontrado-e-path">Command not found and PATH</a></li>
+  <li><a href="#autenticacao-e-permissoes">Authentication and permissions</a></li>
+  <li><a href="#http-401-403-407-e-429">HTTP 401, 403, 407 and 429</a></li>
+  <li><a href="#proxy-dns-e-conectividade">Proxy, DNS and connectivity</a></li>
+  <li><a href="#certificados-ssltls">SSL/TLS Certificates</a></li>
+  <li><a href="#diferencas-entre-windows-e-linux">Differences between Windows and Linux</a></li>
+</ul>
+
+<h2 id="fluxo-de-diagnostico">Diagnostic flow</h2>
+<ol>
+  <li>Log command, schedule, shell, system, tool version and error without tokens.</li>
+  <li>Confirm directory, account, project, environment and target before repeating.</li>
+  <li>Play the smallest step with read-only query or <code class="language-plaintext highlighter-rouge">--help</code>.</li>
+  <li>Check DNS, proxy, route, port and TLS in connection order.</li>
+  <li>Check status and limits; respect <code class="language-plaintext highlighter-rouge">Retry-After</code> and use progressive wait for 429.</li>
+  <li>Change one variable at a time and validate. Do not repeat deploy: the mutation may have occurred even if the response has been lost.</li>
+</ol>
+
+<h2 id="comando-nao-encontrado-e-path">Command not found and PATH</h2>
+<ul>
+  <li>Find executable: <code class="language-plaintext highlighter-rouge">command -v gh</code> (Bash) <code class="language-plaintext highlighter-rouge">Get-Command gh</code> (PowerShell), <code class="language-plaintext highlighter-rouge">where gh</code> (CMD).</li>
+  <li>Confirm installation and version; check aliases on PowerShell.</li>
+  <li>Check out PATH with <code class="language-plaintext highlighter-rouge">printf '%s\n' "$PATH"</code>, <code class="language-plaintext highlighter-rouge">$env:Path</code> or <code class="language-plaintext highlighter-rouge">echo %PATH%</code>.</li>
+  <li>Open new terminal after persistent change. Do not add unreliable directory to privileged PATH.</li>
+</ul>
+
+<h2 id="autenticacao-e-permissoes">Authentication and permissions</h2>
+<ul>
+  <li>Confirm account/host by status command without revealing token.</li>
+  <li>Reauthentique by the official flow; check out MFA and clock.</li>
+  <li>Check environment variable that you can overwrite credential without printing value.</li>
+  <li>Authentication does not guarantee authorization; request minimum scope.</li>
+  <li>Repeal exposed credentials and analyze their use.</li>
+</ul>
+
+<h2 id="http-401-403-407-e-429">HTTP 401, 403, 407 and 429</h2>
+<p>. Code . . . . . . . . . . . . . . . . missing, invalid or expired credentials . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . invalid or expired credentials . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . expired . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . expired . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . <code class="language-plaintext highlighter-rouge">Retry-After</code>, reduce frequency</p>
+
+<p>Register service, endpoint, schedule and non-sensitive request ID. The code alone doesn't determine the cause.</p>
+
+<h2 id="proxy-dns-e-conectividade">Proxy, DNS and connectivity</h2>
+<p>Use only authorized destinations. <code class="language-plaintext highlighter-rouge">example.invalid</code> It's reserved and it doesn't solve.
+<strong>Bash:</strong> <code class="language-plaintext highlighter-rouge">getent hosts HOST</code>, <code class="language-plaintext highlighter-rouge">curl -I --max-time 10 https://HOST</code>.
+<strong>PowerShell:</strong> <code class="language-plaintext highlighter-rouge">Resolve-DnsName HOST</code>, <code class="language-plaintext highlighter-rouge">Test-NetConnection HOST -Port 443</code>. . Do not print proxy variables: may contain credentials. Timeout may involve DNS, route, firewall, proxy, service or short term. See <a href="{{ "/en/squid/" | relative_url }}">Squid</a> e <a href="{{ "/en/redes/dns/" | relative_url }}">DNS</a>.</p>
+
+<h2 id="certificados-ssltls">SSL/TLS Certificates</h2>
+<p>Never disable TLS validation: do not use <code class="language-plaintext highlighter-rouge">curl -k</code>, <code class="language-plaintext highlighter-rouge">NODE_TLS_REJECT_UNAUTHORIZED=0</code> or <code class="language-plaintext highlighter-rouge">strict-ssl=false</code>. . This removes identity checks and allows for interception.</p>
+
+<p>Check date/hour and certificate chain. In authorized inspection proxy, get CA from the official channel and set confidence, for example <code class="language-plaintext highlighter-rouge">NODE_EXTRA_CA_CERTS</code> to Node.js. Do not install a certificate of unknown origin.</p>
+
+<h2 id="diferencas-entre-windows-e-linux">Differences between Windows and Linux</h2>
+<ul>
+  <li>Paths: <code class="language-plaintext highlighter-rouge">C:\projeto</code> e <code class="language-plaintext highlighter-rouge">/home/usuario/projeto</code>.</li>
+  <li>Quotes, expansion and pipes vary; see <a href="{{ "/en/devops/cli/fundamentos.html" | relative_url }}">backgrounds</a>.</li>
+  <li>Windows ACLs and Unix permissions differ; use less privilege.</li>
+  <li>Proxy, certificates, architecture and runtimes may differ between station and IC.</li>
+  <li>Play in the same shell and automation version.</li>
+</ul>

@@ -1,0 +1,1661 @@
+---
+layout: default
+description: 'Ansible Playbooks: YAML structure, tasks, variables and organization
+  of automation routines.'
+title: Playbooks Ansible
+lang: en
+translation_of: /devops/ansible/playbooks.html
+permalink: /en/devops/ansible/playbooks.html
+---
+<h1 class="no_toc" id="ansible--guia-prático">Ansible — Practical Guide</h1>
+
+<blockquote>
+  <p>Part of the Ansible study trail: <a href="{{ "/en/devops/ansible/" | relative_url }}">Contents</a> · <a href="{{ "/en/devops/ansible/inventarios.html" | relative_url }}">Inventory</a> · <a href="{{ "/en/devops/ansible/modulos.html" | relative_url }}">Modules</a> · <strong>Playbooks (you're here)</strong></p>
+</blockquote>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#introdu%C3%A7%C3%A3o" id="markdown-toc-introdução">Introduction</a></li>
+  <li><a href="#como-um-playbook-funciona" id="markdown-toc-como-um-playbook-funciona">How a Playbook Works</a></li>
+  <li><a href="#instala%C3%A7%C3%A3o" id="markdown-toc-instalação">Installation</a>    <ul>
+      <li><a href="#red-hat--rocky--almalinux" id="markdown-toc-red-hat--rocky--almalinux">Red Hat / Rocky / AlmaLinux</a></li>
+      <li><a href="#debian--ubuntu" id="markdown-toc-debian--ubuntu">Debian / Ubuntu</a></li>
+    </ul>
+  </li>
+  <li><a href="#estrutura-b%C3%A1sica" id="markdown-toc-estrutura-básica">Basic structure</a></li>
+  <li><a href="#invent%C3%A1rio" id="markdown-toc-inventário">Inventory</a>    <ul>
+      <li><a href="#grupos" id="markdown-toc-grupos">Groups</a></li>
+    </ul>
+  </li>
+  <li><a href="#vari%C3%A1veis-do-invent%C3%A1rio" id="markdown-toc-variáveis-do-inventário">Inventory Variables</a></li>
+  <li><a href="#testando-a-comunica%C3%A7%C3%A3o" id="markdown-toc-testando-a-comunicação">Testing communication</a></li>
+  <li><a href="#ad-hoc-commands" id="markdown-toc-ad-hoc-commands">Ad-Hoc Commands</a></li>
+  <li><a href="#m%C3%B3dulos" id="markdown-toc-módulos">Modules</a></li>
+  <li><a href="#command" id="markdown-toc-command">command</a></li>
+  <li><a href="#shell" id="markdown-toc-shell">shell</a>    <ul>
+      <li><a href="#regra-pr%C3%A1tica" id="markdown-toc-regra-prática">Practical rule</a></li>
+    </ul>
+  </li>
+  <li><a href="#become" id="markdown-toc-become">alley</a></li>
+  <li><a href="#playbooks" id="markdown-toc-playbooks">Playbooks</a></li>
+  <li><a href="#estrutura-de-um-playbook" id="markdown-toc-estrutura-de-um-playbook">Structure of a Playbook</a></li>
+  <li><a href="#tasks" id="markdown-toc-tasks">Tasks</a></li>
+  <li><a href="#m%C3%B3dulo-package" id="markdown-toc-módulo-package">Module package</a></li>
+  <li><a href="#dnf" id="markdown-toc-dnf">DNF</a></li>
+  <li><a href="#apt" id="markdown-toc-apt">APT</a></li>
+  <li><a href="#gerenciamento-de-servi%C3%A7os" id="markdown-toc-gerenciamento-de-serviços">Service management</a></li>
+  <li><a href="#criando-arquivos" id="markdown-toc-criando-arquivos">Creating Files</a></li>
+  <li><a href="#copiando-arquivos" id="markdown-toc-copiando-arquivos">Copying Files</a></li>
+  <li><a href="#usu%C3%A1rios" id="markdown-toc-usuários">Users</a></li>
+  <li><a href="#vari%C3%A1veis" id="markdown-toc-variáveis">Variables</a></li>
+  <li><a href="#register" id="markdown-toc-register">Register</a></li>
+  <li><a href="#debug" id="markdown-toc-debug">Debug</a></li>
+  <li><a href="#facts" id="markdown-toc-facts">Facts</a></li>
+  <li><a href="#gather_facts" id="markdown-toc-gather_facts">gather_facts</a></li>
+  <li><a href="#condicionais" id="markdown-toc-condicionais">Conditional</a></li>
+  <li><a href="#loops" id="markdown-toc-loops">Loops</a></li>
+  <li><a href="#handlers" id="markdown-toc-handlers">Handlers</a></li>
+  <li><a href="#idempot%C3%AAncia" id="markdown-toc-idempotência">Impotence</a></li>
+  <li><a href="#changed-ok-failed-e-skipped" id="markdown-toc-changed-ok-failed-e-skipped">changed, okay, failed and skipped</a>    <ul>
+      <li><a href="#ok" id="markdown-toc-ok">Okay</a></li>
+      <li><a href="#changed" id="markdown-toc-changed">changed</a></li>
+      <li><a href="#failed" id="markdown-toc-failed">failed</a></li>
+      <li><a href="#skipped" id="markdown-toc-skipped">skipped</a></li>
+    </ul>
+  </li>
+  <li><a href="#check-mode" id="markdown-toc-check-mode">Check Mode</a></li>
+  <li><a href="#diff" id="markdown-toc-diff">Diff</a></li>
+  <li><a href="#limitar-a-execu%C3%A7%C3%A3o" id="markdown-toc-limitar-a-execução">Limit execution</a></li>
+  <li><a href="#tags" id="markdown-toc-tags">Tags</a></li>
+  <li><a href="#ansible-vault" id="markdown-toc-ansible-vault">Ansible Vault</a></li>
+  <li><a href="#ansiblecfg" id="markdown-toc-ansiblecfg">ansible.cfg</a></li>
+  <li><a href="#exemplo-pr%C3%A1tico" id="markdown-toc-exemplo-prático">Practical example</a></li>
+  <li><a href="#executando-comandos-em-v%C3%A1rios-servidores" id="markdown-toc-executando-comandos-em-vários-servidores">Running commands on multiple servers</a></li>
+  <li><a href="#serial" id="markdown-toc-serial">Serial</a></li>
+  <li><a href="#troubleshooting" id="markdown-toc-troubleshooting">Troubleshooting</a>    <ul>
+      <li><a href="#teste-1--resolu%C3%A7%C3%A3o-dns" id="markdown-toc-teste-1--resolução-dns">Test 1 — DNS resolution</a></li>
+      <li><a href="#teste-2--conectividade" id="markdown-toc-teste-2--conectividade">Test 2 — Connectivity</a></li>
+      <li><a href="#teste-3--ssh" id="markdown-toc-teste-3--ssh">Test 3 — SSH</a></li>
+      <li><a href="#teste-4--porta-ssh" id="markdown-toc-teste-4--porta-ssh">Test 4 — SSH port</a></li>
+      <li><a href="#teste-5--ansible-ping" id="markdown-toc-teste-5--ansible-ping">Test 5 — Animable Ping</a></li>
+      <li><a href="#teste-6--verificar-configura%C3%A7%C3%A3o" id="markdown-toc-teste-6--verificar-configuração">Test 6 — Check configuration</a></li>
+    </ul>
+  </li>
+  <li><a href="#erros-comuns" id="markdown-toc-erros-comuns">Common Errors</a>    <ul>
+      <li><a href="#permission-denied" id="markdown-toc-permission-denied">Permission denied</a></li>
+      <li><a href="#unreachable" id="markdown-toc-unreachable">UNREACHABLE</a></li>
+      <li><a href="#sudo-password-required" id="markdown-toc-sudo-password-required">sudo password required</a></li>
+      <li><a href="#python-ausente" id="markdown-toc-python-ausente">Missing Python</a></li>
+    </ul>
+  </li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Good practice</a>    <ul>
+      <li><a href="#use-nomes-claros" id="markdown-toc-use-nomes-claros">Use clear names</a></li>
+      <li><a href="#prefira-m%C3%B3dulos" id="markdown-toc-prefira-módulos">Prefer modules</a></li>
+      <li><a href="#teste-primeiro" id="markdown-toc-teste-primeiro">Test first</a></li>
+      <li><a href="#evite-credenciais-no-c%C3%B3digo" id="markdown-toc-evite-credenciais-no-código">Avoid code credentials</a></li>
+      <li><a href="#fa%C3%A7a-mudan%C3%A7as-graduais" id="markdown-toc-faça-mudanças-graduais">Make Gradual Changes</a></li>
+    </ul>
+  </li>
+  <li><a href="#fluxo-recomendado-para-execu%C3%A7%C3%A3o" id="markdown-toc-fluxo-recomendado-para-execução">Recommended flow for execution</a></li>
+  <li><a href="#comandos-essenciais" id="markdown-toc-comandos-essenciais">Essential commands</a>    <ul>
+      <li><a href="#ver-vers%C3%A3o" id="markdown-toc-ver-versão">View Version</a></li>
+      <li><a href="#testar-hosts" id="markdown-toc-testar-hosts">Test Hosts</a></li>
+      <li><a href="#executar-comando" id="markdown-toc-executar-comando">Run Command</a></li>
+      <li><a href="#executar-playbook" id="markdown-toc-executar-playbook">Run Playbook</a></li>
+      <li><a href="#especificar-invent%C3%A1rio" id="markdown-toc-especificar-inventário">Specify inventory</a></li>
+      <li><a href="#simular-altera%C3%A7%C3%B5es" id="markdown-toc-simular-alterações">Simulate changes</a></li>
+      <li><a href="#mostrar-diferen%C3%A7as" id="markdown-toc-mostrar-diferenças">Show differences</a></li>
+      <li><a href="#limitar-execu%C3%A7%C3%A3o" id="markdown-toc-limitar-execução">Limit execution</a></li>
+      <li><a href="#ver-invent%C3%A1rio" id="markdown-toc-ver-inventário">View Inventory</a></li>
+      <li><a href="#listar-invent%C3%A1rio" id="markdown-toc-listar-inventário">List Inventory</a></li>
+    </ul>
+  </li>
+  <li><a href="#o-que-estudar-depois" id="markdown-toc-o-que-estudar-depois">What to study after</a></li>
+  <li><a href="#exerc%C3%ADcios-pr%C3%A1ticos" id="markdown-toc-exercícios-práticos">Practical exercises</a>    <ul>
+      <li><a href="#exerc%C3%ADcio-1--invent%C3%A1rio" id="markdown-toc-exercício-1--inventário">Financial year 1 — Inventory</a></li>
+      <li><a href="#exerc%C3%ADcio-2--informa%C3%A7%C3%B5es-do-sistema" id="markdown-toc-exercício-2--informações-do-sistema">Financial year 2 — System information</a></li>
+      <li><a href="#exerc%C3%ADcio-3--playbook" id="markdown-toc-exercício-3--playbook">Exercise 3 — Playbook</a></li>
+      <li><a href="#exerc%C3%ADcio-4--servi%C3%A7o" id="markdown-toc-exercício-4--serviço">Financial year 4 — Service</a></li>
+      <li><a href="#exerc%C3%ADcio-5--altera%C3%A7%C3%A3o-controlada" id="markdown-toc-exercício-5--alteração-controlada">Financial year 5 — Controlled amendment</a></li>
+    </ul>
+  </li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
+</ul>
+
+<hr>
+<h3 id="introdução">Introduction</h3>
+
+<p>One <strong>Playbook Ansible</strong> is a file written in <strong>YAML</strong> which defines, in an organized and automated way, which tasks Ansible must perform on one or more servers.</p>
+
+<p>As you command <code class="language-plaintext highlighter-rouge">ansible</code> performs a punctual action, Playbook transforms several actions into a documented, repeatable and automated procedure.</p>
+
+<p>A manual execution could be:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh usuario@servidor
+systemctl status servico
+systemctl is-active servico
+</code></pre></div></div>
+
+<p>With Ansible, these checks can be performed in a standardized manner:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> inventory/hosts.ini playbooks/diagnostico.yml <span class="nt">-k</span>
+</code></pre></div></div>
+
+<p>Playbook starts to function as an automated operating procedure.</p>
+
+<p>A Playbook can organize tasks of:</p>
+
+<ul>
+  <li>Linux Server Administration</li>
+  <li>Installation and updating of packages</li>
+  <li>Service management</li>
+  <li>Change configuration files</li>
+  <li>Creation of users</li>
+  <li>Execution of remote commands</li>
+  <li>Settings application</li>
+  <li>Application Deploy</li>
+  <li>Multiple Server Management</li>
+  <li>Automation of operational routines</li>
+</ul>
+
+<hr>
+
+<h3 id="como-um-playbook-funciona">How a Playbook Works</h3>
+
+<p>Ansible works with a simple structure:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Administrador
+     │
+     │ Ansible
+     ▼
+ Inventário
+     │
+     ├── Servidor 01
+     ├── Servidor 02
+     └── Servidor 03
+</code></pre></div></div>
+
+<p>The administrator defines <strong>what needs to be done</strong>, and Ansible performs the tasks in the defined hosts.</p>
+
+<p>One of the main objectives is to avoid procedures such as:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh servidor01
+comando
+ssh servidor02
+comando
+ssh servidor03
+comando
+</code></pre></div></div>
+
+<p>Instead:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-m</span> shell <span class="nt">-a</span> <span class="s2">"comando"</span>
+</code></pre></div></div>
+
+<p>Or through a playbook:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook configurar.yml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="instalação">Installation</h2>
+
+<h3 id="red-hat--rocky--almalinux">Red Hat / Rocky / AlmaLinux</h3>
+
+<p>In RHEL-based systems:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install </span>ansible-core <span class="nt">-y</span>
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible <span class="nt">--version</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible [core 2.x.x]
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="debian--ubuntu">Debian / Ubuntu</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>apt update
+apt <span class="nb">install </span>ansible <span class="nt">-y</span>
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible <span class="nt">--version</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="estrutura-básica">Basic structure</h2>
+
+<p>An Ansible project can be organized like this:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible/
+├── inventory/
+│   └── hosts.ini
+├── playbooks/
+│   ├── teste.yml
+│   └── nginx.yml
+└── ansible.cfg
+</code></pre></div></div>
+
+<p>A simple structure can also be:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible/
+├── hosts.ini
+├── teste.yml
+└── ansible.cfg
+</code></pre></div></div>
+
+<p>For starters, the second option is enough.</p>
+
+<hr>
+
+<h2 id="inventário">Inventory</h2>
+
+<p>O <strong>inventory</strong> defines which servers will be administered by Ansible.</p>
+
+<p>Minimum example:</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[servidores]</span>
+<span class="err">server01</span>
+<span class="err">server02</span>
+<span class="err">server03</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>This guide uses only the essentials of the inventory to be able to move on to playbooks. For the full subject — groups of groups, <code class="language-plaintext highlighter-rouge">group_vars</code>/<code class="language-plaintext highlighter-rouge">host_vars</code>, dynamic inventory, host selection patterns, <code class="language-plaintext highlighter-rouge">ansible_host</code> × <code class="language-plaintext highlighter-rouge">inventory_hostname</code>, good practice and exercises — see <strong><a href="{{ "/en/devops/ansible/inventarios.html" | relative_url }}">Ansible Inventory</a></strong>.</p>
+</blockquote>
+
+<hr>
+
+<h3 id="grupos">Groups</h3>
+
+<p>The inventory allows you to organize servers in groups.</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[web]</span>
+<span class="err">web01</span>
+<span class="err">web02</span>
+
+<span class="nn">[banco]</span>
+<span class="err">db01</span>
+<span class="err">db02</span>
+
+<span class="nn">[monitoramento]</span>
+<span class="err">zabbix01</span>
+</code></pre></div></div>
+
+<p>This allows performing tasks only in a given group:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible web <span class="nt">-m</span> ping
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible banco <span class="nt">-m</span> ping
+</code></pre></div></div>
+
+<p>(Details on groups of groups and multiple belongings: <a href="{{ "/en/devops/ansible/inventarios.html" | relative_url }}#4-grupos-e-m%C3%BAltiplos-pertencimentos">Ansible Inventory, Sections 3 and 4</a>.)</p>
+
+<hr>
+
+<h2 id="variáveis-do-inventário">Inventory Variables</h2>
+
+<p>It is possible to set specific information for hosts such as actual IP (<code class="language-plaintext highlighter-rouge">ansible_host</code>) and the connection user (<code class="language-plaintext highlighter-rouge">ansible_user</code>):</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[servidores]</span>
+<span class="err">server01</span> <span class="py">ansible_host</span><span class="p">=</span><span class="s">10.0.0.10 ansible_user=ansible</span>
+<span class="err">server02</span> <span class="py">ansible_host</span><span class="p">=</span><span class="s">10.0.0.11 ansible_user=ansible</span>
+</code></pre></div></div>
+
+<p>(Full guide of connection variables, passwords and precedence: <a href="{{ "/en/devops/ansible/inventarios.html" | relative_url }}#7-vari%C3%A1veis-de-conex%C3%A3o">Ansible Inventory, section 7</a>.)</p>
+
+<hr>
+
+<h2 id="testando-a-comunicação">Testing communication</h2>
+
+<p>The first test is usually:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible all <span class="nt">-i</span> hosts.ini <span class="nt">-m</span> ping
+</code></pre></div></div>
+
+<p>If it works, the result will look like:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>server01 | SUCCESS =&gt; &#123;
+    "changed": false,
+    "ping": "pong"
+}
+</code></pre></div></div>
+
+<p>The module <code class="language-plaintext highlighter-rouge">ping</code> Ansible is not the same as Linux command:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping 10.0.0.10
+</code></pre></div></div>
+
+<p>The module <code class="language-plaintext highlighter-rouge">ping</code> check mainly whether Ansible can communicate with the host and run Python remotely.</p>
+
+<hr>
+
+<h2 id="ad-hoc-commands">Ad-Hoc Commands</h2>
+
+<p>The commands <strong>ad-hoc</strong> allow you to perform tasks directly without creating a playbook.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-i</span> hosts.ini <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"hostname"</span>
+</code></pre></div></div>
+
+<p>Run:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">uptime</span>
+</code></pre></div></div>
+
+<p>on all servers:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-i</span> hosts.ini <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"uptime"</span>
+</code></pre></div></div>
+
+<p>Consult memory:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-i</span> hosts.ini <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"free -h"</span>
+</code></pre></div></div>
+
+<p>Consult disk space:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-i</span> hosts.ini <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"df -h"</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="módulos">Modules</h2>
+
+<p>Ansible has several <strong>modules</strong>, each intended for a particular type of task.</p>
+
+<p>Examples:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>command
+shell
+copy
+file
+package
+dnf
+apt
+service
+systemd
+user
+group
+lineinfile
+template
+debug
+stat
+</code></pre></div></div>
+
+<p>The idea is to use the right module for each task.</p>
+
+<hr>
+
+<h2 id="command">command</h2>
+
+<p>The module <code class="language-plaintext highlighter-rouge">command</code> executes commands on the remote server.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"hostname"</span>
+</code></pre></div></div>
+
+<p>Another example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"df -h"</span>
+</code></pre></div></div>
+
+<p>By default, <code class="language-plaintext highlighter-rouge">command</code> doesn't use a full shell.</p>
+
+<p>For example, operators such as:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>|
+<span class="o">&gt;</span>
+<span class="o">&gt;&gt;</span>
+<span class="o">&amp;&amp;</span>
+</code></pre></div></div>
+
+<p>may not work as expected.</p>
+
+<hr>
+
+<h2 id="shell">shell</h2>
+
+<p>The module <code class="language-plaintext highlighter-rouge">shell</code> executes command through shell.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-m</span> shell <span class="nt">-a</span> <span class="s2">"df -h | grep /"</span>
+</code></pre></div></div>
+
+<p>Another example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-m</span> shell <span class="nt">-a</span> <span class="s2">"hostname &amp;&amp; uptime"</span>
+</code></pre></div></div>
+
+<h4 id="regra-prática">Practical rule</h4>
+
+<p>Prefer:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>command
+</code></pre></div></div>
+
+<p>when the simple command is sufficient.</p>
+
+<p>Use:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>shell
+</code></pre></div></div>
+
+<p>when you really need shell resources.</p>
+
+<hr>
+
+<h2 id="become">alley</h2>
+
+<p>O <code class="language-plaintext highlighter-rouge">become</code> allows performing tasks with high privileges.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"whoami"</span> <span class="nt">--become</span>
+</code></pre></div></div>
+
+<p>In a playbook:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Exemplo</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">servidores</span>
+  <span class="na">become</span><span class="pi">:</span> <span class="no">true</span>
+
+  <span class="na">tasks</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar usuário</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">whoami</span>
+</code></pre></div></div>
+
+<p>Usually:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">become</span><span class="pi">:</span> <span class="no">true</span>
+</code></pre></div></div>
+
+<p>is used for administrative tasks.</p>
+
+<hr>
+
+<h2 id="playbooks">Playbooks</h2>
+
+<p>O <strong>playbook</strong> is a YAML file that describes the tasks that Ansible should perform.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Teste Ansible</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">servidores</span>
+
+  <span class="na">tasks</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar hostname</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">hostname</span>
+</code></pre></div></div>
+
+<p>Save As:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>teste.yml
+</code></pre></div></div>
+
+<p>Run:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini teste.yml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="estrutura-de-um-playbook">Structure of a Playbook</h2>
+
+<p>A playbook usually has:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Nome do play</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">servidores</span>
+  <span class="na">become</span><span class="pi">:</span> <span class="no">true</span>
+
+  <span class="na">vars</span><span class="pi">:</span>
+    <span class="na">variavel</span><span class="pi">:</span> <span class="s">valor</span>
+
+  <span class="na">tasks</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Primeira tarefa</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">comando</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Segunda tarefa</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">outro_comando</span>
+</code></pre></div></div>
+
+<p>The main elements are:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>name
+hosts
+become
+vars
+tasks
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="tasks">Tasks</h2>
+
+<p>As <code class="language-plaintext highlighter-rouge">tasks</code> are the tasks performed by Ansible.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">tasks</span><span class="pi">:</span>
+
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar hostname</span>
+    <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">hostname</span>
+
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar uptime</span>
+    <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">uptime</span>
+
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar disco</span>
+    <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">df -h</span>
+</code></pre></div></div>
+
+<p>Each task must have a clear description.</p>
+
+<hr>
+
+<h2 id="módulo-package">Module package</h2>
+
+<p>The module <code class="language-plaintext highlighter-rouge">package</code> allows working with packages from different distributions.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar pacote</span>
+  <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">vim</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>Ansible will use the package manager available on the system.</p>
+
+<hr>
+
+<h2 id="dnf">DNF</h2>
+
+<p>On Rocky Linux, RHEL, AlmaLinux and derivatives systems:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar vim</span>
+  <span class="na">ansible.builtin.dnf</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">vim</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>Install multiple packages:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar pacotes</span>
+  <span class="na">ansible.builtin.dnf</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">vim</span>
+      <span class="pi">-</span> <span class="s">curl</span>
+      <span class="pi">-</span> <span class="s">wget</span>
+      <span class="pi">-</span> <span class="s">git</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="apt">APT</h2>
+
+<p>In Debian and Ubuntu:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar vim</span>
+  <span class="na">ansible.builtin.apt</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">vim</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+    <span class="na">update_cache</span><span class="pi">:</span> <span class="no">true</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="gerenciamento-de-serviços">Service management</h2>
+
+<p>The module <code class="language-plaintext highlighter-rouge">systemd</code> allows you to manage services.</p>
+
+<p>Start:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Iniciar nginx</span>
+  <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+</code></pre></div></div>
+
+<p>Stop:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Parar nginx</span>
+  <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">stopped</span>
+</code></pre></div></div>
+
+<p>Reset:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Reiniciar nginx</span>
+  <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">restarted</span>
+</code></pre></div></div>
+
+<p>Enable boot:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Habilitar nginx</span>
+  <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">enabled</span><span class="pi">:</span> <span class="no">true</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="criando-arquivos">Creating Files</h2>
+
+<p>The module <code class="language-plaintext highlighter-rouge">file</code> can create files and directories.</p>
+
+<p>Create directory:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar diretório</span>
+  <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/teste</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">directory</span>
+    <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0755'</span>
+</code></pre></div></div>
+
+<p>Create empty file:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar arquivo</span>
+  <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/teste/exemplo.txt</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">touch</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="copiando-arquivos">Copying Files</h2>
+
+<p>The module <code class="language-plaintext highlighter-rouge">copy</code> Sends files to the servers.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Copiar arquivo</span>
+  <span class="na">ansible.builtin.copy</span><span class="pi">:</span>
+    <span class="na">src</span><span class="pi">:</span> <span class="s">arquivo.conf</span>
+    <span class="na">dest</span><span class="pi">:</span> <span class="s">/etc/arquivo.conf</span>
+    <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0644'</span>
+</code></pre></div></div>
+
+<p>Structure:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>projeto/
+├── hosts.ini
+├── playbook.yml
+└── arquivo.conf
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="usuários">Users</h2>
+
+<p>Create user:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar usuário</span>
+  <span class="na">ansible.builtin.user</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">operador</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>Remove User:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Remover usuário</span>
+  <span class="na">ansible.builtin.user</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">operador</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">absent</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="variáveis">Variables</h2>
+
+<p>Variables allow avoiding repeated values.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Exemplo de variáveis</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">servidores</span>
+
+  <span class="na">vars</span><span class="pi">:</span>
+    <span class="na">pacote</span><span class="pi">:</span> <span class="s">vim</span>
+
+  <span class="na">tasks</span><span class="pi">:</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar pacote</span>
+      <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+        <span class="na">name</span><span class="pi">:</span> <span class="s2">"</span><span class="s">"</span>
+        <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>The variable is used as follows:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="register">Register</h2>
+
+<p>O <code class="language-plaintext highlighter-rouge">register</code> allows storing the result of a task.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Consultar hostname</span>
+  <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">hostname</span>
+  <span class="na">register</span><span class="pi">:</span> <span class="s">resultado_hostname</span>
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar resultado</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">var</span><span class="pi">:</span> <span class="s">resultado_hostname.stdout</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="debug">Debug</h2>
+
+<p>The module <code class="language-plaintext highlighter-rouge">debug</code> allows you to display information during execution.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar mensagem</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">msg</span><span class="pi">:</span> <span class="s2">"</span><span class="s">Servidor</span><span class="nv"> </span><span class="s">configurado</span><span class="nv"> </span><span class="s">com</span><span class="nv"> </span><span class="s">sucesso"</span>
+</code></pre></div></div>
+
+<p>With variable:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar hostname</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">var</span><span class="pi">:</span> <span class="s">ansible_hostname</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="facts">Facts</h2>
+
+<p>Ansible collects information about remote system calls from <strong>facts</strong>.</p>
+
+<p>Examples:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible_hostname
+ansible_distribution
+ansible_distribution_version
+ansible_kernel
+ansible_default_ipv4.address
+ansible_memtotal_mb
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar sistema operacional</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">msg</span><span class="pi">:</span> <span class="s2">"</span><span class="nv"> </span><span class="s">"</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="gather_facts">gather_facts</h2>
+
+<p>By default, Ansible usually collects facts at the beginning of a play.</p>
+
+<p>It is possible to disable:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">gather_facts</span><span class="pi">:</span> <span class="no">false</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Teste</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">servidores</span>
+  <span class="na">gather_facts</span><span class="pi">:</span> <span class="no">false</span>
+
+  <span class="na">tasks</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar hostname</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">hostname</span>
+</code></pre></div></div>
+
+<p>This can make simple executions faster.</p>
+
+<hr>
+
+<h2 id="condicionais">Conditional</h2>
+
+<p>O <code class="language-plaintext highlighter-rouge">when</code> allows performing a task only when a condition is true.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar pacote em Rocky Linux</span>
+  <span class="na">ansible.builtin.dnf</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">vim</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+  <span class="na">when</span><span class="pi">:</span> <span class="s">ansible_distribution == "Rocky"</span>
+</code></pre></div></div>
+
+<p>Another example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Executar somente em servidor web</span>
+  <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">hostname</span>
+  <span class="na">when</span><span class="pi">:</span> <span class="s2">"</span><span class="s">'web'</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">group_names"</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="loops">Loops</h2>
+
+<p>Loops allow repeating a task.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar pacotes</span>
+  <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s2">"</span><span class="s">"</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+  <span class="na">loop</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="s">vim</span>
+    <span class="pi">-</span> <span class="s">curl</span>
+    <span class="pi">-</span> <span class="s">wget</span>
+    <span class="pi">-</span> <span class="s">git</span>
+</code></pre></div></div>
+
+<p>This avoids creating a task for each package.</p>
+
+<hr>
+
+<h2 id="handlers">Handlers</h2>
+
+<p>Handlers are tasks performed when a change occurs.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">tasks</span><span class="pi">:</span>
+
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Copiar configuração</span>
+    <span class="na">ansible.builtin.copy</span><span class="pi">:</span>
+      <span class="na">src</span><span class="pi">:</span> <span class="s">nginx.conf</span>
+      <span class="na">dest</span><span class="pi">:</span> <span class="s">/etc/nginx/nginx.conf</span>
+    <span class="na">notify</span><span class="pi">:</span> <span class="s">Reiniciar nginx</span>
+
+<span class="na">handlers</span><span class="pi">:</span>
+
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Reiniciar nginx</span>
+    <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+      <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+      <span class="na">state</span><span class="pi">:</span> <span class="s">restarted</span>
+</code></pre></div></div>
+
+<p>If the file does not change, the handler will not be executed.</p>
+
+<p>This is very useful for service settings.</p>
+
+<hr>
+
+<h2 id="idempotência">Impotence</h2>
+
+<p>One of the most important concepts of Ansible is the <strong>idempotence</strong>.</p>
+
+<p>It means that running the same playbook several times should leave the server in the desired state without making unnecessary changes.</p>
+
+<p>For example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar vim</span>
+  <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">vim</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>In the first execution:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>changed=1
+</code></pre></div></div>
+
+<p>Next time:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>changed=0
+</code></pre></div></div>
+
+<p>The package is already installed, so no change is required.</p>
+
+<hr>
+
+<h2 id="changed-ok-failed-e-skipped">changed, okay, failed and skipped</h2>
+
+<p>When running a playbook, Ansible presents information such as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ok
+changed
+failed
+skipped
+</code></pre></div></div>
+
+<h4 id="ok">Okay</h4>
+
+<p>The task was performed and no change was necessary.</p>
+
+<h4 id="changed">changed</h4>
+
+<p>Ansible has made some change.</p>
+
+<h4 id="failed">failed</h4>
+
+<p>The task made a mistake.</p>
+
+<h4 id="skipped">skipped</h4>
+
+<p>The task was ignored, usually because of a condition <code class="language-plaintext highlighter-rouge">when</code>.</p>
+
+<hr>
+
+<h2 id="check-mode">Check Mode</h2>
+
+<p>O <code class="language-plaintext highlighter-rouge">--check</code> allows to simulate changes without applying them.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--check</span>
+</code></pre></div></div>
+
+<p>It is very useful before performing changes in production.</p>
+
+<hr>
+
+<h2 id="diff">Diff</h2>
+
+<p>The parameter <code class="language-plaintext highlighter-rouge">--diff</code> can show differences in changed files.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--diff</span>
+</code></pre></div></div>
+
+<p>It can be combined with:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--check</span> <span class="nt">--diff</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="limitar-a-execução">Limit execution</h2>
+
+<p>The parameter <code class="language-plaintext highlighter-rouge">--limit</code> allows you to run the playbook only in a particular host or group.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--limit</span> server01
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--limit</span> web
+</code></pre></div></div>
+
+<p>This is extremely useful for testing a change before applying it to all servers.</p>
+
+<hr>
+
+<h2 id="tags">Tags</h2>
+
+<p>Tags allow you to perform only certain tasks.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">tasks</span><span class="pi">:</span>
+
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar nginx</span>
+    <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+      <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+      <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+    <span class="na">tags</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">instalacao</span>
+
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Configurar nginx</span>
+    <span class="na">ansible.builtin.copy</span><span class="pi">:</span>
+      <span class="na">src</span><span class="pi">:</span> <span class="s">nginx.conf</span>
+      <span class="na">dest</span><span class="pi">:</span> <span class="s">/etc/nginx/nginx.conf</span>
+    <span class="na">tags</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">configuracao</span>
+</code></pre></div></div>
+
+<p>Run only:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--tags</span> instalacao
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="ansible-vault">Ansible Vault</h2>
+
+<p>O <strong>Ansible Vault</strong> allows you to protect sensitive information.</p>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>senhas
+tokens
+chaves
+credenciais
+</code></pre></div></div>
+
+<p>Create encrypted file:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-vault create secrets.yml
+</code></pre></div></div>
+
+<p>Edit:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-vault edit secrets.yml
+</code></pre></div></div>
+
+<p>View:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-vault view secrets.yml
+</code></pre></div></div>
+
+<p>This avoids storing passwords directly in plain text on playbooks.</p>
+
+<hr>
+
+<h2 id="ansiblecfg">ansible.cfg</h2>
+
+<p>The file <code class="language-plaintext highlighter-rouge">ansible.cfg</code> allows you to set project settings.</p>
+
+<p>Example:</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[defaults]</span>
+<span class="py">inventory</span> <span class="p">=</span> <span class="s">hosts.ini</span>
+<span class="py">host_key_checking</span> <span class="p">=</span> <span class="s">False</span>
+<span class="py">interpreter_python</span> <span class="p">=</span> <span class="s">auto_silent</span>
+</code></pre></div></div>
+
+<p>With this, instead of:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible all <span class="nt">-i</span> hosts.ini <span class="nt">-m</span> ping
+</code></pre></div></div>
+
+<p>can be used:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible all <span class="nt">-m</span> ping
+</code></pre></div></div>
+
+<p>as long as the command is executed in the directory where the <code class="language-plaintext highlighter-rouge">ansible.cfg</code> It's available.</p>
+
+<hr>
+
+<h2 id="exemplo-prático">Practical example</h2>
+
+<p>Let's create a playbook that:</p>
+
+<ol>
+  <li>Install <code class="language-plaintext highlighter-rouge">vim</code></li>
+  <li>Creates directory</li>
+  <li>Create file</li>
+  <li>Show hostname</li>
+</ol>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Configuração básica dos servidores</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">servidores</span>
+  <span class="na">become</span><span class="pi">:</span> <span class="no">true</span>
+
+  <span class="na">tasks</span><span class="pi">:</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar vim</span>
+      <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+        <span class="na">name</span><span class="pi">:</span> <span class="s">vim</span>
+        <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar diretório</span>
+      <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+        <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/infra-linux</span>
+        <span class="na">state</span><span class="pi">:</span> <span class="s">directory</span>
+        <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0755'</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar arquivo</span>
+      <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+        <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/infra-linux/servidor.txt</span>
+        <span class="na">state</span><span class="pi">:</span> <span class="s">touch</span>
+        <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0644'</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar hostname</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">hostname</span>
+      <span class="na">register</span><span class="pi">:</span> <span class="s">hostname_result</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Exibir hostname</span>
+      <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+        <span class="na">var</span><span class="pi">:</span> <span class="s">hostname_result.stdout</span>
+</code></pre></div></div>
+
+<p>Run:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini configuracao.yml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="executando-comandos-em-vários-servidores">Running commands on multiple servers</h2>
+
+<p>Imagine the following inventory:</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[squid]</span>
+<span class="err">s-sesu2772</span>
+<span class="err">s-sesu2773</span>
+<span class="err">s-sesu2775</span>
+<span class="err">s-sesu872</span>
+<span class="err">s-sesu873</span>
+<span class="err">s-sesu874</span>
+</code></pre></div></div>
+
+<p>Consult hostname:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible squid <span class="nt">-i</span> squid.ini <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"hostname"</span>
+</code></pre></div></div>
+
+<p>Consult disk space:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible squid <span class="nt">-i</span> squid.ini <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"df -h"</span>
+</code></pre></div></div>
+
+<p>Consult memory:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible squid <span class="nt">-i</span> squid.ini <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"free -h"</span>
+</code></pre></div></div>
+
+<p>Consult service:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible squid <span class="nt">-i</span> squid.ini <span class="nt">-m</span> shell <span class="nt">-a</span> <span class="s2">"systemctl status squid --no-pager"</span>
+</code></pre></div></div>
+
+<p>This model is very useful for administration of multiple servers.</p>
+
+<hr>
+
+<h2 id="serial">Serial</h2>
+
+<p>When there are many servers, it may be interesting to avoid simultaneous changes.</p>
+
+<p>The parameter <code class="language-plaintext highlighter-rouge">serial</code> controls how many hosts will be processed at a time.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Atualização controlada</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">servidores</span>
+  <span class="na">become</span><span class="pi">:</span> <span class="no">true</span>
+  <span class="na">serial</span><span class="pi">:</span> <span class="m">1</span>
+
+  <span class="na">tasks</span><span class="pi">:</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Atualizar pacote</span>
+      <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+        <span class="na">name</span><span class="pi">:</span> <span class="s">squid</span>
+        <span class="na">state</span><span class="pi">:</span> <span class="s">latest</span>
+</code></pre></div></div>
+
+<p>With:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">serial</span><span class="pi">:</span> <span class="m">1</span>
+</code></pre></div></div>
+
+<p>Ansible works with one server at a time.</p>
+
+<p>It's also possible:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">serial</span><span class="pi">:</span> <span class="m">2</span>
+</code></pre></div></div>
+
+<p>to work with two servers at a time.</p>
+
+<hr>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+
+<p>When Ansible presents error, it does not necessarily mean that the problem is in playbook.</p>
+
+<p>The problem may be in:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DNS
+│
+├── SSH
+│
+├── autenticação
+│
+├── permissões
+│
+├── Python
+│
+├── firewall
+│
+├── rede
+│
+└── próprio playbook
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="teste-1--resolução-dns">Test 1 — DNS resolution</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts server01
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nslookup server01
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="teste-2--conectividade">Test 2 — Connectivity</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping server01
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="teste-3--ssh">Test 3 — SSH</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh server01
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="teste-4--porta-ssh">Test 4 — SSH port</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> server01 22
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="teste-5--ansible-ping">Test 5 — Animable Ping</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible server01 <span class="nt">-m</span> ping
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="teste-6--verificar-configuração">Test 6 — Check configuration</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-inventory <span class="nt">-i</span> hosts.ini <span class="nt">--graph</span>
+</code></pre></div></div>
+
+<p>To view the data:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-inventory <span class="nt">-i</span> hosts.ini <span class="nt">--list</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="erros-comuns">Common Errors</h2>
+
+<h3 id="permission-denied">Permission denied</h3>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Permission denied (publickey,password)
+</code></pre></div></div>
+
+<p>Normally indicates SSH authentication problem.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh usuario@servidor
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="unreachable">UNREACHABLE</h3>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>server01 | UNREACHABLE!
+</code></pre></div></div>
+
+<p>It may indicate:</p>
+
+<ul>
+  <li>Incorrect DNS</li>
+  <li>Incorrect IP</li>
+  <li>SSH unavailable</li>
+  <li>firewall</li>
+  <li>route</li>
+  <li>credential</li>
+  <li>incorrect user</li>
+</ul>
+
+<hr>
+
+<h3 id="sudo-password-required">sudo password required</h3>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Missing sudo password
+</code></pre></div></div>
+
+<p>Ansible needs the password to use <code class="language-plaintext highlighter-rouge">sudo</code>.</p>
+
+<p>Can be used:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--ask-become-pass</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="python-ausente">Missing Python</h3>
+
+<p>Some Ansible modules need Python in the remote host.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python3 <span class="nt">--version</span>
+</code></pre></div></div>
+
+<p>If necessary, define the interpreter:</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">server01</span> <span class="py">ansible_python_interpreter</span><span class="p">=</span><span class="s">/usr/bin/python3</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="boas-práticas">Good practice</h2>
+
+<h4 id="use-nomes-claros">Use clear names</h4>
+
+<p>Prefer:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Reiniciar serviço Squid</span>
+</code></pre></div></div>
+
+<p>for:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Tarefa </span><span class="m">1</span>
+</code></pre></div></div>
+
+<h4 id="prefira-módulos">Prefer modules</h4>
+
+<p>For:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.shell</span><span class="pi">:</span> <span class="s">systemctl restart squid</span>
+</code></pre></div></div>
+
+<p>prefer:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">squid</span>
+  <span class="na">state</span><span class="pi">:</span> <span class="s">restarted</span>
+</code></pre></div></div>
+
+<h4 id="teste-primeiro">Test first</h4>
+
+<p>Use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">--check</span>
+</code></pre></div></div>
+
+<p>e:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">--limit</span>
+</code></pre></div></div>
+
+<p>before performing major changes.</p>
+
+<h4 id="evite-credenciais-no-código">Avoid code credentials</h4>
+
+<p>Use:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ansible Vault
+</code></pre></div></div>
+
+<p>for sensitive information.</p>
+
+<h4 id="faça-mudanças-graduais">Make Gradual Changes</h4>
+
+<p>In critical environments:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">serial</span><span class="pi">:</span> <span class="m">1</span>
+</code></pre></div></div>
+
+<p>can prevent a wrong change from affecting all servers simultaneously.</p>
+
+<hr>
+
+<h2 id="fluxo-recomendado-para-execução">Recommended flow for execution</h2>
+
+<p>A safe flow can be:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Editar inventário
+        ↓
+2. Testar conectividade
+        ↓
+3. Testar SSH
+        ↓
+4. Executar ansible ping
+        ↓
+5. Validar inventário
+        ↓
+6. Executar --check
+        ↓
+7. Testar com --limit
+        ↓
+8. Executar playbook
+        ↓
+9. Validar resultado
+        ↓
+10. Verificar logs/serviço
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="comandos-essenciais">Essential commands</h2>
+
+<h4 id="ver-versão">View Version</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible <span class="nt">--version</span>
+</code></pre></div></div>
+
+<h4 id="testar-hosts">Test Hosts</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible all <span class="nt">-m</span> ping
+</code></pre></div></div>
+
+<h4 id="executar-comando">Run Command</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible all <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"hostname"</span>
+</code></pre></div></div>
+
+<h4 id="executar-playbook">Run Playbook</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook playbook.yml
+</code></pre></div></div>
+
+<h4 id="especificar-inventário">Specify inventory</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml
+</code></pre></div></div>
+
+<h4 id="simular-alterações">Simulate changes</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--check</span>
+</code></pre></div></div>
+
+<h4 id="mostrar-diferenças">Show differences</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--diff</span>
+</code></pre></div></div>
+
+<h4 id="limitar-execução">Limit execution</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--limit</span> server01
+</code></pre></div></div>
+
+<h4 id="ver-inventário">View Inventory</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-inventory <span class="nt">-i</span> hosts.ini <span class="nt">--graph</span>
+</code></pre></div></div>
+
+<h4 id="listar-inventário">List Inventory</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-inventory <span class="nt">-i</span> hosts.ini <span class="nt">--list</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="o-que-estudar-depois">What to study after</h2>
+
+<p>After mastering the fundamentals, proceed to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ansible
+│
+├── Inventários avançados
+├── Variáveis
+├── Facts
+├── Conditionals
+├── Loops
+├── Handlers
+├── Templates Jinja2
+├── Ansible Vault
+├── Roles
+├── Collections
+├── Ansible Galaxy
+├── Ansible Lint
+├── Molecule
+└── AWX / Ansible Automation Platform
+</code></pre></div></div>
+
+<p>For Linux administration, <strong>Roles + Jinja2 + Vault + Ansible Galaxy</strong> They're especially important.</p>
+
+<hr>
+
+<h2 id="exercícios-práticos">Practical exercises</h2>
+
+<h3 id="exercício-1--inventário">Financial year 1 — Inventory</h3>
+
+<p>Create three hosts:</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[servidores]</span>
+<span class="err">server01</span>
+<span class="err">server02</span>
+<span class="err">server03</span>
+</code></pre></div></div>
+
+<p>Test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-m</span> ping
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="exercício-2--informações-do-sistema">Financial year 2 — System information</h3>
+
+<p>Run:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"hostname"</span>
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"uptime"</span>
+</code></pre></div></div>
+
+<p>E:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidores <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"df -h"</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="exercício-3--playbook">Exercise 3 — Playbook</h3>
+
+<p>Create a playbook that:</p>
+
+<ul>
+  <li>Install <code class="language-plaintext highlighter-rouge">vim</code></li>
+  <li>Create <code class="language-plaintext highlighter-rouge">/opt/infra-linux</code></li>
+  <li>Create <code class="language-plaintext highlighter-rouge">/opt/infra-linux/teste.txt</code></li>
+  <li>Show the hostname</li>
+  <li>Show Linux distribution</li>
+</ul>
+
+<hr>
+
+<h3 id="exercício-4--serviço">Financial year 4 — Service</h3>
+
+<p>Create a playbook that:</p>
+
+<ul>
+  <li>Install Nginx</li>
+  <li>Start the service</li>
+  <li>Enable boot service</li>
+  <li>Check the status of the service</li>
+</ul>
+
+<hr>
+
+<h3 id="exercício-5--alteração-controlada">Financial year 5 — Controlled amendment</h3>
+
+<p>Run the playbook first:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--check</span>
+</code></pre></div></div>
+
+<p>Then test only on a host:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml <span class="nt">--limit</span> server01
+</code></pre></div></div>
+
+<p>Only then apply it to the others.</p>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<p>Ansible allows you to transform repetitive administration tasks into standardized automations.</p>
+
+<p>The main concepts to begin with are:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Inventário
+    ↓
+Hosts e grupos
+    ↓
+Módulos
+    ↓
+Ad-Hoc Commands
+    ↓
+Playbooks
+    ↓
+Tasks
+    ↓
+Variáveis
+    ↓
+Conditionals
+    ↓
+Loops
+    ↓
+Handlers
+    ↓
+Roles
+</code></pre></div></div>
+
+<p>The most important commands to initially memorize are:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible <span class="nt">--version</span>
+ansible all <span class="nt">-m</span> ping
+ansible all <span class="nt">-m</span> <span class="nb">command</span> <span class="nt">-a</span> <span class="s2">"hostname"</span>
+ansible-playbook <span class="nt">-i</span> hosts.ini playbook.yml
+ansible-inventory <span class="nt">-i</span> hosts.ini <span class="nt">--graph</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Golden rule:</strong> first learn to perform a task manually on Linux. Then turn this task into an Ansible command. Finally, turn the command into an idempotent and reusable playbook.</p>
+</blockquote>

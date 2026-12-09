@@ -1,0 +1,74 @@
+---
+layout: default
+title: Node.js, npm and npx
+description: Install Node.js and manage dependencies, scripts and tools with npm and
+  npx.
+lang: en
+translation_of: /devops/cli/npm-npx.html
+permalink: /en/devops/cli/npm-npx.html
+---
+<h1 id="nodejs-npm-e-npx">Node.js, npm and npx</h1>
+
+<h2 id="neste-guia">In this guide</h2>
+<ul>
+  <li><a href="#conceitos">Concepts</a></li>
+  <li><a href="#instalacao-no-windows-e-linux">Installation on Windows and Linux</a></li>
+  <li><a href="#packagejson-e-lockfile">package.json and lockfile</a></li>
+  <li><a href="#dependencias-e-instalacao">Dependencies and installation</a></li>
+  <li><a href="#scripts-testes-e-builds">Scripts, tests and builds</a></li>
+  <li><a href="#npx-e-auditoria">npx and audit</a></li>
+  <li><a href="#troubleshooting-e-seguranca">Troubleshooting and security</a></li>
+</ul>
+
+<h2 id="conceitos">Concepts</h2>
+<p><strong>Node.js</strong> Runs JavaScript out of the browser. <strong>npm</strong> manages packages. <strong>npx</strong>, included with npm, performs local or remote binaries. None of them are a shell.</p>
+
+<h2 id="instalacao-no-windows-e-linux">Installation on Windows and Linux</h2>
+<p>Use LTS version supported by the project. Download on <a href="https://nodejs.org/en/download/">nodejs.org</a> or use maintained version manager. The official Windows installer includes npm; on Linux follow official instructions or version manager.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>node <span class="nt">--version</span>
+npm <span class="nt">--version</span>
+</code></pre></div></div>
+<p>Fix the team version in <code class="language-plaintext highlighter-rouge">.nvmrc</code>, <code class="language-plaintext highlighter-rouge">engines</code> or documentation. Check signature/checksum when installing binary manually.</p>
+
+<h2 id="packagejson-e-lockfile">package.json and lockfile</h2>
+<p><code class="language-plaintext highlighter-rouge">package.json</code> declares metadata, dependencies, scripts and version tracks. <code class="language-plaintext highlighter-rouge">package-lock.json</code> log the solved tree. Verse both and let npm update the lockfile; review diff.</p>
+
+<h2 id="dependencias-e-instalacao">Dependencies and installation</h2>
+<ul>
+  <li>Local dependencies belong to the project.</li>
+  <li><code class="language-plaintext highlighter-rouge">--save-dev</code> registers development tool.</li>
+  <li>Avoid requiring global installation for reproducible builds.
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">install
+</span>npm ci
+</code></pre></div>    </div>
+    <p><code class="language-plaintext highlighter-rouge">npm ci</code> remove <code class="language-plaintext highlighter-rouge">node_modules</code> before installing; confirm the root and do not store manual files in this folder.</p>
+  </li>
+</ul>
+
+<h2 id="scripts-testes-e-builds">Scripts, tests and builds</h2>
+<p>Scripts stay in <code class="language-plaintext highlighter-rouge">package.json</code>; <code class="language-plaintext highlighter-rouge">npm test</code> executes script <code class="language-plaintext highlighter-rouge">test</code>, if defined.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm run
+npm <span class="nb">test
+</span>npm run build
+</code></pre></div></div>
+<p>Investigate faults; do not mask output codes.</p>
+
+<h2 id="npx-e-auditoria">npx and audit</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npx eslint <span class="nb">.</span>
+npx <span class="nt">--yes</span> prettier@3.5.3 <span class="nt">--check</span> <span class="nb">.</span>
+npm audit
+npm audit <span class="nt">--json</span>
+</code></pre></div></div>
+<p>Confirm name, version and origin before running remote package. <code class="language-plaintext highlighter-rouge">npm audit fix</code> changes dependencies; <code class="language-plaintext highlighter-rouge">--force</code> You can accept incompatible change. Review and test.</p>
+
+<h2 id="troubleshooting-e-seguranca">Troubleshooting and security</h2>
+<ul>
+  <li>If executable is not found, check out PATH and open new terminal.</li>
+  <li>On Linux, prefer version manager or user prefix to <code class="language-plaintext highlighter-rouge">sudo</code>.</li>
+  <li>Stop <code class="language-plaintext highlighter-rouge">ERESOLVE</code>, examine peer dependencies before considering <code class="language-plaintext highlighter-rouge">--force</code>.</li>
+  <li>Compare manifesto and lockfile to integrity errors.</li>
+  <li>Check register/proxy without exposing credentials of <code class="language-plaintext highlighter-rouge">.npmrc</code>.</li>
+  <li>Installation Scripts run third party code; evaluate dependencies and limit IC permissions.</li>
+</ul>
+
+<p>Sources: <a href="https://nodejs.org/en/download/">Node.js</a>, <a href="https://docs.npmjs.com/cli/commands/npm-ci/">npm ci</a>, <a href="https://docs.npmjs.com/cli/commands/npm-audit/">npm audit</a> e <a href="https://docs.npmjs.com/cli/commands/">commands</a>.</p>

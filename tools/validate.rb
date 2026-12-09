@@ -82,8 +82,9 @@ pages.each do |page|
       errors << { check: "front_matter", source: source, field: key }
     else
       seen = key == "title" ? seen_titles : seen_descriptions
-      errors << { check: "duplicate_#{key}", source: source, other: seen[value] } if seen.key?(value)
-      seen[value] = source
+      localized_value = [page.data["lang"] || site.config["lang"], value]
+      errors << { check: "duplicate_#{key}", source: source, other: seen[localized_value] } if seen.key?(localized_value)
+      seen[localized_value] = source
     end
   end
   errors << { check: "layout", source: source } unless page.data["layout"] == "default"

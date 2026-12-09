@@ -1,0 +1,315 @@
+---
+layout: default
+description: 'Git''s practical guide: version control, repositories, commits, branches
+  and collaboration with examples.'
+title: Git Practical Guide
+lang: en
+translation_of: /devops/git/guia-pratico.html
+permalink: /en/devops/git/guia-pratico.html
+---
+<h1 class="no_toc" id="guia-prático-de-git">Practical Guide to Git</h1>
+
+<div id="sumário" class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#o-que-%C3%A9-o-git" id="markdown-toc-o-que-é-o-git">What is Git?</a>    <ul>
+      <li><a href="#uma-analogia" id="markdown-toc-uma-analogia">An analogy</a></li>
+    </ul>
+  </li>
+  <li><a href="#para-que-serve" id="markdown-toc-para-que-serve">What's it for?</a></li>
+  <li><a href="#git-n%C3%A3o-%C3%A9-github" id="markdown-toc-git-não-é-github">Git's not GitHub</a></li>
+  <li><a href="#conceitos-fundamentais" id="markdown-toc-conceitos-fundamentais">Fundamental concepts</a></li>
+  <li><a href="#os-tr%C3%AAs-lugares-do-git" id="markdown-toc-os-três-lugares-do-git">The three “places” of Git</a></li>
+  <li><a href="#fluxo-b%C3%A1sico-na-pr%C3%A1tica" id="markdown-toc-fluxo-básico-na-prática">Basic flow in practice</a></li>
+  <li><a href="#ignorando-arquivos-gitignore" id="markdown-toc-ignorando-arquivos-gitignore">Ignore Files (.gitignore)</a></li>
+  <li><a href="#trabalhando-com-branches-e-equipe" id="markdown-toc-trabalhando-com-branches-e-equipe">Working with branches and staff</a></li>
+  <li><a href="#desfazendo-erros-o-que-mais-gera-d%C3%BAvida" id="markdown-toc-desfazendo-erros-o-que-mais-gera-dúvida">Making mistakes (which creates more doubt)</a></li>
+  <li><a href="#resolvendo-conflitos-de-merge" id="markdown-toc-resolvendo-conflitos-de-merge">Solving merge conflicts</a></li>
+  <li><a href="#boas-pr%C3%A1ticas-desde-o-in%C3%ADcio" id="markdown-toc-boas-práticas-desde-o-início">Good practice from the beginning</a></li>
+  <li><a href="#resumindo" id="markdown-toc-resumindo">In short</a></li>
+</ul>
+<hr>
+
+<h2 id="o-que-é-o-git">What is Git?</h2>
+
+<p>Git's a <strong>version control system</strong>. . He keeps the complete history of a project, recording who changed what, when and why, and allows to go back in time if anything goes wrong.</p>
+
+<h3 id="uma-analogia">An analogy</h3>
+
+<p>Think of a text document in which you save versions like this:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>trabalho.docx
+trabalho_v2.docx
+trabalho_final.docx
+trabalho_final_agora_vai.docx
+trabalho_final_agora_vai_revisado.docx
+</code></pre></div></div>
+
+<p>This is messy and doesn't show what's changed between versions. Git solves this problem: you have <strong>a single project</strong>, and he keeps each version as an organized “save point” — like the checkpoints of a video game.</p>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="para-que-serve">What's it for?</h2>
+
+<ol>
+  <li><strong>Register changes</strong>: each change is saved with author, date and message explaining why.</li>
+  <li><strong>Undo Errors</strong>- Did you break something? Go back to the version that worked.</li>
+  <li><strong>Collaborate safely</strong>: several people work on the same project at the same time without overwriting each other's work.</li>
+  <li><strong>Experience without fear</strong>: you test new ideas in a “parallel copy” (branch) and only join the main project if it works.</li>
+</ol>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="git-não-é-github">Git's not GitHub</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>What is it?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Git</strong></td>
+      <td>The tool that runs on your computer and controls versions</td>
+    </tr>
+    <tr>
+      <td><strong>GitHub / GitLab / Bitbucket</strong></td>
+      <td>Online services hosting Git repositories and facilitating teamwork</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>You can use Git alone, no internet and no GitHub. Online services serve to share, back up and collaborate via Pull Requests.</p>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="conceitos-fundamentais">Fundamental concepts</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Repository (repo)</strong></td>
+      <td>The project folder monitored by Git, with all the history</td>
+    </tr>
+    <tr>
+      <td><strong>Commit</strong></td>
+      <td>A “portrait” of the project at a time, with explanatory message</td>
+    </tr>
+    <tr>
+      <td><strong>Branch</strong></td>
+      <td>Parallel line of development (the main is usually <code class="language-plaintext highlighter-rouge">main</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Merge</strong></td>
+      <td>Add changes from one branch to another</td>
+    </tr>
+    <tr>
+      <td><strong>Remote (remote)</strong></td>
+      <td>Copy of repository on a server, such as GitHub</td>
+    </tr>
+    <tr>
+      <td><strong>HEAD</strong></td>
+      <td>Pointer indicating which commit/branch you are in now</td>
+    </tr>
+    <tr>
+      <td><strong>.gitignore</strong></td>
+      <td>File that lists what Git should ignore (e.g. passwords, <code class="language-plaintext highlighter-rouge">node_modules</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="os-três-lugares-do-git">The three “places” of Git</h2>
+
+<p>This is the point that confuses the most at first. Your files go through three areas:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Diretório de trabalho  →  Área de staging  →  Repositório
+   (você edita)          (você escolhe        (histórico
+                          o que vai salvar)     salvo)
+        git add ────────────►  git commit ────────►
+</code></pre></div></div>
+
+<p>Think of one. <strong>change of house</strong>:</p>
+<ul>
+  <li><strong>Working directory:</strong> the objects scattered around the house.</li>
+  <li><strong>Staging:</strong> the objects you put inside the box.</li>
+  <li><strong>Commit:</strong> the box is sealed, tagged and stored.</li>
+</ul>
+
+<p>You choose what enters the box — which allows you to save only part of your changes.</p>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="fluxo-básico-na-prática">Basic flow in practice</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 1. Iniciar um repositório</span>
+git init
+
+<span class="c"># 2. Ver o que mudou</span>
+git status
+
+<span class="c"># 3. Ver exatamente O QUE mudou linha a linha</span>
+git diff
+
+<span class="c"># 4. Colocar arquivos na "caixa" (staging)</span>
+git add arquivo.txt        <span class="c"># um arquivo</span>
+git add <span class="nb">.</span>                  <span class="c"># todos os arquivos alterados</span>
+
+<span class="c"># 5. Salvar o ponto no histórico</span>
+git commit <span class="nt">-m</span> <span class="s2">"Adiciona página inicial"</span>
+
+<span class="c"># 6. Ver o histórico</span>
+git log <span class="nt">--oneline</span> <span class="nt">--graph</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>💡 <code class="language-plaintext highlighter-rouge">git diff</code> It usually lacks in basic guides, but it is essential: it shows exactly what will enter the commit before you confirm.</p>
+</blockquote>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="ignorando-arquivos-gitignore">Ignore Files (.gitignore)</h2>
+
+<p>Not everything should go to history — passwords, temporary files, dependencies. Create a file <code class="language-plaintext highlighter-rouge">.gitignore</code> at project root:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>node_modules/
+.env
+*.log
+dist/
+</code></pre></div></div>
+
+<p>This avoids leaking credentials and keeps the repository clean.</p>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="trabalhando-com-branches-e-equipe">Working with branches and staff</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch nova-funcao          <span class="c"># cria uma branch</span>
+git switch nova-funcao          <span class="c"># muda para ela</span>
+<span class="c"># ...faz alterações e commits...</span>
+git switch main                 <span class="c"># volta para a principal</span>
+git merge nova-funcao           <span class="c"># junta o trabalho</span>
+
+git clone &lt;url&gt;                 <span class="c"># baixa um projeto remoto</span>
+git pull                        <span class="c"># traz novidades do remoto</span>
+git push                        <span class="c"># envia seus commits ao remoto</span>
+</code></pre></div></div>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="desfazendo-erros-o-que-mais-gera-dúvida">Making mistakes (which creates more doubt)</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Situation</th>
+      <th>Command</th>
+      <th>Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Discard uncommitted changes to a file</td>
+      <td><code class="language-plaintext highlighter-rouge">git restore arquivo.txt</code></td>
+      <td>Returns file to last commit</td>
+    </tr>
+    <tr>
+      <td>Remove a file from staging (without losing editing)</td>
+      <td><code class="language-plaintext highlighter-rouge">git restore --staged arquivo.txt</code></td>
+      <td>Leaves the box, but keeps the change</td>
+    </tr>
+    <tr>
+      <td>Undo <strong>last commit</strong>, keeping changes in the directory</td>
+      <td><code class="language-plaintext highlighter-rouge">git reset --soft HEAD~1</code></td>
+      <td>Commit undone, files intact</td>
+    </tr>
+    <tr>
+      <td>Delete the last commit and changes (careful!)</td>
+      <td><code class="language-plaintext highlighter-rouge">git reset --hard HEAD~1</code></td>
+      <td>Lose all that commit</td>
+    </tr>
+    <tr>
+      <td>Undo commit <strong>already sent</strong> remote, no historical rewrite</td>
+      <td><code class="language-plaintext highlighter-rouge">git revert &lt;hash&gt;</code></td>
+      <td>Creates a new commit that cancels the previous one</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>.... Golden rule: use <code class="language-plaintext highlighter-rouge">revert</code> for commits already shared with others, and <code class="language-plaintext highlighter-rouge">reset</code> only locally, before <code class="language-plaintext highlighter-rouge">push</code>.</p>
+</blockquote>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="resolvendo-conflitos-de-merge">Solving merge conflicts</h2>
+
+<p>When two people change the same line, Git doesn't know which one to keep and shows something like that in the file:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+minha versão da linha
+&#61;======
+versão da outra pessoa
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; nova-funcao
+</code></pre></div></div>
+
+<p>Step by step:</p>
+<ol>
+  <li>Edit the file manually, deciding what's left.</li>
+  <li>Delete the markings (<code class="language-plaintext highlighter-rouge">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code class="language-plaintext highlighter-rouge">=======</code>, <code class="language-plaintext highlighter-rouge">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>).</li>
+  <li><code class="language-plaintext highlighter-rouge">git add arquivo.txt</code></li>
+  <li><code class="language-plaintext highlighter-rouge">git commit</code> (the Git already suggests a merge message).</li>
+</ol>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="boas-práticas-desde-o-início">Good practice from the beginning</h2>
+
+<ul>
+  <li>Do it. <strong>small and frequent commits</strong>, each with a clear purpose.</li>
+  <li>Write <strong>Descriptive messages</strong>, preferably in the imperative: “Corrigates error in the calculation of freight” instead of “adjustments”.</li>
+  <li>Use <strong>branches</strong> for new features (<code class="language-plaintext highlighter-rouge">feature/nome</code>, <code class="language-plaintext highlighter-rouge">fix/nome</code>).</li>
+  <li>Rhode <code class="language-plaintext highlighter-rouge">git status</code> often to know where you are.</li>
+  <li>Never place passwords or API keys in the repository — use <code class="language-plaintext highlighter-rouge">.gitignore</code>.</li>
+  <li>Before <code class="language-plaintext highlighter-rouge">git push</code>, turn <code class="language-plaintext highlighter-rouge">git pull</code> to avoid unnecessary conflicts.</li>
+</ul>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>
+
+<hr>
+
+<h2 id="resumindo">In short</h2>
+
+<blockquote>
+  <p>Git is a time machine for your project: records each step, lets you come back when you miss and allows several people to build something together without stepping on each other's work.</p>
+</blockquote>
+
+<p><a href="#sum%C3%A1rio">Back to summary</a></p>

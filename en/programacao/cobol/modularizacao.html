@@ -1,0 +1,363 @@
+---
+layout: default
+description: Modularization in COBOL with paragraphs, sections, subprograms, CALL
+  and COPYBOOKs.
+title: COBOL Modularization
+lang: en
+translation_of: /programacao/cobol/modularizacao.html
+permalink: /en/programacao/cobol/modularizacao.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+    <path d="M14 17.5h7M17.5 14v7"></path>
+  </svg>
+  Modularization
+</h1>
+
+<blockquote>
+  <p>Sections, paragraphs, subprograms, CALL, parameter passage and COPYBOOKs.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="objetivos">Objectives</h2>
+
+<p>At the end of this section, you should be able to:</p>
+
+<ul>
+  <li>Split <code class="language-plaintext highlighter-rouge">PROCEDURE DIVISION</code> in paragraphs and sections.</li>
+  <li>Call subprograms with <code class="language-plaintext highlighter-rouge">CALL</code> and receive parameters in <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>.</li>
+  <li>Differentiate passage by reference, content and value.</li>
+  <li>Reuse data layouts with <code class="language-plaintext highlighter-rouge">COPY</code> and copybooks.</li>
+</ul>
+
+<hr>
+
+<h2 id="por-que-modularizar">Why Modulate</h2>
+
+<p>Large programs in a single block of code are hard to read, test and maintain. Dividing the code into parts with unique responsibility reduces repetition and facilitates error correction.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>Appeal</th>
+      <th>Scope</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Within the program</td>
+      <td>Paragraphs and sections</td>
+      <td>Same program, same data</td>
+    </tr>
+    <tr>
+      <td>Between Programs</td>
+      <td>Sub-programmes with <code class="language-plaintext highlighter-rouge">CALL</code></td>
+      <td>Separate programs, data exchanged by parameters</td>
+    </tr>
+    <tr>
+      <td>Between source files</td>
+      <td><code class="language-plaintext highlighter-rouge">COPY</code> (copybooks)</td>
+      <td>Reuse text as log layouts</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="parágrafos">Paragraphs</h2>
+
+<p>One <strong>paragraph</strong> is a name followed by dot, in Area A, which groups commands. He's executed with <code class="language-plaintext highlighter-rouge">PERFORM</code>.</p>
+
+<pre><code class="language-cobol">       PROCEDURE DIVISION.
+       PRINCIPAL.
+           PERFORM INICIALIZA
+           PERFORM PROCESSA
+           PERFORM FINALIZA
+           STOP RUN.
+
+       INICIALIZA.
+           DISPLAY "INICIO".
+
+       PROCESSA.
+           DISPLAY "PROCESSANDO".
+
+       FINALIZA.
+           DISPLAY "FIM".
+</code></pre>
+
+<blockquote>
+  <p><strong>Warning:</strong> o <code class="language-plaintext highlighter-rouge">STOP RUN</code> at the end of the main paragraph is essential. Without it, execution continues in the following paragraphs in sequence.</p>
+</blockquote>
+
+<h3 id="perform-thru">PERFORM THRU</h3>
+
+<p><code class="language-plaintext highlighter-rouge">PERFORM A THRU B</code> execution of the paragraph <code class="language-plaintext highlighter-rouge">A</code> until the paragraph <code class="language-plaintext highlighter-rouge">B</code>, including all intermediaries. You usually use an output paragraph with <code class="language-plaintext highlighter-rouge">EXIT</code>:</p>
+
+<pre><code class="language-cobol">           PERFORM CALCULA THRU CALCULA-EXIT.
+
+       CALCULA.
+           ADD 1 TO WS-CONTADOR.
+       CALCULA-EXIT.
+           EXIT.
+</code></pre>
+
+<hr>
+
+<h2 id="sections">Sections</h2>
+
+<p>One <strong>section</strong> groups paragraphs and ends where the next section begins.</p>
+
+<pre><code class="language-cobol">       PROCEDURE DIVISION.
+       ABERTURA SECTION.
+       ABRE-ARQUIVOS.
+           OPEN INPUT ARQ-ENTRADA.
+
+       PROCESSAMENTO SECTION.
+       LE-REGISTRO.
+           READ ARQ-ENTRADA
+               AT END MOVE "S" TO WS-FIM
+           END-READ.
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">PERFORM ABERTURA</code> executes the entire section. In new code, it is common to use only paragraphs; sections appear very much in legacy code and installation patterns.</p>
+
+<hr>
+
+<h2 id="subprogramas-e-call">Sub-programmes and CALL</h2>
+
+<p>One <strong>subprogramme</strong> is an independent COBOL program, called by another with <code class="language-plaintext highlighter-rouge">CALL</code>.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["Caller Program"] --&gt;|CALL with parameters| B["Sub-programme"]
+    B --&gt;|GOBACK| A
+</code></pre>
+
+<h3 id="subprograma">Sub-programme</h3>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALCIMP.
+
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LK-VALOR     PIC 9(07)V99.
+       01 LK-IMPOSTO   PIC 9(07)V99.
+
+       PROCEDURE DIVISION USING LK-VALOR LK-IMPOSTO.
+       PRINCIPAL.
+           COMPUTE LK-IMPOSTO = LK-VALOR * 0.10
+           GOBACK.
+</code></pre>
+
+<h3 id="programa-chamador">Caller Program</h3>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRINCIPAL.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-VALOR     PIC 9(07)V99 VALUE 1000.00.
+       01 WS-IMPOSTO   PIC 9(07)V99 VALUE ZEROS.
+
+       PROCEDURE DIVISION.
+       INICIO.
+           CALL "CALCIMP" USING WS-VALOR WS-IMPOSTO
+           DISPLAY "IMPOSTO: " WS-IMPOSTO
+           STOP RUN.
+</code></pre>
+
+<p>Important points:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">PROCEDURE DIVISION USING</code> lists the parameters received.</li>
+  <li>A <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code> describes the fields received, without allocating own memory to them.</li>
+  <li><code class="language-plaintext highlighter-rouge">GOBACK</code> Give the caller the remote. <code class="language-plaintext highlighter-rouge">STOP RUN</code> It would shut down the entire application.</li>
+  <li>The parameters are positional: the order in <code class="language-plaintext highlighter-rouge">CALL</code> and <code class="language-plaintext highlighter-rouge">USING</code> It must match.</li>
+</ul>
+
+<h3 id="chamada-estática-e-dinâmica">Static and dynamic call</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Form</th>
+      <th>Feature</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Static</td>
+      <td><code class="language-plaintext highlighter-rouge">CALL "NOME"</code> (literal)</td>
+      <td>The subprogram can be linked to the executable in the link-edit, depending on the environment</td>
+    </tr>
+    <tr>
+      <td>Dynamic</td>
+      <td><code class="language-plaintext highlighter-rouge">CALL WS-NOME-PROG</code> (variable)</td>
+      <td>The module is loaded at runtime</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In GnuCOBOL, dynamic subprograms are compiled as modules with <code class="language-plaintext highlighter-rouge">cobc -m</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">-m</span> calcimp.cob
+cobc <span class="nt">-x</span> principal.cob
+./principal
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="passagem-de-parâmetros">Parameter Pass</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Form</th>
+      <th>Syntax</th>
+      <th>Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>By reference (default)</td>
+      <td><code class="language-plaintext highlighter-rouge">BY REFERENCE</code></td>
+      <td>Subprogram receives address; changes return to caller</td>
+    </tr>
+    <tr>
+      <td>By content</td>
+      <td><code class="language-plaintext highlighter-rouge">BY CONTENT</code></td>
+      <td>Receives a copy; changes do not return</td>
+    </tr>
+    <tr>
+      <td>By value</td>
+      <td><code class="language-plaintext highlighter-rouge">BY VALUE</code></td>
+      <td>Passes the value itself, used mainly in integration with other languages</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-cobol">           CALL "CALCIMP" USING BY CONTENT WS-VALOR
+                                BY REFERENCE WS-IMPOSTO
+</code></pre>
+
+<h3 id="código-de-retorno">Return code</h3>
+
+<p>The special field <code class="language-plaintext highlighter-rouge">RETURN-CODE</code> allows to signal success or error to the caller.</p>
+
+<pre><code class="language-cobol">      * NO SUBPROGRAMA
+           MOVE 8 TO RETURN-CODE
+           GOBACK.
+
+      * NO CHAMADOR
+           CALL "CALCIMP" USING WS-VALOR WS-IMPOSTO
+           IF RETURN-CODE NOT = 0
+               DISPLAY "ERRO NO SUBPROGRAMA"
+           END-IF
+</code></pre>
+
+<h3 id="tratando-falha-de-call">Treating CALL Failure</h3>
+
+<pre><code class="language-cobol">           CALL "MODULO-INEXISTENTE"
+               ON EXCEPTION
+                   DISPLAY "MODULO NAO ENCONTRADO"
+           END-CALL
+</code></pre>
+
+<hr>
+
+<h2 id="copybooks">COPYBOOKS</h2>
+
+<p>One <strong>copybook</strong> is a text file with excerpts of COBOL code, usually registration layouts, included in programs with <code class="language-plaintext highlighter-rouge">COPY</code>. . Thus, the layout is kept in a single place.</p>
+
+<h3 id="arquivo-clientecpy">CLIENT.cpy File</h3>
+
+<pre><code class="language-cobol">       01 REG-CLIENTE.
+          05 CLI-CODIGO   PIC 9(05).
+          05 CLI-NOME     PIC X(30).
+          05 CLI-SALDO    PIC 9(07)V99.
+</code></pre>
+
+<h3 id="uso-no-programa">Program Use</h3>
+
+<pre><code class="language-cobol">       FD ARQ-CLIENTES.
+           COPY CLIENTE.
+</code></pre>
+
+<h3 id="replacing">REPLACING</h3>
+
+<p>Allows you to adapt the copybook to include it, for example to create two records with different prefixes:</p>
+
+<pre><code class="language-cobol">       COPY CLIENTE REPLACING ==CLI== BY ==ENT==.
+</code></pre>
+
+<blockquote>
+  <p><strong>Tip:</strong> a copybook with the registration layout, used by the programs that record and by those that read the file, prevents each program from having a different version of the structure.</p>
+</blockquote>
+
+<p>In GnuCOBOL, the copybooks folder can be reported in the compilation:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">-x</span> <span class="nt">-I</span> copybooks programa.cob
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="boas-práticas">Good practice</h2>
+
+<ul>
+  <li>Give each paragraph a single responsibility and a name that describes the action (<code class="language-plaintext highlighter-rouge">LE-REGISTRO</code>, <code class="language-plaintext highlighter-rouge">GRAVA-SAIDA</code>).</li>
+  <li>Keep a short main paragraph, which only orchestrates calls.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">GOBACK</code> in sub-programmes and <code class="language-plaintext highlighter-rouge">STOP RUN</code> only in the main program.</li>
+  <li>Document the parameters of each subprogram, with type and size.</li>
+  <li>Keep file and table layouts in copybooks.</li>
+</ul>
+
+<hr>
+
+<h2 id="erros-comuns-de-iniciantes">Common Beginner Errors</h2>
+
+<ul>
+  <li>Forget <code class="language-plaintext highlighter-rouge">STOP RUN</code> and let the execution “fall” in the following paragraphs.</li>
+  <li>Pass parameters in order or with size different from that expected by the subprogram.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">STOP RUN</code> in sub-programme, closing the entire application.</li>
+  <li>Do not find the module called dynamically (name or incorrect path).</li>
+  <li>Change a copybook without recompiling the programs using it.</li>
+</ul>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<ul>
+  <li>Paragraphs and sections organize logic within the same program, and <code class="language-plaintext highlighter-rouge">PERFORM</code> Execute them.</li>
+  <li>Subprogrammes are separate programs called with <code class="language-plaintext highlighter-rouge">CALL ... USING</code>, and receive the data from <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>.</li>
+  <li>Parameters can be passed by reference, content or value.</li>
+  <li>Copybooks, included with <code class="language-plaintext highlighter-rouge">COPY</code>, reuse layouts and statements between programs.</li>
+</ul>
+
+<hr>
+
+<h2 id="próximos-passos">Next steps</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/bancos-de-dados.html" | relative_url }}">
+    <span class="wiki-topic-title">Next: Databases</span>
+    <span class="wiki-topic-description">Integrate COBOL with SQL and DB2.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
+    <span class="wiki-topic-title">Exercises</span>
+    <span class="wiki-topic-description">Practice what you saw in this section.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/" | relative_url }}">
+    <span class="wiki-topic-title">Back to COBOL</span>
+    <span class="wiki-topic-description">Return to the overview and study trail.</span>
+  </a>
+
+</div>

@@ -1,6 +1,8 @@
 {% assign lang = page.lang | default: site.lang %}
 {% assign t = site.data.i18n[lang] %}
-{% assign localized_pages = site.pages | where: 'lang', lang %}
+{% if lang != site.lang %}
+  {% capture translation_index %}{% include translation-index.html lang=lang %}{% endcapture %}
+{% endif %}
 <section class="home-dashboard-hero">
   <div class="home-dashboard-hero-content">
     <span class="home-eyebrow">{{ t.home.eyebrow | escape }}</span>
@@ -33,7 +35,7 @@
   {{ t.home.areas_intro | escape }}
 </p>
 
-    {% if lang != site.lang %}
+    {% if t.home.untranslated %}
     <p>{{ t.home.untranslated | escape }}</p>
     {% endif %}
   </div>

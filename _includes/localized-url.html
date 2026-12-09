@@ -8,9 +8,10 @@
   {%- if suffix == '/index.html' -%}
     {%- assign canonical_url = canonical_url | remove: 'index.html' -%}
   {%- endif -%}
-  {%- assign translated = localized_pages | where: 'translation_of', canonical_url | first -%}
-  {%- if translated -%}
-    {%- assign target = translated.url | relative_url -%}
+  {%- assign lookup = canonical_url | prepend: '|' | append: '=' -%}
+  {%- if translation_index contains lookup -%}
+    {%- assign translated = translation_index | split: lookup | last | split: '|' | first -%}
+    {%- assign target = translated | relative_url -%}
   {%- else -%}
     {%- assign target = target | append: '?fallback=' | append: lang -%}
   {%- endif -%}

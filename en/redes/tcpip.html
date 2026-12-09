@@ -1,0 +1,1890 @@
+---
+layout: default
+description: TCP/IP concepts to understand addressing, protocols and communication
+  between hosts.
+title: TCP/IP
+lang: en
+translation_of: /redes/tcpip.html
+permalink: /en/redes/tcpip.html
+---
+<h1 class="no_toc" id="1-tcpip">1. TCP/IP</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#1-tcpip-1" id="markdown-toc-1-tcpip-1">1. TCP/IP</a></li>
+  <li><a href="#2-endere%C3%A7o-ip" id="markdown-toc-2-endereço-ip">2. IP Address</a></li>
+  <li><a href="#3-m%C3%A1scara-de-rede" id="markdown-toc-3-máscara-de-rede">3. Network Mask</a></li>
+  <li><a href="#4-cidr" id="markdown-toc-4-cidr">4. CIDR</a></li>
+  <li><a href="#5-rede-host-e-broadcast" id="markdown-toc-5-rede-host-e-broadcast">5. Network, Host and Broadcast</a></li>
+  <li><a href="#6-sub-redes-subnetting" id="markdown-toc-6-sub-redes-subnetting">6. Subnetting</a></li>
+  <li><a href="#7-mac-address" id="markdown-toc-7-mac-address">7. MAC Address</a></li>
+  <li><a href="#8-arp" id="markdown-toc-8-arp">8. ARP</a></li>
+  <li><a href="#9-gateway" id="markdown-toc-9-gateway">9. Gateway</a></li>
+  <li><a href="#10-rotas" id="markdown-toc-10-rotas">10. Routes</a></li>
+  <li><a href="#11-icmp" id="markdown-toc-11-icmp">11. ICMP</a></li>
+  <li><a href="#12-tcp-e-udp" id="markdown-toc-12-tcp-e-udp">12. TCP and UDP</a></li>
+  <li><a href="#13-portas" id="markdown-toc-13-portas">13. Doors</a></li>
+  <li><a href="#14-ipv6" id="markdown-toc-14-ipv6">14. IPv6</a></li>
+  <li><a href="#15-nat" id="markdown-toc-15-nat">15. NAT</a></li>
+  <li><a href="#16-dns" id="markdown-toc-16-dns">16. DNS</a></li>
+  <li><a href="#18-vlan" id="markdown-toc-18-vlan">18. VLAN</a></li>
+  <li><a href="#19-troubleshooting-de-rede-no-linux" id="markdown-toc-19-troubleshooting-de-rede-no-linux">19. Network Troubleshooting on Linux</a></li>
+  <li><a href="#resumo-mental-para-troubleshooting" id="markdown-toc-resumo-mental-para-troubleshooting">Mental Summary for Troubleshooting</a></li>
+</ul>
+
+<hr>
+
+<h4 id="1-tcpip-1">1. TCP/IP</h4>
+
+<h4 class="no_toc" id="o-que-é">What is it?</h4>
+<p>TCP/IP (Transmission Control Protocol) is a <strong>stack of protocols</strong> used for communication between devices in computer networks.</p>
+
+<p>It's not a single protocol. The TCP/IP consists of several protocols that work together, organized in layers. Each layer has specific responsibilities and uses the services provided by the lower layers.</p>
+
+<p>The name TCP/IP comes from two of its main protocols:</p>
+
+<ul>
+  <li><strong>IP (Internet Protocol)</strong>: responsible for logical addressing and forwarding packages between networks.</li>
+  <li><strong>TCP (Transmission Control Protocol)</strong>: provides connection-oriented communication with reliable and orderly data delivery.</li>
+</ul>
+
+<p>Other important protocols are part of the stack, such as:</p>
+
+<ul>
+  <li>UDP;</li>
+  <li>ICMP;</li>
+  <li>DNS;</li>
+  <li>DHCP;</li>
+  <li>ARP;</li>
+  <li>HTTP/HTTPS;</li>
+  <li>SSH;</li>
+  <li>SMTP.</li>
+</ul>
+
+<h4 class="no_toc" id="o-modelo-em-camadas">The Layer Model</h4>
+<p>A common way to represent TCP/IP uses four layers:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Function</th>
+      <th>Examples</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Application</td>
+      <td>Provides services used by applications</td>
+      <td>HTTP, HTTPS, DNS, SSH, SMTP</td>
+    </tr>
+    <tr>
+      <td>Transport</td>
+      <td>Communication between processes and applications</td>
+      <td>TCP, UDP</td>
+    </tr>
+    <tr>
+      <td>Internet</td>
+      <td>Networking and routing</td>
+      <td>IPv4, IPv6, ICMP</td>
+    </tr>
+    <tr>
+      <td>Access to the Network</td>
+      <td>Local link communication and physical transmission</td>
+      <td>Ethernet, Wi-Fi</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The TCP/IP model should not be confused with the <strong>OSI model</strong>, which has seven layers and is mainly used as a conceptual model.</p>
+
+<h4 class="no_toc" id="encapsulamento">Encapsulation</h4>
+<p>When an application sends data, each layer adds control information to the content received from the top layer.</p>
+
+<p>This process is called <strong>encapsulation</strong>.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Aplicação
+   │
+   ▼
+Dados
+   │
+   ▼
+[TCP/UDP] + Dados
+   │
+   ▼
+Segmento TCP / Datagrama UDP
+   │
+   ▼
+[IP] + Segmento/Datagrama
+   │
+   ▼
+Pacote IP
+   │
+   ▼
+[Ethernet/Wi-Fi] + Pacote IP
+   │
+   ▼
+Quadro (Frame)
+   │
+   ▼
+Bits
+</code></pre></div></div>
+
+<p>In the destination occurs the reverse process, called <strong>decapsulation</strong>.</p>
+
+<h4 class="no_toc" id="termos-importantes">Important terms</h4>
+<p>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .</p>
+
+<h4 class="no_toc" id="exemplo-prático-acessar-um-site">Practical example: accessing a website</h4>
+<p>When accessing:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://www.exemplo.com
+</code></pre></div></div>
+
+<p>A simplified flow is:</p>
+
+<ol>
+  <li>The system needs to find the IP address of the domain through DNS.</li>
+  <li>The application establishes the necessary communication with the server.</li>
+  <li>HTTPS traditionally uses TCP on port 443.</li>
+  <li>HTTP/3 uses <strong>KIC on UDP</strong>Also usually on door 443.</li>
+  <li>IP checks if the destination is on the same local network.</li>
+  <li>If you're on another network, the package is sent to the gateway.</li>
+  <li>In IPv4, the ARP can be used to discover the MAC of the next jump in the local link.</li>
+  <li>The data is encapsulated into segments, packages and frames.</li>
+  <li>The routers are forwarding the package to its destination.</li>
+</ol>
+
+<hr>
+
+<h4 id="2-endereço-ip">2. IP Address</h4>
+
+<p>An IP address logically identifies a network interface within a particular network context.</p>
+
+<p>It's important to differentiate <strong>network interface</strong> of <strong>device</strong>: the same computer can have several interfaces and therefore several IP addresses.</p>
+
+<p>The IP address is mainly used for:</p>
+
+<ul>
+  <li>identify the origin of the traffic;</li>
+  <li>identify the destination;</li>
+  <li>determine on which network the address is;</li>
+  <li>allow routing between networks.</li>
+</ul>
+
+<hr>
+
+<h4 class="no_toc" id="ipv4">IPv4</h4>
+<p>IPv4 (Internet Protocol version 4) uses <strong>32 bits</strong>.</p>
+
+<p>It is usually represented in four decimal octetes:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.0.10
+</code></pre></div></div>
+
+<p>Each octeto has 8 bits and can assume values of <code class="language-plaintext highlighter-rouge">0</code> a <code class="language-plaintext highlighter-rouge">255</code>.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.0.10
+</code></pre></div></div>
+
+<p>In binary form:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>11000000.10101000.00000000.00001010
+</code></pre></div></div>
+
+<p>How there are 32 bits:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2^32 = 4.294.967.296
+</code></pre></div></div>
+
+<p>there are just over 4.29 billion possible combinations.</p>
+
+<p>That's it. <strong>does not mean that there are 4.29 billion usable public addresses</strong>, because there are reserved addresses, private, multicast, loopback and other purposes.</p>
+
+<p>IPv4 uses a mask or prefix to determine which part of the address represents the network.</p>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.37/24
+</code></pre></div></div>
+
+<p>O <code class="language-plaintext highlighter-rouge">/24</code> indicates that the first 24 bits belong to the network prefix.</p>
+
+<hr>
+
+<h4 class="no_toc" id="ip-público">Public IP</h4>
+<p>A public IP is a globally routerable address on the Internet.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>203.0.113.10
+</code></pre></div></div>
+
+<p>The track <code class="language-plaintext highlighter-rouge">203.0.113.0/24</code>, however, is reserved for documentation and examples.</p>
+
+<p>A public IP does not automatically mean that the equipment is accessible via the Internet. Firewall, NAT, ACLs and other policies can block connections.</p>
+
+<hr>
+
+<h4 class="no_toc" id="ip-privado">Private IP</h4>
+<p>The private addresses defined by RFC 1918 are:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Track</th>
+      <th>CIDR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">10.0.0.0</code> – <code class="language-plaintext highlighter-rouge">10.255.255.255</code></td>
+      <td><code class="language-plaintext highlighter-rouge">10.0.0.0/8</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">172.16.0.0</code> – <code class="language-plaintext highlighter-rouge">172.31.255.255</code></td>
+      <td><code class="language-plaintext highlighter-rouge">172.16.0.0/12</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">192.168.0.0</code> – <code class="language-plaintext highlighter-rouge">192.168.255.255</code></td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.0.0/16</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These addresses are not routed directly on the public Internet.</p>
+
+<p>It is possible that several different networks use:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.1.10
+</code></pre></div></div>
+
+<p>simultaneously, because the address only needs to be unique within the routing context in which it is being used.</p>
+
+<p>To access the Internet, traffic usually passes through NAT/PAT.</p>
+
+<hr>
+
+<h4 class="no_toc" id="loopback">Loopback</h4>
+<p>The IPv4 loopback track is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>127.0.0.0/8
+</code></pre></div></div>
+
+<p>The best known address is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>127.0.0.1
+</code></pre></div></div>
+
+<p>Also called:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>localhost
+</code></pre></div></div>
+
+<p>Loopback traffic remains in the system itself.</p>
+
+<p>It is very used for:</p>
+
+<ul>
+  <li>testing services;</li>
+  <li>develop applications;</li>
+  <li>provide services only locally;</li>
+  <li>diagnose problems.</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 127.0.0.1
+</code></pre></div></div>
+
+<hr>
+
+<h4 class="no_toc" id="endereço-link-local-ipv4">Link-local IPv4 address</h4>
+<p>The track:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>169.254.0.0/16
+</code></pre></div></div>
+
+<p>is used for IPv4 link-local addresses.</p>
+
+<p>A computer can automatically receive an address from this track when it cannot get a suitable IPv4 configuration through DHCP.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>169.254.73.152
+</code></pre></div></div>
+
+<p>This address usually indicates that the communication is limited to the local link and <strong>does not replace a normal IPv4 configuration for access to other networks</strong>.</p>
+
+<hr>
+
+<h4 class="no_toc" id="0000"><code class="language-plaintext highlighter-rouge">0.0.0.0</code></h4>
+<p><code class="language-plaintext highlighter-rouge">0.0.0.0</code> it has different meanings depending on the context.</p>
+
+<p>It may represent:</p>
+
+<ul>
+  <li>IPv4 address not specified;</li>
+  <li>source not yet configured;</li>
+  <li>all interfaces when used in an application;</li>
+  <li>default route when it appears as destination:</li>
+</ul>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0.0.0.0/0
+</code></pre></div></div>
+
+<hr>
+
+<h4 class="no_toc" id="exemplo-prático">Practical example</h4>
+<p>Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip address
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nt">-br</span> address
+</code></pre></div></div>
+
+<p>Windows PowerShell:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-NetIPAddress</span><span class="w"> </span><span class="nt">-AddressFamily</span><span class="w"> </span><span class="nx">IPv4</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h4 id="3-máscara-de-rede">3. Network Mask</h4>
+
+<p>The network mask determines which bits of an IPv4 address represent the <strong>network</strong> and which represent the <strong>host</strong>.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP:       192.168.10.37
+Máscara:  255.255.255.0
+</code></pre></div></div>
+
+<p>In binary form:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP:
+11000000.10101000.00001010.00100101
+
+Máscara:
+11111111.11111111.11111111.00000000
+</code></pre></div></div>
+
+<p>The bits <code class="language-plaintext highlighter-rouge">1</code> They represent the part of the network.</p>
+
+<p>The bits <code class="language-plaintext highlighter-rouge">0</code> They represent the host part.</p>
+
+<p>In this example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Rede: 192.168.10.0
+</code></pre></div></div>
+
+<p>The host is identified by the last 8 bits.</p>
+
+<h4 class="no_toc" id="como-o-host-sabe-se-precisa-usar-o-gateway">How does the host know if he needs to use the gateway?</h4>
+<p>When a computer needs to send a package, it compares the destination address with its own network.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP local:     192.168.10.37/24
+Destino:      192.168.10.50
+</code></pre></div></div>
+
+<p>The destination is in the same network:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.0/24
+</code></pre></div></div>
+
+<p>Therefore, the computer can try to deliver the frame directly to the destination.</p>
+
+<p>Now:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP local:     192.168.10.37/24
+Destino:      8.8.8.8
+</code></pre></div></div>
+
+<p>Fate is on another network.</p>
+
+<p>In this case, the host sends the package to the <strong>default gateway</strong>.</p>
+
+<hr>
+
+<h4 id="4-cidr">4. CIDR</h4>
+
+<p>CIDR (Classless Inter-Domain Routing) is a way of representing the network prefix.</p>
+
+<p>Format:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>endereço/prefixo
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.0/24
+</code></pre></div></div>
+
+<p>O <code class="language-plaintext highlighter-rouge">/24</code> means the first 24 bits belong to the network.</p>
+
+<p>Equivalence to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>255.255.255.0
+</code></pre></div></div>
+
+<h4 class="no_toc" id="tabela-de-referência">Reference table</h4>
+<p>? CIDR <code class="language-plaintext highlighter-rouge">/24</code> | 255.255.255.0   |       256 |                254 |
+| <code class="language-plaintext highlighter-rouge">/25</code> | 255.255.255.128 |       128 |                126 |
+| <code class="language-plaintext highlighter-rouge">/26</code> | 255.255.255.192 |        64 |                 62 |
+| <code class="language-plaintext highlighter-rouge">/27</code> | 255.255.255.224 |        32 |                 30 |
+| <code class="language-plaintext highlighter-rouge">/28</code> | 255.255.255.240 |        16 |                 14 |
+| <code class="language-plaintext highlighter-rouge">/29</code> | 255.255.255.248 |         8 |                  6 |
+| <code class="language-plaintext highlighter-rouge">/30</code> | 255.255.255.252 |         4 |                  2 |</p>
+
+<ul>
+  <li>For traditional IPv4 subnets where the first address is the network address and the last is the broadcast.</li>
+</ul>
+
+<p>The general formula is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Hosts = 2^h - 2
+</code></pre></div></div>
+
+<p>where <code class="language-plaintext highlighter-rouge">h</code> is the number of bits intended for hosts.</p>
+
+<p>There are exceptions, such as <code class="language-plaintext highlighter-rouge">/31</code>, used in certain point-to-point links, and <code class="language-plaintext highlighter-rouge">/32</code>, which represents a single address.</p>
+
+<hr>
+
+<h4 id="5-rede-host-e-broadcast">5. Network, Host and Broadcast</h4>
+
+<p>Within a traditional IPv4 subnet there are addresses with special functions.</p>
+
+<h4 class="no_toc" id="endereço-de-rede">Network address</h4>
+<p>Has all host bits in <code class="language-plaintext highlighter-rouge">0</code>.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.0/24
+</code></pre></div></div>
+
+<h4 class="no_toc" id="endereços-de-host">Host addresses</h4>
+<p>These are the addresses normally assigned to the interfaces of the devices.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.1
+192.168.10.2
+...
+192.168.10.254
+</code></pre></div></div>
+
+<h4 class="no_toc" id="broadcast">Broadcast</h4>
+<p>Has all host bits in <code class="language-plaintext highlighter-rouge">1</code>.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.255
+</code></pre></div></div>
+
+<p>Complete example:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Address</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Network</td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.10.0</code></td>
+    </tr>
+    <tr>
+      <td>First host</td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.10.1</code></td>
+    </tr>
+    <tr>
+      <td>Last host</td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.10.254</code></td>
+    </tr>
+    <tr>
+      <td>Broadcast</td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.10.255</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h4 id="6-sub-redes-subnetting">6. Subnetting</h4>
+
+<p><strong>Subnetting</strong> is the process of dividing a network into smaller subnets.</p>
+
+<p>Main objectives:</p>
+
+<ul>
+  <li>organisation;</li>
+  <li>reduction of the broadcast domain;</li>
+  <li>better use of addresses;</li>
+  <li>separation of environments;</li>
+  <li>facilitate management;</li>
+  <li>allow the implementation of security policies.</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.0.0/24
+</code></pre></div></div>
+
+<p>divided into four networks <code class="language-plaintext highlighter-rouge">/26</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Subnet</th>
+      <th>Hosts</th>
+      <th>Broadcast</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">192.168.0.0/26</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.1 – .62</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.63</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">192.168.0.64/26</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.65 – .126</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.127</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">192.168.0.128/26</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.129 – .190</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.191</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">192.168.0.192/26</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.193 – .254</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.255</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Each <code class="language-plaintext highlighter-rouge">/26</code> has:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>64 endereços
+62 hosts utilizáveis
+</code></pre></div></div>
+
+<h4 class="no_toc" id="exemplo-rede-para-até-30-hosts">Example: Network for up to 30 hosts</h4>
+<p>We need 5 bits for hosts:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2^5 = 32
+</code></pre></div></div>
+
+<p>In a traditional IPv4 subnet:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>32 - 2 = 30 hosts
+</code></pre></div></div>
+
+<p>Therefore:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Prefixo: /27
+Máscara: 255.255.255.224
+</code></pre></div></div>
+
+<p>The increment is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>256 - 224 = 32
+</code></pre></div></div>
+
+<p>Networks shall be:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.0/27
+192.168.10.32/27
+192.168.10.64/27
+192.168.10.96/27
+192.168.10.128/27
+192.168.10.160/27
+192.168.10.192/27
+192.168.10.224/27
+</code></pre></div></div>
+
+<h4 class="no_toc" id="subnetting-não-é-segurança-por-si-só">Subnetting is not security by itself</h4>
+<p>Creating subnets reduces the broadcast domain, but <strong>does not automatically mean safety isolation</strong>.</p>
+
+<p>To control communication between networks can be used:</p>
+
+<ul>
+  <li>ACLs;</li>
+  <li>firewall;</li>
+  <li>routing rules;</li>
+  <li>security policies;</li>
+  <li>VLANs;</li>
+  <li>Access controls.</li>
+</ul>
+
+<hr>
+
+<h4 id="7-mac-address">7. MAC Address</h4>
+
+<p>MAC (Media Access Control) is an address used in the link layer to identify network interfaces in a given communication domain.</p>
+
+<p>A traditional MAC Ethernet has <strong>48 bits</strong>.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>00:1A:2B:3C:4D:5E
+</code></pre></div></div>
+
+<p>Hexadecimal representation:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>00:1A:2B:3C:4D:5E
+</code></pre></div></div>
+
+<p>The first bits can identify characteristics like the manufacturer through the <strong>UI (Organizationally Unique Identifier)</strong>.</p>
+
+<p>However, MAC should not be considered a permanent and inviolable identity.</p>
+
+<p>He could be:</p>
+
+<ul>
+  <li>amended by software;</li>
+  <li>virtualised;</li>
+  <li>randomized on Wi-Fi networks;</li>
+  <li>replaced by specific virtualization mechanisms.</li>
+</ul>
+
+<p>MAC is mainly used for communication in <strong>local link</strong>.</p>
+
+<p>IP, on the other hand, is used for logical communication and routing between networks.</p>
+
+<h4 class="no_toc" id="exemplo">Example</h4>
+<p>Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nb">link</span>
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nt">-br</span> <span class="nb">link</span>
+</code></pre></div></div>
+
+<p>Windows:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-NetAdapter</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h4 id="8-arp">8. ARP</h4>
+
+<p>ARP (Address Resolution Protocol) is used in IPv4 to find out the MAC address associated with an IP address within the local link.</p>
+
+<p>Imagine:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Meu IP:       192.168.10.20
+Destino:      192.168.10.30
+</code></pre></div></div>
+
+<p>If the destination is on the same network, the host needs to find the corresponding MAC.</p>
+
+<p>The simplified procedure is:</p>
+
+<ol>
+  <li>Host sends one <strong>ARP Request</strong> in broadcast.</li>
+  <li>The device that has <code class="language-plaintext highlighter-rouge">192.168.10.30</code> Come in.</li>
+  <li>The answer informs your MAC.</li>
+  <li>The host temporarily stores the information in the neighbor cache.</li>
+</ol>
+
+<p>Conceptual example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.30 → AA:BB:CC:DD:EE:FF
+</code></pre></div></div>
+
+<h4 class="no_toc" id="arp-e-gateway">ARP and gateway</h4>
+<p>If the destination is on another network:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Origem: 192.168.10.20
+Destino: 8.8.8.8
+</code></pre></div></div>
+
+<p>The host <strong>you don't need to find out about MAC's <code class="language-plaintext highlighter-rouge">8.8.8.8</code></strong>.</p>
+
+<p>He needs to figure out the MAC from the gateway:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.1 → AA:BB:CC:DD:EE:01
+</code></pre></div></div>
+
+<p>The IP package continues to target:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>8.8.8.8
+</code></pre></div></div>
+
+<p>But the Ethernet board is sent to the MAC of the gateway.</p>
+
+<h4 class="no_toc" id="linux">Linux</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip neigh
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.1 dev eth0 lladdr aa:bb:cc:dd:ee:01 REACHABLE
+</code></pre></div></div>
+
+<p>Modern Linux uses the Linux table <strong>neighbor entries</strong>, which is also used by IPv6.</p>
+
+<hr>
+
+<h4 id="9-gateway">9. Gateway</h4>
+
+<p>O <strong>default gateway</strong> is the next jump used when the system does not have a more specific route to the destination.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP:       192.168.10.20
+Máscara:  255.255.255.0
+Gateway:  192.168.10.1
+</code></pre></div></div>
+
+<p>To:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.30
+</code></pre></div></div>
+
+<p>the host can perform communication directly.</p>
+
+<p>To:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>8.8.8.8
+</code></pre></div></div>
+
+<p>the traffic is routed to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.1
+</code></pre></div></div>
+
+<p>The gateway does not necessarily need to be a dedicated physical router. Could be:</p>
+
+<ul>
+  <li>router;</li>
+  <li>firewall;</li>
+  <li>Layer switch 3;</li>
+  <li>virtual equipment;</li>
+  <li>another system configured for forwarding.</li>
+</ul>
+
+<h4 class="no_toc" id="linux-1">Linux</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route show default
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>default via 192.168.10.1 dev eth0
+</code></pre></div></div>
+
+<hr>
+
+<h4 id="10-rotas">10. Routes</h4>
+
+<p>A route informs the system <strong>where and how to reach a certain destination</strong>.</p>
+
+<p>A route entry may contain:</p>
+
+<ul>
+  <li>destination;</li>
+  <li>prefix;</li>
+  <li>next jump;</li>
+  <li>interface;</li>
+  <li>metric;</li>
+  <li>origin of the route.</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.0.0/8 via 192.168.10.1 dev eth0
+</code></pre></div></div>
+
+<p>It means approximately:</p>
+
+<blockquote>
+  <p>To reach the network <code class="language-plaintext highlighter-rouge">10.0.0.0/8</code>Send traffic to the next jump. <code class="language-plaintext highlighter-rouge">192.168.10.1</code> through the interface <code class="language-plaintext highlighter-rouge">eth0</code>.</p>
+</blockquote>
+
+<h4 class="no_toc" id="tipos-comuns">Common types</h4>
+<h6 class="no_toc" id="rota-conectada">Connected route</h6>
+<p>Automatically created when an interface receives an address.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.0/24 dev eth0
+</code></pre></div></div>
+
+<h6 class="no_toc" id="rota-estática">Static route</h6>
+<p>Manually configured:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.0.0/8 via 192.168.10.1
+</code></pre></div></div>
+
+<h6 class="no_toc" id="rota-dinâmica">Dynamic route</h6>
+<p>Learned through protocols such as:</p>
+
+<ul>
+  <li>OsPF;</li>
+  <li>BGP;</li>
+  <li>RIP;</li>
+  <li>IS-IS.</li>
+</ul>
+
+<h6 class="no_toc" id="rota-padrão">Default route</h6>
+<p>Represented in IPv4 by:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0.0.0.0/0
+</code></pre></div></div>
+
+<p>It is used when there is no more specific route.</p>
+
+<h4 class="no_toc" id="longest-prefix-match">Longest Prefix Match</h4>
+<p>When several routes correspond to the same destination, the route with the <strong>more specific prefix</strong>.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.0.0/8
+10.10.0.0/16
+10.10.20.0/24
+</code></pre></div></div>
+
+<p>To:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.10.20.50
+</code></pre></div></div>
+
+<p>the route <code class="language-plaintext highlighter-rouge">/24</code> is more specific than <code class="language-plaintext highlighter-rouge">/16</code> e <code class="language-plaintext highlighter-rouge">/8</code>.</p>
+
+<h4 class="no_toc" id="linux-2">Linux</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route
+</code></pre></div></div>
+
+<p>To find out which route Linux would use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route get 8.8.8.8
+</code></pre></div></div>
+
+<p>This command is extremely useful in throubleshooting.</p>
+
+<hr>
+
+<h4 id="11-icmp">11. ICMP</h4>
+
+<p>ICMP (Internet Control Message Protocol) is used for control, diagnostic and error signaling messages related to IP.</p>
+
+<p>It's not a transport protocol like TCP or UDP.</p>
+
+<h4 class="no_toc" id="ping">Ping</h4>
+<p>O <code class="language-plaintext highlighter-rouge">ping</code> usually uses:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ICMP Echo Request
+ICMP Echo Reply
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 192.168.10.1
+</code></pre></div></div>
+
+<p>Ping lets you check, among other things:</p>
+
+<ul>
+  <li>the scope of a destination;</li>
+  <li>approximate latency;</li>
+  <li>loss of packages.</li>
+</ul>
+
+<p>However:</p>
+
+<blockquote>
+  <p>Failure to ping does not necessarily mean that the host or service is unavailable.</p>
+</blockquote>
+
+<p>A firewall can block ICMP while allowing:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>TCP/443
+</code></pre></div></div>
+
+<h4 class="no_toc" id="traceroute">Traceroute</h4>
+<p>The traceroute tries to discover the intermediate jumps between origin and destination.</p>
+
+<p>Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>traceroute example.com
+</code></pre></div></div>
+
+<p>There are also variants using different protocols:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>traceroute <span class="nt">-I</span> example.com
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>traceroute <span class="nt">-T</span> <span class="nt">-p</span> 443 example.com
+</code></pre></div></div>
+
+<p>On Windows:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">tracert</span><span class="w"> </span><span class="nx">example.com</span><span class="w">
+</span></code></pre></div></div>
+
+<p>The diagnosis mainly uses the behavior of the field <strong>TTL</strong> of IPv4 or of <strong>Hop Limit</strong> on IPv6.</p>
+
+<p>When a package exceeds the permitted TTL, a router can respond with:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ICMP Time Exceeded
+</code></pre></div></div>
+
+<p>This allows us to identify the intermediate jumps.</p>
+
+<hr>
+
+<h4 id="12-tcp-e-udp">12. TCP and UDP</h4>
+
+<p>TCP and UDP belong to the transport layer.</p>
+
+<h4 class="no_toc" id="tcp">TCP</h4>
+<p>TCP (Transmission Control Protocol) provides connection-oriented communication.</p>
+
+<p>Characteristics:</p>
+
+<ul>
+  <li>connection-oriented;</li>
+  <li>reliable delivery;</li>
+  <li>orderly delivery;</li>
+  <li>retransmission of lost data;</li>
+  <li>flow control;</li>
+  <li>congestion control;</li>
+  <li>control through sequence numbers and confirmations.</li>
+</ul>
+
+<h4 class="no_toc" id="three-way-handshake">Three-Way Handshake</h4>
+<p>The traditional establishment of a TCP connection takes place through three stages:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente                         Servidor
+
+   SYN ----------------------------&gt;
+
+       &lt;--------------------- SYN-ACK
+
+   ACK ----------------------------&gt;
+</code></pre></div></div>
+
+<p>After that, communication can begin.</p>
+
+<h4 class="no_toc" id="tcp-é-utilizado-em">TCP is used in</h4>
+<p>Examples:</p>
+
+<ul>
+  <li>SSH;</li>
+  <li>HTTP/1.1;</li>
+  <li>HTTP/2;</li>
+  <li>SMTP;</li>
+  <li>FTP;</li>
+  <li>many other protocols.</li>
+</ul>
+
+<p>HTTPS does not necessarily mean TCP: <strong>HTTP/3 uses QUIC over UDP</strong>.</p>
+
+<hr>
+
+<h4 class="no_toc" id="udp">UDP</h4>
+<p>UDP (User Datagram Protocol) is a simple, unconnected transport protocol.</p>
+
+<p>He doesn't provide, by himself:</p>
+
+<ul>
+  <li>retransmission;</li>
+  <li>sorting;</li>
+  <li>confirmation of delivery;</li>
+  <li>congestion control equivalent to TCP.</li>
+</ul>
+
+<p>This does not mean that UDP applications are necessarily unreliable.</p>
+
+<p>The application itself may implement mechanisms for:</p>
+
+<ul>
+  <li>confirmation;</li>
+  <li>retransmission;</li>
+  <li>sorting;</li>
+  <li>Congestion control.</li>
+</ul>
+
+<p>O <strong>QUIC</strong>, for example, uses UDP as transport and implements advanced mechanisms above it.</p>
+
+<h4 class="no_toc" id="comparação">Comparison</h4>
+<p>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .</p>
+
+<h4 class="no_toc" id="linux-3">Linux</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tulpen</span>
+</code></pre></div></div>
+
+<p>Example of options:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-t  TCP
+-u  UDP
+-l  listening
+-p  processos
+-n  não resolver nomes
+-e  informações adicionais
+</code></pre></div></div>
+
+<hr>
+
+<h4 id="13-portas">13. Doors</h4>
+
+<p>Doors identify processes or services within a host.</p>
+
+<p>The IP address identifies the network interface/address.</p>
+
+<p>The door helps identify <strong>which service should receive the traffic</strong>.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.20:22
+</code></pre></div></div>
+
+<p>means:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP:    192.168.10.20
+Porta: 22
+</code></pre></div></div>
+
+<p>Doors go from:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0 a 65535
+</code></pre></div></div>
+
+<h4 class="no_toc" id="faixas">Tracks</h4>
+<p>. Range . Classification . . . .——— .——— . . <code class="language-plaintext highlighter-rouge">0 – 1023</code>      ♪ Well-known ♪ ♪ Well-known ♪ <code class="language-plaintext highlighter-rouge">1024 – 49151</code>  ♪ Registered ♪ <code class="language-plaintext highlighter-rouge">49152 – 65535</code> ? Dynamic/Private</p>
+
+<p>Ephemeral door limits may vary according to the operating system.</p>
+
+<h4 class="no_toc" id="portas-conhecidas">Known doors</h4>
+<p>. Porta</p>
+
+<h4 class="no_toc" id="socket">Socket</h4>
+<p>A TCP communication is identified by the set:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP origem
+Porta origem
+IP destino
+Porta destino
+Protocolo
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.0.10:51500
+        ↓
+10.0.0.20:443
+</code></pre></div></div>
+
+<p>The door <code class="language-plaintext highlighter-rouge">51500</code> It could be an ephemeral door chosen by the client.</p>
+
+<h4 class="no_toc" id="verificando-portas-no-linux">Checking ports on Linux</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntp</span>
+</code></pre></div></div>
+
+<p>For UDP:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lnup</span>
+</code></pre></div></div>
+
+<p>To test a door:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> servidor.exemplo 443
+</code></pre></div></div>
+
+<hr>
+
+<h4 id="14-ipv6">14. IPv6</h4>
+
+<p>IPv6 (Internet Protocol version 6) uses <strong>128 bits</strong>.</p>
+
+<p>This provides:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2^128
+</code></pre></div></div>
+
+<p>possible combinations.</p>
+
+<p>An IPv6 address can be represented as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2001:0db8:85a3:0000:0000:8a2e:0370:7334
+</code></pre></div></div>
+
+<p>Zeros can be shortened.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2001:db8:85a3::8a2e:370:7334
+</code></pre></div></div>
+
+<p>O <code class="language-plaintext highlighter-rouge">::</code> can appear <strong>once</strong> at an address.</p>
+
+<h4 class="no_toc" id="loopback-1">Loopback</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>::1
+</code></pre></div></div>
+
+<p>Conceptually equivalent to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>127.0.0.1
+</code></pre></div></div>
+
+<h4 class="no_toc" id="link-local">Link-local</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>fe80::/10
+</code></pre></div></div>
+
+<p>Link-local addresses are used for communication in the local link.</p>
+
+<h4 class="no_toc" id="unique-local-address">Unique Local Address</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>fc00::/7
+</code></pre></div></div>
+
+<p>is the track defined for Unique Local Addresses (ULA).</p>
+
+<p>In practice, prefixes within:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>fd00::/8
+</code></pre></div></div>
+
+<p>are commonly used for local networks.</p>
+
+<h4 class="no_toc" id="documentação">Documentation</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2001:db8::/32
+</code></pre></div></div>
+
+<p>is reserved for documentation and examples.</p>
+
+<h4 class="no_toc" id="diferenças-importantes">Important Differences</h4>
+<p>IPv6:</p>
+
+<ul>
+  <li>does not use ARP;</li>
+  <li>use <strong>ICMPv6 Neighbor Discovery</strong>;</li>
+  <li>has no traditional broadcast;</li>
+  <li>uses multicast and anycast;</li>
+  <li>has SLAAC;</li>
+  <li>uses much larger addresses;</li>
+  <li>usually uses <code class="language-plaintext highlighter-rouge">/64</code> in IPv6 LAN segments.</li>
+</ul>
+
+<h4 class="no_toc" id="ipv6-e-segurança">IPv6 and security</h4>
+<p>IPv6 does not automatically mean encrypted traffic.</p>
+
+<p>IPsec is supported by the IPv6 ecosystem, but:</p>
+
+<blockquote>
+  <p>IPv6 does not mean that all traffic is automatically encrypted.</p>
+</blockquote>
+
+<p>Firewall is still needed.</p>
+
+<h4 class="no_toc" id="linux-4">Linux</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nt">-6</span> address
+</code></pre></div></div>
+
+<p>Test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-6</span> <span class="nt">-c</span> 4 ::1
+</code></pre></div></div>
+
+<p>See neighbors:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nt">-6</span> neigh
+</code></pre></div></div>
+
+<hr>
+
+<h4 id="15-nat">15. NAT</h4>
+
+<p>NAT (Network Address Translation) changes IP addresses while forwarding packages.</p>
+
+<p>The most common use in home and corporate networks is to allow multiple private addresses to share a public address.</p>
+
+<h4 class="no_toc" id="pat--nat-overload">PAT / NAT Overload</h4>
+<p>In addition to the IP address, the port can be translated.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Origem interna:
+
+192.168.0.10:51500
+        ↓
+NAT
+        ↓
+203.0.113.20:40001
+</code></pre></div></div>
+
+<p>The equipment maintains an association to know that:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>203.0.113.20:40001
+</code></pre></div></div>
+
+<p>corresponds to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.0.10:51500
+</code></pre></div></div>
+
+<p>When the answer arrives, the NAT performs the inverse translation.</p>
+
+<h4 class="no_toc" id="port-forwarding">Port forwarding</h4>
+<p>To publish an internal service, there may be a rule such as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP público:443
+      ↓
+192.168.0.20:443
+</code></pre></div></div>
+
+<p>This usually involves:</p>
+
+<ul>
+  <li>NAT;</li>
+  <li>firewall;</li>
+  <li>routing;</li>
+  <li>DNS;</li>
+  <li>Security policy.</li>
+</ul>
+
+<h4 class="no_toc" id="nat-não-é-firewall">NAT is not firewall</h4>
+<p>NAT and firewall are different mechanisms.</p>
+
+<p>A firewall decides what should be allowed or blocked.</p>
+
+<p>NAT modifies package information.</p>
+
+<h4 class="no_toc" id="linux-5">Linux</h4>
+<p>In systems using nftables:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>nft list ruleset
+</code></pre></div></div>
+
+<p>To discover externally perceived public IP:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl https://api.ipify.org
+</code></pre></div></div>
+
+<hr>
+
+<h4 id="16-dns">16. DNS</h4>
+
+<p>DNS (Domain Name System) is a distributed system used to associate names with information, mainly IP addresses.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>www.exemplo.com
+       ↓
+192.0.2.10
+</code></pre></div></div>
+
+<p>DNS can also store:</p>
+
+<ul>
+  <li>e-mail servers;</li>
+  <li>aliases;</li>
+  <li>authentication information;</li>
+  <li>policies;</li>
+  <li>other data.</li>
+</ul>
+
+<h4 class="no_toc" id="resolvedor-dns">DNS Solver</h4>
+<p>Client usually consults a <strong>recursive solver</strong>.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente
+   ↓
+DNS Resolver
+   ↓
+Internet DNS
+</code></pre></div></div>
+
+<p>The solver may:</p>
+
+<ul>
+  <li>consult your cache;</li>
+  <li>consult other servers;</li>
+  <li>follow the DNS hierarchy;</li>
+  <li>return the answer to the customer.</li>
+</ul>
+
+<h4 class="no_toc" id="hierarquia-dns">DNS hierarchy</h4>
+<p>In a simplified form:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Root
+ │
+ ├── .com
+ │
+ └── .br
+       │
+       └── exemplo.com
+</code></pre></div></div>
+
+<p>In a recursive query that is not cached, the process may involve:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Root
+  ↓
+TLD
+  ↓
+Servidor autoritativo
+</code></pre></div></div>
+
+<h4 class="no_toc" id="servidor-autoritativo">Authoritative server</h4>
+<p>The authoritative server is the one that has authority over a certain DNS zone.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exemplo.com
+</code></pre></div></div>
+
+<p>may have authoritative servers that answer for the records of this domain.</p>
+
+<h4 class="no_toc" id="registros-comuns">Common Records</h4>
+<p>. . . . . . . . . . . . . . . . <code class="language-plaintext highlighter-rouge">A</code>      ? IPv4 <code class="language-plaintext highlighter-rouge">AAAA</code>   ? IPv6 <code class="language-plaintext highlighter-rouge">CNAME</code>  . . . . <code class="language-plaintext highlighter-rouge">MX</code>     E-mail server <code class="language-plaintext highlighter-rouge">NS</code>     . Authoritative server <code class="language-plaintext highlighter-rouge">TXT</code>    Text/policies <code class="language-plaintext highlighter-rouge">PTR</code>    Reverse resolution <code class="language-plaintext highlighter-rouge">SOA</code>    . Administrative information of the area</p>
+
+<h4 class="no_toc" id="dns-reverso">Reverse DNS</h4>
+<p>DNS is usually used:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nome → IP
+</code></pre></div></div>
+
+<p>The reverse DNS performs:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP → nome
+</code></pre></div></div>
+
+<p>through records <code class="language-plaintext highlighter-rouge">PTR</code>.</p>
+
+<h4 class="no_toc" id="dns-não-é-criptografia">DNS is not encryption</h4>
+<p>Traditional DNS can use unencrypted queries in transport.</p>
+
+<p>Technologies like:</p>
+
+<ul>
+  <li>DoT (DNS over TLS);</li>
+  <li>DoH (DNS over HTTPS);</li>
+</ul>
+
+<p>protect communication between client and resolver, but do not transform DNS into a general authentication mechanism.</p>
+
+<h4 class="no_toc" id="linux-6">Linux</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig example.com
+</code></pre></div></div>
+
+<p>IPv4 query:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig example.com A
+</code></pre></div></div>
+
+<p>IPv6:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig example.com AAAA
+</code></pre></div></div>
+
+<p>Email:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig example.com MX
+</code></pre></div></div>
+
+<p>Reverse DNS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig <span class="nt">-x</span> 8.8.8.8
+</code></pre></div></div>
+
+<p>It can also be used:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nslookup example.com
+</code></pre></div></div>
+
+<hr>
+
+<h4 class="no_toc" id="17-dhcp">17. DHCP</h4>
+<p>DHCP (Dynamic Host Configuration Protocol) allows you to automatically configure network parameters on devices.</p>
+
+<p>Among the parameters that can be provided are:</p>
+
+<ul>
+  <li>IP address;</li>
+  <li>mask/prefix;</li>
+  <li>Gateway;</li>
+  <li>DNS servers;</li>
+  <li>time of concession (lease);</li>
+  <li>other configuration options.</li>
+</ul>
+
+<h4 class="no_toc" id="processo-dora">DORA Process</h4>
+<p>The classic process of obtaining an IPv4 address through DHCP is known as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Discover
+Offer
+Request
+ACK
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente                    Servidor DHCP
+
+DHCP Discover  ------------&gt;
+
+               &lt;------------ DHCP Offer
+
+DHCP Request   ------------&gt;
+
+               &lt;------------ DHCP ACK
+</code></pre></div></div>
+
+<h4 class="no_toc" id="dhcp-não-é-apenas-dar-ip">DHCP is not just “give IP”</h4>
+<p>DHCP may provide various information necessary for the operation of the network.</p>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP:       192.168.10.50
+Máscara:  255.255.255.0
+Gateway:  192.168.10.1
+DNS:      192.168.10.53
+</code></pre></div></div>
+
+<h4 class="no_toc" id="troubleshooting">Troubleshooting</h4>
+<p>On Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip address
+</code></pre></div></div>
+
+<p>View routes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route
+</code></pre></div></div>
+
+<p>See DNS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>resolvectl status
+</code></pre></div></div>
+
+<p>Depending on the distribution and configuration, the DHCP administration can be done by NetworkManager, systemd-networked, dhclient or other components.</p>
+
+<hr>
+
+<h4 id="18-vlan">18. VLAN</h4>
+
+<p>VLAN (Virtual Local Area Network) allows you to logically divide an Ethernet network into different broadcast domains.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VLAN 10 → Usuários
+VLAN 20 → Servidores
+VLAN 30 → Visitantes
+</code></pre></div></div>
+
+<p>Each VLAN normally has its own IP subnet.</p>
+
+<h4 class="no_toc" id="access">Access</h4>
+<p>A door <strong>access</strong> normally transports a single VLAN to the connected device.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Switch
+  │
+  └── Porta access VLAN 10
+          │
+          └── Computador
+</code></pre></div></div>
+
+<h4 class="no_toc" id="trunk">Trunk</h4>
+<p>A door <strong>trunk</strong> It can carry several VLANs.</p>
+
+<p>VLANs are identified by tags according to the standard:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IEEE 802.1Q
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Switch A
+   │
+   │ trunk
+   │ VLAN 10, 20, 30
+   │
+Switch B
+</code></pre></div></div>
+
+<h4 class="no_toc" id="inter-vlan-routing">Inter-VLAN Routing</h4>
+<p>Devices on different VLANs need routing to communicate.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VLAN 10
+192.168.10.0/24
+       │
+       │
+   Roteador/L3
+       │
+       │
+VLAN 20
+192.168.20.0/24
+</code></pre></div></div>
+
+<p>Routing can be performed by:</p>
+
+<ul>
+  <li>router;</li>
+  <li>firewall;</li>
+  <li>Layer switch 3;</li>
+  <li>virtual equipment.</li>
+</ul>
+
+<h4 class="no_toc" id="vlan-não-é-segurança-por-si-só">VLAN is not security by itself</h4>
+<p>Like subnetting, VLAN creates logical separation and broadcast, but should not be confused automatically with a security policy.</p>
+
+<p>Traffic between VLANs can be controlled by:</p>
+
+<ul>
+  <li>ACLs;</li>
+  <li>firewall;</li>
+  <li>Routing policies.</li>
+</ul>
+
+<h4 class="no_toc" id="exemplo-de-planejamento">Example of planning</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VLAN 10 - Usuários
+192.168.10.0/24
+
+VLAN 20 - Servidores
+192.168.20.0/24
+
+VLAN 30 - Visitantes
+192.168.30.0/24
+</code></pre></div></div>
+
+<p>A firewall policy could allow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuários → Servidores: permitido apenas em portas necessárias
+Visitantes → Servidores: bloqueado
+Visitantes → Internet: permitido
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="19-troubleshooting-de-rede-no-linux">19. Network Troubleshooting on Linux</h2>
+
+<p>For Linux administration, knowing the previous concepts is important, but it is equally important to know <strong>diagnose problems in practice</strong>.</p>
+
+<p>A useful sequence is working from the most basic layers to the highest.</p>
+
+<h4 class="no_toc" id="191-verificar-a-interface">19.1 Check interface</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nb">link</span>
+</code></pre></div></div>
+
+<p>Summarised form:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nt">-br</span> <span class="nb">link</span>
+</code></pre></div></div>
+
+<p>Check if the interface is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>UP
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DOWN
+</code></pre></div></div>
+
+<hr>
+
+<h4 class="no_toc" id="192-verificar-o-endereço-ip">19.2 Check IP address</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip address
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nt">-br</span> address
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<ul>
+  <li>IP address;</li>
+  <li>prefix;</li>
+  <li>correct interface;</li>
+  <li>existence of IPv4;</li>
+  <li>IPv6.</li>
+</ul>
+
+<hr>
+
+<h4 class="no_toc" id="193-verificar-a-rota">19.3 Check route</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route
+</code></pre></div></div>
+
+<p>Check primarily:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>default via ...
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>default via 192.168.10.1 dev eth0
+</code></pre></div></div>
+
+<hr>
+
+<h4 class="no_toc" id="194-verificar-a-rota-para-um-destino">19.4 Check route to a destination</h4>
+<p>One of the most useful tools for throubleshooting:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route get 8.8.8.8
+</code></pre></div></div>
+
+<p>This allows you to find out:</p>
+
+<ul>
+  <li>interface used;</li>
+  <li>Gateway;</li>
+  <li>the chosen address of origin;</li>
+  <li>route selected.</li>
+</ul>
+
+<hr>
+
+<h4 class="no_toc" id="195-verificar-vizinhosarp">19.5 Check neighbors/ARP</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip neigh
+</code></pre></div></div>
+
+<p>Look for entries like:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.10.1 dev eth0 lladdr aa:bb:cc:dd:ee:ff REACHABLE
+</code></pre></div></div>
+
+<p>Common States include:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>REACHABLE
+STALE
+DELAY
+PROBE
+FAILED
+</code></pre></div></div>
+
+<p>An entry <code class="language-plaintext highlighter-rouge">FAILED</code>, for example, may indicate problems to resolve the address of the next jump.</p>
+
+<hr>
+
+<h4 class="no_toc" id="196-testar-o-loopback">19.6 Test loopback</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 127.0.0.1
+</code></pre></div></div>
+
+<p>If this fails, the problem is in the system itself and not in the external connection.</p>
+
+<hr>
+
+<h4 class="no_toc" id="197-testar-o-gateway">19.7 Test the gateway</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 192.168.10.1
+</code></pre></div></div>
+
+<p>If the gateway doesn't answer, there may be problems in:</p>
+
+<ul>
+  <li>interface;</li>
+  <li>VLAN;</li>
+  <li>IP address;</li>
+  <li>mask;</li>
+  <li>ARP;</li>
+  <li>cable/Wi-Fi;</li>
+  <li>switch;</li>
+  <li>Firewall.</li>
+</ul>
+
+<hr>
+
+<h4 class="no_toc" id="198-testar-um-ip-externo">19.8 Test an external IP</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 8.8.8.8
+</code></pre></div></div>
+
+<p>If gateway responds, but external IP does not:</p>
+
+<ul>
+  <li>check route;</li>
+  <li>check firewall;</li>
+  <li>check NAT;</li>
+  <li>Check for upstream connectivity.</li>
+</ul>
+
+<hr>
+
+<h4 class="no_toc" id="199-testar-dns">19.9 Test DNS</h4>
+<p>One:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 8.8.8.8
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 example.com
+</code></pre></div></div>
+
+<p>If the IP works, but the name doesn't solve it, investigate DNS.</p>
+
+<p>With <code class="language-plaintext highlighter-rouge">dig</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig example.com
+</code></pre></div></div>
+
+<p>View the DNS server used:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>resolvectl status
+</code></pre></div></div>
+
+<hr>
+
+<h4 class="no_toc" id="1910-testar-uma-porta-tcp">19.10 Test a TCP port</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> servidor.exemplo 443
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-v</span> https://servidor.exemplo
+</code></pre></div></div>
+
+<p>This is important because:</p>
+
+<blockquote>
+  <p>Ping functioning does not mean that a specific TCP port is working.</p>
+</blockquote>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ICMP → permitido
+TCP/443 → bloqueado
+</code></pre></div></div>
+
+<hr>
+
+<h4 class="no_toc" id="1911-verificar-serviços-escutando">19.11 Check listening services</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntp</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>LISTEN 0 128 0.0.0.0:22
+</code></pre></div></div>
+
+<p>This indicates that there is a process listening on the TCP port <code class="language-plaintext highlighter-rouge">22</code>.</p>
+
+<p>To discover the process:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntp</span>
+</code></pre></div></div>
+
+<hr>
+
+<h4 class="no_toc" id="1912-verificar-firewall">19.12 Check firewall</h4>
+<p>Depending on the distribution:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>nft list ruleset
+</code></pre></div></div>
+
+<p>In systems using firewalld:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>firewall-cmd <span class="nt">--list-all</span>
+</code></pre></div></div>
+
+<hr>
+
+<h4 class="no_toc" id="1913-capturar-tráfego">19.13 Capture traffic</h4>
+<p>One of the most important tools for throubleshooting is the <code class="language-plaintext highlighter-rouge">tcpdump</code>.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>tcpdump <span class="nt">-i</span> eth0
+</code></pre></div></div>
+
+<p>Only ICMP:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>tcpdump <span class="nt">-i</span> eth0 icmp
+</code></pre></div></div>
+
+<p>TCP traffic on port 443:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>tcpdump <span class="nt">-i</span> eth0 tcp port 443
+</code></pre></div></div>
+
+<p>DNS traffic:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>tcpdump <span class="nt">-i</span> eth0 port 53
+</code></pre></div></div>
+
+<p>A package capture allows you to verify what <strong>really is entering and leaving the interface</strong>Instead of relying only on the result of test commands.</p>
+
+<hr>
+
+<h2 id="resumo-mental-para-troubleshooting">Mental Summary for Troubleshooting</h2>
+
+<p>When a Linux server cannot access a given service, think of this sequence:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Interface
+      ↓
+2. IP
+      ↓
+3. Máscara / Prefixo
+      ↓
+4. Rota
+      ↓
+5. Gateway
+      ↓
+6. ARP / Neighbor Discovery
+      ↓
+7. Conectividade IP
+      ↓
+8. DNS
+      ↓
+9. Porta TCP/UDP
+      ↓
+10. Firewall
+      ↓
+11. Serviço
+      ↓
+12. Aplicação
+</code></pre></div></div>
+
+<p>A practical way of thinking is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Tenho interface?
+      ↓
+Tenho IP?
+      ↓
+Tenho rota?
+      ↓
+Consigo chegar ao gateway?
+      ↓
+Consigo chegar ao destino?
+      ↓
+O DNS resolve?
+      ↓
+A porta está acessível?
+      ↓
+Existe um serviço escutando?
+      ↓
+O firewall permite?
+      ↓
+A aplicação está funcionando?
+</code></pre></div></div>
+
+<p>This reasoning is especially useful for differentiating problems from:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Camada de rede
+        ↓
+Roteamento
+        ↓
+Firewall
+        ↓
+DNS
+        ↓
+Transporte
+        ↓
+Aplicação
+</code></pre></div></div>
+
+<p>And avoid trying to fix an application problem when, in fact, the package can't even get to the server.</p>

@@ -1,0 +1,165 @@
+---
+layout: default
+description: CITSmart diagnostic reference, with information collection and service
+  verifications.
+title: Troubleshooting Example ITSM Application
+lang: en
+translation_of: /troubleshooting/troubleshootingcitsmart.html
+permalink: /en/troubleshooting/troubleshootingcitsmart.html
+---
+<h1 class="no_toc" id="troubleshooting--indisponibilidade-da-aplicação-itsm-de-exemplo">Troubleshooting – Unavailability of Example ITSM Application</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#solu%C3%A7%C3%A3o-de-contorno" id="markdown-toc-solução-de-contorno">Contortion Solution</a></li>
+  <li><a href="#sintoma" id="markdown-toc-sintoma">Symptoms</a></li>
+  <li><a href="#verificar-status-dos-containers" id="markdown-toc-verificar-status-dos-containers">Check container status</a></li>
+  <li><a href="#verificar-consumo-de-recursos" id="markdown-toc-verificar-consumo-de-recursos">Check resource consumption</a></li>
+  <li><a href="#verificar-erros-de-mem%C3%B3ria" id="markdown-toc-verificar-erros-de-memória">Check memory errors</a></li>
+  <li><a href="#identificar-processo-java" id="markdown-toc-identificar-processo-java">Identify Java Process</a></li>
+  <li><a href="#verificar-utiliza%C3%A7%C3%A3o-da-heap" id="markdown-toc-verificar-utilização-da-heap">Check use of Heap</a></li>
+  <li><a href="#verificar-par%C3%A2metros-da-jvm" id="markdown-toc-verificar-parâmetros-da-jvm">Check JVM parameters</a></li>
+  <li><a href="#coletar-logs-da-aplica%C3%A7%C3%A3o" id="markdown-toc-coletar-logs-da-aplicação">Collect application logs</a></li>
+  <li><a href="#verificar-trilha-de-auditoria" id="markdown-toc-verificar-trilha-de-auditoria">Check audit trail</a></li>
+  <li><a href="#evid%C3%AAncias-encontradas-no-incidente-de-ddmmaaaa" id="markdown-toc-evidências-encontradas-no-incidente-de-ddmmaaaa">Evidence found in the DD/MM/YYYY incident</a></li>
+  <li><a href="#conclus%C3%A3o-preliminar" id="markdown-toc-conclusão-preliminar">Preliminary Conclusion</a></li>
+</ul>
+
+<hr>
+<h2 id="solução-de-contorno">Contortion Solution</h2>
+
+<p>Restart ITSM application services for example.</p>
+
+<p>Note: Reboot restores application functioning, but does not correct the root cause of the problem.</p>
+
+<hr>
+
+<h2 id="sintoma">Symptoms</h2>
+
+<p>Users report unavailability or slow access to the ITSM application as an example.</p>
+
+<hr>
+
+<h2 id="verificar-status-dos-containers">Check container status</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps
+</code></pre></div></div>
+
+<p>Check that all containers in the environment are running.</p>
+
+<hr>
+
+<h2 id="verificar-consumo-de-recursos">Check resource consumption</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stats <span class="nt">--no-stream</span> itsm-exemplo
+</code></pre></div></div>
+
+<p>Validate CPU consumption and main container memory of the application.</p>
+
+<hr>
+
+<h2 id="verificar-erros-de-memória">Check memory errors</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker logs itsm-exemplo 2&gt;&amp;1 | <span class="nb">grep</span> <span class="nt">-i</span> <span class="s2">"OutOfMemoryError"</span>
+</code></pre></div></div>
+
+<p>If there is a return similar to the following:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>java.lang.OutOfMemoryError: Java heap space
+</code></pre></div></div>
+
+<p>The application showed exhaustion of Java memory (Heap).</p>
+
+<hr>
+
+<h2 id="identificar-processo-java">Identify Java Process</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> itsm-exemplo ps <span class="nt">-ef</span> | <span class="nb">grep </span>java
+</code></pre></div></div>
+
+<p>Write down the PID of the Java process.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>app &lt;PID_JAVA&gt; java ...
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-utilização-da-heap">Check use of Heap</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> itsm-exemplo jcmd &lt;PID_JAVA&gt; GC.heap_info
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>garbage-first heap total 8388608K
+used 1048576K
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-parâmetros-da-jvm">Check JVM parameters</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> itsm-exemplo jcmd &lt;PID_JAVA&gt; VM.flags
+</code></pre></div></div>
+
+<p>Mainly check parameters:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-XX:InitialHeapSize
+-XX:MaxHeapSize
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="coletar-logs-da-aplicação">Collect application logs</h2>
+
+<p>Access:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Sistema → Informações do Sistema → Download Log do JBoss
+</code></pre></div></div>
+
+<p>Save file for further analysis.</p>
+
+<hr>
+
+<h2 id="verificar-trilha-de-auditoria">Check audit trail</h2>
+
+<p>Access:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Sistema → Trilha de Auditoria → Auditoria de Dados
+</code></pre></div></div>
+
+<p>Filter by time of unavailability.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Data Inicial: DD/MM/AAAA 11:40
+Data Final:   DD/MM/AAAA 11:50
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="evidências-encontradas-no-incidente-de-ddmmaaaa">Evidence found in the DD/MM/YYYY incident</h2>
+
+<p>It's been identified:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>java.lang.OutOfMemoryError: Java heap space
+</code></pre></div></div>
+
+<p>The stack trace pointed to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>com.example.audit.service.impl.AuditServiceImpl
+org.javers.core.JaversCore.compare
+</code></pre></div></div>
+
+<p>After the error, internal communication failures were observed:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ActiveMQConnectionTimedOutException
+AMQ219014
+Channel is closed
+</code></pre></div></div>
+
+<h2 id="conclusão-preliminar">Preliminary Conclusion</h2>
+
+<p>The evidence points to a failure related to the application audit module, resulting in Java memory exhaustion (OutOfMemoryError) and consequent degradation of internal application services.</p>

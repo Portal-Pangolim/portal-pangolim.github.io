@@ -1,0 +1,281 @@
+---
+layout: default
+status: historical
+validation: pending-lab
+description: Kubernetes history record 1.31 on Rocky Linux; unsupported series, unsuitable
+  for new installations.
+title: Kubernetes 1.31 on Rocky Linux — historical record
+lang: en
+translation_of: /devops/kubernetes/tutorial-kubernetes-rocky-linux.html
+permalink: /en/devops/kubernetes/tutorial-kubernetes-rocky-linux.html
+---
+<h1 class="no_toc" id="tutorial-instalação-do-kubernetes-kubeadm-no-rocky-linux">Tutorial: Kubernetes (kubeadm) installation on Rocky Linux</h1>
+
+<blockquote>
+  <p><strong>Historical record — not to use for new installations.</strong> Kubernetes 1.31 closed support on 11/11/2025. The commands below record an old combination with Calico 3.28; they are not a supported installation. Do not perform in production. See <a href="{{ "/en/devops/kubernetes/instalacao-cluster-rocky-containerd-calico.html" | relative_url }}#revis%C3%A3o-de-compatibilidade-e-laborat%C3%B3rio">compatibility review roadmap</a> before planning a new lab.</p>
+</blockquote>
+
+<p>Historical scenario: 2 VMs in VirtualBox</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">vm-01</code> (control-plane) — 10.0.97.55</li>
+  <li><code class="language-plaintext highlighter-rouge">vm-02</code> (worker) — 10.0.97.33</li>
+</ul>
+
+<blockquote>
+  <p>Marked Steps <strong>[AMBAS]</strong> They run in vm-01 and vm-02. Marked Steps <strong>[vm-01]</strong> or <strong>[vm-02]</strong> They only run on that VM.</p>
+</blockquote>
+
+<hr>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#1-preparar-o-etchosts-ambas" id="markdown-toc-1-preparar-o-etchosts-ambas">1. Prepare /etc/hosts <strong>[AMBAS]</strong></a></li>
+  <li><a href="#2-atualizar-o-sistema-ambas" id="markdown-toc-2-atualizar-o-sistema-ambas">2. Update system <strong>[AMBAS]</strong></a></li>
+  <li><a href="#3-desabilitar-swap-ambas" id="markdown-toc-3-desabilitar-swap-ambas">3. Disable swap <strong>[AMBAS]</strong></a></li>
+  <li><a href="#4-ajustar-selinux-ambas" id="markdown-toc-4-ajustar-selinux-ambas">4. Adjust SELinux <strong>[AMBAS]</strong></a></li>
+  <li><a href="#5-configurar-firewall-ambas" id="markdown-toc-5-configurar-firewall-ambas">5. Configure firewall <strong>[AMBAS]</strong></a></li>
+  <li><a href="#6-m%C3%B3dulos-de-kernel-e-par%C3%A2metros-de-rede-ambas" id="markdown-toc-6-módulos-de-kernel-e-parâmetros-de-rede-ambas">6. kernel modules and network parameters <strong>[AMBAS]</strong></a></li>
+  <li><a href="#7-instalar-containerd-runtime-de-containers-ambas" id="markdown-toc-7-instalar-containerd-runtime-de-containers-ambas">7. Install containered (runtime containers) <strong>[AMBAS]</strong></a></li>
+  <li><a href="#8-instalar-kubeadm-kubelet-e-kubectl-ambas" id="markdown-toc-8-instalar-kubeadm-kubelet-e-kubectl-ambas">8. Install kubeadm, kubelet and kubectl <strong>[AMBAS]</strong></a></li>
+  <li><a href="#9-inicializar-o-control-plane-vm-01" id="markdown-toc-9-inicializar-o-control-plane-vm-01">9. Initialize control plan <strong>[vm-01]</strong></a></li>
+  <li><a href="#10-instalar-o-cni-rede-de-pods-vm-01" id="markdown-toc-10-instalar-o-cni-rede-de-pods-vm-01">10. Install CNI (pod network) <strong>[vm-01]</strong></a></li>
+  <li><a href="#11-adicionar-o-worker-ao-cluster-vm-02" id="markdown-toc-11-adicionar-o-worker-ao-cluster-vm-02">11. Add the worker to the cluster <strong>[vm-02]</strong></a></li>
+  <li><a href="#12-validar-o-cluster-vm-01" id="markdown-toc-12-validar-o-cluster-vm-01">12. Validate cluster <strong>[vm-01]</strong></a></li>
+  <li><a href="#problemas-comuns" id="markdown-toc-problemas-comuns">Common problems</a></li>
+  <li><a href="#dica-para-o-virtualbox" id="markdown-toc-dica-para-o-virtualbox">VirtualBox Tip</a></li>
+</ul>
+
+<hr>
+<h2 id="1-preparar-o-etchosts-ambas">1. Prepare /etc/hosts <strong>[AMBAS]</strong></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> <span class="o">&lt;&lt;</span><span class="no">EOF</span><span class="sh"> &gt;&gt; /etc/hosts
+10.0.97.55 vm-01
+10.0.97.33 vm-02
+</span><span class="no">EOF
+</span></code></pre></div></div>
+
+<p>Test with <code class="language-plaintext highlighter-rouge">ping -c1 vm-01</code> e <code class="language-plaintext highlighter-rouge">ping -c1 vm-02</code> from every machine.</p>
+
+<hr>
+
+<h2 id="2-atualizar-o-sistema-ambas">2. Update system <strong>[AMBAS]</strong></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf update <span class="nt">-y</span>
+dnf <span class="nb">install</span> <span class="nt">-y</span> curl wget vim git <span class="nb">tar</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-desabilitar-swap-ambas">3. Disable swap <strong>[AMBAS]</strong></h2>
+
+<p>The kubelet requires swap off.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>swapoff <span class="nt">-a</span>
+<span class="nb">sed</span> <span class="nt">-i</span> <span class="s1">'/ swap / s/^/#/'</span> /etc/fstab
+</code></pre></div></div>
+
+<p>Confirm with <code class="language-plaintext highlighter-rouge">free -h</code> (Swap column should be zeroed out).</p>
+
+<hr>
+
+<h2 id="4-ajustar-selinux-ambas">4. Adjust SELinux <strong>[AMBAS]</strong></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>setenforce 0
+<span class="nb">sed</span> <span class="nt">-i</span> <span class="s1">'s/^SELINUX=enforcing/SELINUX=permissive/'</span> /etc/selinux/config
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-configurar-firewall-ambas">5. Configure firewall <strong>[AMBAS]</strong></h2>
+
+<p>Simpler in laboratory is to disable firewalld (in production you would release specific doors):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl disable <span class="nt">--now</span> firewalld
+</code></pre></div></div>
+
+<p>If you prefer to keep the firewall active, minimum ports:</p>
+<ul>
+  <li>Control plan: 6443, 2379-2380, 10250, 10259, 10257</li>
+  <li>Worker: 10250, 30000-32767</li>
+</ul>
+
+<hr>
+
+<h2 id="6-módulos-de-kernel-e-parâmetros-de-rede-ambas">6. kernel modules and network parameters <strong>[AMBAS]</strong></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> <span class="o">&lt;&lt;</span><span class="no">EOF</span><span class="sh"> | tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+</span><span class="no">EOF
+
+</span>modprobe overlay
+modprobe br_netfilter
+
+<span class="nb">cat</span> <span class="o">&lt;&lt;</span><span class="no">EOF</span><span class="sh"> | tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables  = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward                 = 1
+</span><span class="no">EOF
+
+</span>sysctl <span class="nt">--system</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-instalar-containerd-runtime-de-containers-ambas">7. Install containered (runtime containers) <strong>[AMBAS]</strong></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> dnf-plugins-core
+dnf config-manager <span class="nt">--add-repo</span> https://download.docker.com/linux/centos/docker-ce.repo
+dnf <span class="nb">install</span> <span class="nt">-y</span> containerd.io
+
+<span class="nb">mkdir</span> <span class="nt">-p</span> /etc/containerd
+containerd config default | <span class="nb">tee</span> /etc/containerd/config.toml
+</code></pre></div></div>
+
+<p>Edit <code class="language-plaintext highlighter-rouge">/etc/containerd/config.toml</code> and exchange <code class="language-plaintext highlighter-rouge">SystemdCgroup = false</code> for <code class="language-plaintext highlighter-rouge">true</code> (kubet waits cgroup driver systemd):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sed</span> <span class="nt">-i</span> <span class="s1">'s/SystemdCgroup = false/SystemdCgroup = true/'</span> /etc/containerd/config.toml
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable</span> <span class="nt">--now</span> containerd
+systemctl restart containerd
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-instalar-kubeadm-kubelet-e-kubectl-ambas">8. Install kubeadm, kubelet and kubectl <strong>[AMBAS]</strong></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> <span class="o">&lt;&lt;</span><span class="no">EOF</span><span class="sh"> | tee /etc/yum.repos.d/kubernetes.repo
+[kubernetes]
+name=Kubernetes
+baseurl=https://pkgs.k8s.io/core:/stable:/v1.31/rpm/
+enabled=1
+gpgcheck=1
+gpgkey=https://pkgs.k8s.io/core:/stable:/v1.31/rpm/repodata/repomd.xml.key
+exclude=kubelet kubeadm kubectl cri-tools kubernetes-cni
+</span><span class="no">EOF
+
+</span>dnf <span class="nb">install</span> <span class="nt">-y</span> kubelet kubeadm kubectl <span class="nt">--disableexcludes</span><span class="o">=</span>kubernetes
+
+systemctl <span class="nb">enable</span> <span class="nt">--now</span> kubelet
+</code></pre></div></div>
+
+<blockquote>
+  <p>Do not just update the repository number. Choose supported patches, validate runtime and CNI and test installation on disposable VMs. <a href="https://kubernetes.io/releases/1.31/">Official series cycle 1.31</a>.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="9-inicializar-o-control-plane-vm-01">9. Initialize control plan <strong>[vm-01]</strong></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm init <span class="se">\</span>
+  <span class="nt">--apiserver-advertise-address</span><span class="o">=</span>10.0.97.55 <span class="se">\</span>
+  <span class="nt">--pod-network-cidr</span><span class="o">=</span>192.168.0.0/16
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">--apiserver-advertise-address</code>: IP of vm-01.</li>
+  <li><code class="language-plaintext highlighter-rouge">--pod-network-cidr</code>: you need to hit the chosen CNI (here I use Calico, which uses <code class="language-plaintext highlighter-rouge">192.168.0.0/16</code> by default).</li>
+</ul>
+
+<p>In the end, the command shows two important things — <strong>Keep them.</strong>:</p>
+
+<ol>
+  <li>Commands to configure kubectl:</li>
+</ol>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> <span class="nv">$HOME</span>/.kube
+<span class="nb">cp</span> <span class="nt">-i</span> /etc/kubernetes/admin.conf <span class="nv">$HOME</span>/.kube/config
+<span class="nb">chown</span> <span class="si">$(</span><span class="nb">id</span> <span class="nt">-u</span><span class="si">)</span>:<span class="si">$(</span><span class="nb">id</span> <span class="nt">-g</span><span class="si">)</span> <span class="nv">$HOME</span>/.kube/config
+</code></pre></div></div>
+
+<ol>
+  <li>The command <code class="language-plaintext highlighter-rouge">kubeadm join ...</code> with the token — you will use in vm-02.</li>
+</ol>
+
+<p>If you lose the token, manage again later with:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm token create <span class="nt">--print-join-command</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="10-instalar-o-cni-rede-de-pods-vm-01">10. Install CNI (pod network) <strong>[vm-01]</strong></h2>
+
+<p>Without CNI the CoreDNS pods stay in <code class="language-plaintext highlighter-rouge">Pending</code>. . Example with Calico:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> https://raw.githubusercontent.com/projectcalico/calico/v3.28.0/manifests/calico.yaml
+</code></pre></div></div>
+
+<p>Wait for the pods to stay <code class="language-plaintext highlighter-rouge">Running</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> kube-system <span class="nt">-w</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-adicionar-o-worker-ao-cluster-vm-02">11. Add the worker to the cluster <strong>[vm-02]</strong></h2>
+
+<p>Turn the command that the <code class="language-plaintext highlighter-rouge">kubeadm init</code> He gave it to you on vm-01, something like this:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm <span class="nb">join </span>10.0.97.55:6443 <span class="nt">--token</span> &lt;token&gt; <span class="se">\</span>
+  <span class="nt">--discovery-token-ca-cert-hash</span> sha256:&lt;<span class="nb">hash</span><span class="o">&gt;</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="12-validar-o-cluster-vm-01">12. Validate cluster <strong>[vm-01]</strong></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes
+</code></pre></div></div>
+
+<p>Expected:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME     STATUS   ROLES           AGE   VERSION
+vm-01    Ready    control-plane   5m    v1.31.x
+vm-02    Ready    &lt;none&gt;          1m    v1.31.x
+</code></pre></div></div>
+
+<p>If STATUS stays <code class="language-plaintext highlighter-rouge">NotReady</code>, it is usually the CNI still rising — wait a while and check <code class="language-plaintext highlighter-rouge">kubectl get pods -n kube-system</code>.</p>
+
+<hr>
+
+<h2 id="problemas-comuns">Common problems</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptoms</th>
+      <th>Probable cause</th>
+      <th>Solution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">kubeadm init</code> lock on “waiting for kubet”</td>
+      <td>containerd with wrong cgroup driver</td>
+      <td>check <code class="language-plaintext highlighter-rouge">SystemdCgroup = true</code> in config.toml and restart containerd</td>
+    </tr>
+    <tr>
+      <td>Node stays <code class="language-plaintext highlighter-rouge">NotReady</code></td>
+      <td>Uninstalled/breakable CNI</td>
+      <td>Reapply Calico/Flannel manifest</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">kubeadm join</code> connection error</td>
+      <td>firewall or closed door 6443</td>
+      <td>check <code class="language-plaintext highlighter-rouge">firewalld</code> or VirtualBox network group</td>
+    </tr>
+    <tr>
+      <td>Swap coming back after reboot</td>
+      <td>unedited fstab</td>
+      <td>check <code class="language-plaintext highlighter-rouge">/etc/fstab</code>, commented swap line</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="dica-para-o-virtualbox">VirtualBox Tip</h2>
+
+<p>Ensure that the two VMs are on the same network (Host-Only or Bridged, not NAT isolated), otherwise vm-01 and vm-02 will not see each other. As you have already validated IPs with <code class="language-plaintext highlighter-rouge">hostname -I</code> and the SSH between them works, the network is already OK.</p>

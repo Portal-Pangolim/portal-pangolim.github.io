@@ -1,0 +1,74 @@
+---
+layout: default
+title: Firebase CLI
+description: Use Firebase CLI for projects, Hosting, previews, emulators and selective
+  deploy.
+lang: en
+translation_of: /devops/cli/firebase-cli.html
+permalink: /en/devops/cli/firebase-cli.html
+---
+<h1 id="firebase-cli">Firebase CLI</h1>
+
+<h2 id="neste-guia">In this guide</h2>
+<ul>
+  <li><a href="#instalacao-e-autenticacao">Installation and authentication</a></li>
+  <li><a href="#projetos">Projects</a></li>
+  <li><a href="#hosting-e-canais-de-preview">Hosting and preview channels</a></li>
+  <li><a href="#emuladores-locais">Local emulators</a></li>
+  <li><a href="#deploy-seletivo-validacao-e-rollback">Deploy selective, validation and rollback</a></li>
+  <li><a href="#troubleshooting-e-seguranca">Troubleshooting and security</a></li>
+</ul>
+
+<h2 id="instalacao-e-autenticacao">Installation and authentication</h2>
+<p>With Node.js and npm, install CLI globally or as a local tool.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">install</span> <span class="nt">--global</span> firebase-tools
+firebase <span class="nt">--version</span>
+firebase login
+firebase projects:list
+</code></pre></div></div>
+<p>In IC, use the recommended authentication method and protected secrets. <code class="language-plaintext highlighter-rouge">firebase login:ci</code> you can issue lasting tokens; treat them as a secret and prefer federation of identity when available.</p>
+
+<h2 id="projetos">Projects</h2>
+<p>Run at project root:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firebase init
+firebase use <span class="nt">--add</span>
+firebase use
+firebase projects:list
+</code></pre></div></div>
+<p><code class="language-plaintext highlighter-rouge">firebase.json</code> store local configuration; <code class="language-plaintext highlighter-rouge">.firebaserc</code> associates aliases to IDs. Confirm the active ID and use staging project for testing.</p>
+
+<h2 id="hosting-e-canais-de-preview">Hosting and preview channels</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Inicia emulador local.</span>
+firebase emulators:start <span class="nt">--only</span> hosting
+<span class="c"># Preview temporário por sete dias.</span>
+firebase hosting:channel:deploy revisao-documentacao <span class="nt">--expires</span> 7d
+firebase hosting:channel:list
+</code></pre></div></div>
+<p>Review the content before sharing the URL; do not publish private data.</p>
+
+<h2 id="emuladores-locais">Local emulators</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firebase emulators:start
+firebase emulators:start <span class="nt">--only</span> hosting,firestore
+firebase emulators:exec <span class="nt">--only</span> firestore <span class="s2">"npm test"</span>
+</code></pre></div></div>
+<p>Configure services and doors at <code class="language-plaintext highlighter-rouge">firebase.json</code>. . Emulators do not replace the revision of rules in the real environment.</p>
+
+<h2 id="deploy-seletivo-validacao-e-rollback">Deploy selective, validation and rollback</h2>
+<p><strong>Warning:</strong> Deploy alters remote resources. Confirm account, project ID, destination and approval. Test and use preview before live channel.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firebase use
+firebase hosting:channel:deploy revisao <span class="nt">--expires</span> 7d
+<span class="c"># ID fictício: substitua por projeto staging autorizado.</span>
+firebase deploy <span class="nt">--only</span> hosting <span class="nt">--project</span> app-exemplo-staging
+</code></pre></div></div>
+<p><code class="language-plaintext highlighter-rouge">--only hosting</code> limits resources, but changes the live site. Check out the console version history for rollback and confirm project and site. Rollback does not automatically revert to other services.</p>
+
+<h2 id="troubleshooting-e-seguranca">Troubleshooting and security</h2>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">firebase login:list</code> e <code class="language-plaintext highlighter-rouge">firebase projects:list</code> They check and access.</li>
+  <li>Check out the aliases. <code class="language-plaintext highlighter-rouge">firebase use</code> and permissions if the project is not found.</li>
+  <li>Valid <code class="language-plaintext highlighter-rouge">firebase.json</code>, public directory and exclusions if deploy fails.</li>
+  <li>Do not use <code class="language-plaintext highlighter-rouge">--force</code> to skip confirmation without understanding the effect.</li>
+  <li>Delete local Git credentials and logs.</li>
+</ul>
+
+<p>Official sources: <a href="https://firebase.google.com/docs/cli">CLI</a>, <a href="https://firebase.google.com/docs/hosting/quickstart">Hosting</a>, <a href="https://firebase.google.com/docs/cli/targets">deploy targets</a> e <a href="https://firebase.google.com/docs/emulator-suite">Emulator Suite</a>.</p>

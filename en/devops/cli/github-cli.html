@@ -1,0 +1,75 @@
+---
+layout: default
+title: GitHub CLI (gh)
+description: Install and use gh for repositories, Issues, Pull Requests, Actions and
+  releases.
+lang: en
+translation_of: /devops/cli/github-cli.html
+permalink: /en/devops/cli/github-cli.html
+---
+<h1 id="github-cli-gh">GitHub CLI (gh)</h1>
+
+<h2 id="neste-guia">In this guide</h2>
+<ul>
+  <li><a href="#instalacao">Installation</a></li>
+  <li><a href="#autenticacao-e-configuracao">Authentication and configuration</a></li>
+  <li><a href="#repositorios-issues-e-pull-requests">Repository, Issues and Pull Requests</a></li>
+  <li><a href="#actions-e-monitoramento">Actions and monitoring</a></li>
+  <li><a href="#releases-e-tags">Releases and tags</a></li>
+  <li><a href="#json-e-jq">JSON and jq</a></li>
+  <li><a href="#troubleshooting-e-seguranca">Troubleshooting and security</a></li>
+</ul>
+
+<h2 id="instalacao">Installation</h2>
+<p>On Windows, use the official MSI or <code class="language-plaintext highlighter-rouge">winget install --id GitHub.cli</code>. . On Linux, follow the <a href="https://github.com/cli/cli#installation">official guide</a> for distribution and prefer signed repositories. Confirm with <code class="language-plaintext highlighter-rouge">gh --version</code>. . CLI complements <a href="{{ "/en/devops/git/" | relative_url }}">Git</a>.</p>
+
+<h2 id="autenticacao-e-configuracao">Authentication and configuration</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh auth login
+gh auth status
+gh config <span class="nb">set </span>editor <span class="s2">"code --wait"</span>
+</code></pre></div></div>
+<p>The interactive login authorizes by the browser and uses the system safe when available. In automation, use short token and minimum privilege as a secret <code class="language-plaintext highlighter-rouge">GH_TOKEN</code>; never print it or verse it.</p>
+
+<h2 id="repositorios-issues-e-pull-requests">Repository, Issues and Pull Requests</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh repo view <span class="nt">--json</span> nameWithOwner,url
+gh repo clone octo-org/hello-world
+gh issue list <span class="nt">--state</span> open <span class="nt">--limit</span> 20
+gh issue create <span class="nt">--title</span> <span class="s2">"Corrige guia"</span> <span class="nt">--body</span> <span class="s2">"Descreva o problema."</span>
+gh <span class="nb">pr </span>list <span class="nt">--state</span> open
+gh <span class="nb">pr </span>checks
+</code></pre></div></div>
+<p>The names are fictitious. After publishing the branch, create PR with <code class="language-plaintext highlighter-rouge">gh pr create --base main --title "docs: atualiza guia" --body "Resumo e validações."</code>. <code class="language-plaintext highlighter-rouge">gh pr merge</code> integrates changes; follow the repository review process.</p>
+
+<h2 id="actions-e-monitoramento">Actions and monitoring</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh workflow list
+gh run list <span class="nt">--branch</span> docs/exemplo <span class="nt">--limit</span> 10
+gh run watch 123456789 <span class="nt">--exit-status</span>
+gh run view 123456789 <span class="nt">--log-failed</span>
+</code></pre></div></div>
+<p>IDs are fictitious. <code class="language-plaintext highlighter-rouge">--exit-status</code> It propagates failure. <code class="language-plaintext highlighter-rouge">gh workflow run quality.yml --ref docs/exemplo</code> starts remote execution if workflow declares <code class="language-plaintext highlighter-rouge">workflow_dispatch</code>; confirm file and ref.</p>
+
+<h2 id="releases-e-tags">Releases and tags</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git tag <span class="nt">-a</span> v1.2.0 <span class="nt">-m</span> <span class="s2">"Versão 1.2.0"</span>
+git show v1.2.0
+gh release create v1.2.0 <span class="nt">--title</span> <span class="s2">"Versão 1.2.0"</span> <span class="nt">--notes</span> <span class="s2">"Resumo das mudanças."</span>
+gh release list
+</code></pre></div></div>
+<p>Publishing a release is public and can create a missing tag. Review repository, tag, artifacts and notes.</p>
+
+<h2 id="json-e-jq">JSON and jq</h2>
+<p><code class="language-plaintext highlighter-rouge">--json</code> choose fields and <code class="language-plaintext highlighter-rouge">--jq</code> filter with jq, which should be installed.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh <span class="nb">pr </span>list <span class="nt">--json</span> number,title,url,state <span class="nt">--jq</span> <span class="s1">'.[] | "#\(.number) \(.title) — \(.url)"'</span>
+gh run list <span class="nt">--json</span> databaseId,name,status,conclusion <span class="nt">--jq</span> <span class="s1">'.[] | select(.status == "completed")'</span>
+</code></pre></div></div>
+<p>Treat content returned by users as unreliable data; do not use <code class="language-plaintext highlighter-rouge">eval</code>.</p>
+
+<h2 id="troubleshooting-e-seguranca">Troubleshooting and security</h2>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">gh auth status</code> confirms account and host without showing token.</li>
+  <li><code class="language-plaintext highlighter-rouge">gh repo view</code> confirms inferred repository of directory.</li>
+  <li>401 usually indicates invalid/expired credentials; 403 may indicate permission, SSO or limit.</li>
+  <li>Make sure GH_TOKEN exists without printing: Bash <code class="language-plaintext highlighter-rouge">test -n "$GH_TOKEN"</code>; PowerShell <code class="language-plaintext highlighter-rouge">if ($env:GH_TOKEN) &#123; 'definido' }</code>.</li>
+  <li>In shared device use <code class="language-plaintext highlighter-rouge">gh auth logout</code>; revoke exposed credentials.</li>
+</ul>
+
+<p>Official sources: <a href="https://cli.github.com/manual/">manual</a>, <a href="https://cli.github.com/manual/gh_auth_login">login</a>, <a href="https://cli.github.com/manual/gh_run">Runs</a> e <a href="https://cli.github.com/manual/gh_workflow">workflows</a>.</p>

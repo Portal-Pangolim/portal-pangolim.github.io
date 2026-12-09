@@ -1,0 +1,136 @@
+---
+layout: default
+title: Linux with AD — Future Expansion Checklist
+description: Criteria for future expansion by host, not yet executed and subject to
+  approval.
+status: planned
+validation: pending-lab
+lang: en
+translation_of: /linux/seguranca/integracao-linux-active-directory/checklist-expansao.html
+permalink: /en/linux/seguranca/integracao-linux-active-directory/checklist-expansao.html
+---
+<h1 id="checklist--implantação-futura-de-linux-compatível-no-ad">Checklist — Future Linux deployment compatible in AD</h1>
+
+<blockquote>
+  <p><strong>Anonymised public edition:</strong> This documentation refers to the PoC of a single host. Host names, domain, accounts, groups, ORs and identifiable backup paths were replaced by generic examples; IPs and operating fingerprint were omitted. These values are not real evidence nor should they be used to validate a server. The original evidence should remain in restricted storage. The results and to-dos of PoC have been preserved.</p>
+</blockquote>
+
+<p><strong>Technical basis:</strong> PoC linux-poc01, Rocky Linux 9.8, functionally approved on October 29, 2026.<br>
+<strong>Status:</strong> reference for future project; <strong>does not allow changes to other hosts</strong>.<br>
+<strong>Expected scope:</strong> Realmd/SSSD/Adcli compatible hosts only. Legacy systems will be treated in separate design after PoC.</p>
+
+<h2 id="1-governança-e-elegibilidade-antes-de-qualquer-mudança">1. Governance and eligibility (before any change)</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Approval of the expansion project, technical manager and change window by host.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Identify hostname, IP, SO/version, criticality, services, owners, current authentication, domain dependencies and recovery method.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Confirm distribution/version compatibility and packages <code class="language-plaintext highlighter-rouge">realmd</code>, <code class="language-plaintext highlighter-rouge">adcli</code>, <code class="language-plaintext highlighter-rouge">sssd</code>, <code class="language-plaintext highlighter-rouge">sssd-ad</code>, <code class="language-plaintext highlighter-rouge">oddjob</code>, <code class="language-plaintext highlighter-rouge">oddjob-mkhomedir</code>, <code class="language-plaintext highlighter-rouge">krb5-workstation</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Delete legacy hosts from this batch; register for future project.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Check conflicts of user names/local groups and AD; assess impacts of <code class="language-plaintext highlighter-rouge">use_fully_qualified_names = False</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Confirm OR strategy by environment (DSV/HML/PRD), delegated Join account, SSH/ADM groups and AD team authorization.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Preserve, consult and approve treatment of preexisting computer objects; <strong>never delete/recreate automatically</strong>.</li>
+</ul>
+
+<h2 id="2-pré-requisitos-de-infraestrutura">2. Infrastructure prerequisites</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Remote/accessible hypervisor console and root/local authentication independent of validated AD.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Reservoir administrative session and known recovery plan.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Internal DNS solves domain, A/PTR, SRV records of LDAP/Kerberos and correct controllers.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>NTP/chrony with synchronized clock and correct spindle.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Required connectivity with DC/GC according to architecture (e.g. Kerberos, LDAP, SMB/RPC according to join, LDAP CG); testing ports and authorized origin/destination without indiscriminately releasing.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Check policies SELinux, SSH/PAM/NSS, firewall, security tools, automations, monitoring and local sudo.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Check existing SSH keys (especially cloned VMs); establish correction and impact on <code class="language-plaintext highlighter-rouge">known_hosts</code> if there's a duplication.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Inspect <code class="language-plaintext highlighter-rouge">realm list</code>, <code class="language-plaintext highlighter-rouge">authselect current/check</code>, <code class="language-plaintext highlighter-rouge">sssd.conf</code>, <code class="language-plaintext highlighter-rouge">krb5.conf</code>, <code class="language-plaintext highlighter-rouge">nsswitch.conf</code>, <code class="language-plaintext highlighter-rouge">/etc/pam.d</code>, <code class="language-plaintext highlighter-rouge">sudoers</code>, <code class="language-plaintext highlighter-rouge">sshd -T</code> before changes.</li>
+</ul>
+
+<h2 id="3-backup-e-reversão">3. Backup and Reversion</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Backup <strong>pre-change</strong> PAM/NSS/SSH/Kerberos/SSSD/authselect/sudoers, preserving attributes and metadata.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Validate GZIP/TAR, essential items and backup permissions.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Treat keytab and SSH keys as secrets; do not insert into Git, Wiki or open calls.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Create rollback runbook <strong>Host specific</strong>, considering symbolic links of authselect, dependent services, SELinux and preexisting AD objects.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Plan reversal assay on clone/laboratory alone; document what was or was not executed.</li>
+</ul>
+
+<h2 id="4-integração-piloto-por-lote">4. Pilot integration by batch</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Start with lower risk environment and <strong>one host at a time</strong>; repeat validation before enlarging batch.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Confirm the right Join and OR authorization with AD team; record action and evidence.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Validate <code class="language-plaintext highlighter-rouge">realm list</code>, <code class="language-plaintext highlighter-rouge">adcli testjoin</code> e <code class="language-plaintext highlighter-rouge">sssctl domain-status</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Check online SSSD, <code class="language-plaintext highlighter-rouge">sssctl config-check</code> No mistakes, <code class="language-plaintext highlighter-rouge">authselect check</code>, service <code class="language-plaintext highlighter-rouge">oddjobd</code>, keytab protected and home as political.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Configure SSH authorization for <strong>dedicated AD group</strong>, without relying on all domain users.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Configure sudo for <strong>separate AD ADM group</strong>; Validate syntax <code class="language-plaintext highlighter-rouge">visudo -c</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Preserve root/local and console until all tests are completed.</li>
+</ul>
+
+<h2 id="5-testes-obrigatórios-de-autorização">5. Mandatory tests of authorisation</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Login SSH with authorized account and correct SSH group.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Attempted SSH with count outside the denied group; register logs.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>User only in SSH group normally accesses <strong>and has not sweated</strong>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Member administrator of SSH + ADM groups manages to execute <code class="language-plaintext highlighter-rouge">sudo -l</code> e <code class="language-plaintext highlighter-rouge">sudo id</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Validate logs per user, time, IP, session and sudo operations authorized/negade.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Test offline cache behavior in shape <strong>controlled</strong> and document simulation limitations; do not disconnect production without authorized window.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Test online return and SSH/SSSD integrity after contingency.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Validate emergency access mechanisms regardless of AD.</li>
+</ul>
+
+<h2 id="6-segurança-auditoria-e-aceite">6. Security, audit and acceptance</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Review <code class="language-plaintext highlighter-rouge">permitrootlogin</code>, password authentication, public keys, MFA, password policies, denial and timeout — without blocking recovery accounts.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Review corporate policy of auditd/journald/rsyslog, centralization, retention, alerts and capacity.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Approve persistent rules of critical file monitoring; first test temporary rules and log volumes.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Validate <code class="language-plaintext highlighter-rouge">auditctl -s</code> no lost events; confirm SSH logs, PAM, sudo.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Create backup <strong>post-change</strong> integrity, protection and traceability of the amendment.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Document results, guardians, exceptions, residual risks and pass authorisation to next host/lot.</li>
+</ul>
+
+<h2 id="7-matriz-de-liberação-por-host">7. Host Release Matrix</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Marco</th>
+      <th>Release request</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Inventory</td>
+      <td>Eligibility and dependencies identified</td>
+    </tr>
+    <tr>
+      <td>Preparation</td>
+      <td>DNS, time, local access, backups, approved rollback</td>
+    </tr>
+    <tr>
+      <td>Join</td>
+      <td>Link with correct OR, intact keytab and SSSD online</td>
+    </tr>
+    <tr>
+      <td>Authorisation</td>
+      <td>SSH allowed/negade according to group; sudo permitted/negade according to ROM</td>
+    </tr>
+    <tr>
+      <td>Security</td>
+      <td>Basic audit and functional contingency access</td>
+    </tr>
+    <tr>
+      <td>Conclusion</td>
+      <td>Evidence filed, risks approved and accepted formally</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="8-limites-da-poc-de-referência">8. Reference PoC limits</h2>
+
+<p>PoC linux-poc01 demonstrates functional viability, but <strong>does not automatically validate</strong> different versions of Linux, specific application behaviors, total unavailability of DCs/network, rollback executed, log retention compliance or MFA. Each future host will require its own evaluation and acceptance. <strong>No other host has been integrated by this checklist.</strong></p>
+
+<hr>
+
+<p><a href="{{ "/en/linux/seguranca/integracao-linux-active-directory.html" | relative_url }}">Back to Linux integration with Active Directory</a></p>

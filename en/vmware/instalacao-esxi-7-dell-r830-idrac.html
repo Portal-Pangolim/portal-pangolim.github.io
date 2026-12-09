@@ -1,0 +1,561 @@
+---
+layout: default
+description: Installation record of VMware ESXi 7 in Dell R830 using iDRAC, virtual
+  media and initial configuration.
+title: Installation of VMware ESXi 7.0.3 in Dell PowerEdge R830 via iDRAC
+lang: en
+translation_of: /vmware/instalacao-esxi-7-dell-r830-idrac.html
+permalink: /en/vmware/instalacao-esxi-7-dell-r830-idrac.html
+---
+<h1 class="no_toc" id="instalação-do-vmware-esxi-703-em-dell-poweredge-r830-via-idrac">Installation of VMware ESXi 7.0.3 in Dell PowerEdge R830 via iDRAC</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#1-objetivo" id="markdown-toc-1-objetivo">1. Objective</a></li>
+  <li><a href="#2-pr%C3%A9-requisitos" id="markdown-toc-2-pré-requisitos">2. Prerequisites</a></li>
+  <li><a href="#3-acesso-ao-idrac" id="markdown-toc-3-acesso-ao-idrac">3. Access to iDRAC</a></li>
+  <li><a href="#4-montar-o-iso-do-vmware-esxi" id="markdown-toc-4-montar-o-iso-do-vmware-esxi">4. Mount ISO of VMware ESXi</a></li>
+  <li><a href="#5-configura%C3%A7%C3%A3o-raid" id="markdown-toc-5-configuração-raid">5. RAID Configuration</a>    <ul>
+      <li><a href="#51-acessar-o-utilit%C3%A1rio-raid" id="markdown-toc-51-acessar-o-utilitário-raid">5.1 Access RAID utility</a></li>
+      <li><a href="#52-limpar-configura%C3%A7%C3%A3o-raid-antiga" id="markdown-toc-52-limpar-configuração-raid-antiga">5.2 Clear old RAID configuration</a></li>
+      <li><a href="#53-criar-raid-5-para-datastore" id="markdown-toc-53-criar-raid-5-para-datastore">5.3 Create RAID 5 for datastore</a></li>
+      <li><a href="#54-criar-raid-1-para-instala%C3%A7%C3%A3o-do-esxi" id="markdown-toc-54-criar-raid-1-para-instalação-do-esxi">5.4 Create RAID 1 for ESXi installation</a></li>
+      <li><a href="#55-conferir-configura%C3%A7%C3%A3o-raid" id="markdown-toc-55-conferir-configuração-raid">5.5 Check RAID Configuration</a></li>
+    </ul>
+  </li>
+  <li><a href="#6-boot-pelo-instalador-do-esxi" id="markdown-toc-6-boot-pelo-instalador-do-esxi">6. Boot by ESXi installer</a></li>
+  <li><a href="#7-instala%C3%A7%C3%A3o-do-vmware-esxi" id="markdown-toc-7-instalação-do-vmware-esxi">7. ESXi VMware Installation</a>    <ul>
+      <li><a href="#71-selecionar-disco-de-instala%C3%A7%C3%A3o" id="markdown-toc-71-selecionar-disco-de-instalação">7.1 Select Installation Disk</a></li>
+      <li><a href="#72-selecionar-layout-de-teclado" id="markdown-toc-72-selecionar-layout-de-teclado">7.2 Select keyboard layout</a></li>
+      <li><a href="#73-definir-senha-do-root" id="markdown-toc-73-definir-senha-do-root">7.3 Set root password</a></li>
+      <li><a href="#74-confirmar-instala%C3%A7%C3%A3o" id="markdown-toc-74-confirmar-instalação">7.4 Confirm installation</a></li>
+    </ul>
+  </li>
+  <li><a href="#8-primeiro-boot-do-esxi" id="markdown-toc-8-primeiro-boot-do-esxi">8. ESXi's first boot</a></li>
+  <li><a href="#9-configura%C3%A7%C3%A3o-de-rede" id="markdown-toc-9-configuração-de-rede">9. Network Configuration</a></li>
+  <li><a href="#10-checklist-final" id="markdown-toc-10-checklist-final">10. Final Checklist</a></li>
+  <li><a href="#11-observa%C3%A7%C3%B5es-importantes" id="markdown-toc-11-observações-importantes">11. Important comments</a></li>
+</ul>
+
+<hr>
+<h2 id="1-objetivo">1. Objective</h2>
+
+<p>This procedure describes the installation of the <strong>VMware ESXi 7.0.3</strong> on servers <strong>Dell PowerEdge R830</strong>, using remote access via <strong>iDRAC</strong> and RAID configuration by controller <strong>PERC H730</strong>.</p>
+
+<p>The procedure was used in the hosts:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>esxi-host01
+esxi-host02
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-pré-requisitos">2. Prerequisites</h2>
+
+<p>Before you start, have it in your hands:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Acesso ao iDRAC do servidor
+Usuário e senha de administrador do iDRAC
+ISO do VMware ESXi 7.0.3
+Senha que será definida para o usuário root do ESXi
+Confirmação de que os dados dos discos podem ser apagados
+</code></pre></div></div>
+
+<blockquote>
+  <p>Warning: This procedure erases data from disks used in the new RAID configuration.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="3-acesso-ao-idrac">3. Access to iDRAC</h2>
+
+<p>Access iDRAC via browser:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://IP_DO_IDRAC
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://192.0.2.208
+https://192.0.2.209
+</code></pre></div></div>
+
+<p>Log in with administrative user.</p>
+
+<p>Then go to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Virtual Console
+</code></pre></div></div>
+
+<p>Click:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Launch Virtual Console
+</code></pre></div></div>
+
+<p>The remote console will be opened in a new window or tab.</p>
+
+<hr>
+
+<h2 id="4-montar-o-iso-do-vmware-esxi">4. Mount ISO of VMware ESXi</h2>
+
+<p>In the top bar of the virtual console, click:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Virtual Media
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connect Virtual Media
+</code></pre></div></div>
+
+<p>Then select the ISO of VMware ESXi:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VMware-VMvisor-Installer-7.0U3n-21930508.x86_64.iso
+</code></pre></div></div>
+
+<p>Confirm that the media has been connected or mapped.</p>
+
+<p>Something similar to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Virtual Media is connected
+Devices Mapped: 1
+ISO mapped to CD/DVD drive
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-configuração-raid">5. RAID Configuration</h2>
+
+<h3 id="51-acessar-o-utilitário-raid">5.1 Access RAID utility</h3>
+
+<p>Restart the server through the iDRAC console.</p>
+
+<p>During boot, press:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>F2
+</code></pre></div></div>
+
+<p>Enter:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>System Setup
+</code></pre></div></div>
+
+<p>Then go to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Device Settings
+</code></pre></div></div>
+
+<p>Select RAID controller:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Dell PERC H730 Adapter
+</code></pre></div></div>
+
+<p>Enter:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Configuration Management
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="52-limpar-configuração-raid-antiga">5.2 Clear old RAID configuration</h3>
+
+<p>If the server already has previous configuration, enter:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Clear Configuration
+</code></pre></div></div>
+
+<p>Confirm configuration cleanup.</p>
+
+<blockquote>
+  <p>Warning: This action removes existing Virtual Disks and deletes the previous RAID structure.</p>
+</blockquote>
+
+<hr>
+
+<h3 id="53-criar-raid-5-para-datastore">5.3 Create RAID 5 for datastore</h3>
+
+<p>In the menu:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Configuration Management
+</code></pre></div></div>
+
+<p>click on:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create Virtual Disk
+</code></pre></div></div>
+
+<p>Configure:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RAID Level: RAID5
+Select Physical Disks From: Unconfigured Capacity
+</code></pre></div></div>
+
+<p>Click:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Select Physical Disks
+</code></pre></div></div>
+
+<p>Select the three large disks:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Physical Disk 00:01:05 - 1862.500 GB
+Physical Disk 00:01:06 - 1862.500 GB
+Physical Disk 00:01:07 - 1862.500 GB
+</code></pre></div></div>
+
+<p>Click:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Apply Changes
+</code></pre></div></div>
+
+<p>Then set the parameters of Virtual Disk:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Virtual Disk Name: DATASTORE_RAID5
+Virtual Disk Size: 3725 GB aproximadamente
+Virtual Disk Size Unit: GB
+Strip Element Size: 64 KB
+Read Policy: Read Ahead
+Write Policy: Write Back
+</code></pre></div></div>
+
+<p>Finish on:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create Virtual Disk
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="54-criar-raid-1-para-instalação-do-esxi">5.4 Create RAID 1 for ESXi installation</h3>
+
+<p>Go back to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Configuration Management
+</code></pre></div></div>
+
+<p>Click:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create Virtual Disk
+</code></pre></div></div>
+
+<p>Configure:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RAID Level: RAID1
+Select Physical Disks From: Unconfigured Capacity
+</code></pre></div></div>
+
+<p>Click:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Select Physical Disks
+</code></pre></div></div>
+
+<p>Select the two small disks:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Physical Disk 00:01:02 - 278.875 GB
+Physical Disk 00:01:03 - 278.875 GB
+</code></pre></div></div>
+
+<p>Leave the third small disc unchecked:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Physical Disk 00:01:04 - 278.875 GB
+</code></pre></div></div>
+
+<p>Click:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Apply Changes
+</code></pre></div></div>
+
+<p>Then set up:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Virtual Disk Name: ESXI_RAID1
+Virtual Disk Size: 278.875
+Virtual Disk Size Unit: GB
+Strip Element Size: 64 KB
+Read Policy: Read Ahead
+Write Policy: Write Back
+</code></pre></div></div>
+
+<p>Finish on:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Create Virtual Disk
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="55-conferir-configuração-raid">5.5 Check RAID Configuration</h3>
+
+<p>In the menu:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Configuration Management
+</code></pre></div></div>
+
+<p>go to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>View Disk Group Properties
+</code></pre></div></div>
+
+<p>The expected configuration is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Virtual Disk 0: DATASTORE_RAID5 - RAID5 - 3.637 TB - Ready
+Virtual Disk 1: ESXI_RAID1 - RAID1 - 278.875 GB - Ready
+</code></pre></div></div>
+
+<p>If both volumes appear as <strong>Ready</strong>, the RAID configuration is complete.</p>
+
+<hr>
+
+<h2 id="6-boot-pelo-instalador-do-esxi">6. Boot by ESXi installer</h2>
+
+<p>Leave System Setup and restart the server.</p>
+
+<p>During boot, press:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>F11
+</code></pre></div></div>
+
+<p>Enter:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>One-shot UEFI Boot Menu
+</code></pre></div></div>
+
+<p>Select:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Virtual Optical Drive
+</code></pre></div></div>
+
+<p>If the option below also appears, prefer <strong>Virtual Optical Drive</strong>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Embedded SATA Port Optical Drive A: EFI DVD/CDROM
+</code></pre></div></div>
+
+<p>The ESXi installer will be loaded.</p>
+
+<hr>
+
+<h2 id="7-instalação-do-vmware-esxi">7. ESXi VMware Installation</h2>
+
+<p>On the installer home screen:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VMware ESXi 7.0.3 Installer
+</code></pre></div></div>
+
+<p>Stand by for loading.</p>
+
+<p>On the welcome screen, press:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Enter
+</code></pre></div></div>
+
+<p>Accept the license agreement with:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>F11
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="71-selecionar-disco-de-instalação">7.1 Select Installation Disk</h3>
+
+<p>On screen:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Select a Disk to Install or Upgrade
+</code></pre></div></div>
+
+<p>Select the smaller disk:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DELL PERC H730 - 278.875 GB
+</code></pre></div></div>
+
+<p>This disk corresponds to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ESXI_RAID1
+</code></pre></div></div>
+
+<p>Do not select the big disk:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3.637 TB
+</code></pre></div></div>
+
+<p>This disk corresponds to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DATASTORE_RAID5
+</code></pre></div></div>
+
+<p>It will later be used as datastore.</p>
+
+<hr>
+
+<h3 id="72-selecionar-layout-de-teclado">7.2 Select keyboard layout</h3>
+
+<p>On the keyboard layout screen, select:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>US Default
+</code></pre></div></div>
+
+<p>Press:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Enter
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="73-definir-senha-do-root">7.3 Set root password</h3>
+
+<p>On the password screen, set the root user password.</p>
+
+<p>It is recommended to use a keyboard compatible password <strong>US Default</strong>.</p>
+
+<p>Example of format:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SENHA_FORTE_DE_EXEMPLO!
+</code></pre></div></div>
+
+<p>Note: on the US keyboard, the character <code class="language-plaintext highlighter-rouge">!</code> is typed with:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Shift + 1
+</code></pre></div></div>
+
+<p>Avoid characters that can cause layout confusion, such as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>@
+ç
+acentos
+</code></pre></div></div>
+
+<p>Confirm the password and press:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Enter
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="74-confirmar-instalação">7.4 Confirm installation</h3>
+
+<p>On the confirmation screen, press:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>F11
+</code></pre></div></div>
+
+<p>Stand by for ESXi installation.</p>
+
+<p>At the end, the completed installation message will be displayed.</p>
+
+<p>Before restarting, disconnect the virtual media.</p>
+
+<p>On the iDRAC console, click:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Virtual Media
+</code></pre></div></div>
+
+<p>Then select:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Disconnect
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Unmap
+</code></pre></div></div>
+
+<p>Confirm that it was:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Devices Mapped: 0
+</code></pre></div></div>
+
+<p>Then press:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Enter
+</code></pre></div></div>
+
+<p>to restart.</p>
+
+<hr>
+
+<h2 id="8-primeiro-boot-do-esxi">8. ESXi's first boot</h2>
+
+<p>After restarting, the server must start with the local disk and load the ESXi.</p>
+
+<p>The expected screen is the yellow/grey screen of the VMware ESXi, with information similar to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VMware ESXi 7.0.3
+Dell Inc. PowerEdge R830
+F2 Customize System/View Logs
+F12 Shut Down/Restart
+</code></pre></div></div>
+
+<p>If the message appears below, it is normal if the IP is not yet configured:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DHCP lookup failed
+</code></pre></div></div>
+
+<p>This means that ESXi tried to get IP by DHCP and did not receive valid address.</p>
+
+<hr>
+
+<h2 id="9-configuração-de-rede">9. Network Configuration</h2>
+
+<p>In this procedure, the fixed IP of the ESXi <strong>not configured</strong>, because the servers will be installed in another location and the local team will configure the addresses on the destination network.</p>
+
+<p>To configure IP later:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>F2 &gt; root &gt; senha &gt; Configure Management Network
+</code></pre></div></div>
+
+<p>Then access:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Network Adapters
+VLAN
+IPv4 Configuration
+DNS Configuration
+Custom DNS Suffixes
+</code></pre></div></div>
+
+<p>Configure according to local network pattern.</p>
+
+<hr>
+
+<h2 id="10-checklist-final">10. Final Checklist</h2>
+
+<p>Before considering the server ready, check:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RAID DATASTORE_RAID5 criado
+RAID ESXI_RAID1 criado
+ESXi instalado no disco de 278.875 GB
+Servidor inicializando pelo VMware ESXi
+Senha root testada
+Mídia virtual desconectada
+Servidor sem ISO mapeado
+iDRAC acessível
+Health do servidor OK
+</code></pre></div></div>
+
+<p>Expected end configuration:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DATASTORE_RAID5 - RAID5 - 3.637 TB - Ready
+ESXI_RAID1 - RAID1 - 278.875 GB - Ready
+VMware ESXi 7.0.3 instalado
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-observações-importantes">11. Important comments</h2>
+
+<p>The IP of iDRAC is independent of ESXi IP.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>iDRAC: acesso remoto ao hardware do servidor
+ESXi: sistema operacional/hypervisor instalado no servidor
+</code></pre></div></div>
+
+<p>Even if ESXi is without IP, it is still possible to access the server via iDRAC, provided that iDRAC is configured correctly on the network.</p>
+
+<p>If the server is sent to another location, iDRAC may also need IP adjustment according to the target network.</p>
+
+<p>In the target environment, the local team must configure:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP de gerenciamento do ESXi
+Máscara
+Gateway
+DNS
+Hostname
+VLAN, se aplicável
+Datastore no volume DATASTORE_RAID5
+</code></pre></div></div>

@@ -1,0 +1,339 @@
+---
+layout: default
+description: OpenSSL commands to consult SSL certificates, check validity and examine
+  keys and strings.
+title: SSL Certificate Update at Harbor
+lang: en
+translation_of: /linux/seguranca/ssl/certificadossl.html
+permalink: /en/linux/seguranca/ssl/certificadossl.html
+---
+<h1 class="no_toc" id="atualização-de-certificado-ssl-no-harbor-docker---rocky-linux">SSL Certificate Update at Harbor (Docker) - Rocky Linux</h1>
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a></li>
+  <li><a href="#ambiente" id="markdown-toc-ambiente">Environment</a></li>
+  <li><a href="#1-identificar-os-certificados-configurados" id="markdown-toc-1-identificar-os-certificados-configurados">1. Identify configured certificates</a></li>
+  <li><a href="#2-criar-backup-dos-certificados-atuais" id="markdown-toc-2-criar-backup-dos-certificados-atuais">2. Create backup of current certificates</a></li>
+  <li><a href="#3-arquivos-recebidos" id="markdown-toc-3-arquivos-recebidos">3. Files received</a></li>
+  <li><a href="#4-validar-o-certificado-do-site" id="markdown-toc-4-validar-o-certificado-do-site">4. Validate site certificate</a></li>
+  <li><a href="#5-validar-certificado-e-chave-privada" id="markdown-toc-5-validar-certificado-e-chave-privada">5. Validate certificate and private key</a></li>
+  <li><a href="#6-criar-o-arquivo-pem-completo" id="markdown-toc-6-criar-o-arquivo-pem-completo">6. Create the full EMP file</a></li>
+  <li><a href="#7-atualizar-os-certificados-do-sistema" id="markdown-toc-7-atualizar-os-certificados-do-sistema">7. Update system certificates</a></li>
+  <li><a href="#8-atualizar-certificados-utilizados-pelo-harbor" id="markdown-toc-8-atualizar-certificados-utilizados-pelo-harbor">8. Update certificates used by Harbor</a></li>
+  <li><a href="#9-executar-o-prepare-do-harbor" id="markdown-toc-9-executar-o-prepare-do-harbor">9. Execute Harbor Preparing</a></li>
+  <li><a href="#10-identificar-os-servi%C3%A7os-do-docker-compose" id="markdown-toc-10-identificar-os-serviços-do-docker-compose">10. Identify Docker Compose services</a></li>
+  <li><a href="#11-recriar-o-servi%C3%A7o-proxy" id="markdown-toc-11-recriar-o-serviço-proxy">11. Recreate proxy service</a></li>
+  <li><a href="#12-validar-a-configura%C3%A7%C3%A3o-do-nginx" id="markdown-toc-12-validar-a-configuração-do-nginx">12. Validate Nginx configuration</a></li>
+  <li><a href="#13-validar-o-certificado-publicado" id="markdown-toc-13-validar-o-certificado-publicado">13. Validate the published certificate</a></li>
+  <li><a href="#14-teste-https" id="markdown-toc-14-teste-https">14. HTTPS test</a>    <ul>
+      <li><a href="#certificado-apresentado" id="markdown-toc-certificado-apresentado">Certificate displayed</a></li>
+      <li><a href="#emissor" id="markdown-toc-emissor">Issuer</a></li>
+      <li><a href="#valida%C3%A7%C3%A3o-da-cadeia" id="markdown-toc-validação-da-cadeia">Chain Validation</a></li>
+      <li><a href="#compatibilidade-do-host" id="markdown-toc-compatibilidade-do-host">Host compatibility</a></li>
+      <li><a href="#resposta-http" id="markdown-toc-resposta-http">HTTP response</a></li>
+    </ul>
+  </li>
+  <li><a href="#valida%C3%A7%C3%B5es-finais" id="markdown-toc-validações-finais">Final validations</a></li>
+  <li><a href="#li%C3%A7%C3%B5es-aprendidas" id="markdown-toc-lições-aprendidas">Lessons Learned</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objective</h2>
+
+<p>Update the Harbor SSL certificate executed in Docker containers, validating the certificate chain, private key and service operation after exchange.</p>
+
+<hr>
+
+<h2 id="ambiente">Environment</h2>
+
+<ul>
+  <li>Operating System: Rocky Linux</li>
+  <li>Harbor: 2.13.2.</li>
+  <li>Docker Compose</li>
+  <li>Nginx (Harbor proxy)</li>
+  <li>GlobalSign Wildcard Certificate</li>
+</ul>
+
+<p>Hostname:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>harbor.corp.example.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="1-identificar-os-certificados-configurados">1. Identify configured certificates</h2>
+
+<p>Check the Harbor configuration file:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-A5</span> <span class="nt">-B2</span> <span class="s2">"https:"</span> harbor.yml
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">https</span><span class="pi">:</span>
+  <span class="na">port</span><span class="pi">:</span> <span class="m">443</span>
+  <span class="na">certificate</span><span class="pi">:</span> <span class="s">/etc/pki/tls/certs/corp.example.com.pem</span>
+  <span class="na">private_key</span><span class="pi">:</span> <span class="s">/etc/pki/tls/private/corp.example.com.key</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-criar-backup-dos-certificados-atuais">2. Create backup of current certificates</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /root/bkp-cert-harbor-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>
+
+<span class="nb">cp</span> <span class="nt">-p</span> /etc/pki/tls/certs/corp.example.com.pem <span class="se">\</span>
+/root/bkp-cert-harbor-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>/
+
+<span class="nb">cp</span> <span class="nt">-p</span> /etc/pki/tls/private/corp.example.com.key <span class="se">\</span>
+/root/bkp-cert-harbor-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>/
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-lah</span> /root/bkp-cert-harbor-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>/
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-arquivos-recebidos">3. Files received</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0_Empresa_Exemplo_OrganizationSSL_2026.cer
+cadeia_completa_globalsign.pem
+empresa_exemplo_certificado_2026.key
+</code></pre></div></div>
+
+<p>Copy to a temporary directory:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /tmp/cert2026
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-validar-o-certificado-do-site">4. Validate site certificate</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl x509 <span class="nt">-in</span> 0_Empresa_Exemplo_OrganizationSSL_2026.cer <span class="se">\</span>
+<span class="nt">-noout</span> <span class="nt">-subject</span> <span class="nt">-issuer</span> <span class="nt">-dates</span>
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>subject=C=BR, ST=ESTADO EXEMPLO, L=CIDADE EXEMPLO, O=EMPRESA EXEMPLO, CN=*.corp.example.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-validar-certificado-e-chave-privada">5. Validate certificate and private key</h2>
+
+<p>Certificate:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl x509 <span class="nt">-noout</span> <span class="nt">-modulus</span> <span class="se">\</span>
+<span class="nt">-in</span> 0_Empresa_Exemplo_OrganizationSSL_2026.cer | <span class="nb">md5sum</span>
+</code></pre></div></div>
+
+<p>Key:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl rsa <span class="nt">-noout</span> <span class="nt">-modulus</span> <span class="se">\</span>
+<span class="nt">-in</span> empresa_exemplo_certificado_2026.key | <span class="nb">md5sum</span>
+</code></pre></div></div>
+
+<p>The hashes must be identical.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0123456789abcdef0123456789abcdef
+0123456789abcdef0123456789abcdef
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="6-criar-o-arquivo-pem-completo">6. Create the full EMP file</h2>
+
+<p>Mount GlobalSign site + chain certificate:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat </span>0_Empresa_Exemplo_OrganizationSSL_2026.cer <span class="o">&gt;</span> corp.example.com.pem
+
+<span class="nb">echo</span> <span class="s2">""</span> <span class="o">&gt;&gt;</span> corp.example.com.pem
+
+<span class="nb">cat </span>cadeia_completa_globalsign.pem <span class="o">&gt;&gt;</span> corp.example.com.pem
+</code></pre></div></div>
+
+<p>Validate:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl x509 <span class="nt">-in</span> corp.example.com.pem <span class="se">\</span>
+<span class="nt">-noout</span> <span class="nt">-subject</span> <span class="nt">-issuer</span> <span class="nt">-dates</span>
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CN=*.corp.example.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-atualizar-os-certificados-do-sistema">7. Update system certificates</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp </span>corp.example.com.pem <span class="se">\</span>
+/etc/pki/tls/certs/corp.example.com.pem
+
+<span class="nb">cp </span>empresa_exemplo_certificado_2026.key <span class="se">\</span>
+/etc/pki/tls/private/corp.example.com.key
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-atualizar-certificados-utilizados-pelo-harbor">8. Update certificates used by Harbor</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp </span>corp.example.com.pem <span class="se">\</span>
+/data/secret/cert/server.crt
+
+<span class="nb">cp </span>empresa_exemplo_certificado_2026.key <span class="se">\</span>
+/data/secret/cert/server.key
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-lah</span> /data/secret/cert/
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-executar-o-prepare-do-harbor">9. Execute Harbor Preparing</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> /root/harbor
+
+./prepare
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="10-identificar-os-serviços-do-docker-compose">10. Identify Docker Compose services</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose config <span class="nt">--services</span>
+</code></pre></div></div>
+
+<p>Result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>log
+postgresql
+redis
+registry
+core
+portal
+proxy
+jobservice
+registryctl
+</code></pre></div></div>
+
+<p>Note:</p>
+
+<p>The Nginx service is called <strong>proxy</strong>.</p>
+
+<hr>
+
+<h2 id="11-recriar-o-serviço-proxy">11. Recreate proxy service</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose up <span class="nt">-d</span> <span class="nt">--force-recreate</span> proxy
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="12-validar-a-configuração-do-nginx">12. Validate Nginx configuration</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec </span>nginx nginx <span class="nt">-t</span>
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx: configuration file /etc/nginx/nginx.conf test is successful
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="13-validar-o-certificado-publicado">13. Validate the published certificate</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl s_client <span class="se">\</span>
+<span class="nt">-connect</span> harbor.corp.example.com:443 <span class="se">\</span>
+<span class="nt">-servername</span> harbor.corp.example.com <span class="se">\</span>
+&lt;/dev/null 2&gt;/dev/null <span class="se">\</span>
+| openssl x509 <span class="nt">-noout</span> <span class="nt">-subject</span> <span class="nt">-issuer</span> <span class="nt">-dates</span>
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>subject=C=BR, ST=ESTADO EXEMPLO, L=CIDADE EXEMPLO, O=EMPRESA EXEMPLO, CN=*.corp.example.com
+issuer=C=BE, O=GlobalSign nv-sa, CN=GlobalSign RSA OV SSL CA 2018
+notAfter=Dec 31 23:59:59 2026 GMT
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="14-teste-https">14. HTTPS test</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-Iv</span> https://harbor.corp.example.com
+</code></pre></div></div>
+
+<p>Important exit points:</p>
+
+<h3 id="certificado-apresentado">Certificate displayed</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>subject: CN=*.corp.example.com
+</code></pre></div></div>
+
+<h3 id="emissor">Issuer</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>issuer: GlobalSign RSA OV SSL CA 2018
+</code></pre></div></div>
+
+<h3 id="validação-da-cadeia">Chain Validation</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SSL certificate verify ok.
+</code></pre></div></div>
+
+<h3 id="compatibilidade-do-host">Host compatibility</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>host "harbor.corp.example.com" matched cert's "*.corp.example.com"
+</code></pre></div></div>
+
+<h3 id="resposta-http">HTTP response</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTTP/1.1 200 OK
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="validações-finais">Final validations</h2>
+
+<p>Checklist:</p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Backup accomplished</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Validated certificate</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Validated private key</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Hashes checked</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>EMP created correctly</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Copied certificates to Harbor</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Prepare executed</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Proxy service recreated</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Validated Nginx</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Validated HTTPS</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>New Certificate in Production</li>
+</ul>
+
+<hr>
+
+<h2 id="lições-aprendidas">Lessons Learned</h2>
+
+<ul>
+  <li>Always validate certificate and key via module.</li>
+  <li>Not always the name of the container is the name of Docker Compose's service.</li>
+  <li>The command <code class="language-plaintext highlighter-rouge">curl -Iv</code> is excellent for HTTPS validation.</li>
+  <li>The command <code class="language-plaintext highlighter-rouge">openssl s_client</code> allows you to validate exactly which certificate is being published.</li>
+  <li>After certificate change, the browser can display old information due to the cache.</li>
+  <li>Always validate by command line and browser.</li>
+</ul>
