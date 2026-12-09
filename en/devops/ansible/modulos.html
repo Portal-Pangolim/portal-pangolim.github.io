@@ -32,21 +32,21 @@ permalink: /en/devops/ansible/modulos.html
   <li><a href="#14-m%C3%B3dulo-raw" id="markdown-toc-14-módulo-raw">14. Raw module</a></li>
   <li><a href="#15-quando-utilizar-raw" id="markdown-toc-15-quando-utilizar-raw">15. When to use raw?</a></li>
   <li><a href="#16-command-x-shell-x-raw" id="markdown-toc-16-command-x-shell-x-raw">16. Choosing among command, shell, and raw</a></li>
-  <li><a href="#17-m%C3%B3dulo-package" id="markdown-toc-17-módulo-package">17. Module package</a></li>
-  <li><a href="#18-package-x-apt-x-dnf" id="markdown-toc-18-package-x-apt-x-dnf">18. package x apt x dnf</a></li>
+  <li><a href="#17-m%C3%B3dulo-package" id="markdown-toc-17-módulo-package">17. The package module</a></li>
+  <li><a href="#18-package-x-apt-x-dnf" id="markdown-toc-18-package-x-apt-x-dnf">18. Choosing among package, apt, and dnf</a></li>
   <li><a href="#19-m%C3%B3dulo-systemd" id="markdown-toc-19-módulo-systemd">19. Systemd module</a></li>
-  <li><a href="#20-estados-de-um-servi%C3%A7o" id="markdown-toc-20-estados-de-um-serviço">20. States of a service</a></li>
+  <li><a href="#20-estados-de-um-servi%C3%A7o" id="markdown-toc-20-estados-de-um-serviço">20. Service states</a></li>
   <li><a href="#21-habilitando-um-servi%C3%A7o" id="markdown-toc-21-habilitando-um-serviço">21. Enable a service</a></li>
   <li><a href="#22-m%C3%B3dulo-service" id="markdown-toc-22-módulo-service">22. Service module</a></li>
-  <li><a href="#23-m%C3%B3dulo-file" id="markdown-toc-23-módulo-file">23. Module file</a></li>
+  <li><a href="#23-m%C3%B3dulo-file" id="markdown-toc-23-módulo-file">23. The file module</a></li>
   <li><a href="#24-permiss%C3%B5es" id="markdown-toc-24-permissões">24. Permissions</a></li>
   <li><a href="#25-propriet%C3%A1rio-e-grupo" id="markdown-toc-25-proprietário-e-grupo">25. Owner and group</a></li>
-  <li><a href="#26-remover-arquivo-ou-diret%C3%B3rio" id="markdown-toc-26-remover-arquivo-ou-diretório">26. Remove file or directory</a></li>
-  <li><a href="#27-criar-arquivo-vazio" id="markdown-toc-27-criar-arquivo-vazio">27. Create empty file</a></li>
+  <li><a href="#26-remover-arquivo-ou-diret%C3%B3rio" id="markdown-toc-26-remover-arquivo-ou-diretório">26. Removing a file or directory</a></li>
+  <li><a href="#27-criar-arquivo-vazio" id="markdown-toc-27-criar-arquivo-vazio">27. Creating an empty file</a></li>
   <li><a href="#28-m%C3%B3dulo-copy" id="markdown-toc-28-módulo-copy">28. Copy module</a></li>
-  <li><a href="#29-copiando-conte%C3%BAdo" id="markdown-toc-29-copiando-conteúdo">29. Copying Content</a></li>
+  <li><a href="#29-copiando-conte%C3%BAdo" id="markdown-toc-29-copiando-conteúdo">29. Copying content</a></li>
   <li><a href="#30-m%C3%B3dulo-template" id="markdown-toc-30-módulo-template">30. Template module</a></li>
-  <li><a href="#31-copy-x-template" id="markdown-toc-31-copy-x-template">31. copy x template</a></li>
+  <li><a href="#31-copy-x-template" id="markdown-toc-31-copy-x-template">31. Choosing between copy and template</a></li>
   <li><a href="#32-m%C3%B3dulo-user" id="markdown-toc-32-módulo-user">32. User module</a></li>
   <li><a href="#33-criando-usu%C3%A1rio-com-shell" id="markdown-toc-33-criando-usuário-com-shell">33. Creating user with shell</a></li>
   <li><a href="#34-m%C3%B3dulo-group" id="markdown-toc-34-módulo-group">34. Module group</a></li>
@@ -625,14 +625,14 @@ Precisa de recursos do shell
 
 <hr>
 
-<h2 id="17-módulo-package">17. Module package</h2>
+<h2 id="17-módulo-package">17. The package module</h2>
 
 <p>The module:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.package</span>
 </code></pre></div></div>
 
-<p>allows managing software packages.</p>
+<p>manages software packages.</p>
 
 <p>Example:</p>
 
@@ -652,30 +652,30 @@ Precisa de recursos do shell
 
 <hr>
 
-<h2 id="18-package-x-apt-x-dnf">18. package x apt x dnf</h2>
+<h2 id="18-package-x-apt-x-dnf">18. Choosing among package, apt, and dnf</h2>
 
-<p>The module <code class="language-plaintext highlighter-rouge">package</code> It's generic.</p>
+<p>The <code class="language-plaintext highlighter-rouge">package</code> module provides a generic interface.</p>
 
 <p>We can use:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.package</span>
 </code></pre></div></div>
 
-<p>when we want Ansible to use the appropriate package manager.</p>
+<p>to let Ansible select the appropriate package manager.</p>
 
 <p>There are also specific modules such as:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.apt</span>
 </code></pre></div></div>
 
-<p>for Debian/Ubuntu.</p>
+<p>for Debian and Ubuntu.</p>
 
-<p>E:</p>
+<p>Use:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.dnf</span>
 </code></pre></div></div>
 
-<p>for Rocky/RHEL/Fedora and related systems.</p>
+<p>for Rocky Linux, RHEL, Fedora, and related systems.</p>
 
 <p>Example:</p>
 
@@ -686,7 +686,7 @@ Precisa de recursos do shell
 </code></pre></div></div>
 
 <blockquote>
-  <p><strong>Tip:</strong> prefer <code class="language-plaintext highlighter-rouge">package</code> when Playbook needs to work in different distributions; use <code class="language-plaintext highlighter-rouge">apt</code>/<code class="language-plaintext highlighter-rouge">dnf</code> when you want specific options from that manager (e.g.: <code class="language-plaintext highlighter-rouge">update_cache</code>, <code class="language-plaintext highlighter-rouge">autoremove</code>).</p>
+  <p><strong>Tip:</strong> prefer <code class="language-plaintext highlighter-rouge">package</code> when a playbook needs to run on multiple distributions; use <code class="language-plaintext highlighter-rouge">apt</code>/<code class="language-plaintext highlighter-rouge">dnf</code> when you need options specific to that package manager (e.g.: <code class="language-plaintext highlighter-rouge">update_cache</code>, <code class="language-plaintext highlighter-rouge">autoremove</code>).</p>
 </blockquote>
 
 <hr>
@@ -708,14 +708,14 @@ Precisa de recursos do shell
 
 <hr>
 
-<h2 id="20-estados-de-um-serviço">20. States of a service</h2>
+<h2 id="20-estados-de-um-serviço">20. Service states</h2>
 
 <p>We can use:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
 </code></pre></div></div>
 
-<p>to begin.</p>
+<p>to start the service.</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">stopped</span>
 </code></pre></div></div>
@@ -744,7 +744,7 @@ Precisa de recursos do shell
 
 <h2 id="21-habilitando-um-serviço">21. Enable a service</h2>
 
-<p>We can configure the service to start automatically on boot:</p>
+<p>We can configure the service to start automatically at boot:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Habilitar Nginx</span>
   <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
@@ -785,22 +785,22 @@ Serviço habilitado no boot
     <span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
 </code></pre></div></div>
 
-<p>O <code class="language-plaintext highlighter-rouge">service</code> provides a more generic interface for service management.</p>
+<p>The <code class="language-plaintext highlighter-rouge">service</code> module provides a generic interface for service management.</p>
 
-<p>When we know the system uses systemd, <code class="language-plaintext highlighter-rouge">systemd</code> It can be more explicit.</p>
+<p>When we know the system uses systemd, <code class="language-plaintext highlighter-rouge">systemd</code> makes that dependency explicit.</p>
 
 <hr>
 
-<h2 id="23-módulo-file">23. Module file</h2>
+<h2 id="23-módulo-file">23. The file module</h2>
 
 <p>The module:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.file</span>
 </code></pre></div></div>
 
-<p>is used to manage files, directories, permissions, links and properties.</p>
+<p>is used to manage files, directories, permissions, links, and properties.</p>
 
-<p>Create directory:</p>
+<p>To create a directory:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar diretório</span>
   <span class="na">ansible.builtin.file</span><span class="pi">:</span>
@@ -821,14 +821,14 @@ Serviço habilitado no boot
     <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0755'</span>
 </code></pre></div></div>
 
-<p>The use of quotation marks is recommended for values such as:</p>
+<p>Quote mode values such as:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0755
 0644
 0600
 </code></pre></div></div>
 
-<p>because they represent values that have permission semantics.</p>
+<p>These values represent permission modes.</p>
 
 <hr>
 
@@ -862,7 +862,7 @@ Permissão:
 
 <hr>
 
-<h2 id="26-remover-arquivo-ou-diretório">26. Remove file or directory</h2>
+<h2 id="26-remover-arquivo-ou-diretório">26. Removing a file or directory</h2>
 
 <p>We can use:</p>
 
@@ -872,16 +872,16 @@ Permissão:
     <span class="na">state</span><span class="pi">:</span> <span class="s">absent</span>
 </code></pre></div></div>
 
-<p>Status:</p>
+<p>The state:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">absent</span>
 </code></pre></div></div>
 
-<p>means the object must not exist.</p>
+<p>means the file or directory should be absent.</p>
 
 <hr>
 
-<h2 id="27-criar-arquivo-vazio">27. Create empty file</h2>
+<h2 id="27-criar-arquivo-vazio">27. Creating an empty file</h2>
 
 <p>We can use:</p>
 
@@ -909,7 +909,7 @@ Permissão:
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.copy</span>
 </code></pre></div></div>
 
-<p>copy files from Control Node to Managed Node.</p>
+<p>copies files from the control node to a managed node.</p>
 
 <p>Example:</p>
 
@@ -930,7 +930,7 @@ Managed Node
 
 <hr>
 
-<h2 id="29-copiando-conteúdo">29. Copying Content</h2>
+<h2 id="29-copiando-conteúdo">29. Copying content</h2>
 
 <p>We can also create a file directly:</p>
 
@@ -951,7 +951,7 @@ Managed Node
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.template</span>
 </code></pre></div></div>
 
-<p>It's like... <code class="language-plaintext highlighter-rouge">copy</code>, but it allows to use variables.</p>
+<p>It works like <code class="language-plaintext highlighter-rouge">copy</code>, and supports variables.</p>
 
 <p>File:</p>
 
@@ -988,7 +988,7 @@ server_name web01;
 
 <hr>
 
-<h2 id="31-copy-x-template">31. copy x template</h2>
+<h2 id="31-copy-x-template">31. Choosing between copy and template</h2>
 
 <p>Use:</p>
 

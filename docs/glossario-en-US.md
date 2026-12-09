@@ -19,3 +19,5 @@
 | código de saída | exit code | CLI e shells. |
 | nome curto de módulo | short module name | Exemplo: `copy`. |
 | nome totalmente qualificado da coleção | Fully Qualified Collection Name (FQCN) | Em uma referência de módulo, use `namespace.collection.module`, como `ansible.builtin.copy`. |
+| gerenciador de pacotes | package manager | Use package manager para APT, DNF e equivalentes. |
+| módulo genérico de pacotes | generic package module | O módulo ansible.builtin.package seleciona o gerenciador apropriado. Use apt ou dnf para opções específicas. |
