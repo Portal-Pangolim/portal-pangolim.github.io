@@ -12,18 +12,18 @@ permalink: /en/devops/cli/automacao.html
 <h2 id="neste-guia">In this guide</h2>
 <ul>
   <li><a href="#principios">Principles</a></li>
-  <li><a href="#variaveis-condicionais-e-loops">Variables, conditionals and loops</a></li>
+  <li><a href="#variaveis-condicionais-e-loops">Variables, conditionals, and loops</a></li>
   <li><a href="#erros-e-logs">Errors and logs</a></li>
-  <li><a href="#manipulacao-de-json">JSON Handling</a></li>
+  <li><a href="#manipulacao-de-json">JSON handling</a></li>
   <li><a href="#testes-e-workflows">Tests and workflows</a></li>
   <li><a href="#integracao-cicd">CI/CD integration</a></li>
 </ul>
 
 <h2 id="principios">Principles</h2>
-<p>Automate understood routine. Define entries, preconditions, expected result and recovery. Prefer idempotence, validate values and record useful information without secrets. Laboratory testing before operating shared environment.</p>
+<p>Automate tasks you understand. Define the inputs, prerequisites, expected result, and recovery steps. Prefer idempotent operations, validate values, and log useful information without exposing secrets. Test in a lab before using the automation in a shared environment.</p>
 
-<h2 id="variaveis-condicionais-e-loops">Variables, conditionals and loops</h2>
-<p><strong>Bash:</strong> <code class="language-plaintext highlighter-rouge">set -Eeuo pipefail</code> helps to stop untreated failures. Some commands, such as grep without matching, return not zero by normal condition; treat this case deliberately.</p>
+<h2 id="variaveis-condicionais-e-loops">Variables, conditionals, and loops</h2>
+<p><strong>Bash:</strong> <code class="language-plaintext highlighter-rouge">set -Eeuo pipefail</code> helps the script stop on unhandled failures. Some commands return nonzero for expected conditions, such as when grep finds no match. Handle those cases explicitly.</p>
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
 <span class="nb">set</span> <span class="nt">-Eeuo</span> pipefail
 <span class="nv">ambiente</span><span class="o">=</span><span class="s2">"staging"</span>
@@ -34,7 +34,7 @@ permalink: /en/devops/cli/automacao.html
 <span class="k">done
 </span><span class="nb">echo</span> <span class="s2">"Validação concluída para </span><span class="nv">$ambiente</span><span class="s2">"</span>
 </code></pre></div></div>
-<p><strong>PowerShell:</strong> <code class="language-plaintext highlighter-rouge">$ErrorActionPreference = 'Stop'</code> interrupts in cmdlet errors; check <code class="language-plaintext highlighter-rouge">$LASTEXITCODE</code> after native executables.</p>
+<p><strong>PowerShell:</strong> <code class="language-plaintext highlighter-rouge">$ErrorActionPreference = 'Stop'</code> stops execution on cmdlet errors. Check <code class="language-plaintext highlighter-rouge">$LASTEXITCODE</code> after running native executables.</p>
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="bp">$Error</span><span class="n">ActionPreference</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Stop'</span><span class="w">
 </span><span class="nv">$ambiente</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'staging'</span><span class="w">
 </span><span class="kr">if</span><span class="w"> </span><span class="p">(</span><span class="nv">$ambiente</span><span class="w"> </span><span class="o">-ne</span><span class="w"> </span><span class="s1">'staging'</span><span class="p">)</span><span class="w"> </span><span class="p">&#123;</span><span class="w"> </span><span class="kr">throw</span><span class="w"> </span><span class="s1">'Ambiente não permitido'</span><span class="w"> </span><span class="p">}</span><span class="w">
@@ -50,23 +50,23 @@ permalink: /en/devops/cli/automacao.html
 </span></code></pre></div></div>
 
 <h2 id="erros-e-logs">Errors and logs</h2>
-<p>In Bash, send diagnosis to stderr (<code class="language-plaintext highlighter-rouge">&gt;&amp;2</code>) and choose consistent codes. On PowerShell, use <code class="language-plaintext highlighter-rouge">Write-Error</code>/<code class="language-plaintext highlighter-rouge">throw</code> for failure. Log schedule, step and non-sensitive ID. Avoid <code class="language-plaintext highlighter-rouge">set -x</code> and transcript with secrets. Use timeouts, limit attempts and clean temporarys with <code class="language-plaintext highlighter-rouge">trap</code> or <code class="language-plaintext highlighter-rouge">finally</code>. . Do not automatically repeat non-idempotent operations.</p>
+<p>In Bash, send diagnostic messages to stderr (<code class="language-plaintext highlighter-rouge">&gt;&amp;2</code>) and use consistent exit codes. In PowerShell, use <code class="language-plaintext highlighter-rouge">Write-Error</code>/<code class="language-plaintext highlighter-rouge">throw</code> to report failures. Record the timestamp, step, and a nonsensitive ID. Avoid <code class="language-plaintext highlighter-rouge">set -x</code> and avoid transcripts that contain secrets. Set timeouts, limit retries, and clean up temporary files with <code class="language-plaintext highlighter-rouge">trap</code> or <code class="language-plaintext highlighter-rouge">finally</code>. Do not automatically repeat non-idempotent operations.</p>
 
-<h2 id="manipulacao-de-json">JSON Handling</h2>
-<p><code class="language-plaintext highlighter-rouge">jq</code> processes JSON in Bash; PowerShell offers <code class="language-plaintext highlighter-rouge">ConvertFrom-Json</code> e <code class="language-plaintext highlighter-rouge">ConvertTo-Json</code>.</p>
+<h2 id="manipulacao-de-json">JSON handling</h2>
+<p><code class="language-plaintext highlighter-rouge">jq</code> processes JSON in Bash. PowerShell provides <code class="language-plaintext highlighter-rouge">ConvertFrom-Json</code> and <code class="language-plaintext highlighter-rouge">ConvertTo-Json</code>.</p>
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>jq <span class="nt">-r</span> <span class="s1">'.items[] | select(.enabled == true) | .name'</span> resposta.json
 </code></pre></div></div>
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$dados</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Get-Content</span><span class="w"> </span><span class="nt">-Raw</span><span class="w"> </span><span class="o">.</span><span class="w">
 </span><span class="n">esposta.json</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ConvertFrom-Json</span><span class="w">
 </span><span class="nv">$dados</span><span class="o">.</span><span class="nf">items</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Where-Object</span><span class="w"> </span><span class="nx">enabled</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Select-Object</span><span class="w"> </span><span class="nt">-ExpandProperty</span><span class="w"> </span><span class="nx">name</span><span class="w">
 </span></code></pre></div></div>
-<p>Validate external data before using it on commands.</p>
+<p>Validate external data before passing it to commands.</p>
 
 <h2 id="testes-e-workflows">Tests and workflows</h2>
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">test
 </span>npm run build
 </code></pre></div></div>
-<p>Use project scripts. In PowerShell, examine <code class="language-plaintext highlighter-rouge">$LASTEXITCODE</code>. . Follow Actions with <code class="language-plaintext highlighter-rouge">gh run list</code>, <code class="language-plaintext highlighter-rouge">gh run watch ID --exit-status</code> e <code class="language-plaintext highlighter-rouge">gh run view ID --log-failed</code>. . Polling limit and duration.</p>
+<p>Use the project’s scripts. In PowerShell, check <code class="language-plaintext highlighter-rouge">$LASTEXITCODE</code>. Monitor GitHub Actions with <code class="language-plaintext highlighter-rouge">gh run list</code>, <code class="language-plaintext highlighter-rouge">gh run watch ID --exit-status</code> and <code class="language-plaintext highlighter-rouge">gh run view ID --log-failed</code>. Limit polling frequency and duration.</p>
 
 <h2 id="integracao-cicd">CI/CD integration</h2>
-<p>Separate lint, tests, build and deploy. Restrict permissions from the tokens and inject secret by the protected pipeline mechanism. Protect production by approval and identify the target. Look. <a href="{{ "/en/devops/cicd/" | relative_url }}">CI/CD</a> and the guides of <a href="{{ "/en/devops/cli/github-cli.html" | relative_url }}">GitHub CLI</a>, <a href="{{ "/en/devops/cli/firebase-cli.html" | relative_url }}">Firebase</a> e <a href="{{ "/en/devops/cli/cloudflare-cli.html" | relative_url }}">Wrangler</a>.</p>
+<p>Separate linting, testing, builds, and deployment. Limit token permissions and pass secrets through the pipeline’s protected mechanism. Require approval for production deployments and identify the target. See <a href="{{ "/en/devops/cicd/" | relative_url }}">CI/CD</a> and the guides for <a href="{{ "/en/devops/cli/github-cli.html" | relative_url }}">GitHub CLI</a>, <a href="{{ "/en/devops/cli/firebase-cli.html" | relative_url }}">Firebase</a>, and <a href="{{ "/en/devops/cli/cloudflare-cli.html" | relative_url }}">Wrangler</a>.</p>
