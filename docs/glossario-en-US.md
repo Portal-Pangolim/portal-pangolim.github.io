@@ -17,3 +17,5 @@
 | comando ad hoc | ad hoc command | Use “ad hoc” sem hífen. |
 | idempotência | idempotency | Ansible e automação de infraestrutura. |
 | código de saída | exit code | CLI e shells. |
+| nome curto de módulo | short module name | Exemplo: `copy`. |
+| nome totalmente qualificado da coleção | Fully Qualified Collection Name (FQCN) | Em uma referência de módulo, use `namespace.collection.module`, como `ansible.builtin.copy`. |

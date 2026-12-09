@@ -22,16 +22,16 @@ permalink: /en/devops/ansible/modulos.html
   <li><a href="#4-fqcn" id="markdown-toc-4-fqcn">4. FQCN</a></li>
   <li><a href="#5-por-que-utilizar-fqcn" id="markdown-toc-5-por-que-utilizar-fqcn">5. Why use FQCN?</a></li>
   <li><a href="#6-descobrindo-m%C3%B3dulos" id="markdown-toc-6-descobrindo-módulos">6. Discovering modules</a></li>
-  <li><a href="#7-como-ler-a-documenta%C3%A7%C3%A3o" id="markdown-toc-7-como-ler-a-documentação">7. How to read documentation</a></li>
+  <li><a href="#7-como-ler-a-documenta%C3%A7%C3%A3o" id="markdown-toc-7-como-ler-a-documentação">7. How to read module documentation</a></li>
   <li><a href="#8-m%C3%B3dulo-debug" id="markdown-toc-8-módulo-debug">8. Debug module</a></li>
   <li><a href="#9-debug-com-vari%C3%A1veis" id="markdown-toc-9-debug-com-variáveis">9. debug with variables</a></li>
   <li><a href="#10-m%C3%B3dulo-command" id="markdown-toc-10-módulo-command">10. Command module</a></li>
-  <li><a href="#11-limita%C3%A7%C3%B5es-do-command" id="markdown-toc-11-limitações-do-command">11. Command Limitations</a></li>
-  <li><a href="#12-m%C3%B3dulo-shell" id="markdown-toc-12-módulo-shell">12. Module shell</a></li>
-  <li><a href="#13-command-x-shell" id="markdown-toc-13-command-x-shell">13. command x shell</a></li>
+  <li><a href="#11-limita%C3%A7%C3%B5es-do-command" id="markdown-toc-11-limitações-do-command">11. Limitations of the command module</a></li>
+  <li><a href="#12-m%C3%B3dulo-shell" id="markdown-toc-12-módulo-shell">12. Shell module</a></li>
+  <li><a href="#13-command-x-shell" id="markdown-toc-13-command-x-shell">13. Choosing between command and shell</a></li>
   <li><a href="#14-m%C3%B3dulo-raw" id="markdown-toc-14-módulo-raw">14. Raw module</a></li>
   <li><a href="#15-quando-utilizar-raw" id="markdown-toc-15-quando-utilizar-raw">15. When to use raw?</a></li>
-  <li><a href="#16-command-x-shell-x-raw" id="markdown-toc-16-command-x-shell-x-raw">16. command x shell x raw</a></li>
+  <li><a href="#16-command-x-shell-x-raw" id="markdown-toc-16-command-x-shell-x-raw">16. Choosing among command, shell, and raw</a></li>
   <li><a href="#17-m%C3%B3dulo-package" id="markdown-toc-17-módulo-package">17. Module package</a></li>
   <li><a href="#18-package-x-apt-x-dnf" id="markdown-toc-18-package-x-apt-x-dnf">18. package x apt x dnf</a></li>
   <li><a href="#19-m%C3%B3dulo-systemd" id="markdown-toc-19-módulo-systemd">19. Systemd module</a></li>
@@ -289,14 +289,14 @@ mode
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.copy</span>
 </code></pre></div></div>
 
-<p>for:</p>
+<p>Rather than the short name:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">copy</span>
 </code></pre></div></div>
 
-<p>That full name is called <strong>Fully Qualified Collection Name (FQCN)</strong>.</p>
+<p>The full module name is its <strong>Fully Qualified Collection Name (FQCN)</strong>.</p>
 
-<p>The structure:</p>
+<p>The FQCN identifies the namespace, collection, and module in that order:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible.builtin.copy
 │       │       │
@@ -309,14 +309,14 @@ mode
 
 <h2 id="5-por-que-utilizar-fqcn">5. Why use FQCN?</h2>
 
-<p>Imagine that there are modules with similar names in different collections.</p>
+<p>Different collections can contain modules with similar names.</p>
 
 <p>Use:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.copy</span>
 </code></pre></div></div>
 
-<p>makes explicit which module is being used.</p>
+<p>makes it clear exactly which module Ansible should use.</p>
 
 <p>It also improves:</p>
 
@@ -324,7 +324,7 @@ mode
   <li>readability;</li>
   <li>documentation;</li>
   <li>maintenance;</li>
-  <li>tool analysis;</li>
+  <li>automated analysis;</li>
   <li>compatibility with larger projects.</li>
 </ul>
 
@@ -339,7 +339,7 @@ mode
 
 <p>Ansible has many modules.</p>
 
-<p>We can consult the documentation locally:</p>
+<p>You can look up module documentation locally:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.copy
 </code></pre></div></div>
@@ -358,7 +358,7 @@ mode
 
 <hr>
 
-<h2 id="7-como-ler-a-documentação">7. How to read documentation</h2>
+<h2 id="7-como-ler-a-documentação">7. How to read module documentation</h2>
 
 <p>When executing:</p>
 
@@ -393,12 +393,12 @@ Qual é o comportamento padrão?
 
 <h2 id="8-módulo-debug">8. Debug module</h2>
 
-<p>The module:</p>
+<p>This module:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.debug</span>
 </code></pre></div></div>
 
-<p>serves to display information during execution.</p>
+<p>displays information while the playbook runs.</p>
 
 <p>Example:</p>
 
@@ -416,7 +416,7 @@ Qual é o comportamento padrão?
 
 <h2 id="9-debug-com-variáveis">9. debug with variables</h2>
 
-<p>We can show you a variable:</p>
+<p>To display a variable:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar hostname</span>
   <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
@@ -438,7 +438,7 @@ Qual é o comportamento padrão?
 
 <h2 id="10-módulo-command">10. Command module</h2>
 
-<p>The module:</p>
+<p>This module:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.command</span>
 </code></pre></div></div>
@@ -459,11 +459,11 @@ Qual é o comportamento padrão?
 
 <hr>
 
-<h2 id="11-limitações-do-command">11. Command Limitations</h2>
+<h2 id="11-limitações-do-command">11. Limitations of the command module</h2>
 
-<p>O <code class="language-plaintext highlighter-rouge">command</code> does not execute the command through a shell.</p>
+<p>The <code class="language-plaintext highlighter-rouge">command</code> does not execute the command through a shell.</p>
 
-<p>So, resources like:</p>
+<p>Shell features such as the following</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>|
 <span class="o">&gt;</span>
@@ -473,7 +473,7 @@ Qual é o comportamento padrão?
 <span class="si">$(</span>...<span class="si">)</span>
 </code></pre></div></div>
 
-<p>should not be used in the same way as in a shell.</p>
+<p>do not work the same way with this module.</p>
 
 <p>For example, this may not work as expected:</p>
 
@@ -481,21 +481,21 @@ Qual é o comportamento padrão?
   <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">ps aux | grep nginx</span>
 </code></pre></div></div>
 
-<p>When we need shell resources, we can use:</p>
+<p>If the command needs shell features, use:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.shell</span>
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="12-módulo-shell">12. Module shell</h2>
+<h2 id="12-módulo-shell">12. Shell module</h2>
 
-<p>The module:</p>
+<p>This module:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.shell</span>
 </code></pre></div></div>
 
-<p>executes commands through shell.</p>
+<p>runs commands through a shell.</p>
 
 <p>Example:</p>
 
@@ -513,13 +513,13 @@ Qual é o comportamento padrão?
 <span class="si">$(</span>...<span class="si">)</span>
 </code></pre></div></div>
 
-<p>and other shell resources.</p>
+<p>and other shell features.</p>
 
 <hr>
 
-<h2 id="13-command-x-shell">13. command x shell</h2>
+<h2 id="13-command-x-shell">13. Choosing between command and shell</h2>
 
-<p>Practical rule:</p>
+<p>Rule of thumb:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Comando simples
       ↓
@@ -549,7 +549,7 @@ Precisa de recursos do shell
 
 <h2 id="14-módulo-raw">14. Raw module</h2>
 
-<p>The module:</p>
+<p>This module:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.raw</span>
 </code></pre></div></div>
@@ -572,21 +572,21 @@ Precisa de recursos do shell
 
 <h2 id="15-quando-utilizar-raw">15. When to use raw?</h2>
 
-<p>O <code class="language-plaintext highlighter-rouge">raw</code> may be useful when:</p>
+<p>The <code class="language-plaintext highlighter-rouge">raw</code> may be useful when:</p>
 
 <ul>
-  <li>remote Python is not available;</li>
+  <li>Python is unavailable on the remote host;</li>
   <li>the remote Python version is incompatible;</li>
   <li>we need to run a bootstrap step;</li>
-  <li>We're doing a diagnostic;</li>
-  <li>We need to execute a specific low-level command.</li>
+  <li>you are troubleshooting;</li>
+  <li>you need to run a specific low-level command.</li>
 </ul>
 
-<p>For example, on old servers, the module <code class="language-plaintext highlighter-rouge">raw</code> can work even when normal Ansible modules cannot perform properly.</p>
+<p>For example, on older servers, the module <code class="language-plaintext highlighter-rouge">raw</code> can work even when standard Ansible modules cannot run correctly.</p>
 
 <hr>
 
-<h2 id="16-command-x-shell-x-raw">16. command x shell x raw</h2>
+<h2 id="16-command-x-shell-x-raw">16. Choosing among command, shell, and raw</h2>
 
 <p>We can think of it this way:</p>
 
