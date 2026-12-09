@@ -20,24 +20,24 @@ permalink: /en/devops/ansible/inventarios.html
   <li><a href="#2-para-que-serve-o-invent%C3%A1rio" id="markdown-toc-2-para-que-serve-o-inventário">2. What's the inventory for?</a></li>
   <li><a href="#3-invent%C3%A1rio-no-formato-ini" id="markdown-toc-3-inventário-no-formato-ini">3. Inventory in INI format</a>    <ul>
       <li><a href="#grupos-impl%C3%ADcitos" id="markdown-toc-grupos-implícitos">Implicit groups</a></li>
-      <li><a href="#faixas-de-hosts" id="markdown-toc-faixas-de-hosts">Host Tracks</a></li>
+      <li><a href="#faixas-de-hosts" id="markdown-toc-faixas-de-hosts">Host ranges</a></li>
     </ul>
   </li>
-  <li><a href="#4-grupos-e-m%C3%BAltiplos-pertencimentos" id="markdown-toc-4-grupos-e-múltiplos-pertencimentos">4. Groups and multiple belongings</a></li>
-  <li><a href="#5-executando-comandos-ad-hoc-no-invent%C3%A1rio" id="markdown-toc-5-executando-comandos-ad-hoc-no-inventário">5. Running ad-hoc commands in inventory</a>    <ul>
+  <li><a href="#4-grupos-e-m%C3%BAltiplos-pertencimentos" id="markdown-toc-4-grupos-e-múltiplos-pertencimentos">4. Membership in multiple groups</a></li>
+  <li><a href="#5-executando-comandos-ad-hoc-no-invent%C3%A1rio" id="markdown-toc-5-executando-comandos-ad-hoc-no-inventário">5. Running ad hoc commands against an inventory</a>    <ul>
       <li><a href="#sintaxe-b%C3%A1sica" id="markdown-toc-sintaxe-básica">Basic Syntax</a></li>
       <li><a href="#todos-os-hosts" id="markdown-toc-todos-os-hosts">All Hosts</a></li>
       <li><a href="#listando-os-hosts-sem-executar-nada" id="markdown-toc-listando-os-hosts-sem-executar-nada">Listing hosts without running anything</a></li>
     </ul>
   </li>
-  <li><a href="#6-nome-l%C3%B3gico--endere%C3%A7o-real" id="markdown-toc-6-nome-lógico--endereço-real">6. Logical name × real address</a>    <ul>
-      <li><a href="#duas-vari%C3%A1veis-que-n%C3%A3o-se-confundem" id="markdown-toc-duas-variáveis-que-não-se-confundem">Two variables that are not confused</a></li>
+  <li><a href="#6-nome-l%C3%B3gico--endere%C3%A7o-real" id="markdown-toc-6-nome-lógico--endereço-real">6. Logical name vs. connection address</a>    <ul>
+      <li><a href="#duas-vari%C3%A1veis-que-n%C3%A3o-se-confundem" id="markdown-toc-duas-variáveis-que-não-se-confundem">Two distinct variables</a></li>
     </ul>
   </li>
   <li><a href="#7-vari%C3%A1veis-de-conex%C3%A3o" id="markdown-toc-7-variáveis-de-conexão">7. Connection variables</a></li>
   <li><a href="#8-senhas-no-invent%C3%A1rio" id="markdown-toc-8-senhas-no-inventário">8. Passwords in the inventory</a></li>
   <li><a href="#9-grupos-de-grupos-children" id="markdown-toc-9-grupos-de-grupos-children">9. Groups (<code class="language-plaintext highlighter-rouge">:children</code>)</a>    <ul>
-      <li><a href="#hierarquia-maior" id="markdown-toc-hierarquia-maior">Major hierarchy</a></li>
+      <li><a href="#hierarquia-maior" id="markdown-toc-hierarquia-maior">Larger group hierarchy</a></li>
     </ul>
   </li>
   <li><a href="#10-vari%C3%A1veis-de-grupo-e-de-host-no-pr%C3%B3prio-invent%C3%A1rio" id="markdown-toc-10-variáveis-de-grupo-e-de-host-no-próprio-inventário">10. Group and host variables in the inventory itself</a>    <ul>
@@ -69,7 +69,7 @@ permalink: /en/devops/ansible/inventarios.html
   </li>
   <li><a href="#15-selecionando-hosts" id="markdown-toc-15-selecionando-hosts">15. Selecting hosts</a>    <ul>
       <li><a href="#grupos-e-hosts-individuais" id="markdown-toc-grupos-e-hosts-individuais">Individual groups and hosts</a></li>
-      <li><a href="#padr%C3%B5es-de-sele%C3%A7%C3%A3o" id="markdown-toc-padrões-de-seleção">Selection Standards</a></li>
+      <li><a href="#padr%C3%B5es-de-sele%C3%A7%C3%A3o" id="markdown-toc-padrões-de-seleção">Host patterns</a></li>
       <li><a href="#--limit-em-playbooks" id="markdown-toc---limit-em-playbooks"><code class="language-plaintext highlighter-rouge">--limit</code> in Playbooks</a></li>
     </ul>
   </li>
@@ -80,8 +80,8 @@ permalink: /en/devops/ansible/inventarios.html
       <li><a href="#vari%C3%A1veis-de-um-host-j%C3%A1-resolvidas-incluindo-group_varshost_vars" id="markdown-toc-variáveis-de-um-host-já-resolvidas-incluindo-group_varshost_vars">Variables of a host (already resolved, including <code class="language-plaintext highlighter-rouge">group_vars</code>/<code class="language-plaintext highlighter-rouge">host_vars</code>)</a></li>
     </ul>
   </li>
-  <li><a href="#18-invent%C3%A1rios-separados-ou-%C3%BAnico" id="markdown-toc-18-inventários-separados-ou-único">18. Separate or unique inventory?</a>    <ul>
-      <li><a href="#um-arquivo-por-ambiente" id="markdown-toc-um-arquivo-por-ambiente">A file by environment</a></li>
+  <li><a href="#18-invent%C3%A1rios-separados-ou-%C3%BAnico" id="markdown-toc-18-inventários-separados-ou-único">18. Separate inventories or a single inventory?</a>    <ul>
+      <li><a href="#um-arquivo-por-ambiente" id="markdown-toc-um-arquivo-por-ambiente">One file per environment</a></li>
       <li><a href="#um-%C3%BAnico-invent%C3%A1rio-com-grupos-de-ambiente" id="markdown-toc-um-único-inventário-com-grupos-de-ambiente">A single inventory with environment groups</a></li>
     </ul>
   </li>
@@ -90,7 +90,7 @@ permalink: /en/devops/ansible/inventarios.html
     </ul>
   </li>
   <li><a href="#20-invent%C3%A1rio-e-playbook-trabalham-juntos" id="markdown-toc-20-inventário-e-playbook-trabalham-juntos">20. Inventory and Playbook work together</a></li>
-  <li><a href="#21-boas-pr%C3%A1ticas" id="markdown-toc-21-boas-práticas">21. Good practice</a></li>
+  <li><a href="#21-boas-pr%C3%A1ticas" id="markdown-toc-21-boas-práticas">21. Best practices</a></li>
   <li><a href="#22-fluxo-recomendado-ao-adicionar-um-servidor" id="markdown-toc-22-fluxo-recomendado-ao-adicionar-um-servidor">22. Recommended flow when adding a server</a></li>
   <li><a href="#23-erros-comuns" id="markdown-toc-23-erros-comuns">23. Common Errors</a></li>
   <li><a href="#24-exerc%C3%ADcios" id="markdown-toc-24-exercícios">24. Exercises</a></li>
@@ -102,9 +102,9 @@ permalink: /en/devops/ansible/inventarios.html
 
 <h2 id="introdução">Introduction</h2>
 
-<p>O <strong>inventory</strong> is the file (or set of files) that tells Ansible <strong>which servers exist, how to group them and how to access them</strong>.</p>
+<p>The <strong>inventory</strong> is the file (or set of files) that tells Ansible <strong>which servers exist, how to group them and how to access them</strong>.</p>
 
-<p>He informs, mainly:</p>
+<p>It describes:</p>
 
 <ul>
   <li>which servers exist;</li>
@@ -123,7 +123,7 @@ Quais pertencem a cada grupo?
 Como o Ansible deve acessá-los?
 </code></pre></div></div>
 
-<p>Inventory responds <strong>where</strong> Execution. Playbook responds <strong>What is it?</strong> Execution. So he's one of the first things to understand before writing Playbooks.</p>
+<p>The inventory tells Ansible <strong>where</strong> to run tasks. The playbook tells Ansible <strong>what</strong> to run. Learn how inventories work before writing playbooks.</p>
 
 <blockquote>
   <p><strong>How to use this material:</strong> Sections 1 to 8 are the basics. Sections 9 to 14 deal with organization and variables. Sections 15 onward are practical and of deepening. At the end there are exercises and a checklist.</p>
@@ -221,9 +221,9 @@ host
 
 <p>That's why <strong>no need</strong> create a group only for “all servers”: use <code class="language-plaintext highlighter-rouge">all</code>.</p>
 
-<h3 id="faixas-de-hosts">Host Tracks</h3>
+<h3 id="faixas-de-hosts">Host ranges</h3>
 
-<p>For many servers with sequential names, use tracks:</p>
+<p>For many servers with sequential names, use ranges:</p>
 
 <div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[web]</span>
 <span class="err">web</span><span class="nn">[01:05]</span><span class="err">.exemplo.com.br</span>    <span class="c"># web01 até web05
@@ -234,7 +234,7 @@ host
 
 <hr>
 
-<h2 id="4-grupos-e-múltiplos-pertencimentos">4. Groups and multiple belongings</h2>
+<h2 id="4-grupos-e-múltiplos-pertencimentos">4. Membership in multiple groups</h2>
 
 <p>A server may belong to <strong>several groups</strong>. . This allows the inventory to be organized by different criteria at the same time (function, environment, location):</p>
 
@@ -260,7 +260,7 @@ host
 
 <hr>
 
-<h2 id="5-executando-comandos-ad-hoc-no-inventário">5. Running ad-hoc commands in inventory</h2>
+<h2 id="5-executando-comandos-ad-hoc-no-inventário">5. Running ad hoc commands against an inventory</h2>
 
 <h3 id="sintaxe-básica">Basic Syntax</h3>
 
@@ -281,7 +281,7 @@ host
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">squid</code></td>
-      <td>group (or default) of target hosts</td>
+      <td>target host group or pattern</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">-m ping</code></td>
@@ -297,7 +297,7 @@ host
 <p><strong>Important comments:</strong></p>
 
 <ul>
-  <li>No <code class="language-plaintext highlighter-rouge">-i</code>, Ansible uses standard inventory (usually <code class="language-plaintext highlighter-rouge">/etc/ansible/hosts</code>). In projects, always prefer to inform <code class="language-plaintext highlighter-rouge">-i</code> or configure <code class="language-plaintext highlighter-rouge">inventory</code> no <code class="language-plaintext highlighter-rouge">ansible.cfg</code>.</li>
+  <li>No <code class="language-plaintext highlighter-rouge">-i</code>, Ansible uses default inventory (usually <code class="language-plaintext highlighter-rouge">/etc/ansible/hosts</code>). In projects, always prefer to inform <code class="language-plaintext highlighter-rouge">-i</code> or configure <code class="language-plaintext highlighter-rouge">inventory</code> no <code class="language-plaintext highlighter-rouge">ansible.cfg</code>.</li>
   <li>O <code class="language-plaintext highlighter-rouge">-k</code> requires the package <code class="language-plaintext highlighter-rouge">sshpass</code> at Control Node. The long-term recommended is to use <strong>SSH keys</strong> (Section 16).</li>
   <li>The module <code class="language-plaintext highlighter-rouge">ping</code> Ansible <strong>is not an ICMP ping</strong>: it tests SSH connection, Python and module execution in the host.</li>
 </ul>
@@ -325,13 +325,13 @@ host
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible <span class="nt">-i</span> inventory/hosts.ini squid <span class="nt">--list-hosts</span>
 </code></pre></div></div>
 
-<p><code class="language-plaintext highlighter-rouge">--list-hosts</code> It's great to check <strong>where</strong> Something's going to spin before it runs.</p>
+<p><code class="language-plaintext highlighter-rouge">--list-hosts</code> shows <strong>where</strong> a command will run before you execute it.</p>
 
 <hr>
 
-<h2 id="6-nome-lógico--endereço-real">6. Logical name × real address</h2>
+<h2 id="6-nome-lógico--endereço-real">6. Logical name vs. connection address</h2>
 
-<p>The inventory does not need to use only IPs. You can use hosts (if DNS solves):</p>
+<p>The inventory does not need to use only IPs. You can use hostnames if DNS can resolve them:</p>
 
 <div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[squid]</span>
 <span class="err">s-sesu2772</span>
@@ -353,7 +353,7 @@ proxy03 → 10.0.27.74
 
 <p>Logic names leave Playbooks, logs and reports much more readable, and IP can change without changing anything but inventory.</p>
 
-<h3 id="duas-variáveis-que-não-se-confundem">Two variables that are not confused</h3>
+<h3 id="duas-variáveis-que-não-se-confundem">Two distinct variables</h3>
 
 <table>
   <thead>
@@ -522,7 +522,7 @@ Porta:       22
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible <span class="nt">-i</span> inventory/hosts.ini infra <span class="nt">-m</span> ping <span class="nt">-k</span>
 </code></pre></div></div>
 
-<h3 id="hierarquia-maior">Major hierarchy</h3>
+<h3 id="hierarquia-maior">Larger group hierarchy</h3>
 
 <p>Note syntax: a group containing other groups <strong>Always</strong> use suffix <code class="language-plaintext highlighter-rouge">:children</code>.</p>
 
@@ -734,7 +734,7 @@ web02 → porta 8080
 <span class="na">cpu_alerta</span><span class="pi">:</span> <span class="m">90</span>
 </code></pre></div></div>
 
-<p>All Group Hosts <code class="language-plaintext highlighter-rouge">squid</code> see these variables:</p>
+<p>All hosts in the group <code class="language-plaintext highlighter-rouge">squid</code> see these variables:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar limite</span>
   <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
@@ -807,7 +807,7 @@ ansible <span class="nt">-i</span> inventory/hosts.ini squid <span class="nt">-m
 ansible <span class="nt">-i</span> inventory/hosts.ini proxy01 <span class="nt">-m</span> ping <span class="nt">-k</span>
 </code></pre></div></div>
 
-<h3 id="padrões-de-seleção">Selection Standards</h3>
+<h3 id="padrões-de-seleção">Host patterns</h3>
 
 <table>
   <thead>
@@ -840,7 +840,7 @@ ansible <span class="nt">-i</span> inventory/hosts.ini proxy01 <span class="nt">
 </code></pre></div></div>
 
 <blockquote>
-  <p>Use simple quotes on the patterns so the shell does not interpret <code class="language-plaintext highlighter-rouge">!</code> e <code class="language-plaintext highlighter-rouge">&amp;</code>.</p>
+  <p>Enclose the patterns in single quotes so the shell does not interpret <code class="language-plaintext highlighter-rouge">!</code> or <code class="language-plaintext highlighter-rouge">&amp;</code>.</p>
 </blockquote>
 
 <h3 id="--limit-em-playbooks"><code class="language-plaintext highlighter-rouge">--limit</code> in Playbooks</h3>
@@ -913,9 +913,9 @@ ssh-copy-id usuario@10.0.27.72
 
 <hr>
 
-<h2 id="18-inventários-separados-ou-único">18. Separate or unique inventory?</h2>
+<h2 id="18-inventários-separados-ou-único">18. Separate inventories or a single inventory?</h2>
 
-<h3 id="um-arquivo-por-ambiente">A file by environment</h3>
+<h3 id="um-arquivo-por-ambiente">One file per environment</h3>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>inventory/
 ├── producao.ini
@@ -1041,16 +1041,16 @@ ansible-playbook <span class="nt">-i</span> inventory/homologacao.ini playbooks/
 
 <hr>
 
-<h2 id="21-boas-práticas">21. Good practice</h2>
+<h2 id="21-boas-práticas">21. Best practices</h2>
 
 <ul>
   <li><strong>Significant names:</strong> <code class="language-plaintext highlighter-rouge">proxy01</code>, <code class="language-plaintext highlighter-rouge">web01</code>Instead of <code class="language-plaintext highlighter-rouge">servidores1</code>.</li>
   <li><strong>Organize by function</strong> (<code class="language-plaintext highlighter-rouge">squid</code>, <code class="language-plaintext highlighter-rouge">web</code>, <code class="language-plaintext highlighter-rouge">banco</code>) e <strong>cross</strong> with environment and locality.</li>
-  <li><strong>Use group groups</strong> (<code class="language-plaintext highlighter-rouge">[linux:children]</code>) instead of repeating hosts.</li>
+  <li><strong>Use nested groups</strong> (<code class="language-plaintext highlighter-rouge">[linux:children]</code>) instead of repeating hosts.</li>
   <li><strong>Never leave passwords in plain text</strong> in inventory: use SSH keys and Ansible Vault.</li>
   <li><strong>Keep variables in <code class="language-plaintext highlighter-rouge">group_vars</code>/<code class="language-plaintext highlighter-rouge">host_vars</code></strong> When the project grows.</li>
   <li><strong>Set each variable in one place.</strong></li>
-  <li><strong>View inventory</strong> (Git), but no secrets.</li>
+  <li><strong>Track the inventory in version control</strong> with Git, keeping secrets out of it.</li>
   <li><strong>Validate before executing:</strong> <code class="language-plaintext highlighter-rouge">--graph</code>, <code class="language-plaintext highlighter-rouge">--list-hosts</code>, <code class="language-plaintext highlighter-rouge">ping</code>, <code class="language-plaintext highlighter-rouge">--limit</code>.</li>
 </ul>
 
@@ -1118,10 +1118,10 @@ ansible-playbook <span class="se">\</span>
     </tr>
     <tr>
       <td>Host treated as name instead of group</td>
-      <td>Missed. <code class="language-plaintext highlighter-rouge">:children</code> in the group declaration</td>
+      <td>Missing <code class="language-plaintext highlighter-rouge">:children</code> in the group declaration</td>
     </tr>
     <tr>
-      <td>Variable with “unexpected” value</td>
+      <td>Variable has an unexpected value</td>
       <td>the same variable defined in several places (precedence)</td>
     </tr>
     <tr>
@@ -1129,7 +1129,7 @@ ansible-playbook <span class="se">\</span>
       <td>missing DNS; use <code class="language-plaintext highlighter-rouge">ansible_host=IP</code></td>
     </tr>
     <tr>
-      <td>Python error in remote host</td>
+      <td>Python error on the remote host</td>
       <td>adjust <code class="language-plaintext highlighter-rouge">ansible_python_interpreter</code></td>
     </tr>
   </tbody>
@@ -1199,7 +1199,7 @@ ansible-playbook <span class="se">\</span>
 <ul class="task-list">
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What is an inventory;</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What are host and group;</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What they are <code class="language-plaintext highlighter-rouge">all</code> e <code class="language-plaintext highlighter-rouge">ungrouped</code>;</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What <code class="language-plaintext highlighter-rouge">all</code> and <code class="language-plaintext highlighter-rouge">ungrouped</code> are;</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">ansible_host</code>, <code class="language-plaintext highlighter-rouge">ansible_user</code>, <code class="language-plaintext highlighter-rouge">ansible_port</code>;</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Difference between <code class="language-plaintext highlighter-rouge">inventory_hostname</code> e <code class="language-plaintext highlighter-rouge">ansible_host</code>;</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>How to create groups and place a host in multiple groups;</li>
@@ -1209,7 +1209,7 @@ ansible-playbook <span class="se">\</span>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>How to test with <code class="language-plaintext highlighter-rouge">ansible -m ping</code>;</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>the difference between static and dynamic inventory;</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Difference between <code class="language-plaintext highlighter-rouge">group_vars</code> e <code class="language-plaintext highlighter-rouge">host_vars</code>;</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The notion of precedence of variables;</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>How variable precedence works;</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Why not put passwords in the inventory and what alternatives exist.</li>
 </ul>
 

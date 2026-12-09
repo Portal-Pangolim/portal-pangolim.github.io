@@ -12,3 +12,8 @@
 | encaminhamento DNS | DNS forwarding | Encaminhamento de consultas a outro resolvedor. |
 | compartilhamento de arquivos | file sharing | Use “file share” para o recurso compartilhado. |
 | configuração | configuration | Preserve as chaves e os valores literais dos arquivos. |
+| padrão de seleção de hosts | host pattern | Ansible. Use “pattern” na seleção de hosts. |
+| faixa de hosts | host range | Ansible. Preserve a notação dos intervalos no inventário. |
+| comando ad hoc | ad hoc command | Use “ad hoc” sem hífen. |
+| idempotência | idempotency | Ansible e automação de infraestrutura. |
+| código de saída | exit code | CLI e shells. |
