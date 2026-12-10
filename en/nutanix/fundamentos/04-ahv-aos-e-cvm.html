@@ -15,8 +15,8 @@ permalink: /en/nutanix/fundamentos/04-ahv-aos-e-cvm.html
   <li><a href="#aos" id="markdown-toc-aos">AOS</a></li>
   <li><a href="#cvm" id="markdown-toc-cvm">CVM</a></li>
   <li><a href="#comunica%C3%A7%C3%A3o-entre-cvms" id="markdown-toc-comunicação-entre-cvms">Communication between CVMs</a></li>
-  <li><a href="#n%C3%A3o-confunda" id="markdown-toc-não-confunda">Don't confuse</a></li>
-  <li><a href="#cuidados-com-a-cvm" id="markdown-toc-cuidados-com-a-cvm">Care for the SEC</a></li>
+  <li><a href="#n%C3%A3o-confunda" id="markdown-toc-não-confunda">Component roles</a></li>
+  <li><a href="#cuidados-com-a-cvm" id="markdown-toc-cuidados-com-a-cvm">Precautions for the CVM</a></li>
   <li><a href="#fluxo-simplificado" id="markdown-toc-fluxo-simplificado">Simplified flow</a></li>
   <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
 </ul>
@@ -24,9 +24,9 @@ permalink: /en/nutanix/fundamentos/04-ahv-aos-e-cvm.html
 <hr>
 <h2 id="ahv">AHV</h2>
 
-<p>O <strong>AHV</strong> It's Nutanix's native hypervisor.</p>
+<p><strong>AHV</strong> is Nutanix's native hypervisor.</p>
 
-<p>He is responsible for running and managing virtual machines.</p>
+<p>It runs and manages virtual machines.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Hardware físico
       ↓
@@ -35,13 +35,13 @@ AHV
 Máquinas virtuais
 </code></pre></div></div>
 
-<p>Among his responsibilities are:</p>
+<p>Its responsibilities include:</p>
 
 <ul>
   <li>virtual CPU;</li>
   <li>Virtual memory;</li>
   <li>virtual network interfaces;</li>
-  <li>VM initialization and shutdown;</li>
+  <li>VM startup and shutdown;</li>
   <li>VM migration;</li>
   <li>High availability;</li>
   <li>Connection of virtual disks to storage.</li>
@@ -49,7 +49,7 @@ Máquinas virtuais
 
 <h2 id="aos">AOS</h2>
 
-<p>O <strong>AOS</strong> provides the main distributed storage and data services of the Nutanix platform.</p>
+<p><strong>AOS</strong> provides the main distributed storage and data services of the Nutanix platform.</p>
 
 <p>Among its functions are:</p>
 
@@ -59,13 +59,13 @@ Máquinas virtuais
   <li>Failure protection;</li>
   <li>data distribution;</li>
   <li>storage efficiency;</li>
-  <li>Reconstruction after failures;</li>
+  <li>Rebuilding data after failures;</li>
   <li>Hypervisor integration.</li>
 </ul>
 
 <h2 id="cvm">CVM</h2>
 
-<p>A <strong>Virtual Machine Controller</strong>, or CVM, is a special virtual machine present in the cluster nodes.</p>
+<p>A <strong>Controller Virtual Machine</strong>, or CVM, is a dedicated VM that runs on a cluster node.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nó físico
 ├── AHV
@@ -75,11 +75,11 @@ Máquinas virtuais
 └── Discos locais
 </code></pre></div></div>
 
-<p>The CVM performs essential services of the OSA.</p>
+<p>The CVM runs essential AOS services.</p>
 
 <h2 id="comunicação-entre-cvms">Communication between CVMs</h2>
 
-<p>The CVMs work in a distributed way:</p>
+<p>CVMs work together across the cluster:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CVM 1 ←→ CVM 2 ←→ CVM 3
 </code></pre></div></div>
@@ -87,14 +87,14 @@ Máquinas virtuais
 <p>This allows the cluster to distribute:</p>
 
 <ul>
-  <li>entry and exit operations;</li>
+  <li>Input/output operations;</li>
   <li>Metadata;</li>
   <li>replication;</li>
   <li>Reconstruction;</li>
   <li>Monitoring.</li>
 </ul>
 
-<h2 id="não-confunda">Don't confuse</h2>
+<h2 id="não-confunda">Component roles</h2>
 
 <table>
   <thead>
@@ -123,18 +123,18 @@ Máquinas virtuais
   </tbody>
 </table>
 
-<h2 id="cuidados-com-a-cvm">Care for the SEC</h2>
+<h2 id="cuidados-com-a-cvm">Precautions for the CVM</h2>
 
-<p>The CVM should not be treated as a common MV.</p>
+<p>The CVM should not be treated as a general-purpose VM.</p>
 
 <p>Avoid:</p>
 
 <ul>
-  <li>Unplug it without procedure;</li>
-  <li>to change its appeals arbitrarily;</li>
-  <li>Modify your configuration manually;</li>
-  <li>Run destructive commands without validation;</li>
-  <li>Use it for common applications.</li>
+  <li>Shutting it down without following the documented procedure;</li>
+  <li>Changing its assigned resources arbitrarily;</li>
+  <li>Manually modifying its configuration;</li>
+  <li>Running destructive commands without validation;</li>
+  <li>Running general-purpose applications on it.</li>
 </ul>
 
 <h2 id="fluxo-simplificado">Simplified flow</h2>

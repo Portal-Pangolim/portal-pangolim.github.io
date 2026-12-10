@@ -1,6 +1,6 @@
 ---
 layout: default
-description: Zabbix Server installation script and the components required for monitoring.
+description: Installation guide for Zabbix Server and the components required for monitoring.
 title: Installation of Zabbix Server with PostgreSQL on Rocky Linux 9
 lang: en
 translation_of: /monitoramento/instalacao-zabbix-server.html
@@ -26,10 +26,10 @@ permalink: /en/monitoramento/instalacao-zabbix-server.html
   <li><a href="#importar-o-schema-do-zabbix" id="markdown-toc-importar-o-schema-do-zabbix">Import Zabbix schema</a></li>
   <li><a href="#configurar-o-zabbix-server" id="markdown-toc-configurar-o-zabbix-server">Configure Zabbix Server</a></li>
   <li><a href="#iniciar-servi%C3%A7os" id="markdown-toc-iniciar-serviços">Start Services</a></li>
-  <li><a href="#liberar-firewall" id="markdown-toc-liberar-firewall">Release firewall</a></li>
+  <li><a href="#liberar-firewall" id="markdown-toc-liberar-firewall">Allow HTTP through the firewall</a></li>
   <li><a href="#acessar-interface-web" id="markdown-toc-acessar-interface-web">Access Web Interface</a></li>
   <li><a href="#login-padr%C3%A3o" id="markdown-toc-login-padrão">Default Login</a></li>
-  <li><a href="#verifica%C3%A7%C3%B5es-%C3%BAteis" id="markdown-toc-verificações-úteis">Useful verifications</a></li>
+  <li><a href="#verifica%C3%A7%C3%B5es-%C3%BAteis" id="markdown-toc-verificações-úteis">Useful checks</a></li>
   <li><a href="#servi%C3%A7os-principais" id="markdown-toc-serviços-principais">Main services</a></li>
 </ul>
 
@@ -61,7 +61,7 @@ zabbix-agent
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> postgresql-server
 </code></pre></div></div>
 
-<p>Initialize the bank:</p>
+<p>Initialize the database:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>postgresql-setup <span class="nt">--initdb</span>
 </code></pre></div></div>
@@ -90,7 +90,7 @@ zabbix-agent
 <div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">USER</span> <span class="n">zabbix</span> <span class="k">WITH</span> <span class="n">PASSWORD</span> <span class="s1">'SUBSTITUA_POR_SENHA_PROPRIA'</span><span class="p">;</span>
 </code></pre></div></div>
 
-<p>Create bank:</p>
+<p>Create the database:</p>
 
 <div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">DATABASE</span> <span class="n">zabbix</span> <span class="k">OWNER</span> <span class="n">zabbix</span><span class="p">;</span>
 </code></pre></div></div>
@@ -153,7 +153,7 @@ systemctl <span class="nb">enable</span> <span class="nt">--now</span> php-fpm
 
 <hr>
 
-<h2 id="liberar-firewall">Release firewall</h2>
+<h2 id="liberar-firewall">Allow HTTP through the firewall</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-service</span><span class="o">=</span>http
 
@@ -178,7 +178,7 @@ firewall-cmd <span class="nt">--reload</span>
 
 <h2 id="login-padrão">Default Login</h2>
 
-<p>Change the default password in the first access. The password values in this tutorial are examples; replace them with your own, strong and unique credentials. Do not register secrets in public repositories, or copy commands with passwords for shared history or logs.</p>
+<p>Change the default password when you first sign in. The passwords in this tutorial are examples. Replace them with strong, unique credentials. Keep secrets out of public repositories and avoid recording commands containing passwords in shared shell histories or logs.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário: Admin
 Senha: zabbix
@@ -186,7 +186,7 @@ Senha: zabbix
 
 <hr>
 
-<h2 id="verificações-úteis">Useful verifications</h2>
+<h2 id="verificações-úteis">Useful checks</h2>
 
 <p>Check server logs:</p>
 
@@ -198,7 +198,7 @@ Senha: zabbix
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tulpn</span> | <span class="nb">grep </span>10051
 </code></pre></div></div>
 
-<p>Check bank:</p>
+<p>Check database access:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-u</span> postgres psql
 </code></pre></div></div>

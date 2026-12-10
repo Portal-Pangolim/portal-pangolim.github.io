@@ -11,15 +11,15 @@ permalink: /en/monitoramento/instalacao-zabbix-agent-windows.html
 
 <p>This tutorial installs Zabbix Agent 2 on a Windows machine using the official MSI package.</p>
 
-<p>Prerequisite: a functioning Zabbix Server. Look. <a href="{{ "/en/monitoramento/instalacao-zabbix-server.html" | relative_url }}">Zabbix Server Installation</a>.</p>
+<p>Prerequisite: A running Zabbix server. See <a href="{{ "/en/monitoramento/instalacao-zabbix-server.html" | relative_url }}">Zabbix Server Installation</a>.</p>
 
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
   <li><a href="#baixar-o-instalador" id="markdown-toc-baixar-o-instalador">Download installer</a></li>
-  <li><a href="#instalar-pelo-powershell" id="markdown-toc-instalar-pelo-powershell">Install by PowerShell</a></li>
+  <li><a href="#instalar-pelo-powershell" id="markdown-toc-instalar-pelo-powershell">Install with PowerShell</a></li>
   <li><a href="#conferir-a-configura%C3%A7%C3%A3o" id="markdown-toc-conferir-a-configuração">Check configuration</a></li>
   <li><a href="#verificar-o-servi%C3%A7o" id="markdown-toc-verificar-o-serviço">Check service</a></li>
-  <li><a href="#liberar-o-firewall-do-windows" id="markdown-toc-liberar-o-firewall-do-windows">Release Windows firewall</a></li>
+  <li><a href="#liberar-o-firewall-do-windows" id="markdown-toc-liberar-o-firewall-do-windows">Configure Windows Firewall</a></li>
   <li><a href="#validar-a-comunica%C3%A7%C3%A3o" id="markdown-toc-validar-a-comunicação">Validate communication</a></li>
 </ul>
 
@@ -35,7 +35,7 @@ permalink: /en/monitoramento/instalacao-zabbix-agent-windows.html
 <p>Choose:</p>
 
 <ul>
-  <li>Zabbix Server compatible version;</li>
+  <li>a version compatible with your Zabbix server;</li>
   <li>Windows;</li>
   <li>x86_64 architecture;</li>
   <li>Zabbix Agent 2;</li>
@@ -49,7 +49,7 @@ permalink: /en/monitoramento/instalacao-zabbix-agent-windows.html
 
 <hr>
 
-<h2 id="instalar-pelo-powershell">Install by PowerShell</h2>
+<h2 id="instalar-pelo-powershell">Install with PowerShell</h2>
 
 <p>Open PowerShell as Administrator and run:</p>
 
@@ -60,7 +60,7 @@ permalink: /en/monitoramento/instalacao-zabbix-agent-windows.html
 </span><span class="w">  </span><span class="nx">/l</span><span class="o">*</span><span class="nx">v</span><span class="w"> </span><span class="nx">C:\Temp\zabbix-agent2-install.log</span><span class="w">
 </span></code></pre></div></div>
 
-<p>If the silent installation is not desired, open the MSI file by Explorer and inform the same parameters in the wizard.</p>
+<p>For an interactive installation, open the MSI file in File Explorer and enter the same settings in the wizard.</p>
 
 <hr>
 
@@ -91,9 +91,9 @@ Hostname=nome-do-host-windows
 
 <hr>
 
-<h2 id="liberar-o-firewall-do-windows">Release Windows firewall</h2>
+<h2 id="liberar-o-firewall-do-windows">Configure Windows Firewall</h2>
 
-<p>To allow passive checks of Zabbix Server:</p>
+<p>To allow passive checks from the Zabbix server, open the agent port. This example does not restrict the source address.</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">New-NetFirewallRule</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-DisplayName</span><span class="w"> </span><span class="s2">"Zabbix Agent 2"</span><span class="w"> </span><span class="se">`
@@ -107,7 +107,7 @@ Hostname=nome-do-host-windows
 
 <h2 id="validar-a-comunicação">Validate communication</h2>
 
-<p>In Zabbix Server, test the Windows host port:</p>
+<p>From the Zabbix server, test the port on the Windows host:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-zv</span> IP_DO_HOST_WINDOWS 10050
 </code></pre></div></div>
@@ -122,4 +122,4 @@ Hostname=nome-do-host-windows
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Restart-Service</span><span class="w"> </span><span class="nt">-Name</span><span class="w"> </span><span class="s2">"Zabbix Agent 2"</span><span class="w">
 </span></code></pre></div></div>
 
-<p>In the frontend of Zabbix, register the Windows host using the same value defined in <code class="language-plaintext highlighter-rouge">Hostname</code>, inform the correct IP and associate a compatible Windows template.</p>
+<p>In the frontend of Zabbix, register the Windows host using the same value defined in <code class="language-plaintext highlighter-rouge">Hostname</code>, enter the correct IP address, and link a compatible Windows template.</p>

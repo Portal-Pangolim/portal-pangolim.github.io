@@ -1,8 +1,7 @@
 ---
 layout: default
 title: HSC MailInspector with Zabbix Agent 2
-description: 'HSC MailInspector monitoring with Zabbix Agent 2: Collection and validated
-  remote queries; registration and approval on the pending Zabbix Web.'
+description: 'HSC MailInspector monitoring with Zabbix Agent 2: Local collection and remote queries were validated. Item setup and validation in Zabbix Web are pending.'
 lang: en
 translation_of: /monitoramento/zabbix/hsc-mailinspector.html
 permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
@@ -10,9 +9,9 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
 <h1 class="no_toc" id="monitoramento-hsc-mailinspector-com-zabbix-agent-2">HSC MailInspector Monitoring with Zabbix Agent 2</h1>
 
 <blockquote>
-  <p><strong>Environment:</strong> Anonymised example — Unit A and Unit B<br>
-<strong>Original technical validation:</strong> 10/11/2026 (anonymised environment)<br>
-<strong>Status recorded:</strong> local collection and validated remote queries; registration and approval on the pending Zabbix Web.</p>
+  <p><strong>Environment:</strong> Anonymized example — Unit A and Unit B<br>
+<strong>Original technical validation:</strong> November 10, 2026 (anonymized environment)<br>
+<strong>Status recorded:</strong> Local collection and remote queries were validated. Item setup and validation in Zabbix Web are pending.</p>
 </blockquote>
 
 <div class="toc-title">Contents</div>
@@ -21,16 +20,16 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
   <li>Contents</li>
 </ul>
 
-<p>Related documentation: <a href="{{ "/en/monitoramento/instalacao-zabbix-agent-linux.html" | relative_url }}">Installation of Zabbix Agent on Linux</a> e <a href="{{ "/en/monitoramento/instalacao-zabbix-server.html" | relative_url }}">Zabbix Server Installation</a>.</p>
+<p>Related documentation: <a href="{{ "/en/monitoramento/instalacao-zabbix-agent-linux.html" | relative_url }}">Installing Zabbix Agent on Linux</a> and <a href="{{ "/en/monitoramento/instalacao-zabbix-server.html" | relative_url }}">Zabbix Server Installation</a>.</p>
 
 <hr>
 
 <blockquote>
-  <p><strong>Anonymisation note:</strong> host names, IP addresses and unit identifiers in this document are fictitious examples. IPs <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code> are reserved for documentation and should be replaced by the authorized environmental data before the execution of the commands. The validation results are historical from the source document, not tests performed against the examples.</p>
+  <p><strong>Anonymization note:</strong> host names, IP addresses and unit identifiers in this document are fictitious examples. IPs <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code> are reserved for documentation and should be replaced by the authorized values for your environment before running the commands. The validation results come from the historical source document and reflect tests in the original environment.</p>
 </blockquote>
 
 <h2 id="1-objetivo">1. Objective</h2>
-<p>Document monitoring of messages queues, SMTP connections and HSC MailInspector operating limits through Zabbix Agent 2. This procedure covers the configuration of the items on the Zabbix Web and the validation of the solution already deployed on Linux servers.</p>
+<p>Document monitoring of message queues, SMTP connections and HSC MailInspector operating limits through Zabbix Agent 2. This procedure covers item configuration in Zabbix Web and the validation of the solution already deployed on Linux servers.</p>
 
 <h2 id="2-ambiente">2. Environment</h2>
 
@@ -40,7 +39,7 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
       <th>Equipment</th>
       <th>Host</th>
       <th>IP</th>
-      <th>Agent's door</th>
+      <th>Agent port</th>
     </tr>
   </thead>
   <tbody>
@@ -60,7 +59,7 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
       <td>Zabbix Server used in tests</td>
       <td><code class="language-plaintext highlighter-rouge">zabbix-server.exemplo.invalid</code></td>
       <td><code class="language-plaintext highlighter-rouge">192.0.2.30</code></td>
-      <td>Origin of consultations</td>
+      <td>Query source</td>
     </tr>
   </tbody>
 </table>
@@ -73,13 +72,13 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
     <p><strong>Method:</strong> passive checks (<code class="language-plaintext highlighter-rouge">Zabbix agent</code>).</p>
   </li>
   <li>
-    <p><strong>Local collection:</strong> timer systemd, approximately every 60 seconds.</p>
+    <p><strong>Local collection:</strong> systemd timer, approximately every 60 seconds.</p>
   </li>
   <li>
-    <p><strong>Maximum cache validity:</strong> 180 seconds.</p>
+    <p><strong>Maximum cache age:</strong> 180 seconds.</p>
   </li>
   <li>
-    <p><strong>Alternate port <code class="language-plaintext highlighter-rouge">10052</code>:</strong> the doors <code class="language-plaintext highlighter-rouge">10050</code> e <code class="language-plaintext highlighter-rouge">10051</code> are already used in the Docker environment.</p>
+    <p><strong>Alternate port <code class="language-plaintext highlighter-rouge">10052</code>:</strong> the ports <code class="language-plaintext highlighter-rouge">10050</code> and <code class="language-plaintext highlighter-rouge">10051</code> are already used in the Docker environment.</p>
   </li>
 </ul>
 
@@ -94,7 +93,7 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
 
 </code></pre>
 
-<p>The collector periodically consults the data and publishes numerical values in the cache. Zabbix Agent 2 only reads this cache when it receives a query, avoiding running Docker and SQL operations on each request of the Zabbix server.</p>
+<p>The collector periodically queries the data and writes numeric values to the cache. Zabbix Agent 2 only reads this cache when it receives a query, avoiding running Docker and SQL operations on every request from Zabbix Server.</p>
 
 <h2 id="4-métricas-disponíveis">4. Available metrics</h2>
 
@@ -114,47 +113,47 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">mli.qincoming</code></td>
-      <td>Messages in the input queue</td>
+      <td>Messages in the incoming queue</td>
       <td><code class="language-plaintext highlighter-rouge">mailqueue.sh incoming</code></td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">mli.split</code></td>
-      <td>Line Metric <code class="language-plaintext highlighter-rouge">split</code></td>
+      <td>Queue metric for <code class="language-plaintext highlighter-rouge">split</code></td>
       <td><code class="language-plaintext highlighter-rouge">mailqueue.sh split</code></td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">mli.proc</code></td>
-      <td>Line Metric <code class="language-plaintext highlighter-rouge">proc</code></td>
+      <td>Queue metric for <code class="language-plaintext highlighter-rouge">proc</code></td>
       <td><code class="language-plaintext highlighter-rouge">mailqueue.sh proc</code></td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">mli.smtpconnections</code></td>
-      <td>SMTP connections informed by MailInspector</td>
+      <td>SMTP connections reported by MailInspector</td>
       <td><code class="language-plaintext highlighter-rouge">mailqueue.sh connections</code></td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">mli.fluxcontrol</code></td>
       <td>Records that have reached the flow control limit</td>
-      <td>Database Reading SQL Query <code class="language-plaintext highlighter-rouge">policyd</code></td>
+      <td>Read-only SQL query against the <code class="language-plaintext highlighter-rouge">policyd</code> database</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">mli.quotalimit</code></td>
       <td>Records that have reached quota limit</td>
-      <td>Database Reading SQL Query <code class="language-plaintext highlighter-rouge">policyd</code></td>
+      <td>Read-only SQL query against the <code class="language-plaintext highlighter-rouge">policyd</code> database</td>
     </tr>
   </tbody>
 </table>
 
-<p><strong>Note:</strong> value <code class="language-plaintext highlighter-rouge">0</code> It is valid and does not indicate, by itself, failure in collection. The metrics <code class="language-plaintext highlighter-rouge">mli.fluxcontrol</code> e <code class="language-plaintext highlighter-rouge">mli.quotalimit</code> represent counts of records that reached the limits consulted, not necessarily new events in the last minute.</p>
+<p><strong>Note:</strong> a value of <code class="language-plaintext highlighter-rouge">0</code> is valid and does not by itself indicate a collection failure. The metrics <code class="language-plaintext highlighter-rouge">mli.fluxcontrol</code> and <code class="language-plaintext highlighter-rouge">mli.quotalimit</code> represent counts of records that reached the queried thresholds, not necessarily new events in the last minute.</p>
 
 <h2 id="5-configurar-o-zabbix-web">5. Configure Zabbix Web</h2>
-<h3 id="51-localizar-os-hosts">5.1. Locate Hosts</h3>
+<h3 id="51-localizar-os-hosts">5.1. Locate hosts</h3>
 <ol>
   <li>
     <p>Access Zabbix Web with permission to configure hosts and items.</p>
   </li>
   <li>
-    <p>In Zabbix 6.2, open <strong>Configuration → Hosts</strong>. . In more recent versions, the menu can appear as <strong>Data collection → Hosts</strong>.</p>
+    <p>In Zabbix 6.2, open <strong>Configuration → Hosts</strong>. In more recent versions, the menu can appear as <strong>Data collection → Hosts</strong>.</p>
   </li>
   <li>
     <p>Find the hosts corresponding to units A and B.</p>
@@ -164,8 +163,8 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
   </li>
 </ol>
 
-<h3 id="52-configurar-a-interface-do-agente">5.2. Configure agent interface</h3>
-<p>In the configuration of each host, check the section <strong>Interfaces</strong> and add, if necessary, a type interface <strong>Agent</strong>:</p>
+<h3 id="52-configurar-a-interface-do-agente">5.2. Configure the agent interface</h3>
+<p>On each host's configuration page, check the <strong>Interfaces</strong> section and add an interface of type <strong>Agent</strong> if needed:</p>
 
 <table>
   <thead>
@@ -199,9 +198,9 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
   </tbody>
 </table>
 
-<p><strong>Do not replace existing interfaces</strong> I want you to meet other items. When there are multiple interfaces, explicitly select the interface <code class="language-plaintext highlighter-rouge">10052</code> in every new item.</p>
+<p><strong>Do not replace existing interfaces</strong> used by other items. When there are multiple interfaces, explicitly select the interface on port <code class="language-plaintext highlighter-rouge">10052</code> for each new item.</p>
 
-<h3 id="53-criar-o-primeiro-item">5.3. Create first item</h3>
+<h3 id="53-criar-o-primeiro-item">5.3. Create the first item</h3>
 <ol>
   <li>
     <p>In the host list, click on <strong>Items</strong> on the Host of Unit A.</p>
@@ -227,7 +226,7 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
   <tbody>
     <tr>
       <td>Name</td>
-      <td><code class="language-plaintext highlighter-rouge">MailInspector - Total de mensagens na fila</code></td>
+      <td><code class="language-plaintext highlighter-rouge">MailInspector - Total messages in queue</code></td>
     </tr>
     <tr>
       <td>Type</td>
@@ -263,13 +262,13 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
     </tr>
     <tr>
       <td>Enabled</td>
-      <td>Yes.</td>
+      <td>Yes</td>
     </tr>
   </tbody>
 </table>
 
-<h3 id="54-criar-os-demais-itens">5.4. Create other items</h3>
-<p>Repeat the procedure for the seven keys in <strong>both hosts</strong>:</p>
+<h3 id="54-criar-os-demais-itens">5.4. Create the remaining items</h3>
+<p>Repeat the procedure for all seven keys on <strong>both hosts</strong>:</p>
 
 <table>
   <thead>
@@ -284,15 +283,15 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
       <td><code class="language-plaintext highlighter-rouge">mli.qtotal</code></td>
     </tr>
     <tr>
-      <td>MailInspector - Input Queue</td>
+      <td>MailInspector - Incoming queue</td>
       <td><code class="language-plaintext highlighter-rouge">mli.qincoming</code></td>
     </tr>
     <tr>
-      <td>MailInspector - Queue split</td>
+      <td>MailInspector - split queue</td>
       <td><code class="language-plaintext highlighter-rouge">mli.split</code></td>
     </tr>
     <tr>
-      <td>MailInspector - Queue proc</td>
+      <td>MailInspector - proc queue</td>
       <td><code class="language-plaintext highlighter-rouge">mli.proc</code></td>
     </tr>
     <tr>
@@ -310,20 +309,20 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
   </tbody>
 </table>
 
-<p><strong>Common parameters:</strong> type <code class="language-plaintext highlighter-rouge">Zabbix agent</code>, information <code class="language-plaintext highlighter-rouge">Numeric (unsigned)</code>, update <code class="language-plaintext highlighter-rouge">1m</code>, TCP interface <code class="language-plaintext highlighter-rouge">10052</code> of the respective host.</p>
+<p><strong>Common parameters:</strong> type <code class="language-plaintext highlighter-rouge">Zabbix agent</code>, information type <code class="language-plaintext highlighter-rouge">Numeric (unsigned)</code>, update interval <code class="language-plaintext highlighter-rouge">1m</code>, interface on TCP port <code class="language-plaintext highlighter-rouge">10052</code> of the respective host.</p>
 
-<p>In Unit B, select <code class="language-plaintext highlighter-rouge">192.0.2.20:10052</code>. . In Unit A, select <code class="language-plaintext highlighter-rouge">192.0.2.10:10052</code>.</p>
+<p>In Unit B, select <code class="language-plaintext highlighter-rouge">192.0.2.20:10052</code>. In Unit A, select <code class="language-plaintext highlighter-rouge">192.0.2.10:10052</code>.</p>
 
-<h2 id="6-validar-os-dados-no-zabbix-web">6. Validate data on Zabbix Web</h2>
+<h2 id="6-validar-os-dados-no-zabbix-web">6. Validate data in Zabbix Web</h2>
 <ol>
   <li>
     <p>Open <strong>Monitoring → Latest data</strong> (Recent data).</p>
   </li>
   <li>
-    <p>Filter through Unit A host and search <code class="language-plaintext highlighter-rouge">MailInspector</code>.</p>
+    <p>Filter by the Unit A host and search for <code class="language-plaintext highlighter-rouge">MailInspector</code>.</p>
   </li>
   <li>
-    <p>Confirm that the seven items receive numbers, have up-to-date check times and do not appear as <strong>Not supported</strong>.</p>
+    <p>Confirm that all seven items receive numeric values, have recent check times, and are not marked <strong>Not supported</strong>.</p>
   </li>
   <li>
     <p>Repeat verification in Unit B.</p>
@@ -335,8 +334,8 @@ permalink: /en/monitoramento/zabbix/hsc-mailinspector.html
 
 <p><strong>Warning:</strong> a correct result in <code class="language-plaintext highlighter-rouge">zabbix_get</code> proves the remote query, but <strong>does not replace</strong> validation of data storage on Zabbix Web.</p>
 
-<h2 id="7-testes-por-linha-de-comando">7. Tests by command line</h2>
-<h3 id="71-consultar-uma-métrica-remotamente">7.1. Consult a metric remotely</h3>
+<h2 id="7-testes-por-linha-de-comando">7. Command-line tests</h2>
+<h3 id="71-consultar-uma-métrica-remotamente">7.1. Query a metric remotely</h3>
 <p>Run on Zabbix server <code class="language-plaintext highlighter-rouge">zabbix-server.exemplo.invalid</code>:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Unidade A</span>
@@ -346,7 +345,7 @@ zabbix_get <span class="nt">-s</span> 192.0.2.20 <span class="nt">-p</span> 1005
 
 </code></pre></div></div>
 
-<h3 id="72-consultar-todas-as-métricas-dos-dois-servidores">7.2. Consult all metrics of the two servers</h3>
+<h3 id="72-consultar-todas-as-métricas-dos-dois-servidores">7.2. Query all metrics for both servers</h3>
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for </span>host <span class="k">in </span>192.0.2.10 192.0.2.20<span class="p">;</span> <span class="k">do
     </span><span class="nb">echo</span> <span class="s2">"===== </span><span class="nv">$host</span><span class="s2"> ====="</span>
     <span class="k">for </span>key <span class="k">in</span> <span class="se">\</span>
@@ -365,7 +364,7 @@ done</span>
 
 </code></pre></div></div>
 
-<h3 id="73-verificar-serviços-e-logs-no-host-mailinspector">7.3. Check services and logs in the MailInspector host</h3>
+<h3 id="73-verificar-serviços-e-logs-no-host-mailinspector">7.3. Check services and logs on the MailInspector host</h3>
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active zabbix-agent2
 systemctl is-active zabbix-mailinspector.timer
 systemctl list-timers <span class="nt">--all</span> <span class="nt">--no-pager</span> | <span class="nb">grep </span>zabbix-mailinspector
@@ -380,7 +379,7 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
 
 </code></pre></div></div>
 
-<p>The reader rejects expired cache (more than 180 seconds), invalid or missing.</p>
+<p>The reader rejects cache data that is older than 180 seconds, invalid, or missing.</p>
 
 <h2 id="8-arquivos-da-implantação">8. Deployment Files</h2>
 
@@ -394,15 +393,15 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">/usr/local/sbin/zabbix-mailinspector-collect</code></td>
-      <td>Collect the seven metrics</td>
+      <td>Collects the seven metrics</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">/usr/local/bin/zabbix-mailinspector-read</code></td>
-      <td>Read and validate cache values</td>
+      <td>Reads and validates cached values</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">/etc/zabbix/zabbix_agent2.d/mailinspector.conf</code></td>
-      <td>Define the seven <code class="language-plaintext highlighter-rouge">UserParameter</code></td>
+      <td>Defines the seven <code class="language-plaintext highlighter-rouge">UserParameter</code> entries</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">/etc/systemd/system/zabbix-mailinspector.service</code></td>
@@ -410,7 +409,7 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">/etc/systemd/system/zabbix-mailinspector.timer</code></td>
-      <td>Schedules the collections</td>
+      <td>Schedules data collection</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">/var/cache/zabbix-mailinspector/</code></td>
@@ -431,7 +430,7 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
 
 </code></pre></div></div>
 
-<p>Collector executes script <code class="language-plaintext highlighter-rouge">mailqueue.sh</code> HSC container and SQL queries <strong>read only</strong>. . No need to change the original script of the manufacturer.</p>
+<p>The collector runs the <code class="language-plaintext highlighter-rouge">mailqueue.sh</code> script in the HSC container and runs <strong>read-only</strong> SQL queries. The vendor's script can remain unchanged.</p>
 
 <h2 id="9-solução-de-problemas">9. Troubleshooting</h2>
 
@@ -439,13 +438,13 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
   <thead>
     <tr>
       <th>Symptoms</th>
-      <th>Recommended verifications</th>
+      <th>Recommended checks</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">Connection refused</code></td>
-      <td>Active agent, address and door <code class="language-plaintext highlighter-rouge">10052</code></td>
+      <td>Active agent, address and port <code class="language-plaintext highlighter-rouge">10052</code></td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">Connection timed out</code></td>
@@ -460,17 +459,17 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
       <td>Timer status and collection service logs</td>
     </tr>
     <tr>
-      <td>Data-free entry on Zabbix Web</td>
+      <td>Item has no data in Zabbix Web</td>
       <td>Selected interface, item type, key and host availability</td>
     </tr>
     <tr>
-      <td>Empty queue failed</td>
-      <td>Treatment of return of <code class="language-plaintext highlighter-rouge">mailqueue.sh</code> in the collector</td>
+      <td>Collection fails when the queue is empty</td>
+      <td>How the collector handles the result from <code class="language-plaintext highlighter-rouge">mailqueue.sh</code></td>
     </tr>
   </tbody>
 </table>
 
-<p>Diagnostic commands <strong>non-destructive</strong>:</p>
+<p><strong>Non-destructive</strong> diagnostic commands:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntp</span> | <span class="nb">grep</span> <span class="s1">':10052'</span>
 <span class="nb">cat</span> /etc/zabbix/zabbix_agent2.d/mailinspector.conf
@@ -479,13 +478,13 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
 
 </code></pre></div></div>
 
-<h3 id="observação-sobre-hostname">Observation on <code class="language-plaintext highlighter-rouge">Hostname</code></h3>
-<p>The literal value was observed in Unit B <code class="language-plaintext highlighter-rouge">Hostname=systemc.hostname</code> in Zabbix Agent 2. This did not prevent the passive consultations tested, but could affect active checks. <strong>Do not modify this configuration without alignment with the responsible team.</strong></p>
+<h3 id="observação-sobre-hostname">Note on <code class="language-plaintext highlighter-rouge">Hostname</code></h3>
+<p>On Unit B, Zabbix Agent 2 was configured with the literal value <code class="language-plaintext highlighter-rouge">Hostname=systemc.hostname</code>. This did not prevent the tested passive checks, but could affect active checks. <strong>Do not modify this configuration without consulting the responsible team.</strong></p>
 
-<h2 id="10-gráficos-e-alertas-sugeridos">10. Suggested graphics and alerts</h2>
-<p>After confirming the history, consider full queue evolution graphs, individual queues, SMTP connections and reached limit counts.</p>
+<h2 id="10-gráficos-e-alertas-sugeridos">10. Suggested graphs and alerts</h2>
+<p>After confirming the history, consider graphs showing the total queue, individual queues, SMTP connections, and counts of records that have reached limits over time.</p>
 
-<p>Possible alerts, <strong>not yet implanted</strong>:</p>
+<p>Possible alerts, <strong>not yet configured</strong>:</p>
 
 <ul>
   <li>
@@ -502,9 +501,9 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
   </li>
 </ul>
 
-<p>Define limits and severity with the responsible team, based on normal environmental behavior. Avoid arbitrary thresholds.</p>
+<p>Define limits and severity with the responsible team, based on normal behavior in the environment. Avoid arbitrary thresholds.</p>
 
-<h2 id="11-resultado-da-validação-técnica--10112026">11. Technical validation result — 10/11/2026</h2>
+<h2 id="11-resultado-da-validação-técnica--10112026">11. Technical validation result — November 10, 2026</h2>
 
 <table>
   <thead>
@@ -526,12 +525,12 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
       <td>Approved</td>
     </tr>
     <tr>
-      <td>Timer systemd</td>
+      <td>systemd timer</td>
       <td>Active</td>
       <td>Active</td>
     </tr>
     <tr>
-      <td>Zabbix Agent 2 at the door <code class="language-plaintext highlighter-rouge">10052</code></td>
+      <td>Zabbix Agent 2 on port <code class="language-plaintext highlighter-rouge">10052</code></td>
       <td>Validated</td>
       <td>Validated</td>
     </tr>
@@ -541,7 +540,7 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
       <td>Approved</td>
     </tr>
     <tr>
-      <td>Registration of items in the Zabbix Web</td>
+      <td>Item setup in Zabbix Web</td>
       <td>Pending</td>
       <td>Pending</td>
     </tr>
@@ -553,9 +552,9 @@ journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="
   </tbody>
 </table>
 
-<p>In the final validation of Unit A, <code class="language-plaintext highlighter-rouge">mli.qtotal</code> He's back. <code class="language-plaintext highlighter-rouge">62</code> and the other metrics returned <code class="language-plaintext highlighter-rouge">0</code>. . In the remote test of Unit B, the seven metrics returned <code class="language-plaintext highlighter-rouge">0</code>. . These values represent the respective test collections, not operational limits.</p>
+<p>In the final validation of Unit A, <code class="language-plaintext highlighter-rouge">mli.qtotal</code> returned <code class="language-plaintext highlighter-rouge">62</code> and the other metrics returned <code class="language-plaintext highlighter-rouge">0</code>. In the remote test of Unit B, the seven metrics returned <code class="language-plaintext highlighter-rouge">0</code>. These values represent the respective test samples, not operational limits.</p>
 
-<p><strong>Conclusion:</strong> the collection infrastructure on both servers was validated. Complete approval requires registration of the items on the Zabbix Web, confirm the history and establish alerts with the Monitoring team.</p>
+<p><strong>Conclusion:</strong> the collection infrastructure on both servers was validated. To complete validation, configure the items in Zabbix Web, confirm that history is being stored, and define alerts with the monitoring team.</p>
 
 <h2 id="12-referência">12. Reference</h2>
 <ul>

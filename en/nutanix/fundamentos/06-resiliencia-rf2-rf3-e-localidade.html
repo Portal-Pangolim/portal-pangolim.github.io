@@ -15,13 +15,13 @@ permalink: /en/nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
   <li><a href="#rf2" id="markdown-toc-rf2">RF2</a></li>
   <li><a href="#rf3" id="markdown-toc-rf3">RF3</a></li>
   <li><a href="#capacidade" id="markdown-toc-capacidade">Capacity</a></li>
-  <li><a href="#localidade-dos-dados" id="markdown-toc-localidade-dos-dados">Data location</a></li>
-  <li><a href="#leitura-local" id="markdown-toc-leitura-local">Local Reading</a></li>
-  <li><a href="#leitura-remota" id="markdown-toc-leitura-remota">Remote Reading</a></li>
+  <li><a href="#localidade-dos-dados" id="markdown-toc-localidade-dos-dados">Data locality</a></li>
+  <li><a href="#leitura-local" id="markdown-toc-leitura-local">Local reads</a></li>
+  <li><a href="#leitura-remota" id="markdown-toc-leitura-remota">Remote reads</a></li>
   <li><a href="#falha-de-disco" id="markdown-toc-falha-de-disco">Disk failure</a></li>
   <li><a href="#falha-de-n%C3%B3" id="markdown-toc-falha-de-nó">Node Failure</a>    <ul>
-      <li><a href="#disponibilidade-das-vms" id="markdown-toc-disponibilidade-das-vms">VMs availability</a></li>
-      <li><a href="#resili%C3%AAncia-dos-dados" id="markdown-toc-resiliência-dos-dados">Resilience of data</a></li>
+      <li><a href="#disponibilidade-das-vms" id="markdown-toc-disponibilidade-das-vms">VM availability</a></li>
+      <li><a href="#resili%C3%AAncia-dos-dados" id="markdown-toc-resiliência-dos-dados">Data resilience</a></li>
     </ul>
   </li>
   <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
@@ -30,7 +30,7 @@ permalink: /en/nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
 <hr>
 <h2 id="resiliência-de-dados">Data resilience</h2>
 
-<p>The Nutanix cluster protects data by keeping copies or using other resilience mechanisms, as set up.</p>
+<p>The Nutanix cluster protects data by keeping copies or using other resilience mechanisms, depending on the configuration.</p>
 
 <p>Two common terms are:</p>
 
@@ -41,18 +41,18 @@ permalink: /en/nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
 
 <h2 id="rf2">RF2</h2>
 
-<p>No <strong>RF2</strong>, the data are kept with two copies.</p>
+<p>With <strong>RF2</strong>, the cluster stores two copies of the data.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Bloco de dados
 ├── Cópia A
 └── Cópia B
 </code></pre></div></div>
 
-<p>The objective is to allow tolerance to a fault compatible with cluster design and its protection policy.</p>
+<p>RF2 is designed to tolerate a single failure within the limits of the cluster design and protection policy.</p>
 
 <h2 id="rf3">RF3</h2>
 
-<p>No <strong>RF3</strong>, the data are kept with three copies.</p>
+<p>With <strong>RF3</strong>, the cluster stores three copies of the data.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Bloco de dados
 ├── Cópia A
@@ -64,7 +64,7 @@ permalink: /en/nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
 
 <h2 id="capacidade">Capacity</h2>
 
-<p>A simplified account helps to understand the impact:</p>
+<p>A simplified calculation illustrates the effect:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10 TB de dados com RF2
 ≈ 20 TB antes de eficiências e overheads
@@ -73,7 +73,7 @@ permalink: /en/nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
 ≈ 30 TB antes de eficiências e overheads
 </code></pre></div></div>
 
-<p>Real consumption may vary because of:</p>
+<p>Actual capacity usage depends on:</p>
 
 <ul>
   <li>compression;</li>
@@ -85,9 +85,9 @@ permalink: /en/nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
   <li>Different policies.</li>
 </ul>
 
-<h2 id="localidade-dos-dados">Data location</h2>
+<h2 id="localidade-dos-dados">Data locality</h2>
 
-<p>A <strong>location of the data</strong> seeks to keep the data close to the MV that uses them.</p>
+<p><strong>Data locality</strong> keeps data close to the VM that uses it when possible.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nó 1
 ├── VM A
@@ -97,21 +97,21 @@ permalink: /en/nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
 
 <p>When possible, this reduces remote access over the network.</p>
 
-<h2 id="leitura-local">Local Reading</h2>
+<h2 id="leitura-local">Local reads</h2>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VM → CVM local → disco local
 </code></pre></div></div>
 
-<h2 id="leitura-remota">Remote Reading</h2>
+<h2 id="leitura-remota">Remote reads</h2>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VM → CVM local → outra CVM → disco remoto
 </code></pre></div></div>
 
-<p>Remote reading is part of the normal functioning of a distributed architecture.</p>
+<p>Remote reads are a normal part of distributed storage.</p>
 
 <h2 id="falha-de-disco">Disk failure</h2>
 
-<p>Conceptal flow:</p>
+<p>Conceptual flow:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. O cluster detecta a falha.
 2. Os metadados identificam os dados afetados.
@@ -122,15 +122,15 @@ permalink: /en/nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
 
 <h2 id="falha-de-nó">Node Failure</h2>
 
-<p>When a knot fails, there are two different subjects:</p>
+<p>A node failure affects two separate aspects of a cluster:</p>
 
-<h3 id="disponibilidade-das-vms">VMs availability</h3>
+<h3 id="disponibilidade-das-vms">VM availability</h3>
 
-<p>VMs can be restarted at other hosts, provided there are adequate resources and conditions.</p>
+<p>VMs can be restarted on other hosts, provided there are adequate resources and conditions.</p>
 
-<h3 id="resiliência-dos-dados">Resilience of data</h3>
+<h3 id="resiliência-dos-dados">Data resilience</h3>
 
-<p>Copies in other nodes keep the data available within the limits of the configured policy.</p>
+<p>Copies on other nodes keep the data available within the limits of the configured policy.</p>
 
 <h2 id="resumo">Summary</h2>
 

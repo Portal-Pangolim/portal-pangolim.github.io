@@ -13,22 +13,22 @@ permalink: /en/nutanix/fundamentos/07-nutanix-files-e-fsvm.html
 <ul id="markdown-toc">
   <li><a href="#o-que-%C3%A9-nutanix-files" id="markdown-toc-o-que-é-nutanix-files">What is Nutanix Files?</a></li>
   <li><a href="#fsvm" id="markdown-toc-fsvm">FSVM</a></li>
-  <li><a href="#cvm-versus-fsvm" id="markdown-toc-cvm-versus-fsvm">SEC versus SGF</a></li>
+  <li><a href="#cvm-versus-fsvm" id="markdown-toc-cvm-versus-fsvm">CVM versus FSVM</a></li>
   <li><a href="#fluxo-de-acesso" id="markdown-toc-fluxo-de-acesso">Access flow</a></li>
-  <li><a href="#compartilhamento-smb" id="markdown-toc-compartilhamento-smb">SMB Sharing</a></li>
-  <li><a href="#export-nfs" id="markdown-toc-export-nfs">Export NFS</a></li>
+  <li><a href="#compartilhamento-smb" id="markdown-toc-compartilhamento-smb">SMB share</a></li>
+  <li><a href="#export-nfs" id="markdown-toc-export-nfs">NFS export</a></li>
   <li><a href="#alta-disponibilidade" id="markdown-toc-alta-disponibilidade">High availability</a></li>
-  <li><a href="#rela%C3%A7%C3%A3o-com-o-data-lens" id="markdown-toc-relação-com-o-data-lens">Relationship with Data Lens</a></li>
-  <li><a href="#pontos-importantes-de-administra%C3%A7%C3%A3o" id="markdown-toc-pontos-importantes-de-administração">Important points of administration</a></li>
+  <li><a href="#rela%C3%A7%C3%A3o-com-o-data-lens" id="markdown-toc-relação-com-o-data-lens">How Files works with Data Lens</a></li>
+  <li><a href="#pontos-importantes-de-administra%C3%A7%C3%A3o" id="markdown-toc-pontos-importantes-de-administração">Administration checklist</a></li>
   <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
 </ul>
 
 <hr>
 <h2 id="o-que-é-nutanix-files">What is Nutanix Files?</h2>
 
-<p>O <strong>Nutanix Files</strong> is Nutanix's distributed file storage service.</p>
+<p><strong>Nutanix Files</strong> is Nutanix's distributed file storage service.</p>
 
-<p>It can provide access by:</p>
+<p>It provides file access over:</p>
 
 <ul>
   <li>SMB;</li>
@@ -46,7 +46,7 @@ files01:/dados
 
 <h2 id="fsvm">FSVM</h2>
 
-<p>Files uses specialized virtual machines called <strong>File Server VMs</strong>, or VSMFs.</p>
+<p>Files uses specialized virtual machines called <strong>File Server VMs</strong>, or FSVMs.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nutanix Files
 ├── FSVM 1
@@ -54,9 +54,9 @@ files01:/dados
 └── FSVM 3
 </code></pre></div></div>
 
-<p>The FSVMs work together to provide the file service.</p>
+<p>The FSVMs work together to provide file services.</p>
 
-<h2 id="cvm-versus-fsvm">SEC versus SGF</h2>
+<h2 id="cvm-versus-fsvm">CVM versus FSVM</h2>
 
 <table>
   <thead>
@@ -68,14 +68,14 @@ files01:/dados
   <tbody>
     <tr>
       <td>CVM</td>
-      <td>Storage services and cluster data</td>
+      <td>Cluster storage and data services</td>
     </tr>
     <tr>
       <td>FSVM</td>
-      <td>SMB and NFS file service</td>
+      <td>SMB and NFS file services</td>
     </tr>
     <tr>
-      <td>Common MV</td>
+      <td>General-purpose VM</td>
       <td>Application, database or other system</td>
     </tr>
   </tbody>
@@ -94,55 +94,55 @@ CVM e AOS
 Discos do cluster
 </code></pre></div></div>
 
-<h2 id="compartilhamento-smb">SMB Sharing</h2>
+<h2 id="compartilhamento-smb">SMB share</h2>
 
 <p>A SMB share is usually used by Windows clients.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>\\files01.empresa.local\rh
 </code></pre></div></div>
 
-<p>It can integrate into Active Directory for authentication and authorization.</p>
+<p>SMB shares can use Active Directory for authentication and authorization.</p>
 
-<h2 id="export-nfs">Export NFS</h2>
+<h2 id="export-nfs">NFS export</h2>
 
 <p>An NFS export is usually used by Linux or Unix clients.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>files01.empresa.local:/dados
 </code></pre></div></div>
 
-<p>Example of mounting:</p>
+<p>Mount example:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount files01.empresa.local:/dados /mnt/dados
 </code></pre></div></div>
 
 <h2 id="alta-disponibilidade">High availability</h2>
 
-<p>As the service uses several FSVMs, the load can be distributed and the environment can continue to meet accesses within the limits of its configuration when a failure occurs.</p>
+<p>Multiple FSVMs allow the service to distribute load and continue serving clients after a failure, within the limits of its configuration.</p>
 
-<h2 id="relação-com-o-data-lens">Relationship with Data Lens</h2>
+<h2 id="relação-com-o-data-lens">How Files works with Data Lens</h2>
 
 <p>Data Lens uses information and events related to unstructured data to provide features such as:</p>
 
 <ul>
-  <li>Audit;</li>
+  <li>Auditing;</li>
   <li>Visibility;</li>
-  <li>identification of anomalies;</li>
-  <li>Permit analysis;</li>
-  <li>risk research;</li>
+  <li>Anomaly detection;</li>
+  <li>Permissions analysis;</li>
+  <li>Risk investigation;</li>
   <li>Ransomware protection.</li>
 </ul>
 
-<h2 id="pontos-importantes-de-administração">Important points of administration</h2>
+<h2 id="pontos-importantes-de-administração">Administration checklist</h2>
 
 <ul>
-  <li>Health of SFTs;</li>
+  <li>FSVM health;</li>
   <li>DNS;</li>
   <li>NTP;</li>
   <li>Integration with Active Directory;</li>
-  <li>customer network;</li>
-  <li>capacity;</li>
-  <li>performance;</li>
-  <li>audit events;</li>
+  <li>Client network;</li>
+  <li>Capacity;</li>
+  <li>Performance;</li>
+  <li>Audit events;</li>
   <li>Permissions;</li>
   <li>Alerts.</li>
 </ul>

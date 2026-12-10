@@ -1,31 +1,30 @@
 ---
 layout: default
-description: Access flows and initial checks to organize the diagnosis of Nutanix
-  incidents.
-title: Flows and initial diagnosis
+description: Storage and file access paths and initial checks for troubleshooting Nutanix.
+title: Workflows and Initial Troubleshooting
 lang: en
 translation_of: /nutanix/fundamentos/09-fluxos-e-diagnostico-inicial.html
 permalink: /en/nutanix/fundamentos/09-fluxos-e-diagnostico-inicial.html
 ---
-<h1 class="no_toc" id="fluxos-e-diagnóstico-inicial">Flows and initial diagnosis</h1>
+<h1 class="no_toc" id="fluxos-e-diagnóstico-inicial">Workflows and initial troubleshooting</h1>
 
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
-  <li><a href="#fluxo-de-grava%C3%A7%C3%A3o-de-uma-vm" id="markdown-toc-fluxo-de-gravação-de-uma-vm">VM recording flow</a></li>
-  <li><a href="#fluxo-de-leitura" id="markdown-toc-fluxo-de-leitura">Reading flow</a></li>
-  <li><a href="#fluxo-de-acesso-ao-files" id="markdown-toc-fluxo-de-acesso-ao-files">File Access Flow</a></li>
-  <li><a href="#diagn%C3%B3stico-de-lentid%C3%A3o" id="markdown-toc-diagnóstico-de-lentidão">Diagnosis of slowness</a></li>
-  <li><a href="#diagn%C3%B3stico-de-acesso-smb" id="markdown-toc-diagnóstico-de-acesso-smb">Diagnosis of access SMB</a></li>
-  <li><a href="#diagn%C3%B3stico-de-nfs" id="markdown-toc-diagnóstico-de-nfs">Diagnosis of NFS</a></li>
-  <li><a href="#diagn%C3%B3stico-orientado-por-camadas" id="markdown-toc-diagnóstico-orientado-por-camadas">Layer-oriented diagnosis</a></li>
+  <li><a href="#fluxo-de-grava%C3%A7%C3%A3o-de-uma-vm" id="markdown-toc-fluxo-de-gravação-de-uma-vm">VM write path</a></li>
+  <li><a href="#fluxo-de-leitura" id="markdown-toc-fluxo-de-leitura">Read path</a></li>
+  <li><a href="#fluxo-de-acesso-ao-files" id="markdown-toc-fluxo-de-acesso-ao-files">Nutanix Files access path</a></li>
+  <li><a href="#diagn%C3%B3stico-de-lentid%C3%A3o" id="markdown-toc-diagnóstico-de-lentidão">Troubleshooting slow disk access</a></li>
+  <li><a href="#diagn%C3%B3stico-de-acesso-smb" id="markdown-toc-diagnóstico-de-acesso-smb">Troubleshooting SMB access</a></li>
+  <li><a href="#diagn%C3%B3stico-de-nfs" id="markdown-toc-diagnóstico-de-nfs">Troubleshooting NFS</a></li>
+  <li><a href="#diagn%C3%B3stico-orientado-por-camadas" id="markdown-toc-diagnóstico-orientado-por-camadas">Troubleshooting by layer</a></li>
   <li><a href="#registro-da-investiga%C3%A7%C3%A3o" id="markdown-toc-registro-da-investigação">Investigation log</a></li>
   <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
 </ul>
 
 <hr>
-<h2 id="fluxo-de-gravação-de-uma-vm">VM recording flow</h2>
+<h2 id="fluxo-de-gravação-de-uma-vm">VM write path</h2>
 
-<p>A recording runs through several layers.</p>
+<p>A write operation passes through multiple layers.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Aplicação
     ↓
@@ -40,19 +39,19 @@ CVM e AOS
 Discos do cluster
 </code></pre></div></div>
 
-<p>Conceptal flow:</p>
+<p>Conceptual flow:</p>
 
 <ol>
-  <li>The application requires a recording.</li>
+  <li>The application requests a write.</li>
   <li>The operating system sends the operation to the virtual disk.</li>
-  <li>The AHV forwards the operation to the storage layer.</li>
-  <li>The SEC processes the request.</li>
-  <li>AOS records and protects the data.</li>
-  <li>Metadata records the location.</li>
-  <li>The conclusion returns to the VM.</li>
+  <li>AHV forwards the operation to the storage layer.</li>
+  <li>The CVM processes the request.</li>
+  <li>AOS writes and protects the data.</li>
+  <li>Metadata records the data location.</li>
+  <li>Completion is reported back to the VM.</li>
 </ol>
 
-<h2 id="fluxo-de-leitura">Reading flow</h2>
+<h2 id="fluxo-de-leitura">Read path</h2>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VM solicita um bloco
         ↓
@@ -65,9 +64,9 @@ Lê o dado
 Entrega à VM
 </code></pre></div></div>
 
-<p>The reading can be local or remote.</p>
+<p>A read can be served locally or remotely.</p>
 
-<h2 id="fluxo-de-acesso-ao-files">File Access Flow</h2>
+<h2 id="fluxo-de-acesso-ao-files">Nutanix Files access path</h2>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário
    ↓ SMB/NFS
@@ -89,39 +88,39 @@ Nutanix Files
 Compartilhamento
 </code></pre></div></div>
 
-<h2 id="diagnóstico-de-lentidão">Diagnosis of slowness</h2>
+<h2 id="diagnóstico-de-lentidão">Troubleshooting slow disk access</h2>
 
-<p>A slow VM when accessing disk may involve:</p>
+<p>Slow disk access in a VM can originate in several areas:</p>
 
 <ul>
-  <li>implementation;</li>
-  <li>operating system;</li>
+  <li>Application;</li>
+  <li>Operating system;</li>
   <li>vDisk;</li>
   <li>AHV;</li>
-  <li>SEC;</li>
-  <li>Network between us;</li>
-  <li>Discs;</li>
-  <li>capacity;</li>
-  <li>Reconstruction;</li>
-  <li>Other competing charges.</li>
+  <li>CVM;</li>
+  <li>Network between nodes;</li>
+  <li>Disks;</li>
+  <li>Capacity;</li>
+  <li>Rebuild activity;</li>
+  <li>Other concurrent workloads.</li>
 </ul>
 
 <p>Initial checks:</p>
 
 <ol>
-  <li>Latency observed by MV;</li>
+  <li>Latency observed by the VM;</li>
   <li>Cluster latency;</li>
-  <li>CPU and VM memory;</li>
-  <li>CPU and memory of CVMs;</li>
-  <li>use of disks;</li>
-  <li>use of the network;</li>
-  <li>hardware alerts;</li>
-  <li>maintenance operations;</li>
-  <li>free capacity;</li>
+  <li>VM CPU and memory usage;</li>
+  <li>CVM CPU and memory usage;</li>
+  <li>Disk utilization;</li>
+  <li>Network utilization;</li>
+  <li>Hardware alerts;</li>
+  <li>Maintenance operations;</li>
+  <li>Available capacity;</li>
   <li>Load spikes.</li>
 </ol>
 
-<h2 id="diagnóstico-de-acesso-smb">Diagnosis of access SMB</h2>
+<h2 id="diagnóstico-de-acesso-smb">Troubleshooting SMB access</h2>
 
 <p>When a user receives “Access denied”:</p>
 
@@ -135,7 +134,7 @@ Compartilhamento
 8. Verificar eventos de auditoria.
 </code></pre></div></div>
 
-<h2 id="diagnóstico-de-nfs">Diagnosis of NFS</h2>
+<h2 id="diagnóstico-de-nfs">Troubleshooting NFS</h2>
 
 <p>When an NFS mount fails:</p>
 
@@ -148,9 +147,9 @@ Compartilhamento
 7. Consultar logs do cliente e do serviço.
 </code></pre></div></div>
 
-<h2 id="diagnóstico-orientado-por-camadas">Layer-oriented diagnosis</h2>
+<h2 id="diagnóstico-orientado-por-camadas">Troubleshooting by layer</h2>
 
-<p>Avoid quickly concluding that “storage is in trouble”.</p>
+<p>Check each layer before attributing the issue to storage.</p>
 
 <p>Analyze from top to bottom:</p>
 
@@ -171,17 +170,17 @@ Hardware
 
 <h2 id="registro-da-investigação">Investigation log</h2>
 
-<p>A good note shall contain:</p>
+<p>Record the following:</p>
 
 <ul>
-  <li>date and time;</li>
-  <li>user or system affected;</li>
-  <li>Symptoms;</li>
+  <li>Date and time;</li>
+  <li>Affected user or system;</li>
+  <li>Symptom;</li>
   <li>Scope;</li>
-  <li>recent changes;</li>
-  <li>alerts found;</li>
-  <li>tests performed;</li>
-  <li>evidence;</li>
+  <li>Recent changes;</li>
+  <li>Observed alerts;</li>
+  <li>Tests run;</li>
+  <li>Evidence;</li>
   <li>Action taken;</li>
   <li>Result.</li>
 </ul>
@@ -189,9 +188,9 @@ Hardware
 <h2 id="resumo">Summary</h2>
 
 <ul>
-  <li>Check it out for layers.</li>
-  <li>Separate authorization authentication.</li>
-  <li>Differentiate S.H.I.E.F. from S.C.M.</li>
-  <li>Observe alerts, tasks, and metrics.</li>
+  <li>Work through one layer at a time.</li>
+  <li>Distinguish authentication from authorization.</li>
+  <li>Distinguish FSVMs from CVMs.</li>
+  <li>Review alerts, tasks, and metrics.</li>
   <li>Record evidence before altering the environment.</li>
 </ul>

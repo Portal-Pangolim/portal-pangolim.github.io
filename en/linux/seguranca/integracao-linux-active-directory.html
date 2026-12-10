@@ -1,38 +1,38 @@
 ---
 layout: default
 title: Linux Integration with Active Directory
-description: Host admission procedure Rocky Linux in Active Directory with Realmd,
+description: Procedure for joining a Rocky Linux host to Active Directory with realmd,
   SSSD and Kerberos.
 lang: en
 translation_of: /linux/seguranca/integracao-linux-active-directory.html
 permalink: /en/linux/seguranca/integracao-linux-active-directory.html
 ---
-<h1 id="integração-de-servidor-linux-ao-active-directory">Linux Server Integration to Active Directory</h1>
+<h1 id="integração-de-servidor-linux-ao-active-directory">Joining a Linux server to Active Directory</h1>
 
 <blockquote>
-  <p><strong>Objective:</strong> entering a compatible Linux server in Active Directory (AD), enabling identity resolution and authentication of domain users, preserving local administrative access and validating the trust relationship. This guide <strong>no</strong> contemplates creation of groups, creation/movement of objects, delegation of permissions or policy configuration in AD, nor the definition of authorization rules SSH and sudo by groups.
-<strong>Anonymised public edition:</strong> This documentation refers to the PoC of a single host. Host names, domain, accounts, groups, ORs and identifiable backup paths were replaced by generic examples; IPs and operating fingerprint were omitted. These values are not real evidence nor should they be used to validate a server. The original evidence should remain in restricted storage. The results and to-dos of PoC have been preserved.</p>
+  <p><strong>Objective:</strong> join a compatible Linux server to Active Directory (AD), enable identity resolution and domain user authentication, preserve local administrative access, and verify the trust relationship. This guide <strong>does not</strong> cover creating groups, creating or moving objects, delegating permissions, configuring AD policies, or defining group-based SSH and sudo access rules.
+<strong>Anonymized public edition:</strong> This documentation refers to a single-host PoC. Host names, domain, accounts, groups, OUs and identifiable backup paths were replaced by generic examples; IP addresses and the fingerprint used in the actual environment were omitted. These values are not real evidence nor should they be used to validate a server. The original evidence should remain in restricted storage. The PoC results and outstanding items have been preserved.</p>
 </blockquote>
 
-<h2 id="documentação-complementar-da-poc">Additional documentation from PoC</h2>
+<h2 id="documentação-complementar-da-poc">Additional PoC documentation</h2>
 
-<p>Functional approval only covers the PoC host, identified in this edition as <code class="language-plaintext highlighter-rouge">linux-poc01</code>. . The real rollback <strong>has not been executed or approved</strong>. . The integration of the other servers is a separate future step.</p>
+<p>Functional validation covers only the PoC host, identified in this edition as <code class="language-plaintext highlighter-rouge">linux-poc01</code>. The rollback procedure <strong>has not been run or validated</strong>. Integration of other servers is a separate future step.</p>
 
 <ul>
-  <li><a href="{{ "/en/linux/seguranca/integracao-linux-active-directory/relatorio-homologacao.html" | relative_url }}">Approval report</a> — approved results, limits and to-dos for production.</li>
-  <li><a href="{{ "/en/linux/seguranca/integracao-linux-active-directory/procedimento-rollback.html" | relative_url }}">Rollback plan</a> — recovery reference <strong>not executed / not approved in practice</strong>.</li>
-  <li><a href="{{ "/en/linux/seguranca/integracao-linux-active-directory/checklist-expansao.html" | relative_url }}">Future expansion checklist</a> — planning; <strong>no other server was integrated by this checklist</strong>.</li>
+  <li><a href="{{ "/en/linux/seguranca/integracao-linux-active-directory/relatorio-homologacao.html" | relative_url }}">Validation report</a> — validated results, limits, and outstanding items for production.</li>
+  <li><a href="{{ "/en/linux/seguranca/integracao-linux-active-directory/procedimento-rollback.html" | relative_url }}">Rollback plan</a> — recovery reference for a procedure that <strong>has not been run or validated</strong>.</li>
+  <li><a href="{{ "/en/linux/seguranca/integracao-linux-active-directory/checklist-expansao.html" | relative_url }}">Future expansion checklist</a> — for planning only. <strong>The checklist was not used to integrate other servers</strong>.</li>
 </ul>
 
-<h2 id="1-escopo-e-cenário-utilizado">1. Scope and scenario used</h2>
+<h2 id="1-escopo-e-cenário-utilizado">1. Scope and PoC environment</h2>
 
-<p>The procedure was validated in a concept test (PoC) with <strong>Rocky Linux 9.8</strong>, using <strong>Realmd + SSSD + Adcli + Kerberos</strong>.</p>
+<p>The procedure was validated in a proof of concept (PoC) with <strong>Rocky Linux 9.8</strong>, using <strong>realmd, SSSD, adcli, and Kerberos</strong>.</p>
 
 <table>
   <thead>
     <tr>
       <th>Parameter</th>
-      <th>Example of PoC</th>
+      <th>PoC example</th>
     </tr>
   </thead>
   <tbody>
@@ -53,22 +53,22 @@ permalink: /en/linux/seguranca/integracao-linux-active-directory.html
       <td><code class="language-plaintext highlighter-rouge">ad.example.com</code></td>
     </tr>
     <tr>
-      <td>Realm Kerberos</td>
+      <td>Kerberos realm</td>
       <td><code class="language-plaintext highlighter-rouge">AD.EXAMPLE.COM</code></td>
     </tr>
     <tr>
-      <td>Ticket account</td>
+      <td>Domain join account</td>
       <td><code class="language-plaintext highlighter-rouge">svc-join-linux</code></td>
     </tr>
     <tr>
       <td>Contingency access</td>
-      <td><code class="language-plaintext highlighter-rouge">root</code> VM site and console</td>
+      <td><code class="language-plaintext highlighter-rouge">root</code> locally and access to the VM console</td>
     </tr>
   </tbody>
 </table>
 
 <blockquote>
-  <p><strong>Adaptation:</strong> Replace names and domain with the values of your environment. The computer object and permissions of the ticket account <strong>must be prepared and authorised by the team responsible for AD</strong>. . This document does not teach how to prepare.</p>
+  <p><strong>Adaptation:</strong> Replace the names and domain with the values for your environment. The computer object and permissions of the domain join account <strong>must be prepared and approved by the AD team in advance</strong>. This preparation is outside the scope of this guide.</p>
 </blockquote>
 
 <h2 id="2-pré-requisitos">2. Prerequisites</h2>
@@ -76,13 +76,13 @@ permalink: /en/linux/seguranca/integracao-linux-active-directory.html
 <p>Before modifying the server, confirm:</p>
 
 <ul>
-  <li>Administrative access (<code class="language-plaintext highlighter-rouge">root</code> or <code class="language-plaintext highlighter-rouge">sudo</code>) e <strong>VM console</strong> available for recovery.</li>
+  <li>Administrative access (<code class="language-plaintext highlighter-rouge">root</code> or <code class="language-plaintext highlighter-rouge">sudo</code>) and <strong>VM console</strong> available for recovery.</li>
   <li>A second SSH session opened without closing the current session during the change.</li>
   <li>Final Hostname/FQDN and correct internal DNS resolution.</li>
   <li>Time synchronized with domain infrastructure (NTP/chrony).</li>
-  <li>Communication with domain controllers, especially DNS (53), Kerberos (88), LDAP (389), SMB (445), Kerberos password exchange (464) and global catalog (3268), according to the architecture adopted. Check also UDP/TCP and other services applicable to local policies.</li>
-  <li>Account authorized to enter <strong>This</strong> computer in the domain; when the object already exists, confirm permission to reuse and reset your password.</li>
-  <li>Change window and reversion plan awake.</li>
+  <li>Communication with domain controllers, especially DNS (53), Kerberos (88), LDAP (389), SMB (445), Kerberos password change (464) and the global catalog (3268), according to the architecture adopted. Check also UDP/TCP and other services applicable to local policies.</li>
+  <li>An account authorized to join <strong>this</strong> computer to the domain. If the computer object already exists, confirm permission to reuse it and reset its password.</li>
+  <li>An agreed change window and rollback plan.</li>
 </ul>
 
 <h3 id="21-inventário-inicial">2.1. Initial Inventory</h3>
@@ -106,7 +106,7 @@ dig +short SRV _kerberos._tcp.ad.example.com
 </code></pre></div></div>
 
 <blockquote>
-  <p>In NetworkManager environments, do not change directly <code class="language-plaintext highlighter-rouge">/etc/resolv.conf</code> without first identifying who manages the DNS.</p>
+  <p>In NetworkManager environments, do not edit <code class="language-plaintext highlighter-rouge">/etc/resolv.conf</code> directly until you identify what manages DNS settings.</p>
 </blockquote>
 
 <h3 id="22-estado-atual-de-autenticação">2.2. Current authentication status</h3>
@@ -119,7 +119,7 @@ sshd <span class="nt">-T</span> | <span class="nb">grep</span> <span class="nt">
 getent passwd root
 </code></pre></div></div>
 
-<p>One <code class="language-plaintext highlighter-rouge">realm list</code> empty and inactive SSSD are expected in an unintegrated host. Register any previous integration before continuing.</p>
+<p>An empty <code class="language-plaintext highlighter-rouge">realm list</code> result and an inactive SSSD service are expected on a host that has not joined the domain. Record any previous integration before continuing.</p>
 
 <h3 id="23-conectividade">2.3. Connectivity</h3>
 
@@ -134,11 +134,11 @@ getent passwd root
 <span class="k">done</span>
 </code></pre></div></div>
 
-<p>The TCP test does not replace the validation of DNS, UDP, Kerberos or LDAP. Do not proceed with DNS problems or schedule synchronization.</p>
+<p>The TCP test does not replace the validation of DNS, UDP, Kerberos or LDAP. Do not proceed with DNS problems or time synchronization issues.</p>
 
-<h2 id="3-backup-preventivo">3. Preventive backup</h2>
+<h2 id="3-backup-preventivo">3. Back up before making changes</h2>
 
-<p><strong>Backup before installing/configuring integration.</strong> A copy of the local files allows you to compare changes and support recovery. Avoid indiscriminate restoration of PAM/SSSD in a system in use.</p>
+<p><strong>Back up the host before installing or configuring the integration.</strong> A copy of the local files allows you to compare changes and support recovery. Avoid indiscriminate restoration of PAM/SSSD in a system in use.</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">BACKUP</span><span class="o">=</span><span class="s2">"/root/backup-pre-ad-</span><span class="si">$(</span><span class="nb">date</span> +%Y%m%d-%H%M%S<span class="si">)</span><span class="s2">"</span>
 <span class="nb">mkdir</span> <span class="nt">-m</span> 700 <span class="nt">-p</span> <span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span>
@@ -162,12 +162,12 @@ getent passwd root
 </code></pre></div></div>
 
 <blockquote>
-  <p>If the <code class="language-plaintext highlighter-rouge">tar</code> return failure by nonexistent path, adjust the paths to the actual host state and re-back up; <strong>no</strong> Interpret a partial file as full backup. Preserve directory under <code class="language-plaintext highlighter-rouge">/root</code> with restricted access. If a corporate backup system exists, also confirm the possibility of restoring VM.</p>
+  <p>If the <code class="language-plaintext highlighter-rouge">tar</code> fails because a path does not exist, adjust the paths to match the host and run the backup again. <strong>Do not</strong> treat a partial archive as a complete backup. Keep the directory under <code class="language-plaintext highlighter-rouge">/root</code> with restricted access. If a corporate backup system exists, also confirm that you can restore the VM.</p>
 </blockquote>
 
 <h2 id="4-instalar-as-dependências">4. Install dependencies</h2>
 
-<p>On Rocky Linux 9 / RHEL 9 compatible:</p>
+<p>On compatible Rocky Linux 9 or RHEL 9 systems:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> <span class="se">\</span>
   realmd <span class="se">\</span>
@@ -185,7 +185,7 @@ getent passwd root
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpm <span class="nt">-q</span> realmd sssd sssd-tools adcli oddjob oddjob-mkhomedir krb5-workstation samba-common-tools
 </code></pre></div></div>
 
-<p>The installation can update system dependencies. Review the transaction of the <code class="language-plaintext highlighter-rouge">dnf</code> before running it in production.</p>
+<p>The installation can update system dependencies. Review the <code class="language-plaintext highlighter-rouge">dnf</code> transaction before running it in production.</p>
 
 <h2 id="5-descobrir-o-domínio-e-testar-kerberos">5. Discover domain and test Kerberos</h2>
 
@@ -193,35 +193,35 @@ getent passwd root
 realm list
 </code></pre></div></div>
 
-<p>Before the ticket, <code class="language-plaintext highlighter-rouge">realm discover</code> should identify Active Directory and SSSD while <code class="language-plaintext highlighter-rouge">realm list</code> usually remains empty.</p>
+<p>Before joining the domain, <code class="language-plaintext highlighter-rouge">realm discover</code> should identify Active Directory and SSSD while <code class="language-plaintext highlighter-rouge">realm list</code> usually remains empty.</p>
 
-<p>Test authentication of the ticket account <strong>without including password in command</strong>:</p>
+<p>Test authentication of the domain join account <strong>without including the password in the command</strong>:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kinit svc-join-linux@AD.EXAMPLE.COM
 klist
 </code></pre></div></div>
 
-<p>O <code class="language-plaintext highlighter-rouge">kinit</code> requests the password in the terminal. A valid ticket shows that credentials have been accepted, <strong>no</strong> that the account has authorization to enter or reuse the computer account in AD. Do not save or share passwords in documentation or logs.</p>
+<p>The <code class="language-plaintext highlighter-rouge">kinit</code> command prompts for the password in the terminal. A valid ticket confirms the credentials were accepted. It <strong>does not</strong> establish permission to join the domain or reuse the computer account in AD. Do not save or share passwords in documentation or logs.</p>
 
-<h2 id="6-ingressar-o-servidor-no-ad">6. Joining the server in AD</h2>
+<h2 id="6-ingressar-o-servidor-no-ad">6. Join the server to AD</h2>
 
 <p>Ensure that:</p>
 
 <ol>
   <li>The hostname is correct.</li>
-  <li>The existing computer object, if any, is released for use.</li>
-  <li>The ticket account has the necessary permissions.</li>
-  <li>One session <code class="language-plaintext highlighter-rouge">root</code> and the VM console are still available.</li>
+  <li>The existing computer object, if any, is approved for use.</li>
+  <li>The domain join account has the necessary permissions.</li>
+  <li>A session with <code class="language-plaintext highlighter-rouge">root</code> and the VM console are still available.</li>
 </ol>
 
-<p>For a common entry, where the location of the object is treated by the AD team:</p>
+<p>For a standard domain join where the AD team handles computer object placement:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>realm <span class="nb">join</span> <span class="nt">--verbose</span> <span class="se">\</span>
   <span class="nt">--user</span><span class="o">=</span>svc-join-linux <span class="se">\</span>
   ad.example.com
 </code></pre></div></div>
 
-<p>If the AD team <strong>expressly inform</strong> the OR where the computer is to be located and the account has the corresponding permissions, you can indicate <code class="language-plaintext highlighter-rouge">--computer-ou</code>:</p>
+<p>If the AD team <strong>explicitly specifies</strong> the OU where the computer object belongs and the account has the corresponding permissions, you can specify <code class="language-plaintext highlighter-rouge">--computer-ou</code>:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>realm <span class="nb">join</span> <span class="nt">--verbose</span> <span class="se">\</span>
   <span class="nt">--user</span><span class="o">=</span>svc-join-linux <span class="se">\</span>
@@ -230,14 +230,14 @@ klist
 </code></pre></div></div>
 
 <blockquote>
-  <p>The option <code class="language-plaintext highlighter-rouge">--computer-ou</code> is <strong>optional</strong> and the above DN is exclusive to the exemplified scenario. It does not grant permission or replace prior authorization. Ticket can reset the password of the existing computer account in AD: do not reuse an object that is still active on another device.</p>
+  <p>The option <code class="language-plaintext highlighter-rouge">--computer-ou</code> is <strong>optional</strong> and the DN above applies only to this example. It does not grant permission or replace prior authorization. Joining the domain can reset the password of the existing computer account in AD: do not reuse an object that is still active on another device.</p>
 </blockquote>
 
-<p>During the ticket, Realmd/Adcli usually:</p>
+<p>During the join, realmd and adcli typically do the following:</p>
 
 <ul>
-  <li>Sets a password for <strong>computer account</strong>, distinct from the password of the ticket user.</li>
-  <li>Create <code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code> with the host's Kerberos keys.</li>
+  <li>Sets a password for <strong>computer account</strong>, distinct from the password of the domain join account.</li>
+  <li>Creates <code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code> with the host's Kerberos keys.</li>
   <li>Generates SSSD configuration and integrates PAM/NSS via <code class="language-plaintext highlighter-rouge">authselect</code>.</li>
   <li>Enables services required for authentication.</li>
 </ul>
@@ -256,7 +256,7 @@ klist
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">Cannot set computer password: Access denied</code></td>
-      <td>Entrance account without permission to reset the password of the existing computer object. Request correction to the AD team; do not repeat indefinitely.</td>
+      <td>The domain join account cannot reset the password of the existing computer object. Ask the AD team to correct the permissions before retrying.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">Insufficient permissions to join the domain</code></td>
@@ -264,20 +264,20 @@ klist
     </tr>
     <tr>
       <td>Domain discovery failed</td>
-      <td>Review DNS, SRV, connectivity and schedule.</td>
+      <td>Review DNS, SRV records, connectivity, and time synchronization.</td>
     </tr>
     <tr>
       <td>Warning when updating object encryption types</td>
-      <td>It may be a lack of permission in AD attribute; even with completed entry, validating keytab and trust ratio. Do not enable old algorithms indiscriminately.</td>
+      <td>The account may lack permission to update an AD attribute. Validate the keytab and the trust relationship even if the join completes. Avoid enabling legacy algorithms indiscriminately.</td>
     </tr>
   </tbody>
 </table>
 
-<p><strong>Important:</strong> a failure in <code class="language-plaintext highlighter-rouge">realm join</code> may occur before or after local changes or in AD. Inspect the state before you try again or reverse.</p>
+<p><strong>Important:</strong> a failure in <code class="language-plaintext highlighter-rouge">realm join</code> may occur before or after changes to the host or AD. Inspect both before retrying or rolling back.</p>
 
-<h2 id="7-validação-pós-ingresso">7. Post-ingress validation</h2>
+<h2 id="7-validação-pós-ingresso">7. Post-join validation</h2>
 
-<h3 id="71-domínio-e-serviços">7.1. Field and services</h3>
+<h3 id="71-domínio-e-serviços">7.1. Domain and services</h3>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>realm list
 systemctl is-active sssd
@@ -298,26 +298,26 @@ adcli testjoin <span class="nt">-v</span>
 <span class="nb">echo</span> <span class="s2">"Código do testjoin: </span><span class="nv">$?</span><span class="s2">"</span>
 </code></pre></div></div>
 
-<p>O <code class="language-plaintext highlighter-rouge">adcli testjoin</code> must end successfully and code <code class="language-plaintext highlighter-rouge">0</code>. . In PoC, the keytab presented AES128/AES256, and the relationship test with AD was successful.</p>
+<p>The <code class="language-plaintext highlighter-rouge">adcli testjoin</code> must exit successfully with status <code class="language-plaintext highlighter-rouge">0</code>. In the PoC, the keytab contained AES128 and AES256 keys, and the AD trust test passed.</p>
 
 <blockquote>
-  <p>Protect <code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code>: it contains credentials of <strong>computer</strong>. . Do not attach the file to the portal, do not paste its contents into calls and do not grant indiscriminate access.</p>
+  <p>Protect <code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code>: it contains <strong>computer credentials</strong>. Do not attach the file to the portal, do not paste its contents into support tickets and do not grant indiscriminate access.</p>
 </blockquote>
 
 <h3 id="73-resolução-de-usuários-e-grupos">7.3. User and group resolution</h3>
 
-<p>Use an account <strong>Approved test</strong>:</p>
+<p>Use an <strong>approved test account</strong>:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">id</span> <span class="s1">'usuario.teste@ad.example.com'</span>
 getent passwd <span class="s1">'usuario.teste@ad.example.com'</span>
 sssctl user-checks <span class="nt">-a</span> acct <span class="nt">-s</span> sshd <span class="s1">'usuario.teste@ad.example.com'</span>
 </code></pre></div></div>
 
-<p>The command <code class="language-plaintext highlighter-rouge">id</code> you must have UID/GID, and <code class="language-plaintext highlighter-rouge">getent</code> You must return to your identity. <code class="language-plaintext highlighter-rouge">pam_acct_mgmt: Success</code> Indicates approval at the stage of <strong>authorisation of account</strong>but <strong>no</strong> proves correct password or full SSH login.</p>
+<p>The command <code class="language-plaintext highlighter-rouge">id</code> should show the UID and GID, and <code class="language-plaintext highlighter-rouge">getent</code> should return the user's identity. <code class="language-plaintext highlighter-rouge">pam_acct_mgmt: Success</code> indicates that <strong>account authorization</strong> passed. It <strong>does not</strong> prove that the password is correct or that SSH login succeeded.</p>
 
 <h3 id="74-testar-login-ssh-real">7.4. Test actual SSH login</h3>
 
-<p>In a <strong>New session</strong> client:</p>
+<p>In a <strong>new client session</strong>:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh <span class="nt">-l</span> <span class="s1">'usuario.teste@ad.example.com'</span> linux-poc01.ad.example.com
 </code></pre></div></div>
@@ -330,7 +330,7 @@ pwd
 ls</span> <span class="nt">-ld</span> <span class="s2">"</span><span class="nv">$HOME</span><span class="s2">"</span>
 </code></pre></div></div>
 
-<p>Home can be created automatically when profile <code class="language-plaintext highlighter-rouge">authselect</code> enables <code class="language-plaintext highlighter-rouge">with-mkhomedir</code> e <code class="language-plaintext highlighter-rouge">oddjobd</code> It's active. If SSH warns about <strong>known host key on multiple servers</strong>, interrupt and investigate key duplication (common in VM clones); validate the fingerprint before accepting the connection.</p>
+<p>The home directory can be created automatically when the <code class="language-plaintext highlighter-rouge">authselect</code> profile enables <code class="language-plaintext highlighter-rouge">with-mkhomedir</code> and <code class="language-plaintext highlighter-rouge">oddjobd</code> is active. If SSH warns about <strong>the same host key on multiple servers</strong>, stop and investigate duplicate keys (common in VM clones); verify the fingerprint before accepting the connection.</p>
 
 <h3 id="75-preservação-da-conta-local">7.5. Preserving local account</h3>
 
@@ -339,16 +339,16 @@ getent passwd root
 sssctl user-checks <span class="nt">-a</span> acct <span class="nt">-s</span> sshd root
 </code></pre></div></div>
 
-<p>An SSSD warning you can't find <code class="language-plaintext highlighter-rouge">root</code> on its basis does not mean failure if the WFP authorizes the local account. <strong>Also confirm a new real login via console or SSH</strong>, according to the security policy, before closing contingency sessions.</p>
+<p>An SSSD warning that it cannot find <code class="language-plaintext highlighter-rouge">root</code> in its database does not indicate a failure if PAM authorizes the local account. <strong>Also verify a fresh login through the console or SSH</strong>, according to the security policy, before closing contingency sessions.</p>
 
-<h2 id="8-login-pelo-nome-curto-opcional">8. Login by short name (optional)</h2>
+<h2 id="8-login-pelo-nome-curto-opcional">8. Sign in with a short name (optional)</h2>
 
-<p>By default, PoC's environment initially required full names such as <code class="language-plaintext highlighter-rouge">usuario.teste@ad.example.com</code>. . To allow only <code class="language-plaintext highlighter-rouge">usuario.teste</code>, it is possible to use in the block <code class="language-plaintext highlighter-rouge">[domain/ad.example.com]</code> of <code class="language-plaintext highlighter-rouge">/etc/sssd/sssd.conf</code>:</p>
+<p>The PoC initially required fully qualified names such as <code class="language-plaintext highlighter-rouge">usuario.teste@ad.example.com</code>. To allow the short name <code class="language-plaintext highlighter-rouge">usuario.teste</code>, use the following setting in the <code class="language-plaintext highlighter-rouge">[domain/ad.example.com]</code> section of <code class="language-plaintext highlighter-rouge">/etc/sssd/sssd.conf</code>:</p>
 
 <div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="py">use_fully_qualified_names</span> <span class="p">=</span> <span class="s">False</span>
 </code></pre></div></div>
 
-<p><strong>Before changing:</strong> check collisions with local names and other domains, save backup and evaluate impact on applications, sudo rules and filters that depend on the name presentation. Maintain contingency access.</p>
+<p><strong>Before changing:</strong> check for collisions with local names or names from other domains. Save a backup and assess how the change will affect applications, sudo rules, and filters that depend on the name format. Maintain contingency access.</p>
 
 <p>After editing and validating the configuration:</p>
 
@@ -360,39 +360,39 @@ systemctl is-active sssd
 sssctl user-checks <span class="nt">-a</span> acct <span class="nt">-s</span> sshd usuario.teste
 </code></pre></div></div>
 
-<p>Test on <strong>new connection</strong>:</p>
+<p>Test with a <strong>new connection</strong>:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh usuario.teste@linux-poc01.ad.example.com
 </code></pre></div></div>
 
 <blockquote>
-  <p>In the validated scenario, identity began to appear as <code class="language-plaintext highlighter-rouge">usuario.admin</code>, maintaining the UID and the already existing home. The short name is optional, not a requirement to join AD.</p>
+  <p>In the validated scenario, the identity appeared as <code class="language-plaintext highlighter-rouge">usuario.admin</code>, with the same UID and existing home directory. The short name is optional, not a requirement to join AD.</p>
 </blockquote>
 
-<h2 id="9-problemas-frequentes-e-diagnóstico">9. Common problems and diagnosis</h2>
+<h2 id="9-problemas-frequentes-e-diagnóstico">9. Common problems and troubleshooting</h2>
 
 <table>
   <thead>
     <tr>
-      <th>Symptoms</th>
-      <th>Initial verifications</th>
+      <th>Symptom</th>
+      <th>Initial checks</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">sssctl: command not found</code></td>
-      <td>Install/check package <code class="language-plaintext highlighter-rouge">sssd-tools</code>.</td>
+      <td>Install or verify the <code class="language-plaintext highlighter-rouge">sssd-tools</code> package.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">realm list</code> empty after attempt</td>
-      <td>Join may not have been completed; check logs and exit command.</td>
+      <td>Join may not have been completed; check the logs and the command output.</td>
     </tr>
     <tr>
       <td>SSSD inactive</td>
       <td><code class="language-plaintext highlighter-rouge">systemctl status sssd</code>, <code class="language-plaintext highlighter-rouge">journalctl -u sssd -b</code>, <code class="language-plaintext highlighter-rouge">sssctl config-check</code>.</td>
     </tr>
     <tr>
-      <td>AD user is not resolved</td>
+      <td>AD user does not resolve</td>
       <td><code class="language-plaintext highlighter-rouge">sssctl domain-status</code>, <code class="language-plaintext highlighter-rouge">id</code>, DNS, connectivity and SSSD logs.</td>
     </tr>
     <tr>
@@ -401,15 +401,15 @@ sssctl user-checks <span class="nt">-a</span> acct <span class="nt">-s</span> ss
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">adcli testjoin</code> failure</td>
-      <td>Check computer key, DC connectivity and trust ratio; do not delete keytab without diagnosis.</td>
+      <td>Check computer key, DC connectivity and trust relationship; do not delete keytab without diagnosis.</td>
     </tr>
     <tr>
-      <td>SSH does not authenticate despite <code class="language-plaintext highlighter-rouge">id</code> function</td>
-      <td>Check <code class="language-plaintext highlighter-rouge">sshd -t</code>, <code class="language-plaintext highlighter-rouge">sshd -T</code>, WFP, SSH logs and authorization policies.</td>
+      <td>SSH authentication fails even though <code class="language-plaintext highlighter-rouge">id</code> works</td>
+      <td>Check <code class="language-plaintext highlighter-rouge">sshd -t</code>, <code class="language-plaintext highlighter-rouge">sshd -T</code>, PAM, SSH logs and authorization policies.</td>
     </tr>
     <tr>
-      <td>SSH key also displayed in other hosts</td>
-      <td>Investigating possible clones with duplicate host keys; planning rotation without interrupting automations.</td>
+      <td>The same SSH host key appears on other hosts</td>
+      <td>Check for cloned hosts with duplicate keys. Plan a rotation that preserves automation.</td>
     </tr>
   </tbody>
 </table>
@@ -426,39 +426,39 @@ sssctl config-check
 
 <h2 id="10-recuperação-e-rollback">10. Recovery and rollback</h2>
 
-<p><strong>Do not run rollback automatically.</strong> The action depends on how much the entrance has advanced.</p>
+<p><strong>Do not run rollback automatically.</strong> The action depends on how far the domain join progressed.</p>
 
 <ol>
-  <li><strong>Failure before admission:</strong> check if <code class="language-plaintext highlighter-rouge">realm list</code> remains empty, SSSD has not been configured and <code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code> It wasn't created. Fix the cause before another attempt.</li>
-  <li><strong>Failed after host changes:</strong> maintain local console and root; analyze <code class="language-plaintext highlighter-rouge">realm list</code>, <code class="language-plaintext highlighter-rouge">authselect current</code>, <code class="language-plaintext highlighter-rouge">sssctl config-check</code>, services and logs. Compare with backup.</li>
-  <li><strong>Planned domain output:</strong> <code class="language-plaintext highlighter-rouge">realm leave ad.example.com</code> can remove local configuration and, depending on permissions/options, affect registration in AD. Run only with authorization, understanding the effect on the environment, and later validate.</li>
+  <li><strong>Failure before the join:</strong> check if <code class="language-plaintext highlighter-rouge">realm list</code> remains empty, SSSD has not been configured and <code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code> was not created. Fix the cause before another attempt.</li>
+  <li><strong>Failure after host changes:</strong> keep console access and local root access; analyze <code class="language-plaintext highlighter-rouge">realm list</code>, <code class="language-plaintext highlighter-rouge">authselect current</code>, <code class="language-plaintext highlighter-rouge">sssctl config-check</code>, services and logs. Compare with backup.</li>
+  <li><strong>Planned departure from the domain:</strong> <code class="language-plaintext highlighter-rouge">realm leave ad.example.com</code> can remove local configuration and, depending on permissions/options, affect the computer's AD registration. Run only with authorization, understanding the effect on the environment, and later validate.</li>
   <li><strong>Local restoration:</strong> recover <strong>only</strong> files required from validated backup, with specific procedure for PAM/SSH/SSSD and console testing. Do not overwrite all authentication files indiscriminately.</li>
   <li><strong>Never delete</strong> <code class="language-plaintext highlighter-rouge">/var/lib/sss/db/</code>, keytab or objects in AD as the first diagnostic measure.</li>
 </ol>
 
-<h2 id="11-checklist-de-aceite-do-ingresso">11. Ticket Acceptance Checklist</h2>
+<h2 id="11-checklist-de-aceite-do-ingresso">11. Domain join acceptance checklist</h2>
 
 <ul class="task-list">
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>DNS, time and connectivity with confirmed DCs.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>DNS, time synchronization, and domain controller connectivity confirmed.</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Authentication backup created and validated.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Authorized admission account for the computer.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">realm join</code> completed without any preventative error.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">realm list</code> indicates participation in the field.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>SSSD and oddsjobd active; <code class="language-plaintext highlighter-rouge">authselect check</code> valid.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Domain join account authorized for the computer.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">realm join</code> completed without a blocking error.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">realm list</code> confirms domain membership.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>SSSD and oddjobd active; <code class="language-plaintext highlighter-rouge">authselect check</code> valid.</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code> present and protected.</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">adcli testjoin</code> executed successfully.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>AD user solved by <code class="language-plaintext highlighter-rouge">id</code>/<code class="language-plaintext highlighter-rouge">getent</code>.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Real SSH login tested with authorized user.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Validated user home, if applicable.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Contingency site log tested.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Exclusive SSH host key checked.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Revised logs and recorded evidence without passwords.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>AD user resolved by <code class="language-plaintext highlighter-rouge">id</code>/<code class="language-plaintext highlighter-rouge">getent</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>SSH login tested with an authorized user.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>User's home directory verified where applicable.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Local fallback login tested.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Unique SSH host key verified.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Logs reviewed and evidence recorded without passwords.</li>
 </ul>
 
 <h2 id="12-limites-deste-guia">12. Limits of this guide</h2>
 
-<p>Admission to AD <strong>does not automatically set a complete authorization policy</strong>. . The management of access groups, separation between SSH and sudo, GPOs, access rules, MFA and audit controls will be addressed in specific documentation. Legacy servers incompatible with SSSD/Realmd and offline authentication tests, which require planning and own criteria, are also left out of this procedure.</p>
+<p>Joining AD <strong>does not automatically set a complete authorization policy</strong>. The management of access groups, separation between SSH and sudo, GPOs, access rules, MFA and audit controls will be addressed in specific documentation. Legacy servers incompatible with SSSD/Realmd and offline authentication tests, which require planning and separate acceptance criteria, are also left out of this procedure.</p>
 
 <hr>
 
-<p><strong>Validation reference:</strong> PoC (anonymised identifiers), <code class="language-plaintext highlighter-rouge">linux-poc01.ad.example.com</code>, Rocky Linux 9.8, 29/10/2026. The entrance and trust Kerberos were confirmed by <code class="language-plaintext highlighter-rouge">realm list</code> e <code class="language-plaintext highlighter-rouge">adcli testjoin</code>; SSH authentication by AD, home automatic and local root login preservation have been tested. The authorization steps by groups and sudo performed in PoC are not part of this introductory guide.</p>
+<p><strong>Validation reference:</strong> PoC (anonymized identifiers), <code class="language-plaintext highlighter-rouge">linux-poc01.ad.example.com</code>, Rocky Linux 9.8, 29/10/2026. The domain join and Kerberos trust were confirmed by <code class="language-plaintext highlighter-rouge">realm list</code> and <code class="language-plaintext highlighter-rouge">adcli testjoin</code>; the PoC also tested AD-backed SSH login, automatic home directory creation, and continued local root access. Group-based access and sudo authorization tested in the PoC are not part of this introductory guide.</p>

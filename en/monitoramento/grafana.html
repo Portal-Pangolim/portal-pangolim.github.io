@@ -13,12 +13,12 @@ permalink: /en/monitoramento/grafana.html
 <ul id="markdown-toc">
   <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a></li>
   <li><a href="#ambiente" id="markdown-toc-ambiente">Environment</a></li>
-  <li><a href="#adicionando-o-reposit%C3%B3rio-oficial" id="markdown-toc-adicionando-o-repositório-oficial">Adding official repository</a></li>
+  <li><a href="#adicionando-o-reposit%C3%B3rio-oficial" id="markdown-toc-adicionando-o-repositório-oficial">Adding the official repository</a></li>
   <li><a href="#instalando-o-grafana" id="markdown-toc-instalando-o-grafana">Installing Grafana</a></li>
-  <li><a href="#habilitando-o-servi%C3%A7o" id="markdown-toc-habilitando-o-serviço">Enable service</a></li>
-  <li><a href="#verificando-a-porta-de-escuta" id="markdown-toc-verificando-a-porta-de-escuta">Checking the listening door.</a></li>
-  <li><a href="#configurando-o-firewall" id="markdown-toc-configurando-o-firewall">Configuring Firewall</a></li>
-  <li><a href="#obtendo-o-ip-do-servidor" id="markdown-toc-obtendo-o-ip-do-servidor">Getting server IP</a></li>
+  <li><a href="#habilitando-o-servi%C3%A7o" id="markdown-toc-habilitando-o-serviço">Enabling the service</a></li>
+  <li><a href="#verificando-a-porta-de-escuta" id="markdown-toc-verificando-a-porta-de-escuta">Checking the listening port</a></li>
+  <li><a href="#configurando-o-firewall" id="markdown-toc-configurando-o-firewall">Configuring the firewall</a></li>
+  <li><a href="#obtendo-o-ip-do-servidor" id="markdown-toc-obtendo-o-ip-do-servidor">Finding the server's IP address</a></li>
   <li><a href="#acessando-o-grafana" id="markdown-toc-acessando-o-grafana">Accessing Grafana</a></li>
   <li><a href="#credenciais-padr%C3%A3o" id="markdown-toc-credenciais-padrão">Default credentials</a></li>
   <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Useful commands</a></li>
@@ -43,9 +43,9 @@ permalink: /en/monitoramento/grafana.html
 
 <hr>
 
-<h2 id="adicionando-o-repositório-oficial">Adding official repository</h2>
+<h2 id="adicionando-o-repositório-oficial">Adding the official repository</h2>
 
-<p>Create repository file:</p>
+<p>Create the repository file:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> <span class="o">&gt;</span> /etc/yum.repos.d/grafana.repo <span class="o">&lt;&lt;</span> <span class="sh">'</span><span class="no">EOF</span><span class="sh">'
 [grafana]
@@ -91,7 +91,7 @@ sslcacert=/etc/pki/tls/certs/ca-bundle.crt
 
 <hr>
 
-<h2 id="habilitando-o-serviço">Enable service</h2>
+<h2 id="habilitando-o-serviço">Enabling the service</h2>
 
 <p>Start Grafana and configure autostart:</p>
 
@@ -115,9 +115,9 @@ sslcacert=/etc/pki/tls/certs/ca-bundle.crt
 
 <hr>
 
-<h2 id="verificando-a-porta-de-escuta">Checking the listening door.</h2>
+<h2 id="verificando-a-porta-de-escuta">Checking the listening port</h2>
 
-<p>Grafana uses the TCP 3000 port by default.</p>
+<p>Grafana uses the TCP port 3000 by default.</p>
 
 <p>Check:</p>
 
@@ -131,14 +131,14 @@ sslcacert=/etc/pki/tls/certs/ca-bundle.crt
 
 <hr>
 
-<h2 id="configurando-o-firewall">Configuring Firewall</h2>
+<h2 id="configurando-o-firewall">Configuring the firewall</h2>
 
 <p>Check if Firewalld is active:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active firewalld
 </code></pre></div></div>
 
-<p>Release door 3000:</p>
+<p>Open TCP port 3000:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-port</span><span class="o">=</span>3000/tcp
 </code></pre></div></div>
@@ -160,7 +160,7 @@ sslcacert=/etc/pki/tls/certs/ca-bundle.crt
 
 <hr>
 
-<h2 id="obtendo-o-ip-do-servidor">Getting server IP</h2>
+<h2 id="obtendo-o-ip-do-servidor">Finding the server's IP address</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">hostname</span> <span class="nt">-I</span>
 </code></pre></div></div>
@@ -199,7 +199,7 @@ sslcacert=/etc/pki/tls/certs/ca-bundle.crt
 Senha: admin
 </code></pre></div></div>
 
-<p>After login, Grafana will request a change of password.</p>
+<p>After you sign in, Grafana will prompt you to change the password.</p>
 
 <hr>
 
@@ -209,7 +209,7 @@ Senha: admin
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status grafana-server
 </code></pre></div></div>
 
-<h3 class="no_toc" id="reiniciar-serviço">Reset service</h3>
+<h3 class="no_toc" id="reiniciar-serviço">Restart the service</h3>
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart grafana-server
 </code></pre></div></div>
 
@@ -237,8 +237,8 @@ Senha: admin
 
 <hr>
 
-<h3 class="no_toc" id="porta-3000-não-responde">Door 3000 is not responding.</h3>
-<p>Check listening:</p>
+<h3 class="no_toc" id="porta-3000-não-responde">Port 3000 is not responding</h3>
+<p>Check whether the service is listening:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tlnp</span> | <span class="nb">grep </span>3000
 </code></pre></div></div>
@@ -250,7 +250,7 @@ Senha: admin
 
 <hr>
 
-<h3 class="no_toc" id="acesso-recusado-pelo-navegador">Access denied by browser</h3>
+<h3 class="no_toc" id="acesso-recusado-pelo-navegador">Browser connection refused</h3>
 <p>Check that the service is active:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active grafana-server

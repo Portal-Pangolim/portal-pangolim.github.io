@@ -11,20 +11,20 @@ permalink: /en/monitoramento/instalacao-zabbix-agent-linux.html
 
 <p>Installation and configuration of <strong>Zabbix Agent 2</strong> on Rocky Linux 9 and compatible distributions.</p>
 
-<p>Prerequisite: Zabbix Server or Proxy available. See <a href="{{ "/en/monitoramento/instalacao-zabbix-server.html" | relative_url }}">Zabbix Server Installation</a>.</p>
+<p>Prerequisite: A running Zabbix server or proxy. See <a href="{{ "/en/monitoramento/instalacao-zabbix-server.html" | relative_url }}">Zabbix Server Installation</a>.</p>
 
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
-  <li><a href="#1-instalar-o-agente" id="markdown-toc-1-instalar-o-agente">1. Install agent</a></li>
-  <li><a href="#2-configurar-o-agente" id="markdown-toc-2-configurar-o-agente">2. Configure Agent</a></li>
-  <li><a href="#3-iniciar-o-servi%C3%A7o" id="markdown-toc-3-iniciar-o-serviço">3. Start Service</a></li>
-  <li><a href="#4-verificar-firewall" id="markdown-toc-4-verificar-firewall">4. Firewall Check</a></li>
-  <li><a href="#5-validar-o-agente" id="markdown-toc-5-validar-o-agente">5. Validate agent</a></li>
+  <li><a href="#1-instalar-o-agente" id="markdown-toc-1-instalar-o-agente">1. Install the agent</a></li>
+  <li><a href="#2-configurar-o-agente" id="markdown-toc-2-configurar-o-agente">2. Configure the agent</a></li>
+  <li><a href="#3-iniciar-o-servi%C3%A7o" id="markdown-toc-3-iniciar-o-serviço">3. Start the service</a></li>
+  <li><a href="#4-verificar-firewall" id="markdown-toc-4-verificar-firewall">4. Check the firewall</a></li>
+  <li><a href="#5-validar-o-agente" id="markdown-toc-5-validar-o-agente">5. Verify the agent</a></li>
 </ul>
 
 <hr>
 
-<h2 id="1-instalar-o-agente">1. Install agent</h2>
+<h2 id="1-instalar-o-agente">1. Install the agent</h2>
 
 <p>Example using the Zabbix 7.0 repository for RHEL 9:</p>
 
@@ -33,9 +33,9 @@ dnf clean all
 dnf <span class="nb">install</span> <span class="nt">-y</span> zabbix-agent2
 </code></pre></div></div>
 
-<p>Use the environment-compliant repository version.</p>
+<p>Use the repository version that matches your environment.</p>
 
-<h2 id="2-configurar-o-agente">2. Configure Agent</h2>
+<h2 id="2-configurar-o-agente">2. Configure the agent</h2>
 
 <p>Back up and edit the configuration:</p>
 
@@ -51,21 +51,21 @@ vi /etc/zabbix/zabbix_agent2.conf
 <span class="py">Hostname</span><span class="p">=</span><span class="s">nome-do-host-linux</span>
 </code></pre></div></div>
 
-<p>For active checks, set up also <code class="language-plaintext highlighter-rouge">ServerActive</code> and ensure that <code class="language-plaintext highlighter-rouge">Hostname</code> corresponds to the technical name registered in Zabbix.</p>
+<p>For active checks, also configure <code class="language-plaintext highlighter-rouge">ServerActive</code> and ensure that <code class="language-plaintext highlighter-rouge">Hostname</code> corresponds to the technical name registered in Zabbix.</p>
 
-<p>If port 10050 is busy, use another port available and set the same value in the host interface in Zabbix.</p>
+<p>If port 10050 is busy, use another available port and set the same value in the host interface in Zabbix.</p>
 
-<h2 id="3-iniciar-o-serviço">3. Start Service</h2>
+<h2 id="3-iniciar-o-serviço">3. Start the service</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable</span> <span class="nt">--now</span> zabbix-agent2
 systemctl status zabbix-agent2 <span class="nt">--no-pager</span>
 </code></pre></div></div>
 
-<h2 id="4-verificar-firewall">4. Firewall Check</h2>
+<h2 id="4-verificar-firewall">4. Check the firewall</h2>
 
 <p>For passive monitoring, allow TCP/10050 from the authorized Zabbix Server or Proxy.</p>
 
-<p>Example with active firewall:</p>
+<p>Example with firewalld enabled:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--permanent</span> <span class="se">\</span>
   <span class="nt">--add-rich-rule</span><span class="o">=</span><span class="s1">'rule family="ipv4" source address="IP_DO_ZABBIX_SERVER_OU_PROXY" port port="10050" protocol="tcp" accept'</span>
@@ -73,22 +73,22 @@ systemctl status zabbix-agent2 <span class="nt">--no-pager</span>
 firewall-cmd <span class="nt">--reload</span>
 </code></pre></div></div>
 
-<p>If you use another door, adjust the rule. Also check the network firewalls and ACLs.</p>
+<p>If you use another port, adjust the rule. Also check the network firewalls and ACLs.</p>
 
-<h2 id="5-validar-o-agente">5. Validate agent</h2>
+<h2 id="5-validar-o-agente">5. Verify the agent</h2>
 
-<p>On Linux host:</p>
+<p>On the Linux host:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>zabbix_agent2 <span class="nt">-t</span> agent.ping
 ss <span class="nt">-lntp</span> | <span class="nb">grep</span> <span class="s1">':10050'</span>
 journalctl <span class="nt">-u</span> zabbix-agent2 <span class="nt">-n</span> 20 <span class="nt">--no-pager</span>
 </code></pre></div></div>
 
-<p>On Zabbix Server or Proxy:</p>
+<p>On the Zabbix server or proxy:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>zabbix_get <span class="nt">-s</span> IP_DO_HOST_LINUX <span class="nt">-p</span> 10050 <span class="nt">-k</span> agent.ping
 </code></pre></div></div>
 
 <p><strong>Expected result:</strong> <code class="language-plaintext highlighter-rouge">1</code>.</p>
 
-<p>On the frontend, confirm the IP, the Agent interface port, the Server or Proxy responsible and the host associated template.</p>
+<p>On the frontend, confirm the IP, the agent interface port, the assigned Zabbix server or proxy, and the template linked to the host.</p>
