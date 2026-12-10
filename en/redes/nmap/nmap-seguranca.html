@@ -1,0 +1,488 @@
+---
+layout: default
+title: Nmap — Security
+description: Defensive auditing, vulnerability assessment, exposure baselines, and
+  hardening with Nmap.
+lang: en
+translation_of: /redes/nmap/nmap-seguranca.html
+permalink: /en/redes/nmap/nmap-seguranca.html
+---
+<h1 class="no_toc" id="nmap-auditoria-vulnerabilidades-e-hardening">Nmap: Auditing, Vulnerabilities, and Hardening</h1>
+
+<p>Use Nmap as a source of evidence to reduce the attack surface and verify controls. A scan does not replace vulnerability management, asset inventory, patching, configuration analysis, monitoring, or incident response.</p>
+
+<blockquote>
+  <p><strong>Authorized use:</strong> Scan only networks, hosts, and services that you own or are formally authorized to test. Define the scope, testing window, responsible people, and stop condition. This material prioritizes inventory, troubleshooting, and hardening; it does not cover exploitation, brute force, evasion, or denial of service.</p>
+</blockquote>
+
+<hr>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#1-princ%C3%ADpios" id="markdown-toc-1-princípios">1. Principles</a></li>
+  <li><a href="#2-regras-de-engajamento" id="markdown-toc-2-regras-de-engajamento">2. Engagement rules</a></li>
+  <li><a href="#3-processo-de-auditoria" id="markdown-toc-3-processo-de-auditoria">3. Audit procedure</a></li>
+  <li><a href="#4-baselines-por-perfil" id="markdown-toc-4-baselines-por-perfil">4. Baselines per profile</a></li>
+  <li><a href="#5-prioriza%C3%A7%C3%A3o-de-achados" id="markdown-toc-5-priorização-de-achados">5. Prioritization of findings</a></li>
+  <li><a href="#6-achados-comuns" id="markdown-toc-6-achados-comuns">6. Common findings</a></li>
+  <li><a href="#7-avalia%C3%A7%C3%A3o-respons%C3%A1vel-de-vulnerabilidades" id="markdown-toc-7-avaliação-responsável-de-vulnerabilidades">7. Responsible vulnerability assessment</a></li>
+  <li><a href="#8-hardening-de-rede" id="markdown-toc-8-hardening-de-rede">8. Network Hardening</a></li>
+  <li><a href="#9-hardening-por-servi%C3%A7o" id="markdown-toc-9-hardening-por-serviço">9. Hardening by service</a>    <ul>
+      <li><a href="#ssh" id="markdown-toc-ssh">SSH</a></li>
+      <li><a href="#httphttps" id="markdown-toc-httphttps">HTTP/HTTPS</a></li>
+      <li><a href="#dns" id="markdown-toc-dns">DNS</a></li>
+      <li><a href="#bancos-de-dados" id="markdown-toc-bancos-de-dados">Databases</a></li>
+    </ul>
+  </li>
+  <li><a href="#10-reteste" id="markdown-toc-10-reteste">10. Retest</a></li>
+  <li><a href="#11-modelo-de-relat%C3%B3rio" id="markdown-toc-11-modelo-de-relatório">11. Model report</a></li>
+  <li><a href="#12-checklist" id="markdown-toc-12-checklist">12. Checklist</a>    <ul>
+      <li><a href="#antes" id="markdown-toc-antes">Before</a></li>
+      <li><a href="#durante" id="markdown-toc-durante">During</a></li>
+      <li><a href="#depois" id="markdown-toc-depois">After</a></li>
+    </ul>
+  </li>
+  <li><a href="#13-conclus%C3%A3o" id="markdown-toc-13-conclusão">13. Conclusion</a></li>
+</ul>
+
+<hr>
+
+<h2 id="1-princípios">1. Principles</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Open port
+does not mean a confirmed vulnerability
+
+Identified version
+does not mean exploitation is possible
+
+Known vulnerability
+does not automatically mean critical risk
+
+Actual risk
+= exposure + severity + likelihood + impact - compensating controls
+</code></pre></div></div>
+
+<p>Nmap shows the network's perspective. The risk decision needs to consider ownership of the asset, data classification, authentication, segmentation, patching, external exposure and business impact.</p>
+
+<h2 id="2-regras-de-engajamento">2. Engagement rules</h2>
+
+<p>Before an audit, document:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Scope</td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.56.20</code>, <code class="language-plaintext highlighter-rouge">192.168.56.53</code></td>
+    </tr>
+    <tr>
+      <td>Exclusions</td>
+      <td>Gateway, printers, legacy equipment</td>
+    </tr>
+    <tr>
+      <td>Window</td>
+      <td>Sunday, 01:00–03:00</td>
+    </tr>
+    <tr>
+      <td>Authorized source</td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.56.10</code></td>
+    </tr>
+    <tr>
+      <td>Techniques</td>
+      <td><code class="language-plaintext highlighter-rouge">-sT</code>, <code class="language-plaintext highlighter-rouge">-sV --version-light</code>, approved NSE scripts</td>
+    </tr>
+    <tr>
+      <td>Scan limits</td>
+      <td>Explicit ports, <code class="language-plaintext highlighter-rouge">-T2</code>, without broad <code class="language-plaintext highlighter-rouge">-Pn</code> scans</td>
+    </tr>
+    <tr>
+      <td>Contacts</td>
+      <td>Platform, network, security, and on-call teams</td>
+    </tr>
+    <tr>
+      <td>Stop condition</td>
+      <td>Latency, alerts or unavailability</td>
+    </tr>
+    <tr>
+      <td>Evidence</td>
+      <td>Protected directory and change ticket</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="3-processo-de-auditoria">3. Audit procedure</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Plan and authorize
+        |
+        v
+Establish the expected baseline
+        |
+        v
+Run a limited scan
+        |
+        v
+Validate against the host, firewall, and inventory
+        |
+        v
+Classify and prioritize
+        |
+        v
+Remediate or formally accept the risk
+        |
+        v
+Retest and record evidence
+</code></pre></div></div>
+
+<h2 id="4-baselines-por-perfil">4. Baselines per profile</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Profile</th>
+      <th>Ports normally expected</th>
+      <th>Essential controls</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bastion</td>
+      <td>22/TCP from a VPN or administrative network</td>
+      <td>MFA, keys, logs, restricted origin</td>
+    </tr>
+    <tr>
+      <td>Public web</td>
+      <td>80/TCP and 443/TCP</td>
+      <td>TLS, WAF/reverse proxy, patch and monitoring</td>
+    </tr>
+    <tr>
+      <td>Internal DNS</td>
+      <td>53/TCP and 53/UDP for internal networks</td>
+      <td>ACLs restricting recursive queries and zone transfers</td>
+    </tr>
+    <tr>
+      <td>Database</td>
+      <td>No publicly exposed port</td>
+      <td>Allow access only from application subnets</td>
+    </tr>
+    <tr>
+      <td>Monitoring</td>
+      <td>Ports specific to each agent or server</td>
+      <td>ACLs by source and secure credentials</td>
+    </tr>
+    <tr>
+      <td>Kubernetes API</td>
+      <td>6443/TCP for administrators and cluster components</td>
+      <td>Segmentation, RBAC, strong authentication</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Example of a post-hardening validation scan:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--reason</span>   <span class="nt">-p</span> 22,80,443,3306,5432,6443   192.168.56.20
+</code></pre></div></div>
+
+<h2 id="5-priorização-de-achados">5. Prioritization of findings</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Priority</th>
+      <th>Example</th>
+      <th>Expected treatment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Critical</td>
+      <td>Administrative service exposed to the Internet without proper control</td>
+      <td>Contain, restrict and investigate immediately</td>
+    </tr>
+    <tr>
+      <td>High</td>
+      <td>Database accessible from outside the application network</td>
+      <td>Restrict the source and urgently confirm whether access is needed</td>
+    </tr>
+    <tr>
+      <td>Medium</td>
+      <td>Internal legacy service without a known patch</td>
+      <td>Plan an update, segmentation, and a remediation deadline</td>
+    </tr>
+    <tr>
+      <td>Low</td>
+      <td>Banner or header with low exposure</td>
+      <td>Scheduled hardening improvement</td>
+    </tr>
+    <tr>
+      <td>Informative</td>
+      <td>Expected and documented port</td>
+      <td>Record in the baseline</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Priorities depend on the asset and its context. Port 443 on a web server may be expected; the same port on a database server may indicate an unexpected configuration.</p>
+
+<h2 id="6-achados-comuns">6. Common findings</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Finding</th>
+      <th>Evidence</th>
+      <th>Validation</th>
+      <th>Recommended correction</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Exposed database</td>
+      <td><code class="language-plaintext highlighter-rouge">3306/tcp open</code> or <code class="language-plaintext highlighter-rouge">5432/tcp open</code></td>
+      <td>Process, ACL, application network</td>
+      <td>Restrict access to the required CIDR ranges or remove the exposure</td>
+    </tr>
+    <tr>
+      <td>SSH exposed too broadly</td>
+      <td><code class="language-plaintext highlighter-rouge">22/tcp open</code> from a source outside the administrative network</td>
+      <td>Firewall, VPN, logs and need</td>
+      <td>Limit source, keys, MFA and monitoring</td>
+    </tr>
+    <tr>
+      <td>HTTP without TLS</td>
+      <td><code class="language-plaintext highlighter-rouge">80/tcp open</code> without an HTTP-to-HTTPS redirect</td>
+      <td><code class="language-plaintext highlighter-rouge">curl -I</code> and web configuration</td>
+      <td>Enable TLS and redirect to HTTPS</td>
+    </tr>
+    <tr>
+      <td>Recursive DNS exposed</td>
+      <td>Recursion response outside the internal network</td>
+      <td>BIND/Unbound and ACL</td>
+      <td>Restrict recursive queries with an ACL</td>
+    </tr>
+    <tr>
+      <td>Legacy service</td>
+      <td>Unsupported service version</td>
+      <td>Installed package, patch status, and vendor guidance</td>
+      <td>Update, isolate or discontinue</td>
+    </tr>
+    <tr>
+      <td>Port without an owner</td>
+      <td>Undocumented service</td>
+      <td><code class="language-plaintext highlighter-rouge">ss</code>, systemd and CMDB</td>
+      <td>Identify the owner or remove the service</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="7-avaliação-responsável-de-vulnerabilidades">7. Responsible vulnerability assessment</h2>
+
+<p>Use service detection as a starting point for vulnerability assessment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span> <span class="nt">-p</span> 22,443 192.168.56.20
+</code></pre></div></div>
+
+<p>Then validate on the host:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpm <span class="nt">-qa</span> | <span class="nb">grep</span> <span class="nt">-i</span> nome-do-pacote
+<span class="nb">sudo </span>systemctl status nome-do-servico
+<span class="nb">sudo </span>dnf updateinfo info <span class="nt">--cves</span> nome-do-pacote
+</code></pre></div></div>
+
+<p>Recommended flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Version observed on the network
+          |
+          v
+Confirm the package and version on the host
+          |
+          v
+Check the vendor advisory
+          |
+          v
+Check the patch/backport and configuration
+          |
+          v
+Assess exposure and controls
+          |
+          v
+Remediate and retest
+</code></pre></div></div>
+
+<p>Do not treat a banner or CVE as automatic proof of compromise or exploitability.</p>
+
+<h2 id="8-hardening-de-rede">8. Network hardening</h2>
+
+<ul>
+  <li>Expose only necessary, documented, and monitored services.</li>
+  <li>Restrict source access with firewall rules, ACLs, VPNs, security groups, and network segmentation.</li>
+  <li>Separate user, administration, application, database, and monitoring networks.</li>
+  <li>Remove temporary rules after the change.</li>
+  <li>Maintain an expected-port inventory for each server profile.</li>
+  <li>Centralize firewall, proxy, WAF, and authentication logs.</li>
+  <li>Monitor changes to rules, services, and listening ports.</li>
+</ul>
+
+<h2 id="9-hardening-por-serviço">9. Hardening by service</h2>
+
+<h3 id="ssh">SSH</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>sshd <span class="nt">-T</span> | <span class="nb">sort
+sudo </span>ss <span class="nt">-lntp</span> <span class="s1">'( sport = :22 )'</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Allow connections only from administrative sources.</li>
+  <li>Prefer key-based authentication and MFA, according to policy.</li>
+  <li>Disable password authentication when applicable.</li>
+  <li>Disable direct root login when not required.</li>
+  <li>Review algorithms and keep OpenSSH up to date.</li>
+</ul>
+
+<h3 id="httphttps">HTTP/HTTPS</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 443   <span class="nt">--script</span> ssl-cert,http-security-headers   192.168.56.20
+</code></pre></div></div>
+
+<ul>
+  <li>Use valid TLS and certificates.</li>
+  <li>Redirect HTTP to HTTPS when applicable.</li>
+  <li>Apply security headers suitable for the application.</li>
+  <li>Keep proxy, framework and web server updated.</li>
+  <li>Restrict administrative panels by VPN, ACL or strong authentication.</li>
+</ul>
+
+<h3 id="dns">DNS</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>named-checkconf
+<span class="nb">sudo </span>ss <span class="nt">-lnptu</span> | <span class="nb">grep</span> <span class="s1">':53'</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Restrict recursion to authorized internal networks.</li>
+  <li>Restrict zone transfer.</li>
+  <li>Avoid exposure of version information.</li>
+  <li>Allow TCP/53 when DNS design requires.</li>
+</ul>
+
+<h3 id="bancos-de-dados">Databases</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ss <span class="nt">-lntp</span> | <span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">':3306|:5432'</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Do not expose database ports to the public internet.</li>
+  <li>Allow access only from application subnets and authorized administrators.</li>
+  <li>Require strong authentication and TLS, and enable logging.</li>
+  <li>Remove test accounts and databases.</li>
+</ul>
+
+<h2 id="10-reteste">10. Retest</h2>
+
+<p>Every remediated finding should have before-and-after evidence.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Before the change</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--reason</span> <span class="nt">-p</span> 3306 192.168.56.20
+
+<span class="c"># Apply the approved firewall/service change</span>
+
+<span class="c"># After the change, from a source that should not have access</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--reason</span> <span class="nt">-p</span> 3306 192.168.56.20
+</code></pre></div></div>
+
+<p>Also record a positive test from a source that should retain access, verifying the application, connectivity, and monitoring. Hardening must not interrupt a required service without detection.</p>
+
+<h2 id="11-modelo-de-relatório">11. Model report</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ID</td>
+      <td><code class="language-plaintext highlighter-rouge">NMAP-2026-001</code></td>
+    </tr>
+    <tr>
+      <td>Asset</td>
+      <td><code class="language-plaintext highlighter-rouge">srv-app-01</code> / <code class="language-plaintext highlighter-rouge">192.168.56.20</code></td>
+    </tr>
+    <tr>
+      <td>Scope and authorization</td>
+      <td>Change ticket and testing window</td>
+    </tr>
+    <tr>
+      <td>Evidence</td>
+      <td>Command, date, source, and protected output file</td>
+    </tr>
+    <tr>
+      <td>Finding</td>
+      <td><code class="language-plaintext highlighter-rouge">3306/tcp</code> exposed outside the application network</td>
+    </tr>
+    <tr>
+      <td>Impact</td>
+      <td>Increased attack surface and deviation from the baseline</td>
+    </tr>
+    <tr>
+      <td>Recommendation</td>
+      <td>Restrict the ACL to the application CIDR range</td>
+    </tr>
+    <tr>
+      <td>Owner</td>
+      <td>Platform and database teams</td>
+    </tr>
+    <tr>
+      <td>Deadline</td>
+      <td>Agreed date</td>
+    </tr>
+    <tr>
+      <td>Retest</td>
+      <td>Scan output compared with the post-remediation result</td>
+    </tr>
+    <tr>
+      <td>Status</td>
+      <td>Open, mitigated, risk accepted, or closed</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="12-checklist">12. Checklist</h2>
+
+<h3 id="antes">Before</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Authorization, scope, and documented exclusions</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Baseline for the selected profile is available</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Testing window and contacts confirmed</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Command reviewed and tested in a lab</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Secure evidence storage location defined</li>
+</ul>
+
+<h3 id="durante">During</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Targets and ports are within scope</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>No unexpected service degradation or alerts</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Firewall/IDS logs monitored when needed</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Execution can be stopped quickly</li>
+</ul>
+
+<h3 id="depois">After</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Results validated against the host and inventory</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Each finding has an owner, severity, and deadline</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Changes have been retested</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Evidence is protected and has a defined retention period</li>
+</ul>
+
+<h2 id="13-conclusão">13. Conclusion</h2>
+
+<p>Nmap is most valuable in security when it helps compare what the network exposes with what the environment should expose. A mature operation uses baselines, least privilege, segmentation, patches, evidence, and retesting—not just a list of open ports.</p>

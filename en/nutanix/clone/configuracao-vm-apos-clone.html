@@ -1,0 +1,529 @@
+---
+layout: default
+title: Configure a Linux VM After Cloning
+description: Procedure for setting up and validating a cloned Linux VM (hostname,
+  network, identifiers, disks, time synchronization, firewall, and Commvault preparation).
+lang: en
+translation_of: /nutanix/clone/configuracao-vm-apos-clone.html
+permalink: /en/nutanix/clone/configuracao-vm-apos-clone.html
+---
+<blockquote>
+  <p><strong>Pending human review:</strong> The source of the names and addresses in this record is unconfirmed. Verify sanitization before publishing or reusing this material. The original values were retained to avoid replacing them with unverified fictional identities.</p>
+</blockquote>
+
+<h1 id="configuração-de-vm-linux-após-clone">Configure a Linux VM after cloning</h1>
+
+<p>Configure and verify a cloned Linux VM so it has a unique identity, correct network settings, and working services before production use.</p>
+
+<ul id="markdown-toc">
+  <li><a href="#configura%C3%A7%C3%A3o-de-vm-linux-ap%C3%B3s-clone" id="markdown-toc-configuração-de-vm-linux-após-clone">Configure a Linux VM after cloning</a>    <ul>
+      <li><a href="#1-objetivo" id="markdown-toc-1-objetivo">1. Objective</a></li>
+      <li><a href="#2-pr%C3%A9-requisitos" id="markdown-toc-2-pré-requisitos">2. Prerequisites</a></li>
+      <li><a href="#3-acessar-a-vm-e-identificar-o-sistema" id="markdown-toc-3-acessar-a-vm-e-identificar-o-sistema">3. Access the VM and identify the system</a></li>
+      <li><a href="#4-configurar-o-hostname" id="markdown-toc-4-configurar-o-hostname">4. Configure the hostname</a></li>
+      <li><a href="#5-configurar-a-rede" id="markdown-toc-5-configurar-a-rede">5. Configure Network</a>        <ul>
+          <li><a href="#51-identificar-as-interfaces" id="markdown-toc-51-identificar-as-interfaces">5.1. Identify interfaces</a></li>
+          <li><a href="#52-configurar-o-endere%C3%A7o-ip" id="markdown-toc-52-configurar-o-endereço-ip">5.2. Configure the IP address</a></li>
+          <li><a href="#53-testar-a-conectividade" id="markdown-toc-53-testar-a-conectividade">5.3. Test connectivity</a></li>
+        </ul>
+      </li>
+      <li><a href="#6-validar-os-identificadores-do-sistema" id="markdown-toc-6-validar-os-identificadores-do-sistema">6. Validate system identifiers</a>        <ul>
+          <li><a href="#61-machine-id" id="markdown-toc-61-machine-id">6.1. Machine ID</a></li>
+          <li><a href="#62-chaves-ssh" id="markdown-toc-62-chaves-ssh">6.2. SSH host keys</a></li>
+        </ul>
+      </li>
+      <li><a href="#7-conferir-discos-e-pontos-de-montagem" id="markdown-toc-7-conferir-discos-e-pontos-de-montagem">7. Check disks and mount points</a></li>
+      <li><a href="#8-validar-data-e-sincroniza%C3%A7%C3%A3o-de-hor%C3%A1rio" id="markdown-toc-8-validar-data-e-sincronização-de-horário">8. Verify the date and time synchronization</a></li>
+      <li><a href="#9-atualizar-e-validar-o-sistema-operacional" id="markdown-toc-9-atualizar-e-validar-o-sistema-operacional">9. Update and validate the operating system</a></li>
+      <li><a href="#10-validar-firewall-acesso-e-seguran%C3%A7a" id="markdown-toc-10-validar-firewall-acesso-e-segurança">10. Validate firewall, access and security</a></li>
+      <li><a href="#11-preparar-a-vm-para-o-commvault" id="markdown-toc-11-preparar-a-vm-para-o-commvault">11. Prepare the VM for Commvault</a>        <ul>
+          <li><a href="#111-verificar-se-o-agente-j%C3%A1-est%C3%A1-instalado" id="markdown-toc-111-verificar-se-o-agente-já-está-instalado">11.1. Check if the agent is already installed</a></li>
+          <li><a href="#112-confirmar-os-requisitos-de-instala%C3%A7%C3%A3o" id="markdown-toc-112-confirmar-os-requisitos-de-instalação">11.2. Confirm installation requirements</a></li>
+          <li><a href="#113-instalar-e-registrar-o-agente" id="markdown-toc-113-instalar-e-registrar-o-agente">11.3. Install and register the agent</a></li>
+          <li><a href="#114-validar-a-instala%C3%A7%C3%A3o" id="markdown-toc-114-validar-a-instalação">11.4. Validate installation</a></li>
+        </ul>
+      </li>
+      <li><a href="#12-reiniciar-e-executar-a-valida%C3%A7%C3%A3o-final" id="markdown-toc-12-reiniciar-e-executar-a-validação-final">12. Reboot and perform the final checks</a></li>
+      <li><a href="#13-checklist-de-conclus%C3%A3o" id="markdown-toc-13-checklist-de-conclusão">13. Completion checklist</a></li>
+      <li><a href="#14-registro-da-vm" id="markdown-toc-14-registro-da-vm">14. VM configuration record</a></li>
+      <li><a href="#15-refer%C3%AAncias" id="markdown-toc-15-referências">15. References</a></li>
+    </ul>
+  </li>
+</ul>
+
+<h2 id="1-objetivo">1. Objective</h2>
+
+<p>Document how to configure and verify a cloned Linux VM, including its identity, network settings, service health, and production readiness.</p>
+
+<p>This procedure also covers the checks needed to prepare the VM for Commvault installation or integration.</p>
+
+<h2 id="2-pré-requisitos">2. Prerequisites</h2>
+
+<p>Before you start, confirm:</p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The original VM has been cloned and is available in the virtualization environment.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Access to the VM console is working.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Administrator credentials (<code class="language-plaintext highlighter-rouge">root</code> or user with <code class="language-plaintext highlighter-rouge">sudo</code>) are available.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The hostname and IP address that will be used have been defined.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The IP address is reserved or approved for use on the network.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The DNS servers, gateway, subnet mask, and VLAN are known.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>There is connectivity with the servers needed for VM operation.</li>
+</ul>
+
+<blockquote>
+  <p><strong>Warning:</strong> The clone needs its own IP address and hostname. If possible, leave its network interface disconnected until you check the inherited settings.</p>
+</blockquote>
+
+<h2 id="3-acessar-a-vm-e-identificar-o-sistema">3. Access the VM and identify the system</h2>
+
+<p>Connect to the VM through its virtualization console or over SSH if the network is already configured.</p>
+
+<p>Check the distribution, operating system version, kernel, and architecture:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /etc/os-release
+<span class="nb">uname</span> <span class="nt">-r</span>
+<span class="nb">uname</span> <span class="nt">-m</span>
+hostnamectl
+</code></pre></div></div>
+
+<p>Check available resources:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">uptime
+</span>free <span class="nt">-h</span>
+<span class="nb">df</span> <span class="nt">-hT</span>
+lsblk <span class="nt">-f</span>
+ip <span class="nt">-br</span> address
+ip route
+</code></pre></div></div>
+
+<p>Record the results and compare them with the requirements of the application you will install.</p>
+
+<h2 id="4-configurar-o-hostname">4. Configure the hostname</h2>
+
+<p>Set the approved hostname for the new VM:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hostnamectl set-hostname NOVO-HOSTNAME
+</code></pre></div></div>
+
+<p>Replace <code class="language-plaintext highlighter-rouge">NOVO-HOSTNAME</code> with the server's final hostname.</p>
+
+<p>Verify the hostname:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hostnamectl
+<span class="nb">hostname</span> <span class="nt">-f</span>
+<span class="nb">cat</span> /etc/hostname
+</code></pre></div></div>
+
+<p>The output of <code class="language-plaintext highlighter-rouge">hostname -f</code> depends on DNS and the local domain configuration. If the expected fully qualified name is missing, check the DNS records and <code class="language-plaintext highlighter-rouge">/etc/hosts</code>.</p>
+
+<p>Edit the file if necessary:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi /etc/hosts
+</code></pre></div></div>
+
+<p>Illustrative example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>127.0.0.1   localhost localhost.localdomain
+10.0.0.100  NOVO-HOSTNAME.dominio.local NOVO-HOSTNAME
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Important:</strong> Use the IP address and domain assigned in your environment. Verify the IP address before mapping the hostname to it.</p>
+</blockquote>
+
+<h2 id="5-configurar-a-rede">5. Configure Network</h2>
+
+<h3 id="51-identificar-as-interfaces">5.1. Identify interfaces</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nt">-br</span> <span class="nb">link
+</span>ip <span class="nt">-br</span> address
+ip route
+nmcli device status
+nmcli connection show
+</code></pre></div></div>
+
+<p>Identify the network interface, active profile, current IP address, and default route.</p>
+
+<h3 id="52-configurar-o-endereço-ip">5.2. Configure the IP address</h3>
+<p>On Rocky Linux, RHEL and other distributions using NetworkManager, identify the correct profile:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmcli connection show
+</code></pre></div></div>
+
+<p>Use this template to set a static IP on an existing profile. Replace the example values with the approved settings:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmcli connection modify <span class="s2">"NOME-DA-CONEXAO"</span> <span class="se">\</span>
+  ipv4.method manual <span class="se">\</span>
+  ipv4.addresses <span class="s2">"10.0.0.100/24"</span> <span class="se">\</span>
+  ipv4.gateway <span class="s2">"10.0.0.1"</span> <span class="se">\</span>
+  ipv4.dns <span class="s2">"10.0.0.10 10.0.0.11"</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Important:</strong> The addresses above are examples. Confirm the <code class="language-plaintext highlighter-rouge">/24</code> prefix length, gateway, and DNS servers before using them. Check that the profile is correct and that applying it will preserve remote access.</p>
+</blockquote>
+
+<p>Confirm you have console access before activating the profile, then apply it:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmcli connection up <span class="s2">"NOME-DA-CONEXAO"</span>
+</code></pre></div></div>
+
+<p>Verify the active network settings:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nt">-br</span> address
+ip route
+nmcli device status
+</code></pre></div></div>
+
+<p>In distributions that do not use NetworkManager, adapt the procedure to the installed network manager.</p>
+
+<h3 id="53-testar-a-conectividade">5.3. Test connectivity</h3>
+<p>Test the gateway:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 IP_DO_GATEWAY
+</code></pre></div></div>
+
+<p>Test name resolution:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts NOME_DO_SERVIDOR
+</code></pre></div></div>
+
+<p>Check the name resolution configuration:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /etc/resolv.conf
+</code></pre></div></div>
+
+<p>If there is connectivity to the gateway, but not to the required servers, check the routes, firewall rules, network ACLs and proxy settings.</p>
+
+<h2 id="6-validar-os-identificadores-do-sistema">6. Validate system identifiers</h2>
+
+<p>After cloning, check the identifiers and files inherited from the original VM.</p>
+
+<h3 id="61-machine-id">6.1. Machine ID</h3>
+
+<p>Check the machine ID:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /etc/machine-id
+</code></pre></div></div>
+
+<p>Each installation must have a unique machine ID. Check the cloning policy and the distribution's procedure before changing it.</p>
+
+<p>If your environment requires a new <code class="language-plaintext highlighter-rouge">machine-id</code>, follow the operating system's official procedure, preferably before registering the VM with management services.</p>
+
+<h3 id="62-chaves-ssh">6.2. SSH host keys</h3>
+<p>Check the existing host keys:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> /etc/ssh/ssh_host_<span class="k">*</span>
+</code></pre></div></div>
+
+<p>If the source VM had SSH enabled, check whether its host keys were copied to the clone. Each server should have its own host keys.</p>
+
+<p>On OpenSSH systems, after confirming that the inherited keys need to be regenerated and that there is access by the console:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-A</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Warning:</strong> This command only generates missing host keys. Follow the distribution's procedure to replace inherited keys, with a backup and change plan in place.</p>
+</blockquote>
+
+<p>Then validate the service:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status sshd
+</code></pre></div></div>
+
+<p>Check the service name for your distribution. If you are connected over SSH, verify that a new connection works before closing the current session.</p>
+
+<h2 id="7-conferir-discos-e-pontos-de-montagem">7. Check disks and mount points</h2>
+
+<p>Check the disks, file systems and their identifiers:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>lsblk <span class="nt">-f</span>
+blkid
+<span class="nb">df</span> <span class="nt">-hT</span>
+<span class="nb">cat</span> /etc/fstab
+</code></pre></div></div>
+
+<p>Verify that the UUIDs in <code class="language-plaintext highlighter-rouge">/etc/fstab</code> match the cloned VM's disks.</p>
+
+<p>Do not copy UUIDs from another server without validation. Additional disks, data volumes and application partitions should be identified before any change.</p>
+
+<p>After reviewing <code class="language-plaintext highlighter-rouge">/etc/fstab</code>, validate its entries:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>findmnt <span class="nt">--verify</span>
+</code></pre></div></div>
+
+<p>When appropriate, test the configured mounts:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-a</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Warning:</strong> Run <code class="language-plaintext highlighter-rouge">mount -a</code> only after reviewing the file and confirming that mounting the file systems will not disrupt service. Correct any errors before restarting the VM.</p>
+</blockquote>
+
+<h2 id="8-validar-data-e-sincronização-de-horário">8. Verify the date and time synchronization</h2>
+
+<p>See the date, time zone and sync service:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">date
+</span>timedatectl
+</code></pre></div></div>
+
+<p>Check out the NTP or Chrony service, according to the distribution:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status chronyd
+chronyc tracking
+</code></pre></div></div>
+
+<p>If the system does not use Chrony, identify the corresponding sync service.</p>
+
+<p>The correct time is important for logs, authentication, certificates, monitoring and running backups.</p>
+
+<h2 id="9-atualizar-e-validar-o-sistema-operacional">9. Update and validate the operating system</h2>
+
+<p>Identify package manager:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">command</span> <span class="nt">-v</span> dnf
+<span class="nb">command</span> <span class="nt">-v</span> yum
+<span class="nb">command</span> <span class="nt">-v</span> apt
+</code></pre></div></div>
+
+<p>On Rocky Linux or RHEL, see the available updates:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf check-update
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Warning:</strong> Follow your environment's change management policy before applying updates. Check compatibility, the maintenance window, and reboot requirements before running a full update in production.</p>
+</blockquote>
+
+<p>Check for failed services:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nt">--failed</span>
+</code></pre></div></div>
+
+<p>Check the latest critical events:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-p</span> err <span class="nt">-b</span>
+</code></pre></div></div>
+
+<h2 id="10-validar-firewall-acesso-e-segurança">10. Validate firewall, access and security</h2>
+
+<p>Check the firewall status:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status firewalld
+firewall-cmd <span class="nt">--state</span>
+</code></pre></div></div>
+
+<p>If your environment uses <code class="language-plaintext highlighter-rouge">firewalld</code>, list the active rules:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-all</span>
+</code></pre></div></div>
+
+<p>Check the SSH service status:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status sshd
+ss <span class="nt">-lntp</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Warning:</strong> Keep the firewall enabled and allow only the ports the application requires, in line with your organization's architecture and security rules.</p>
+</blockquote>
+
+<h2 id="11-preparar-a-vm-para-o-commvault">11. Prepare the VM for Commvault</h2>
+
+<p>This step applies when the cloned machine will be protected by a Commvault solution.</p>
+
+<h3 id="111-verificar-se-o-agente-já-está-instalado">11.1. Check if the agent is already installed</h3>
+
+<p>Before installing any component, look for existing installations and processes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpm <span class="nt">-qa</span> | <span class="nb">grep</span> <span class="nt">-Ei</span> <span class="s1">'commvault|simpana'</span>
+</code></pre></div></div>
+
+<p>Check the processes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pgrep <span class="nt">-af</span> <span class="s1">'commvault|cvd|ClMgrS|EvMgrS'</span>
+</code></pre></div></div>
+
+<p>Check these common directories. Some may be absent:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-ld</span> /opt/commvault /opt/simpana 2&gt;/dev/null
+</code></pre></div></div>
+
+<p>An empty result does not prove that Commvault components are absent. Confirm against the software inventory and the responsible team's procedures.</p>
+
+<h3 id="112-confirmar-os-requisitos-de-instalação">11.2. Confirm installation requirements</h3>
+
+<p>Before installing the agent, validate:</p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The VM has its final hostname and a unique IP address.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Forward and reverse DNS follow your environment's standards.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The server can resolve the names of the required Commvault servers.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The network permits the traffic the installed version requires.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The Linux distribution and version are compatible with the agent version.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Packages and installers were obtained from an authorized official source.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>You have the credentials and permissions to register the client in CommCell.</li>
+</ul>
+
+<h3 id="113-instalar-e-registrar-o-agente">11.3. Install and register the agent</h3>
+
+<p>Use your organization's official Commvault distribution process to obtain the installer for your operating system.</p>
+
+<p>Run the installer according to the documentation corresponding to the version and architecture used. Parameters, installation directories, services and communication requirements may vary between versions.</p>
+
+<p>Confirm that Commvault registers the client under the VM's final identity.</p>
+
+<blockquote>
+  <p><strong>Warning:</strong> Verify the version and required parameters before using any installer or script.</p>
+</blockquote>
+
+<h3 id="114-validar-a-instalação">11.4. Validate installation</h3>
+
+<p>After completion of the installation, check the services and processes of the agent. Names vary according to the installed version and components.</p>
+
+<p>Examples of verifications:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pgrep <span class="nt">-af</span> <span class="s1">'commvault|cvd|ClMgrS|EvMgrS'</span>
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nt">--type</span><span class="o">=</span>service <span class="nt">--all</span> | <span class="nb">grep</span> <span class="nt">-i</span> commvault
+</code></pre></div></div>
+
+<p>The second command can return no matches even if Commvault is installed. Some installations do not use systemd units with <code class="language-plaintext highlighter-rouge">commvault</code> in their names.</p>
+
+<p>Also confirm on the Commvault administration console:</p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The client appears as registered.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The hostname and IP address match the correct VM.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The operating system has been correctly identified.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The client is connected and operational.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The backup policy or the expected protection plan is associated.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>A test backup can be run and validated.</li>
+</ul>
+
+<blockquote>
+  <p><strong>Important:</strong> the agent's installation alone does not prove that the backups are working.</p>
+</blockquote>
+
+<h2 id="12-reiniciar-e-executar-a-validação-final">12. Reboot and perform the final checks</h2>
+
+<p>After completing the changes and confirming that the VM is ready for reboot, run:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>reboot
+</code></pre></div></div>
+
+<p>After the VM comes back online, verify the following:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hostnamectl
+ip <span class="nt">-br</span> address
+ip route
+lsblk <span class="nt">-f</span>
+<span class="nb">df</span> <span class="nt">-hT</span>
+systemctl <span class="nt">--failed</span>
+journalctl <span class="nt">-p</span> err <span class="nt">-b</span>
+</code></pre></div></div>
+
+<p>Also verify SSH access, DNS resolution, the application services, and the Commvault agent status, where applicable.</p>
+
+<p>Resolve any network, mount, or startup failures before releasing the VM to production.</p>
+
+<h2 id="13-checklist-de-conclusão">13. Completion checklist</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Unique hostname configured.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>IP address, subnet mask, and gateway verified.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Forward and reverse DNS verified.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Machine ID and SSH host keys checked.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Disks, UUIDs, and <code class="language-plaintext highlighter-rouge">/etc/fstab</code> checked.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Date and time synchronization validated.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Available updates and failed services reviewed.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Firewall and remote access validated.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Application and necessary agents checked.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Commvault client registered and operational, when applicable.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Test backup completed and validated, where applicable.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Reboot and post-boot validation complete.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Final configuration recorded in the infrastructure documentation.</li>
+</ul>
+
+<h2 id="14-registro-da-vm">14. VM configuration record</h2>
+
+<p>Record the new VM's details after completing the checks.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hostname</td>
+      <td>To be completed</td>
+    </tr>
+    <tr>
+      <td>IP Address</td>
+      <td>To be completed</td>
+    </tr>
+    <tr>
+      <td>Network Mask</td>
+      <td>To be completed</td>
+    </tr>
+    <tr>
+      <td>Gateway</td>
+      <td>To be completed</td>
+    </tr>
+    <tr>
+      <td>DNS Servers</td>
+      <td>To be completed</td>
+    </tr>
+    <tr>
+      <td>Operating system</td>
+      <td>To be completed</td>
+    </tr>
+    <tr>
+      <td>kernel version</td>
+      <td>To be completed</td>
+    </tr>
+    <tr>
+      <td>Environment</td>
+      <td>Development / Staging / Production</td>
+    </tr>
+    <tr>
+      <td>Application or purpose</td>
+      <td>To be completed</td>
+    </tr>
+    <tr>
+      <td>Commvault Client</td>
+      <td>To be completed, if applicable</td>
+    </tr>
+    <tr>
+      <td>Configuration date</td>
+      <td>To be completed</td>
+    </tr>
+    <tr>
+      <td>Owner</td>
+      <td>To be completed</td>
+    </tr>
+    <tr>
+      <td>Validation result</td>
+      <td>Pending / Approved</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="15-referências">15. References</h2>
+
+<ul>
+  <li><a href="https://docs.rockylinux.org/">Official Rocky Linux documentation</a></li>
+  <li><a href="https://docs.redhat.com/">Official documentation of Red Hat Enterprise Linux</a></li>
+  <li><a href="https://documentation.commvault.com/">Official documentation of the Commvault</a></li>
+</ul>
+
+<hr>
+
+<p>Update this document whenever the cloning procedure, network configuration, security requirements, or Commvault installation procedure changes.</p>

@@ -1,0 +1,2521 @@
+---
+layout: default
+description: Ansible modules for administration tasks, with execution examples and
+  parameters.
+title: Ansible Modules
+lang: en
+translation_of: /devops/ansible/modulos.html
+permalink: /en/devops/ansible/modulos.html
+---
+<h1 class="no_toc" id="módulos-ansible">Ansible Modules</h1>
+
+<blockquote>
+  <p>Ansible learning path: <a href="{{ "/en/devops/ansible/" | relative_url }}">Contents</a> · <a href="{{ "/en/devops/ansible/inventarios.html" | relative_url }}">Inventory</a> · <strong>Modules (you are here)</strong> · <a href="{{ "/en/devops/ansible/playbooks.html" | relative_url }}">Playbooks</a></p>
+</blockquote>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#introdu%C3%A7%C3%A3o" id="markdown-toc-introdução">Introduction</a></li>
+  <li><a href="#1-o-que-%C3%A9-um-m%C3%B3dulo" id="markdown-toc-1-o-que-é-um-módulo">1. What is a module?</a></li>
+  <li><a href="#2-task-x-module" id="markdown-toc-2-task-x-module">2. Tasks and modules</a></li>
+  <li><a href="#3-estrutura-de-uma-task-com-m%C3%B3dulo" id="markdown-toc-3-estrutura-de-uma-task-com-módulo">3. Structure of a task that uses a module</a></li>
+  <li><a href="#4-fqcn" id="markdown-toc-4-fqcn">4. FQCN</a></li>
+  <li><a href="#5-por-que-utilizar-fqcn" id="markdown-toc-5-por-que-utilizar-fqcn">5. Why use FQCN?</a></li>
+  <li><a href="#6-descobrindo-m%C3%B3dulos" id="markdown-toc-6-descobrindo-módulos">6. Discovering modules</a></li>
+  <li><a href="#7-como-ler-a-documenta%C3%A7%C3%A3o" id="markdown-toc-7-como-ler-a-documentação">7. How to read module documentation</a></li>
+  <li><a href="#8-m%C3%B3dulo-debug" id="markdown-toc-8-módulo-debug">8. Debug module</a></li>
+  <li><a href="#9-debug-com-vari%C3%A1veis" id="markdown-toc-9-debug-com-variáveis">9. debug with variables</a></li>
+  <li><a href="#10-m%C3%B3dulo-command" id="markdown-toc-10-módulo-command">10. Command module</a></li>
+  <li><a href="#11-limita%C3%A7%C3%B5es-do-command" id="markdown-toc-11-limitações-do-command">11. Limitations of the command module</a></li>
+  <li><a href="#12-m%C3%B3dulo-shell" id="markdown-toc-12-módulo-shell">12. Shell module</a></li>
+  <li><a href="#13-command-x-shell" id="markdown-toc-13-command-x-shell">13. Choosing between command and shell</a></li>
+  <li><a href="#14-m%C3%B3dulo-raw" id="markdown-toc-14-módulo-raw">14. Raw module</a></li>
+  <li><a href="#15-quando-utilizar-raw" id="markdown-toc-15-quando-utilizar-raw">15. When to use raw?</a></li>
+  <li><a href="#16-command-x-shell-x-raw" id="markdown-toc-16-command-x-shell-x-raw">16. Choosing among command, shell, and raw</a></li>
+  <li><a href="#17-m%C3%B3dulo-package" id="markdown-toc-17-módulo-package">17. The package module</a></li>
+  <li><a href="#18-package-x-apt-x-dnf" id="markdown-toc-18-package-x-apt-x-dnf">18. Choosing among package, apt, and dnf</a></li>
+  <li><a href="#19-m%C3%B3dulo-systemd" id="markdown-toc-19-módulo-systemd">19. Systemd module</a></li>
+  <li><a href="#20-estados-de-um-servi%C3%A7o" id="markdown-toc-20-estados-de-um-serviço">20. Service states</a></li>
+  <li><a href="#21-habilitando-um-servi%C3%A7o" id="markdown-toc-21-habilitando-um-serviço">21. Enable a service</a></li>
+  <li><a href="#22-m%C3%B3dulo-service" id="markdown-toc-22-módulo-service">22. Service module</a></li>
+  <li><a href="#23-m%C3%B3dulo-file" id="markdown-toc-23-módulo-file">23. The file module</a></li>
+  <li><a href="#24-permiss%C3%B5es" id="markdown-toc-24-permissões">24. Permissions</a></li>
+  <li><a href="#25-propriet%C3%A1rio-e-grupo" id="markdown-toc-25-proprietário-e-grupo">25. Owner and group</a></li>
+  <li><a href="#26-remover-arquivo-ou-diret%C3%B3rio" id="markdown-toc-26-remover-arquivo-ou-diretório">26. Removing a file or directory</a></li>
+  <li><a href="#27-criar-arquivo-vazio" id="markdown-toc-27-criar-arquivo-vazio">27. Creating an empty file</a></li>
+  <li><a href="#28-m%C3%B3dulo-copy" id="markdown-toc-28-módulo-copy">28. Copy module</a></li>
+  <li><a href="#29-copiando-conte%C3%BAdo" id="markdown-toc-29-copiando-conteúdo">29. Copying content</a></li>
+  <li><a href="#30-m%C3%B3dulo-template" id="markdown-toc-30-módulo-template">30. Template module</a></li>
+  <li><a href="#31-copy-x-template" id="markdown-toc-31-copy-x-template">31. Choosing between copy and template</a></li>
+  <li><a href="#32-m%C3%B3dulo-user" id="markdown-toc-32-módulo-user">32. User module</a></li>
+  <li><a href="#33-criando-usu%C3%A1rio-com-shell" id="markdown-toc-33-criando-usuário-com-shell">33. Creating a user with a login shell</a></li>
+  <li><a href="#34-m%C3%B3dulo-group" id="markdown-toc-34-módulo-group">34. The group module</a></li>
+  <li><a href="#35-adicionando-usu%C3%A1rio-a-grupo" id="markdown-toc-35-adicionando-usuário-a-grupo">35. Adding a user to a group</a></li>
+  <li><a href="#36-m%C3%B3dulo-stat" id="markdown-toc-36-módulo-stat">36. The stat module</a></li>
+  <li><a href="#37-verificando-se-arquivo-existe" id="markdown-toc-37-verificando-se-arquivo-existe">37. Checking whether a file exists</a></li>
+  <li><a href="#38-m%C3%B3dulo-find" id="markdown-toc-38-módulo-find">38. The find module</a></li>
+  <li><a href="#39-m%C3%B3dulo-shell-x-find" id="markdown-toc-39-módulo-shell-x-find">39. Choosing between shell and find</a></li>
+  <li><a href="#40-systemd-x-shell" id="markdown-toc-40-systemd-x-shell">40. Choosing between systemd and shell</a></li>
+  <li><a href="#41-idempot%C3%AAncia-dos-m%C3%B3dulos" id="markdown-toc-41-idempotência-dos-módulos">41. Module idempotency</a></li>
+  <li><a href="#42-changed_when" id="markdown-toc-42-changed_when">42. changed_when</a></li>
+  <li><a href="#43-failed_when" id="markdown-toc-43-failed_when">43. failed_when</a></li>
+  <li><a href="#44-register--m%C3%B3dulo" id="markdown-toc-44-register--módulo">44. register + module</a></li>
+  <li><a href="#45-m%C3%B3dulo-setup" id="markdown-toc-45-módulo-setup">45. The setup module</a></li>
+  <li><a href="#46-usando-facts" id="markdown-toc-46-usando-facts">46. Using gathered facts</a></li>
+  <li><a href="#47-diagn%C3%B3stico-avan%C3%A7ado-de-servi%C3%A7os" id="markdown-toc-47-diagnóstico-avançado-de-serviços">47. Advanced service troubleshooting</a></li>
+  <li><a href="#48-m%C3%B3dulo-uri" id="markdown-toc-48-módulo-uri">48. The uri module</a></li>
+  <li><a href="#49-m%C3%B3dulo-get_url" id="markdown-toc-49-módulo-get_url">49. The get_url module</a></li>
+  <li><a href="#50-m%C3%B3dulo-unarchive" id="markdown-toc-50-módulo-unarchive">50. Unarchive module</a></li>
+  <li><a href="#51-m%C3%B3dulo-cron" id="markdown-toc-51-módulo-cron">51. Cron module</a></li>
+  <li><a href="#52-m%C3%B3dulos-de-rede" id="markdown-toc-52-módulos-de-rede">52. Network modules</a></li>
+  <li><a href="#53-m%C3%B3dulo-wait_for" id="markdown-toc-53-módulo-wait_for">53. The wait_for module</a></li>
+  <li><a href="#54-m%C3%B3dulos-para-processos" id="markdown-toc-54-módulos-para-processos">54. Process management</a></li>
+  <li><a href="#55-escolhendo-o-m%C3%B3dulo-correto" id="markdown-toc-55-escolhendo-o-módulo-correto">55. Choosing the correct module</a>    <ul>
+      <li><a href="#instalar-pacote" id="markdown-toc-instalar-pacote">Install Package</a></li>
+      <li><a href="#iniciar-servi%C3%A7o" id="markdown-toc-iniciar-serviço">Start Service</a></li>
+      <li><a href="#criar-usu%C3%A1rio" id="markdown-toc-criar-usuário">Create User</a></li>
+    </ul>
+  </li>
+  <li><a href="#56-quando-comandos-continuam-sendo-%C3%BAteis" id="markdown-toc-56-quando-comandos-continuam-sendo-úteis">56. When commands continue to be useful</a></li>
+  <li><a href="#57-m%C3%B3dulos-para-diagn%C3%B3stico" id="markdown-toc-57-módulos-para-diagnóstico">57. Diagnostic modules</a></li>
+  <li><a href="#58-m%C3%B3dulos-para-configura%C3%A7%C3%A3o" id="markdown-toc-58-módulos-para-configuração">58. Modules for configuration</a></li>
+  <li><a href="#59-m%C3%B3dulos-e-idempot%C3%AAncia" id="markdown-toc-59-módulos-e-idempotência">59. Modules and idempotency</a></li>
+  <li><a href="#60-exemplo-completo" id="markdown-toc-60-exemplo-completo">60. Full example</a></li>
+  <li><a href="#61-exemplo-de-diagn%C3%B3stico" id="markdown-toc-61-exemplo-de-diagnóstico">61. Troubleshooting example</a></li>
+  <li><a href="#62-como-estudar-m%C3%B3dulos" id="markdown-toc-62-como-estudar-módulos">62. How to study modules</a></li>
+  <li><a href="#63-comando-ansible-doc" id="markdown-toc-63-comando-ansible-doc">63. The ansible-doc command</a></li>
+  <li><a href="#64-listando-m%C3%B3dulos" id="markdown-toc-64-listando-módulos">64. Listing modules</a></li>
+  <li><a href="#65-estrat%C3%A9gia-para-escolher-um-m%C3%B3dulo" id="markdown-toc-65-estratégia-para-escolher-um-módulo">65. Strategy to choose a module</a></li>
+  <li><a href="#66-tabela-de-refer%C3%AAncia" id="markdown-toc-66-tabela-de-referência">66. Reference table</a></li>
+  <li><a href="#67-m%C3%B3dulos-mais-importantes-para-linux" id="markdown-toc-67-módulos-mais-importantes-para-linux">67. Most important modules for Linux</a></li>
+  <li><a href="#68-exerc%C3%ADcios" id="markdown-toc-68-exercícios">68. Exercises</a>    <ul>
+      <li><a href="#exerc%C3%ADcio-1--command" id="markdown-toc-exercício-1--command">Exercise 1 — command</a></li>
+      <li><a href="#exerc%C3%ADcio-2--shell" id="markdown-toc-exercício-2--shell">Exercise 2 — shell</a></li>
+      <li><a href="#exerc%C3%ADcio-3--file" id="markdown-toc-exercício-3--file">Exercise 3 — file</a></li>
+      <li><a href="#exerc%C3%ADcio-4--copy" id="markdown-toc-exercício-4--copy">Exercise 4 — copy</a></li>
+      <li><a href="#exerc%C3%ADcio-5--systemd" id="markdown-toc-exercício-5--systemd">Exercise 5 — systemd</a></li>
+      <li><a href="#exerc%C3%ADcio-6--package" id="markdown-toc-exercício-6--package">Exercise 6 — package</a></li>
+      <li><a href="#exerc%C3%ADcio-7--stat" id="markdown-toc-exercício-7--stat">Exercise 7 — stat</a></li>
+      <li><a href="#exerc%C3%ADcio-8--template" id="markdown-toc-exercício-8--template">Exercise 8 — template</a></li>
+      <li><a href="#exerc%C3%ADcio-9--diagn%C3%B3stico" id="markdown-toc-exercício-9--diagnóstico">Exercise 9 — diagnosis</a></li>
+    </ul>
+  </li>
+  <li><a href="#69-projeto-pr%C3%A1tico" id="markdown-toc-69-projeto-prático">69. Practical project</a></li>
+  <li><a href="#70-rela%C3%A7%C3%A3o-entre-m%C3%B3dulos-e-os-playbooks-do-pangolim" id="markdown-toc-70-relação-entre-módulos-e-os-playbooks-do-pangolim">70. Link between modules and Pangolim Playbooks</a></li>
+  <li><a href="#71-regra-pr%C3%A1tica" id="markdown-toc-71-regra-prática">71. Practical rule</a></li>
+  <li><a href="#72-conceito-fundamental" id="markdown-toc-72-conceito-fundamental">72. Fundamental concept</a></li>
+  <li><a href="#73-resumo" id="markdown-toc-73-resumo">73. Summary</a></li>
+</ul>
+
+<hr>
+
+<h2 id="introdução">Introduction</h2>
+
+<p>The <strong>modules</strong> are the components responsible for performing actions in Ansible.</p>
+
+<p>A playbook defines:</p>
+
+<blockquote>
+  <p><strong>What we want to do and on which servers.</strong></p>
+</blockquote>
+
+<p>The module defines:</p>
+
+<blockquote>
+  <p><strong>How this action will be carried out.</strong></p>
+</blockquote>
+
+<p>For example, to start a Linux service, we can use the module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.systemd</span>
+</code></pre></div></div>
+
+<p>To copy a file:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.copy</span>
+</code></pre></div></div>
+
+<p>To install a package:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.package</span>
+</code></pre></div></div>
+
+<p>To create a user:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.user</span>
+</code></pre></div></div>
+
+<p>To execute a command:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.command</span>
+</code></pre></div></div>
+
+<p>The relationship can be viewed as follows:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Inventário
+    ↓
+Onde executar?
+    ↓
+Playbook
+    ↓
+O que fazer?
+    ↓
+Task
+    ↓
+Qual módulo utilizar?
+    ↓
+Módulo
+    ↓
+Executa a ação no servidor
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="1-o-que-é-um-módulo">1. What is a module?</h2>
+
+<p>A module is a unit of Ansible code that performs a specific operation.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar Nginx</span>
+  <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>In this example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>name
+ ↓
+nome da tarefa
+
+ansible.builtin.package
+ ↓
+módulo
+
+name: nginx
+ ↓
+pacote desejado
+
+state: present
+ ↓
+estado desejado
+</code></pre></div></div>
+
+<p>The module receives parameters and performs the required operation.</p>
+
+<hr>
+
+<h2 id="2-task-x-module">2. Tasks and modules</h2>
+
+<p>It is important not to confuse the two concepts.</p>
+
+<p>A <strong>task</strong> is a step in a playbook.</p>
+
+<p>A <strong>module</strong> performs the action.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar Nginx</span>
+  <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>Here:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Task:
+"Instalar Nginx"
+
+Module:
+ansible.builtin.package
+</code></pre></div></div>
+
+<p>Visually:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Task
+ |
+ +-- name: Instalar Nginx
+ |
+ +-- Module: package
+       |
+       +-- name: nginx
+       +-- state: present
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-estrutura-de-uma-task-com-módulo">3. Structure of a task that uses a module</h2>
+
+<p>The most common structure is:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Nome da tarefa</span>
+  <span class="na">ansible.builtin.modulo</span><span class="pi">:</span>
+    <span class="na">parametro1</span><span class="pi">:</span> <span class="s">valor</span>
+    <span class="na">parametro2</span><span class="pi">:</span> <span class="s">valor</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar diretório</span>
+  <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/aplicacao</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">directory</span>
+    <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0755'</span>
+</code></pre></div></div>
+
+<p>We have:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Task:
+Criar diretório
+
+Module:
+file
+
+Parâmetros:
+path
+state
+mode
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-fqcn">4. FQCN</h2>
+
+<p>In modern Ansible examples, use the full module name.</p>
+
+<p>For example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.copy</span>
+</code></pre></div></div>
+
+<p>Rather than the short name:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">copy</span>
+</code></pre></div></div>
+
+<p>The full module name is its <strong>Fully Qualified Collection Name (FQCN)</strong>.</p>
+
+<p>The FQCN identifies the namespace, collection, and module in that order:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible.builtin.copy
+│       │       │
+│       │       └── módulo
+│       └────────── collection
+└────────────────── namespace
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-por-que-utilizar-fqcn">5. Why use FQCN?</h2>
+
+<p>Different collections can contain modules with similar names.</p>
+
+<p>Use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.copy</span>
+</code></pre></div></div>
+
+<p>makes it clear exactly which module Ansible should use.</p>
+
+<p>It also improves:</p>
+
+<ul>
+  <li>readability;</li>
+  <li>documentation;</li>
+  <li>maintenance;</li>
+  <li>automated analysis;</li>
+  <li>compatibility with larger projects.</li>
+</ul>
+
+<p>Therefore, in this material we will use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.*</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="6-descobrindo-módulos">6. Discovering modules</h2>
+
+<p>Ansible has many modules.</p>
+
+<p>You can look up module documentation locally:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.copy
+</code></pre></div></div>
+
+<p>Another example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.systemd
+</code></pre></div></div>
+
+<p>For module <code class="language-plaintext highlighter-rouge">package</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.package
+</code></pre></div></div>
+
+<p>This is one of the most important tools for learning Ansible.</p>
+
+<hr>
+
+<h2 id="7-como-ler-a-documentação">7. How to read module documentation</h2>
+
+<p>When executing:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.file
+</code></pre></div></div>
+
+<p>the documentation presents information such as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME
+    file
+
+DESCRIPTION
+    Manage files and file properties.
+
+OPTIONS
+    path
+    state
+    owner
+    group
+    mode
+</code></pre></div></div>
+
+<p>The most important thing is to understand:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Qual problema o módulo resolve?
+Quais parâmetros ele aceita?
+Quais parâmetros são obrigatórios?
+Qual é o comportamento padrão?
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-módulo-debug">8. Debug module</h2>
+
+<p>This module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.debug</span>
+</code></pre></div></div>
+
+<p>displays information while the playbook runs.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar mensagem</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">msg</span><span class="pi">:</span> <span class="s2">"</span><span class="s">Servidor</span><span class="nv"> </span><span class="s">Linux"</span>
+</code></pre></div></div>
+
+<p>Result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidor Linux
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-debug-com-variáveis">9. debug with variables</h2>
+
+<p>To display a variable:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar hostname</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">var</span><span class="pi">:</span> <span class="s">hostname_result</span>
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar hostname</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">msg</span><span class="pi">:</span> <span class="s2">"</span><span class="s">"</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Tip:</strong> use <code class="language-plaintext highlighter-rouge">var</code> when you want to inspect the entire variable (useful for debugging) and <code class="language-plaintext highlighter-rouge">msg</code> when you want to compose a readable message for those who are reading the log.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="10-módulo-command">10. Command module</h2>
+
+<p>This module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.command</span>
+</code></pre></div></div>
+
+<p>executes commands on the remote server.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar hostname</span>
+  <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">hostname</span>
+</code></pre></div></div>
+
+<p>Another example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar uptime</span>
+  <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">uptime</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-limitações-do-command">11. Limitations of the command module</h2>
+
+<p>The <code class="language-plaintext highlighter-rouge">command</code> does not execute the command through a shell.</p>
+
+<p>Shell features such as the following</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>|
+<span class="o">&gt;</span>
+<span class="o">&gt;&gt;</span>
+<span class="o">&amp;&amp;</span>
+<span class="o">||</span>
+<span class="si">$(</span>...<span class="si">)</span>
+</code></pre></div></div>
+
+<p>do not work the same way with this module.</p>
+
+<p>For example, this may not work as expected:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Exemplo</span>
+  <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">ps aux | grep nginx</span>
+</code></pre></div></div>
+
+<p>If the command needs shell features, use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.shell</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="12-módulo-shell">12. Shell module</h2>
+
+<p>This module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.shell</span>
+</code></pre></div></div>
+
+<p>runs commands through a shell.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Procurar processos</span>
+  <span class="na">ansible.builtin.shell</span><span class="pi">:</span> <span class="pi">|</span>
+    <span class="s">ps aux | grep nginx | grep -v grep</span>
+</code></pre></div></div>
+
+<p>We can use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>|
+<span class="o">&gt;</span>
+<span class="o">&amp;&amp;</span>
+<span class="o">||</span>
+<span class="si">$(</span>...<span class="si">)</span>
+</code></pre></div></div>
+
+<p>and other shell features.</p>
+
+<hr>
+
+<h2 id="13-command-x-shell">13. Choosing between command and shell</h2>
+
+<p>Rule of thumb:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Comando simples
+      ↓
+    command
+
+Precisa de recursos do shell
+      ↓
+    shell
+</code></pre></div></div>
+
+<p>Example with <code class="language-plaintext highlighter-rouge">command</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar kernel</span>
+  <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">uname -r</span>
+</code></pre></div></div>
+
+<p>Example with <code class="language-plaintext highlighter-rouge">shell</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Procurar processos</span>
+  <span class="na">ansible.builtin.shell</span><span class="pi">:</span> <span class="pi">|</span>
+    <span class="s">ps aux | grep nginx | grep -v grep</span>
+</code></pre></div></div>
+
+<p>Whenever possible, prefer a specific module instead of <code class="language-plaintext highlighter-rouge">shell</code>.</p>
+
+<hr>
+
+<h2 id="14-módulo-raw">14. Raw module</h2>
+
+<p>This module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.raw</span>
+</code></pre></div></div>
+
+<p>runs commands directly on the remote server.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar versão do Python</span>
+  <span class="na">ansible.builtin.raw</span><span class="pi">:</span> <span class="s">python3 --version</span>
+</code></pre></div></div>
+
+<p>We can also use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar serviço</span>
+  <span class="na">ansible.builtin.raw</span><span class="pi">:</span> <span class="s">systemctl status nginx</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="15-quando-utilizar-raw">15. When to use raw?</h2>
+
+<p>The <code class="language-plaintext highlighter-rouge">raw</code> may be useful when:</p>
+
+<ul>
+  <li>Python is unavailable on the remote host;</li>
+  <li>the remote Python version is incompatible;</li>
+  <li>we need to run a bootstrap step;</li>
+  <li>you are troubleshooting;</li>
+  <li>you need to run a specific low-level command.</li>
+</ul>
+
+<p>For example, on older servers, the module <code class="language-plaintext highlighter-rouge">raw</code> can work even when standard Ansible modules cannot run correctly.</p>
+
+<hr>
+
+<h2 id="16-command-x-shell-x-raw">16. Choosing among command, shell, and raw</h2>
+
+<p>We can think of it this way:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                 Quero executar um comando
+                          |
+              +-----------+-----------+
+              |                       |
+       Existe módulo              Não existe
+       apropriado?                    |
+              |                       |
+             SIM                      |
+              |                       |
+       Use o módulo             Preciso de shell?
+                                      |
+                             +--------+--------+
+                             |                 |
+                            NÃO               SIM
+                             |                 |
+                          command             shell
+                             |
+                             |
+                    Python remoto problemático?
+                             |
+                            raw
+</code></pre></div></div>
+
+<p>In practice, the priority is usually:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Módulo específico
+2. command
+3. shell
+4. raw
+</code></pre></div></div>
+
+<p>But <code class="language-plaintext highlighter-rouge">raw</code> may be the right choice when there is a specific technical reason.</p>
+
+<hr>
+
+<h2 id="17-módulo-package">17. The package module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.package</span>
+</code></pre></div></div>
+
+<p>manages software packages.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar Nginx</span>
+  <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>To remove:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Remover Nginx</span>
+  <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">absent</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="18-package-x-apt-x-dnf">18. Choosing among package, apt, and dnf</h2>
+
+<p>The <code class="language-plaintext highlighter-rouge">package</code> module provides a generic interface.</p>
+
+<p>We can use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.package</span>
+</code></pre></div></div>
+
+<p>to let Ansible select the appropriate package manager.</p>
+
+<p>There are also specific modules such as:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.apt</span>
+</code></pre></div></div>
+
+<p>for Debian and Ubuntu.</p>
+
+<p>Use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.dnf</span>
+</code></pre></div></div>
+
+<p>for Rocky Linux, RHEL, Fedora, and related systems.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar pacote</span>
+  <span class="na">ansible.builtin.dnf</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Tip:</strong> prefer <code class="language-plaintext highlighter-rouge">package</code> when a playbook needs to run on multiple distributions; use <code class="language-plaintext highlighter-rouge">apt</code>/<code class="language-plaintext highlighter-rouge">dnf</code> when you need options specific to that package manager (e.g.: <code class="language-plaintext highlighter-rouge">update_cache</code>, <code class="language-plaintext highlighter-rouge">autoremove</code>).</p>
+</blockquote>
+
+<hr>
+
+<h2 id="19-módulo-systemd">19. Systemd module</h2>
+
+<p>For Linux systems that use systemd, we can use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.systemd</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Iniciar Nginx</span>
+  <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="20-estados-de-um-serviço">20. Service states</h2>
+
+<p>We can use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+</code></pre></div></div>
+
+<p>to start the service.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">stopped</span>
+</code></pre></div></div>
+
+<p>to stop.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">restarted</span>
+</code></pre></div></div>
+
+<p>to restart.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">reloaded</span>
+</code></pre></div></div>
+
+<p>to reload the configuration.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Reiniciar Nginx</span>
+  <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">restarted</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="21-habilitando-um-serviço">21. Enable a service</h2>
+
+<p>We can configure the service to start automatically at boot:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Habilitar Nginx</span>
+  <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">enabled</span><span class="pi">:</span> <span class="no">true</span>
+</code></pre></div></div>
+
+<p>We can also combine:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Garantir Nginx ativo</span>
+  <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+    <span class="na">enabled</span><span class="pi">:</span> <span class="no">true</span>
+</code></pre></div></div>
+
+<p>That means:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Serviço iniciado
++
+Serviço habilitado no boot
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="22-módulo-service">22. Service module</h2>
+
+<p>There is also:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.service</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Iniciar Nginx</span>
+  <span class="na">ansible.builtin.service</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">service</code> module provides a generic interface for service management.</p>
+
+<p>When we know the system uses systemd, <code class="language-plaintext highlighter-rouge">systemd</code> makes that dependency explicit.</p>
+
+<hr>
+
+<h2 id="23-módulo-file">23. The file module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.file</span>
+</code></pre></div></div>
+
+<p>is used to manage files, directories, permissions, links, and properties.</p>
+
+<p>To create a directory:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar diretório</span>
+  <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/aplicacao</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">directory</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="24-permissões">24. Permissions</h2>
+
+<p>We can define the mode:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar diretório</span>
+  <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/aplicacao</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">directory</span>
+    <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0755'</span>
+</code></pre></div></div>
+
+<p>Quote mode values such as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0755
+0644
+0600
+</code></pre></div></div>
+
+<p>These values represent permission modes.</p>
+
+<hr>
+
+<h2 id="25-proprietário-e-grupo">25. Owner and group</h2>
+
+<p>We can define:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar diretório</span>
+  <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/aplicacao</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">directory</span>
+    <span class="na">owner</span><span class="pi">:</span> <span class="s">root</span>
+    <span class="na">group</span><span class="pi">:</span> <span class="s">root</span>
+    <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0755'</span>
+</code></pre></div></div>
+
+<p>Like this:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Diretório:
+    /opt/aplicacao
+
+Owner:
+    root
+
+Group:
+    root
+
+Permissão:
+    0755
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="26-remover-arquivo-ou-diretório">26. Removing a file or directory</h2>
+
+<p>We can use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Remover arquivo</span>
+  <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/tmp/teste.txt</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">absent</span>
+</code></pre></div></div>
+
+<p>The state:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">absent</span>
+</code></pre></div></div>
+
+<p>means the file or directory should be absent.</p>
+
+<hr>
+
+<h2 id="27-criar-arquivo-vazio">27. Creating an empty file</h2>
+
+<p>We can use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar arquivo</span>
+  <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/tmp/teste.txt</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">touch</span>
+</code></pre></div></div>
+
+<p>We can also set permissions:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar arquivo</span>
+  <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/tmp/teste.txt</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">touch</span>
+    <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0644'</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="28-módulo-copy">28. Copy module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.copy</span>
+</code></pre></div></div>
+
+<p>copies files from the control node to a managed node.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Copiar arquivo</span>
+  <span class="na">ansible.builtin.copy</span><span class="pi">:</span>
+    <span class="na">src</span><span class="pi">:</span> <span class="s">arquivos/teste.txt</span>
+    <span class="na">dest</span><span class="pi">:</span> <span class="s">/tmp/teste.txt</span>
+</code></pre></div></div>
+
+<p>Structure:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Control Node
+     |
+     | copy
+     ↓
+Managed Node
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="29-copiando-conteúdo">29. Copying content</h2>
+
+<p>We can also create a file directly:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar configuração</span>
+  <span class="na">ansible.builtin.copy</span><span class="pi">:</span>
+    <span class="na">content</span><span class="pi">:</span> <span class="pi">|</span>
+      <span class="s">servidor=proxy01</span>
+      <span class="s">ambiente=producao</span>
+    <span class="na">dest</span><span class="pi">:</span> <span class="s">/etc/minha-aplicacao.conf</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="30-módulo-template">30. Template module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.template</span>
+</code></pre></div></div>
+
+<p>It works like <code class="language-plaintext highlighter-rouge">copy</code>, and supports variables.</p>
+
+<p>File:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx.conf.j2
+</code></pre></div></div>
+
+<p>Content:</p>
+
+<pre><code class="language-jinja2">server &#123;
+    listen ;
+    server_name ;
+}
+</code></pre>
+
+<p>Playbook:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Configurar Nginx</span>
+  <span class="na">ansible.builtin.template</span><span class="pi">:</span>
+    <span class="na">src</span><span class="pi">:</span> <span class="s">nginx.conf.j2</span>
+    <span class="na">dest</span><span class="pi">:</span> <span class="s">/etc/nginx/conf.d/app.conf</span>
+</code></pre></div></div>
+
+<p>If:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">porta</span><span class="pi">:</span> <span class="m">8080</span>
+<span class="na">servidor</span><span class="pi">:</span> <span class="s">web01</span>
+</code></pre></div></div>
+
+<p>the generated file will contain:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>listen 8080;
+server_name web01;
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="31-copy-x-template">31. Choosing between copy and template</h2>
+
+<p>Use:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>copy
+</code></pre></div></div>
+
+<p>when the file is static.</p>
+
+<p>Use:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>template
+</code></pre></div></div>
+
+<p>when the content depends on variables.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Arquivo igual para todos:
+    copy
+
+Arquivo diferente por servidor:
+    template
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="32-módulo-user">32. User module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.user</span>
+</code></pre></div></div>
+
+<p>manages Linux users.</p>
+
+<p>Create user:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar usuário</span>
+  <span class="na">ansible.builtin.user</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">operador</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>Remove:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Remover usuário</span>
+  <span class="na">ansible.builtin.user</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">operador</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">absent</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="33-criando-usuário-com-shell">33. Creating a user with a login shell</h2>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar usuário</span>
+  <span class="na">ansible.builtin.user</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">operador</span>
+    <span class="na">shell</span><span class="pi">:</span> <span class="s">/bin/bash</span>
+    <span class="na">create_home</span><span class="pi">:</span> <span class="no">true</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="34-módulo-group">34. The group module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.group</span>
+</code></pre></div></div>
+
+<p>manages Linux groups.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar grupo</span>
+  <span class="na">ansible.builtin.group</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">operadores</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="35-adicionando-usuário-a-grupo">35. Adding a user to a group</h2>
+
+<p>You can use <code class="language-plaintext highlighter-rouge">user</code> with group membership settings:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar usuário</span>
+  <span class="na">ansible.builtin.user</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">operador</span>
+    <span class="na">groups</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">operadores</span>
+    <span class="na">append</span><span class="pi">:</span> <span class="no">true</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">append: true</code> to add the user to groups while keeping existing supplementary memberships.</p>
+
+<hr>
+
+<h2 id="36-módulo-stat">36. The stat module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.stat</span>
+</code></pre></div></div>
+
+<p>retrieves file metadata.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar arquivo</span>
+  <span class="na">ansible.builtin.stat</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/etc/hosts</span>
+  <span class="na">register</span><span class="pi">:</span> <span class="s">hosts_file</span>
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar resultado</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">var</span><span class="pi">:</span> <span class="s">hosts_file.stat.exists</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="37-verificando-se-arquivo-existe">37. Checking whether a file exists</h2>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar configuração</span>
+  <span class="na">ansible.builtin.stat</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/etc/squid/squid.conf</span>
+  <span class="na">register</span><span class="pi">:</span> <span class="s">squid_config</span>
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Informar resultado</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">msg</span><span class="pi">:</span> <span class="s2">"</span><span class="s">Arquivo</span><span class="nv"> </span><span class="s">existe"</span>
+  <span class="na">when</span><span class="pi">:</span> <span class="s">squid_config.stat.exists</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="38-módulo-find">38. The find module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.find</span>
+</code></pre></div></div>
+
+<p>searches for files.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Procurar arquivos de log</span>
+  <span class="na">ansible.builtin.find</span><span class="pi">:</span>
+    <span class="na">paths</span><span class="pi">:</span> <span class="s">/var/log</span>
+    <span class="na">patterns</span><span class="pi">:</span> <span class="s2">"</span><span class="s">*.log"</span>
+  <span class="na">register</span><span class="pi">:</span> <span class="s">logs</span>
+</code></pre></div></div>
+
+<p>Then inspect:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar quantidade</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">msg</span><span class="pi">:</span> <span class="s2">"</span><span class="s">Arquivos</span><span class="nv"> </span><span class="s">encontrados:</span><span class="nv"> </span><span class="s">"</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="39-módulo-shell-x-find">39. Choosing between shell and find</h2>
+
+<p>For a simple search:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find /var/log <span class="nt">-name</span> <span class="s2">"*.log"</span>
+</code></pre></div></div>
+
+<p>we could use <code class="language-plaintext highlighter-rouge">shell</code>.</p>
+
+<p>But when we want to do a structured file search operation, the module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.find</span>
+</code></pre></div></div>
+
+<p>It's usually more appropriate.</p>
+
+<hr>
+
+<h2 id="40-systemd-x-shell">40. Choosing between systemd and shell</h2>
+
+<p>Instead of:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Iniciar Nginx</span>
+  <span class="na">ansible.builtin.shell</span><span class="pi">:</span> <span class="s">systemctl start nginx</span>
+</code></pre></div></div>
+
+<p>prefer:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Iniciar Nginx</span>
+  <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+</code></pre></div></div>
+
+<p>The second option allows Ansible to better understand the desired state.</p>
+
+<hr>
+
+<h2 id="41-idempotência-dos-módulos">41. Module idempotency</h2>
+
+<p>Many Ansible modules are designed to be idempotent.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Garantir diretório</span>
+  <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/aplicacao</span>
+    <span class="na">state</span><span class="pi">:</span> <span class="s">directory</span>
+</code></pre></div></div>
+
+<p>On the first run:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>changed=1
+</code></pre></div></div>
+
+<p>On the next run, if the directory already matches the requested state:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>changed=0
+</code></pre></div></div>
+
+<p>This is one of the great advantages of using modules instead of arbitrary commands.</p>
+
+<hr>
+
+<h2 id="42-changed_when">42. changed_when</h2>
+
+<p>You can control whether a command task reports a change:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Consultar serviço</span>
+  <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">systemctl is-active nginx</span>
+  <span class="na">register</span><span class="pi">:</span> <span class="s">nginx_status</span>
+  <span class="na">changed_when</span><span class="pi">:</span> <span class="no">false</span>
+</code></pre></div></div>
+
+<p>A read-only query will then report no change.</p>
+
+<hr>
+
+<h2 id="43-failed_when">43. failed_when</h2>
+
+<p>You can define when a task fails:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Consultar serviço</span>
+  <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">systemctl is-active nginx</span>
+  <span class="na">register</span><span class="pi">:</span> <span class="s">nginx_status</span>
+  <span class="na">changed_when</span><span class="pi">:</span> <span class="no">false</span>
+  <span class="na">failed_when</span><span class="pi">:</span> <span class="no">false</span>
+</code></pre></div></div>
+
+<p>This is useful for troubleshooting.</p>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx ativo
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx parado
+</code></pre></div></div>
+
+<p>does not necessarily mean that the entire Playbook must fail.</p>
+
+<hr>
+
+<h2 id="44-register--módulo">44. register + module</h2>
+
+<p>You can save a module’s result with <code class="language-plaintext highlighter-rouge">register</code>.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar arquivo</span>
+  <span class="na">ansible.builtin.stat</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/etc/hosts</span>
+  <span class="na">register</span><span class="pi">:</span> <span class="s">resultado</span>
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar resultado</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">var</span><span class="pi">:</span> <span class="s">resultado</span>
+</code></pre></div></div>
+
+<p>Another example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar serviço</span>
+  <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">register</span><span class="pi">:</span> <span class="s">nginx_result</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="45-módulo-setup">45. The setup module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.setup</span>
+</code></pre></div></div>
+
+<p>is used to collect <strong>facts</strong> of the system.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Coletar informações</span>
+  <span class="na">ansible.builtin.setup</span><span class="pi">:</span>
+</code></pre></div></div>
+
+<p>This allows you to obtain information such as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Sistema operacional
+Hostname
+Kernel
+CPU
+Memória
+Interfaces
+Endereços IP
+Arquitetura
+Discos
+</code></pre></div></div>
+
+<p>Usually Ansible executes this process automatically when:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">gather_facts</span><span class="pi">:</span> <span class="no">true</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="46-usando-facts">46. Using gathered facts</h2>
+
+<p>After gathering facts, you can use variables such as:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+</code></pre></div></div>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+</code></pre></div></div>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+</code></pre></div></div>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar sistema</span>
+  <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+    <span class="na">msg</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s2">"</span><span class="s">Hostname:</span><span class="nv"> </span><span class="s">"</span>
+      <span class="pi">-</span> <span class="s2">"</span><span class="s">Distribuição:</span><span class="nv"> </span><span class="s">"</span>
+      <span class="pi">-</span> <span class="s2">"</span><span class="s">Kernel:</span><span class="nv"> </span><span class="s">"</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="47-diagnóstico-avançado-de-serviços">47. Advanced service troubleshooting</h2>
+
+<p>Modules like <code class="language-plaintext highlighter-rouge">systemd</code> and <code class="language-plaintext highlighter-rouge">service</code> can <strong>change</strong> the state of a service (start, stop, enable), but return a limited set of information.</p>
+
+<p>When troubleshooting requires detailed service properties, query them directly:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl show
+</code></pre></div></div>
+
+<p>by <code class="language-plaintext highlighter-rouge">command</code>, <code class="language-plaintext highlighter-rouge">shell</code> or <code class="language-plaintext highlighter-rouge">raw</code>.</p>
+
+<p>This allows you to obtain specific properties such as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>MainPID
+MemoryCurrent
+TasksCurrent
+ActiveState
+SubState
+ActiveEnterTimestamp
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="48-módulo-uri">48. The uri module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.uri</span>
+</code></pre></div></div>
+
+<p>allows you to make HTTP/HTTPS requests.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Testar aplicação</span>
+  <span class="na">ansible.builtin.uri</span><span class="pi">:</span>
+    <span class="na">url</span><span class="pi">:</span> <span class="s">https://example.com</span>
+    <span class="na">method</span><span class="pi">:</span> <span class="s">GET</span>
+    <span class="na">status_code</span><span class="pi">:</span> <span class="m">200</span>
+</code></pre></div></div>
+
+<p>It may be useful for:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>health checks
+APIs
+websites
+serviços HTTP
+monitoramento
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="49-módulo-get_url">49. The get_url module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.get_url</span>
+</code></pre></div></div>
+
+<p>downloads files.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Baixar arquivo</span>
+  <span class="na">ansible.builtin.get_url</span><span class="pi">:</span>
+    <span class="na">url</span><span class="pi">:</span> <span class="s">https://example.com/app.tar.gz</span>
+    <span class="na">dest</span><span class="pi">:</span> <span class="s">/tmp/app.tar.gz</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="50-módulo-unarchive">50. Unarchive module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.unarchive</span>
+</code></pre></div></div>
+
+<p>is used to work with compressed files.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Extrair aplicação</span>
+  <span class="na">ansible.builtin.unarchive</span><span class="pi">:</span>
+    <span class="na">src</span><span class="pi">:</span> <span class="s">app.tar.gz</span>
+    <span class="na">dest</span><span class="pi">:</span> <span class="s">/opt/</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="51-módulo-cron">51. Cron module</h2>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.cron</span>
+</code></pre></div></div>
+
+<p>manages scheduled tasks.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar tarefa cron</span>
+  <span class="na">ansible.builtin.cron</span><span class="pi">:</span>
+    <span class="na">name</span><span class="pi">:</span> <span class="s2">"</span><span class="s">Backup</span><span class="nv"> </span><span class="s">diário"</span>
+    <span class="na">minute</span><span class="pi">:</span> <span class="s2">"</span><span class="s">0"</span>
+    <span class="na">hour</span><span class="pi">:</span> <span class="s2">"</span><span class="s">2"</span>
+    <span class="na">job</span><span class="pi">:</span> <span class="s2">"</span><span class="s">/opt/scripts/backup.sh"</span>
+</code></pre></div></div>
+
+<p>This schedules the task to run daily at 02:00.</p>
+
+<hr>
+
+<h2 id="52-módulos-de-rede">52. Network modules</h2>
+
+<p>There are modules to work with different network aspects.</p>
+
+<p>Some examples:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible.builtin.uri
+ansible.builtin.get_url
+ansible.builtin.wait_for
+</code></pre></div></div>
+
+<p>The module:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.wait_for</span>
+</code></pre></div></div>
+
+<p>can be used to wait for a port.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Esperar porta </span><span class="m">8080</span>
+  <span class="na">ansible.builtin.wait_for</span><span class="pi">:</span>
+    <span class="na">port</span><span class="pi">:</span> <span class="m">8080</span>
+    <span class="na">timeout</span><span class="pi">:</span> <span class="m">30</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="53-módulo-wait_for">53. The wait_for module</h2>
+
+<p>We can also check a specific port:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar SSH</span>
+  <span class="na">ansible.builtin.wait_for</span><span class="pi">:</span>
+    <span class="na">host</span><span class="pi">:</span> <span class="s2">"</span><span class="s">"</span>
+    <span class="na">port</span><span class="pi">:</span> <span class="m">22</span>
+    <span class="na">timeout</span><span class="pi">:</span> <span class="m">10</span>
+</code></pre></div></div>
+
+<p>It is useful in processes of:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>deploy
+reinicialização
+startup
+health check
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="54-módulos-para-processos">54. Process management</h2>
+
+<p>For process management, we can use specific modules or Linux commands.</p>
+
+<p>For some troubleshooting tasks, commands such as the following</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps
+pgrep
+top
+</code></pre></div></div>
+
+<p>may be more appropriate because we need process-specific information.</p>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Coletar processos</span>
+  <span class="na">ansible.builtin.raw</span><span class="pi">:</span> <span class="pi">|</span>
+    <span class="s">ps -eo pid,comm,%cpu,%mem,rss,vsz,etime,args --no-headers</span>
+</code></pre></div></div>
+
+<p>In this case, the <code class="language-plaintext highlighter-rouge">raw</code> does not mean that Ansible is being used incorrectly.</p>
+
+<p>We're doing a specific collection that may not have a convenient representation in a generic module.</p>
+
+<hr>
+
+<h2 id="55-escolhendo-o-módulo-correto">55. Choosing the correct module</h2>
+
+<p>Before writing:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.shell</span><span class="pi">:</span> <span class="s">...</span>
+</code></pre></div></div>
+
+<p>Ask the question:</p>
+
+<blockquote>
+  <p>Is there an Ansible module that already does that?</p>
+</blockquote>
+
+<p>Example:</p>
+
+<h3 id="instalar-pacote">Install Package</h3>
+
+<p>Avoid:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.shell</span><span class="pi">:</span> <span class="s">dnf install nginx -y</span>
+</code></pre></div></div>
+
+<p>Prefer:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.package</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<h3 id="iniciar-serviço">Start Service</h3>
+
+<p>Avoid:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.shell</span><span class="pi">:</span> <span class="s">systemctl start nginx</span>
+</code></pre></div></div>
+
+<p>Prefer:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+</code></pre></div></div>
+
+<h3 id="criar-usuário">Create User</h3>
+
+<p>Avoid:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.shell</span><span class="pi">:</span> <span class="s">useradd operador</span>
+</code></pre></div></div>
+
+<p>Prefer:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.user</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">operador</span>
+  <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="56-quando-comandos-continuam-sendo-úteis">56. When commands continue to be useful</h2>
+
+<p>Even with hundreds of modules, Linux commands remain important.</p>
+
+<p>Imagine a troubleshooting task in an infrastructure environment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps
+ss
+ip
+tracepath
+<span class="nb">df
+</span>free
+journalctl
+systemctl show
+</code></pre></div></div>
+
+<p>We don't always need to turn each command into a complex automation.</p>
+
+<p>For example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar conexões</span>
+  <span class="na">ansible.builtin.raw</span><span class="pi">:</span> <span class="s">ss -lntp</span>
+</code></pre></div></div>
+
+<p>It could be exactly what we need.</p>
+
+<p>Linux commands still have a place.</p>
+
+<p>The goal is <strong>automate its use in an organized way</strong>.</p>
+
+<hr>
+
+<h2 id="57-módulos-para-diagnóstico">57. Diagnostic modules</h2>
+
+<p>For Linux administration, some important features are:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>debug
+setup
+stat
+find
+command
+shell
+raw
+uri
+wait_for
+</code></pre></div></div>
+
+<p>We can use them to create diagnostic tools.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Diagnóstico
+│
+├── setup
+│     └── sistema
+│
+├── stat
+│     └── arquivos
+│
+├── find
+│     └── arquivos
+│
+├── command
+│     └── comandos simples
+│
+├── shell
+│     └── comandos com shell
+│
+├── raw
+│     └── comandos de baixo nível
+│
+└── debug
+      └── relatório
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="58-módulos-para-configuração">58. Modules for configuration</h2>
+
+<p>For configuration, some of the main ones are:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>package
+dnf
+apt
+systemd
+service
+file
+copy
+template
+user
+group
+cron
+</code></pre></div></div>
+
+<p>We can think:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Software
+   ↓
+package
+
+Serviço
+   ↓
+systemd
+
+Arquivo
+   ↓
+copy / template
+
+Diretório
+   ↓
+file
+
+Usuário
+   ↓
+user
+
+Grupo
+   ↓
+group
+
+Agendamento
+   ↓
+cron
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="59-módulos-e-idempotência">59. Modules and idempotency</h2>
+
+<p>One of the main benefits of the modules is to enable the <strong>desired status</strong>.</p>
+
+<p>Instead of:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl start nginx
+</code></pre></div></div>
+
+<p>Think in terms of the desired state:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+</code></pre></div></div>
+
+<p>Instead of:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /opt/app
+</code></pre></div></div>
+
+<p>Think in terms of the desired state:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">directory</span>
+</code></pre></div></div>
+
+<p>Instead of:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>useradd operador
+</code></pre></div></div>
+
+<p>Think in terms of the desired state:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>Ansible compares the current state with the desired state and performs the change only when necessary.</p>
+
+<hr>
+
+<h2 id="60-exemplo-completo">60. Full example</h2>
+
+<p>A Playbook using several modules:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Configurar servidor web</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">web</span>
+  <span class="na">become</span><span class="pi">:</span> <span class="no">true</span>
+
+  <span class="na">tasks</span><span class="pi">:</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Instalar Nginx</span>
+      <span class="na">ansible.builtin.package</span><span class="pi">:</span>
+        <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+        <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Criar diretório da aplicação</span>
+      <span class="na">ansible.builtin.file</span><span class="pi">:</span>
+        <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/aplicacao</span>
+        <span class="na">state</span><span class="pi">:</span> <span class="s">directory</span>
+        <span class="na">owner</span><span class="pi">:</span> <span class="s">root</span>
+        <span class="na">group</span><span class="pi">:</span> <span class="s">root</span>
+        <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0755'</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Copiar página</span>
+      <span class="na">ansible.builtin.copy</span><span class="pi">:</span>
+        <span class="na">content</span><span class="pi">:</span> <span class="pi">|</span>
+          <span class="s">&lt;html&gt;</span>
+          <span class="s">&lt;h1&gt;Servidor configurado pelo Ansible&lt;/h1&gt;</span>
+          <span class="s">&lt;/html&gt;</span>
+        <span class="na">dest</span><span class="pi">:</span> <span class="s">/opt/aplicacao/index.html</span>
+        <span class="na">mode</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0644'</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Iniciar Nginx</span>
+      <span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+        <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+        <span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+        <span class="na">enabled</span><span class="pi">:</span> <span class="no">true</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar porta HTTP</span>
+      <span class="na">ansible.builtin.wait_for</span><span class="pi">:</span>
+        <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+        <span class="na">timeout</span><span class="pi">:</span> <span class="m">10</span>
+</code></pre></div></div>
+
+<p>This Playbook uses:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>package
+file
+copy
+systemd
+wait_for
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="61-exemplo-de-diagnóstico">61. Troubleshooting example</h2>
+
+<p>A Playbook can use:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Diagnóstico</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">linux</span>
+  <span class="na">gather_facts</span><span class="pi">:</span> <span class="no">false</span>
+
+  <span class="na">tasks</span><span class="pi">:</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar hostname</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">hostname</span>
+      <span class="na">register</span><span class="pi">:</span> <span class="s">hostname_result</span>
+      <span class="na">changed_when</span><span class="pi">:</span> <span class="no">false</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar memória</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">free -h</span>
+      <span class="na">register</span><span class="pi">:</span> <span class="s">memory_result</span>
+      <span class="na">changed_when</span><span class="pi">:</span> <span class="no">false</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar disco</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">df -h /</span>
+      <span class="na">register</span><span class="pi">:</span> <span class="s">disk_result</span>
+      <span class="na">changed_when</span><span class="pi">:</span> <span class="no">false</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar arquivo</span>
+      <span class="na">ansible.builtin.stat</span><span class="pi">:</span>
+        <span class="na">path</span><span class="pi">:</span> <span class="s">/etc/hosts</span>
+      <span class="na">register</span><span class="pi">:</span> <span class="s">hosts_file</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Resultado</span>
+      <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+        <span class="na">msg</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="s2">"</span><span class="s">Servidor:</span><span class="nv"> </span><span class="s">"</span>
+          <span class="pi">-</span> <span class="s2">"</span><span class="s">Arquivo</span><span class="nv"> </span><span class="s">/etc/hosts</span><span class="nv"> </span><span class="s">existe:</span><span class="nv"> </span><span class="s">"</span>
+          <span class="pi">-</span> <span class="s2">"</span><span class="s">Memória:"</span>
+          <span class="pi">-</span> <span class="s2">"</span><span class="s">"</span>
+          <span class="pi">-</span> <span class="s2">"</span><span class="s">Disco:"</span>
+          <span class="pi">-</span> <span class="s2">"</span><span class="s">"</span>
+</code></pre></div></div>
+
+<p>The example includes:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>command
+   ↓
+register
+   ↓
+stat
+   ↓
+register
+   ↓
+debug
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="62-como-estudar-módulos">62. How to study modules</h2>
+
+<p>Do not try to memorize every module.</p>
+
+<p>Ansible has many modules and new collections can add others.</p>
+
+<p>The most important thing is to learn how to <strong>find and use documentation</strong>.</p>
+
+<p>Use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.systemd
+</code></pre></div></div>
+
+<p>Then look for:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME
+DESCRIPTION
+OPTIONS
+EXAMPLES
+RETURN VALUES
+</code></pre></div></div>
+
+<p>The goal is to be able to answer:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Qual módulo preciso?
+Quais parâmetros ele possui?
+Qual parâmetro é obrigatório?
+Qual estado devo declarar?
+O que o módulo retorna?
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="63-comando-ansible-doc">63. The ansible-doc command</h2>
+
+<p>Important examples:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.file
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.copy
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.template
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.systemd
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.package
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.user
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc ansible.builtin.command
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="64-listando-módulos">64. Listing modules</h2>
+
+<p>We can use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc <span class="nt">-l</span>
+</code></pre></div></div>
+
+<p>This presents a list of available modules.</p>
+
+<p>We can look for a term:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc <span class="nt">-l</span> | <span class="nb">grep </span>systemd
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc <span class="nt">-l</span> | <span class="nb">grep </span>user
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-doc <span class="nt">-l</span> | <span class="nb">grep </span>file
+</code></pre></div></div>
+
+<p>That's very useful for discovering resources.</p>
+
+<hr>
+
+<h2 id="65-estratégia-para-escolher-um-módulo">65. Strategy to choose a module</h2>
+
+<p>When creating a task, follow this order:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. O que quero fazer?
+        ↓
+2. Existe módulo específico?
+        ↓
+3. Qual é o módulo?
+        ↓
+4. Consultar ansible-doc
+        ↓
+5. Ver exemplos
+        ↓
+6. Criar Task
+        ↓
+7. Testar
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Quero criar usuário
+       ↓
+ansible-doc -l | grep user
+       ↓
+ansible.builtin.user
+       ↓
+ansible-doc ansible.builtin.user
+       ↓
+criar Task
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="66-tabela-de-referência">66. Reference table</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Module</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">debug</code></td>
+      <td>Show information</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">command</code></td>
+      <td>Run simple command</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">shell</code></td>
+      <td>Run command through shell</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">raw</code></td>
+      <td>Run command directly</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">package</code></td>
+      <td>Manage Packages</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">apt</code></td>
+      <td>Manage Debian/Ubuntu packages</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dnf</code></td>
+      <td>Manage Red Hat/Rocky/Fedora Packages</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">systemd</code></td>
+      <td>Manage systemd services</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">service</code></td>
+      <td>Manage services in a generic way</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">file</code></td>
+      <td>Manage files and directories</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">copy</code></td>
+      <td>Copy Files</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">template</code></td>
+      <td>Generate files from templates</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">user</code></td>
+      <td>Manage Users</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">group</code></td>
+      <td>Manage Groups</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">stat</code></td>
+      <td>Inspect file metadata</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">find</code></td>
+      <td>Find Files</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">setup</code></td>
+      <td>Collect facts</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">uri</code></td>
+      <td>Make HTTP requests</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">get_url</code></td>
+      <td>Download Files</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">unarchive</code></td>
+      <td>Extract compressed files</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cron</code></td>
+      <td>Manage cron jobs</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">wait_for</code></td>
+      <td>Wait for ports or conditions</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="67-módulos-mais-importantes-para-linux">67. Most important modules for Linux</h2>
+
+<p>For your study of Linux infrastructure, an interesting order is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. command
+2. shell
+3. raw
+4. debug
+5. package
+6. systemd
+7. file
+8. copy
+9. template
+10. user
+11. group
+12. stat
+13. find
+14. setup
+15. uri
+16. wait_for
+17. cron
+18. get_url
+19. unarchive
+</code></pre></div></div>
+
+<p>You can learn them one at a time.</p>
+
+<hr>
+
+<h2 id="68-exercícios">68. Exercises</h2>
+
+<h3 id="exercício-1--command">Exercise 1 — command</h3>
+
+<p>Create a Playbook that uses:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.command</span>
+</code></pre></div></div>
+
+<p>to execute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">hostname</span>
+</code></pre></div></div>
+
+<p>Store the result with:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">register</span><span class="pi">:</span>
+</code></pre></div></div>
+
+<p>and present with:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">debug</span><span class="pi">:</span>
+</code></pre></div></div>
+
+<h3 id="exercício-2--shell">Exercise 2 — shell</h3>
+
+<p>Run:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps aux | <span class="nb">grep </span>sshd | <span class="nb">grep</span> <span class="nt">-v</span> <span class="nb">grep</span>
+</code></pre></div></div>
+
+<p>using:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.shell</span>
+</code></pre></div></div>
+
+<h3 id="exercício-3--file">Exercise 3 — file</h3>
+
+<p>Create:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/opt/estudo-ansible
+</code></pre></div></div>
+
+<p>with:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0755
+</code></pre></div></div>
+
+<h3 id="exercício-4--copy">Exercise 4 — copy</h3>
+
+<p>Create:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/opt/estudo-ansible/teste.txt
+</code></pre></div></div>
+
+<p>with content:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Arquivo criado pelo Ansible.
+</code></pre></div></div>
+
+<h3 id="exercício-5--systemd">Exercise 5 — systemd</h3>
+
+<p>Make Ansible ensure that:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sshd
+</code></pre></div></div>
+
+<p>is running.</p>
+
+<h3 id="exercício-6--package">Exercise 6 — package</h3>
+
+<p>Install a package using:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">ansible.builtin.package</span>
+</code></pre></div></div>
+
+<h3 id="exercício-7--stat">Exercise 7 — stat</h3>
+
+<p>Check that:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/etc/hosts
+</code></pre></div></div>
+
+<p>exists.</p>
+
+<h3 id="exercício-8--template">Exercise 8 — template</h3>
+
+<p>Create a template containing:</p>
+
+<pre><code class="language-jinja2">Servidor:&#32;
+</code></pre>
+
+<p>Make Ansible generate that file on the server.</p>
+
+<h3 id="exercício-9--diagnóstico">Exercise 9 — diagnosis</h3>
+
+<p>Create a Playbook that uses at least:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>command
+register
+stat
+debug
+</code></pre></div></div>
+
+<p>and produce a small report.</p>
+
+<hr>
+
+<h2 id="69-projeto-prático">69. Practical project</h2>
+
+<p>Create:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>playbooks/diagnostico_modulos.yml
+</code></pre></div></div>
+
+<p>Playbook should collect:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Hostname
+Kernel
+Memória
+Disco
+Estado do SSH
+/etc/hosts
+Processos
+</code></pre></div></div>
+
+<p>Use the appropriate modules for each situation.</p>
+
+<p>Try to avoid <code class="language-plaintext highlighter-rouge">shell</code> and <code class="language-plaintext highlighter-rouge">raw</code> when there is an appropriate module.</p>
+
+<p>Then compare:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Solução utilizando módulos
+</code></pre></div></div>
+
+<p>with:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Solução utilizando comandos Linux
+</code></pre></div></div>
+
+<p>The goal is to understand where the modules offer advantages.</p>
+
+<hr>
+
+<h2 id="70-relação-entre-módulos-e-os-playbooks-do-pangolim">70. Link between modules and Pangolim Playbooks</h2>
+
+<p>The project already includes examples of this approach:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>diagnostico_squid.yml
+</code></pre></div></div>
+
+<p>e:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>diagnostico_watchguard.yml
+</code></pre></div></div>
+
+<p>These Playbooks use <code class="language-plaintext highlighter-rouge">raw</code> to execute specific Linux commands.</p>
+
+<p>For example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.raw</span><span class="pi">:</span> <span class="pi">|</span>
+  <span class="s">ps -eo pid,comm,%cpu,%mem,rss,vsz,etime,args --no-headers</span>
+</code></pre></div></div>
+
+<p>That's a valid approach to <strong>diagnosis</strong> when we need exactly the information provided by Linux.</p>
+
+<p>On the other hand, if the goal was <strong>manage</strong> a service, it would be better to use a specific module.</p>
+
+<p>For example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">squid</span>
+  <span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+</code></pre></div></div>
+
+<p>The idea is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Diagnóstico específico
+        ↓
+command / shell / raw
+        ↓
+coleta de informações
+
+Gerenciamento de estado
+        ↓
+módulo especializado
+        ↓
+idempotência
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="71-regra-prática">71. Practical rule</h2>
+
+<p>When writing a Task, ask this question:</p>
+
+<blockquote>
+  <p><strong>Is there a specific Ansible module for what I want to do?</strong></p>
+</blockquote>
+
+<p>If there is, start with that module.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Criar usuário
+    ↓
+user
+
+Criar diretório
+    ↓
+file
+
+Copiar arquivo
+    ↓
+copy
+
+Gerar configuração
+    ↓
+template
+
+Instalar pacote
+    ↓
+package
+
+Gerenciar serviço
+    ↓
+systemd
+
+Consultar arquivo
+    ↓
+stat
+</code></pre></div></div>
+
+<p>If no purpose-built module exists or the task needs to collect specific data:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>command
+shell
+raw
+</code></pre></div></div>
+
+<p>They may be appropriate.</p>
+
+<hr>
+
+<h2 id="72-conceito-fundamental">72. Fundamental concept</h2>
+
+<p>Ansible does not exist just to transform:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>comando Linux
+</code></pre></div></div>
+
+<p>on:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">shell</span><span class="pi">:</span> <span class="s">comando Linux</span>
+</code></pre></div></div>
+
+<p>The great advantage of Ansible is in representing the <strong>desired infrastructure status</strong>.</p>
+
+<p>Instead of:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /opt/app
+</code></pre></div></div>
+
+<p>We can declare:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.file</span><span class="pi">:</span>
+  <span class="na">path</span><span class="pi">:</span> <span class="s">/opt/app</span>
+  <span class="na">state</span><span class="pi">:</span> <span class="s">directory</span>
+</code></pre></div></div>
+
+<p>Instead of:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl start nginx
+</code></pre></div></div>
+
+<p>We can declare:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.systemd</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">state</span><span class="pi">:</span> <span class="s">started</span>
+</code></pre></div></div>
+
+<p>Instead of:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>useradd operador
+</code></pre></div></div>
+
+<p>We can declare:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ansible.builtin.user</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">operador</span>
+  <span class="na">state</span><span class="pi">:</span> <span class="s">present</span>
+</code></pre></div></div>
+
+<p>This shift in thinking is fundamental to learning Ansible.</p>
+
+<hr>
+
+<h2 id="73-resumo">73. Summary</h2>
+
+<p>Modules are the components that perform Ansible actions.</p>
+
+<p>The basic structure is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Playbook
+   ↓
+Task
+   ↓
+Module
+   ↓
+Parâmetros
+   ↓
+Servidor
+</code></pre></div></div>
+
+<p>The main modules for Linux administration include:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>command
+shell
+raw
+debug
+package
+systemd
+file
+copy
+template
+user
+group
+stat
+find
+setup
+uri
+wait_for
+</code></pre></div></div>
+
+<p>The general rule is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Existe módulo específico?
+        |
+       SIM
+        ↓
+Use o módulo.
+
+       NÃO
+        ↓
+Precisa apenas de comando?
+        |
+       SIM
+        ↓
+command
+
+Precisa de shell?
+        |
+       SIM
+        ↓
+shell
+
+Python remoto indisponível/incompatível
+ou necessidade específica de baixo nível?
+        |
+       SIM
+        ↓
+raw
+</code></pre></div></div>
+
+<p>The ultimate goal is to be able to look at a need for infrastructure and think:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>O que preciso fazer?
+        ↓
+Qual módulo representa essa ação?
+        ↓
+Quais parâmetros preciso?
+        ↓
+Qual estado desejo?
+        ↓
+Como validar o resultado?
+</code></pre></div></div>
+
+<p>This way of thinking is the basis for writing Ansible Playbooks more <strong>clear, idempotent, reusable and safe</strong>.</p>

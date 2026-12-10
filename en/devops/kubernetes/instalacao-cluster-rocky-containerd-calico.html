@@ -1,0 +1,1041 @@
+---
+layout: default
+validation: pending-lab
+description: Kubernetes cluster installation guide for Rocky Linux with containerd and Calico;
+  a full lab installation is still pending.
+title: Installing a Kubernetes cluster with Rocky Linux, containerd and Calico
+lang: en
+translation_of: /devops/kubernetes/instalacao-cluster-rocky-containerd-calico.html
+permalink: /en/devops/kubernetes/instalacao-cluster-rocky-containerd-calico.html
+---
+<h1 id="instalação-de-cluster-kubernetes-com-rocky-linux-containerd-e-calico">Installing a Kubernetes cluster with Rocky Linux, containerd and Calico</h1>
+
+<blockquote class="no_toc">
+  <p><strong>Unvalidated procedure:</strong> the commands were reviewed as documentation, without installing a cluster. Do not interpret version numbers as proof of support or compatibility. The combination below must be checked against the compatibility matrix and tested in the lab described at the end.</p>
+</blockquote>
+
+<blockquote>
+  <p>The cleanup sections of this guide remove Kubernetes components and local node data. Confirm the hostname, context and need to decommission the node before executing commands <code class="language-plaintext highlighter-rouge">rm -rf</code> or <code class="language-plaintext highlighter-rouge">kubeadm reset</code>.</p>
+</blockquote>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#instala%C3%A7%C3%A3o-de-cluster-kubernetes-com-rocky-linux-containerd-e-calico" id="markdown-toc-instalação-de-cluster-kubernetes-com-rocky-linux-containerd-e-calico">Installing a Kubernetes cluster with Rocky Linux, containerd and Calico</a>    <ul>
+      <li><a href="#1-objetivo" id="markdown-toc-1-objetivo">1. Objective</a></li>
+      <li><a href="#2-pr%C3%A9-requisitos" id="markdown-toc-2-pré-requisitos">2. Prerequisites</a></li>
+      <li><a href="#3-configura%C3%A7%C3%A3o-dos-nomes-dos-servidores" id="markdown-toc-3-configuração-dos-nomes-dos-servidores">3. Configure server hostnames</a></li>
+      <li><a href="#4-atualiza%C3%A7%C3%A3o-do-sistema" id="markdown-toc-4-atualização-do-sistema">4. System update</a></li>
+      <li><a href="#5-desabilitar-a-swap" id="markdown-toc-5-desabilitar-a-swap">5. Disable swap</a></li>
+      <li><a href="#6-configura%C3%A7%C3%A3o-do-selinux" id="markdown-toc-6-configuração-do-selinux">6. SELinux Configuration</a></li>
+      <li><a href="#7-configura%C3%A7%C3%A3o-do-firewall" id="markdown-toc-7-configuração-do-firewall">7. Firewall Configuration</a></li>
+      <li><a href="#8-carregamento-dos-m%C3%B3dulos-do-kernel" id="markdown-toc-8-carregamento-dos-módulos-do-kernel">8. Loading kernel modules</a></li>
+      <li><a href="#9-configura%C3%A7%C3%A3o-dos-par%C3%A2metros-de-rede" id="markdown-toc-9-configuração-dos-parâmetros-de-rede">9. Configuration of network parameters</a></li>
+      <li><a href="#10-instala%C3%A7%C3%A3o-do-containerd" id="markdown-toc-10-instalação-do-containerd">10. Containerd installation</a></li>
+      <li><a href="#11-instala%C3%A7%C3%A3o-do-kubernetes" id="markdown-toc-11-instalação-do-kubernetes">11. Installation of Kubernetes</a></li>
+      <li><a href="#12-inicializa%C3%A7%C3%A3o-do-control-plane" id="markdown-toc-12-inicialização-do-control-plane">12. Control Plane Initialization</a></li>
+      <li><a href="#13-configura%C3%A7%C3%A3o-do-kubectl" id="markdown-toc-13-configuração-do-kubectl">13. kubectl configuration</a></li>
+      <li><a href="#14-instala%C3%A7%C3%A3o-do-calico" id="markdown-toc-14-instalação-do-calico">14. Calico Installation</a></li>
+      <li><a href="#15-adi%C3%A7%C3%A3o-dos-workers-ao-cluster" id="markdown-toc-15-adição-dos-workers-ao-cluster">15. Adding workers to the cluster</a></li>
+      <li><a href="#16-valida%C3%A7%C3%A3o-dos-n%C3%B3s" id="markdown-toc-16-validação-dos-nós">16. Validation of nodes</a></li>
+      <li><a href="#17-valida%C3%A7%C3%A3o-dos-componentes" id="markdown-toc-17-validação-dos-componentes">17. Validation of components</a>        <ul>
+          <li><a href="#171-ver-todos-os-pods" id="markdown-toc-171-ver-todos-os-pods">17.1 See all pods</a></li>
+          <li><a href="#172-ver-os-pods-do-calico" id="markdown-toc-172-ver-os-pods-do-calico">17.2 See Calico pods</a></li>
+          <li><a href="#173-ver-os-pods-do-kubernetes" id="markdown-toc-173-ver-os-pods-do-kubernetes">17.3 See Kubernetes pods</a></li>
+          <li><a href="#174-ver-os-pods-do-tigera-operator" id="markdown-toc-174-ver-os-pods-do-tigera-operator">17.4 See Tigera Operator pods</a></li>
+        </ul>
+      </li>
+      <li><a href="#18-teste-de-cria%C3%A7%C3%A3o-de-pod" id="markdown-toc-18-teste-de-criação-de-pod">18. Pod creation test</a></li>
+      <li><a href="#19-teste-com-deployment" id="markdown-toc-19-teste-com-deployment">19. Deployment Test</a></li>
+      <li><a href="#20-cria%C3%A7%C3%A3o-de-um-service" id="markdown-toc-20-criação-de-um-service">20. Creation of a Service</a></li>
+      <li><a href="#21-teste-de-comunica%C3%A7%C3%A3o-entre-pods" id="markdown-toc-21-teste-de-comunicação-entre-pods">21. Pod communication test</a></li>
+      <li><a href="#22-comandos-de-diagn%C3%B3stico" id="markdown-toc-22-comandos-de-diagnóstico">22. Diagnostic commands</a>        <ul>
+          <li><a href="#ver-os-n%C3%B3s" id="markdown-toc-ver-os-nós">List the nodes</a></li>
+          <li><a href="#ver-todos-os-pods" id="markdown-toc-ver-todos-os-pods">View all pods</a></li>
+          <li><a href="#ver-eventos-recentes" id="markdown-toc-ver-eventos-recentes">View recent events</a></li>
+          <li><a href="#descrever-um-pod" id="markdown-toc-descrever-um-pod">Describe a pod</a></li>
+          <li><a href="#ver-logs" id="markdown-toc-ver-logs">View logs</a></li>
+          <li><a href="#ver-logs-do-container-anterior" id="markdown-toc-ver-logs-do-container-anterior">View logs from the previous container</a></li>
+          <li><a href="#ver-logs-do-kubelet" id="markdown-toc-ver-logs-do-kubelet">View kubelet logs</a></li>
+          <li><a href="#ver-logs-do-containerd" id="markdown-toc-ver-logs-do-containerd">View containerd logs</a></li>
+          <li><a href="#ver-imagens-locais" id="markdown-toc-ver-imagens-locais">View local images</a></li>
+        </ul>
+      </li>
+      <li><a href="#23-reinicializa%C3%A7%C3%A3o-dos-servi%C3%A7os" id="markdown-toc-23-reinicialização-dos-serviços">23. Restarting of services</a></li>
+      <li><a href="#24-configura%C3%A7%C3%A3o-opcional-do-kubectl-nos-workers" id="markdown-toc-24-configuração-opcional-do-kubectl-nos-workers">24. Optional kubectl configuration on workers</a></li>
+      <li><a href="#25-remo%C3%A7%C3%A3o-de-um-pod-de-teste" id="markdown-toc-25-remoção-de-um-pod-de-teste">25. Removal of a test pod</a></li>
+      <li><a href="#26-remo%C3%A7%C3%A3o-de-um-worker-do-cluster" id="markdown-toc-26-remoção-de-um-worker-do-cluster">26. Removal of a cluster worker</a></li>
+      <li><a href="#27-reinicializa%C3%A7%C3%A3o-completa-do-laborat%C3%B3rio" id="markdown-toc-27-reinicialização-completa-do-laboratório">27. Full lab reset</a></li>
+      <li><a href="#28-checklist-final" id="markdown-toc-28-checklist-final">28. Final Checklist</a></li>
+      <li><a href="#29-resultado-esperado" id="markdown-toc-29-resultado-esperado">29. Expected result</a></li>
+      <li><a href="#revis%C3%A3o-de-compatibilidade-e-laborat%C3%B3rio" id="markdown-toc-revisão-de-compatibilidade-e-laboratório">Compatibility review and lab validation</a></li>
+    </ul>
+  </li>
+</ul>
+
+<hr>
+<h2 id="1-objetivo">1. Objective</h2>
+
+<p>This procedure presents the installation of a Kubernetes cluster with three machines:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Server</th>
+      <th>Function</th>
+      <th>IP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>k8s-control01</td>
+      <td>Control plane</td>
+      <td>192.0.2.21</td>
+    </tr>
+    <tr>
+      <td>k8s-worker01</td>
+      <td>Worker</td>
+      <td>192.0.2.17</td>
+    </tr>
+    <tr>
+      <td>k8s-worker02</td>
+      <td>Worker</td>
+      <td>192.0.2.20</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Technologies used:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Rocky Linux 9
+Kubernetes 1.34
+containerd
+kubeadm
+Calico 3.32
+Tigera Operator
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-pré-requisitos">2. Prerequisites</h2>
+
+<p>Each machine shall have at least:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2 CPUs
+2 GB de memória RAM
+20 GB de disco
+Acesso à internet
+Comunicação de rede entre os nós
+Endereço IP estável
+</code></pre></div></div>
+
+<p>Control Plane should preferably have at least 4 GB of RAM.</p>
+
+<p>All commands must be executed as <code class="language-plaintext highlighter-rouge">root</code>, unless otherwise indicated.</p>
+
+<hr>
+
+<h2 id="3-configuração-dos-nomes-dos-servidores">3. Configure server hostnames</h2>
+
+<p>On the control plane:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hostnamectl set-hostname k8s-control01
+</code></pre></div></div>
+
+<p>On worker 01:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hostnamectl set-hostname k8s-worker01
+</code></pre></div></div>
+
+<p>On worker 02:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hostnamectl set-hostname k8s-worker02
+</code></pre></div></div>
+
+<p>Configure file <code class="language-plaintext highlighter-rouge">/etc/hosts</code> on all three servers:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi /etc/hosts
+</code></pre></div></div>
+
+<p>Add:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.21 k8s-control01
+192.0.2.17 k8s-worker01
+192.0.2.20 k8s-worker02
+</code></pre></div></div>
+
+<p>Test hostname resolution:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 2 k8s-control01
+ping <span class="nt">-c</span> 2 k8s-worker01
+ping <span class="nt">-c</span> 2 k8s-worker02
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-atualização-do-sistema">4. System update</h2>
+
+<p>Run on all servers:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf update <span class="nt">-y</span>
+</code></pre></div></div>
+
+<p>Install basic utilities:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> curl wget vim git <span class="nb">tar</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-desabilitar-a-swap">5. Disable swap</h2>
+
+<p>The kubelet must operate without swap, unless there is a specific configuration to support it.</p>
+
+<p>Execute on all nodes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>swapoff <span class="nt">-a</span>
+</code></pre></div></div>
+
+<p>Confirm:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>free <span class="nt">-h</span>
+</code></pre></div></div>
+
+<p>Edit file <code class="language-plaintext highlighter-rouge">/etc/fstab</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi /etc/fstab
+</code></pre></div></div>
+
+<p>Comment out the swap entry.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#/dev/mapper/rl-swap none swap defaults 0 0
+</code></pre></div></div>
+
+<p>Confirm that no swap is active:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>swapon <span class="nt">--show</span>
+</code></pre></div></div>
+
+<p>The command should produce no output.</p>
+
+<hr>
+
+<h2 id="6-configuração-do-selinux">6. SELinux Configuration</h2>
+
+<p>For this laboratory, put SELinux in permissive mode:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>setenforce 0
+</code></pre></div></div>
+
+<p>Edit:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi /etc/selinux/config
+</code></pre></div></div>
+
+<p>Change:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SELINUX=enforcing
+</code></pre></div></div>
+
+<p>To:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SELINUX=permissive
+</code></pre></div></div>
+
+<p>Confirm:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getenforce
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Permissive
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-configuração-do-firewall">7. Firewall Configuration</h2>
+
+<p>To simplify the laboratory environment, disable firewalld:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl disable <span class="nt">--now</span> firewalld
+</code></pre></div></div>
+
+<p>Confirm:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status firewalld
+</code></pre></div></div>
+
+<p>In a production environment, keep the firewall enabled and open only the required ports.</p>
+
+<hr>
+
+<h2 id="8-carregamento-dos-módulos-do-kernel">8. Loading kernel modules</h2>
+
+<p>Run on all servers:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> <span class="o">&gt;</span> /etc/modules-load.d/k8s.conf <span class="o">&lt;&lt;</span><span class="no">EOF</span><span class="sh">
+overlay
+br_netfilter
+</span><span class="no">EOF
+</span></code></pre></div></div>
+
+<p>Load modules immediately:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>modprobe overlay
+modprobe br_netfilter
+</code></pre></div></div>
+
+<p>Confirm:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>lsmod | <span class="nb">grep </span>overlay
+lsmod | <span class="nb">grep </span>br_netfilter
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-configuração-dos-parâmetros-de-rede">9. Configuration of network parameters</h2>
+
+<p>Create the file:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> <span class="o">&gt;</span> /etc/sysctl.d/99-kubernetes.conf <span class="o">&lt;&lt;</span><span class="no">EOF</span><span class="sh">
+net.bridge.bridge-nf-call-iptables  = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward                 = 1
+</span><span class="no">EOF
+</span></code></pre></div></div>
+
+<p>Apply settings:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sysctl <span class="nt">--system</span>
+</code></pre></div></div>
+
+<p>Confirm:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sysctl net.bridge.bridge-nf-call-iptables
+sysctl net.bridge.bridge-nf-call-ip6tables
+sysctl net.ipv4.ip_forward
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward = 1
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="10-instalação-do-containerd">10. Containerd installation</h2>
+
+<p>Execute on all nodes.</p>
+
+<p>Install repository manager:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> dnf-plugins-core
+</code></pre></div></div>
+
+<p>Add Docker repository:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf config-manager <span class="nt">--add-repo</span> https://download.docker.com/linux/centos/docker-ce.repo
+</code></pre></div></div>
+
+<p>Install containerd:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> containerd.io
+</code></pre></div></div>
+
+<p>Create the configuration directory:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /etc/containerd
+</code></pre></div></div>
+
+<p>Generate the default configuration:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>containerd config default <span class="o">&gt;</span> /etc/containerd/config.toml
+</code></pre></div></div>
+
+<p>Set the cgroup driver to <code class="language-plaintext highlighter-rouge">systemd</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sed</span> <span class="nt">-i</span> <span class="s1">'s/SystemdCgroup = false/SystemdCgroup = true/'</span> /etc/containerd/config.toml
+</code></pre></div></div>
+
+<p>Confirm:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep </span>SystemdCgroup /etc/containerd/config.toml
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SystemdCgroup = true
+</code></pre></div></div>
+
+<p>Enable and start containerd:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable</span> <span class="nt">--now</span> containerd
+</code></pre></div></div>
+
+<p>Restart service:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart containerd
+</code></pre></div></div>
+
+<p>Verify:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status containerd <span class="nt">--no-pager</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-instalação-do-kubernetes">11. Installation of Kubernetes</h2>
+
+<p>Run on all servers.</p>
+
+<p>Create repository:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> <span class="o">&gt;</span> /etc/yum.repos.d/kubernetes.repo <span class="o">&lt;&lt;</span><span class="no">EOF</span><span class="sh">
+[kubernetes]
+name=Kubernetes
+baseurl=https://pkgs.k8s.io/core:/stable:/v1.34/rpm/
+enabled=1
+gpgcheck=1
+gpgkey=https://pkgs.k8s.io/core:/stable:/v1.34/rpm/repodata/repomd.xml.key
+exclude=kubelet kubeadm kubectl cri-tools kubernetes-cni
+</span><span class="no">EOF
+</span></code></pre></div></div>
+
+<p>Install components:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> kubelet kubeadm kubectl <span class="se">\</span>
+<span class="nt">--disableexcludes</span><span class="o">=</span>kubernetes
+</code></pre></div></div>
+
+<p>Enable kubelet:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable</span> <span class="nt">--now</span> kubelet
+</code></pre></div></div>
+
+<p>Check the installed version:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm version
+kubectl version <span class="nt">--client</span>
+kubelet <span class="nt">--version</span>
+</code></pre></div></div>
+
+<p>The kubelet service may restart until the node is initialized or added to the cluster.</p>
+
+<hr>
+
+<h2 id="12-inicialização-do-control-plane">12. Control Plane Initialization</h2>
+
+<p>Run only on the server <code class="language-plaintext highlighter-rouge">k8s-control01</code>.</p>
+
+<p>Initialize cluster:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm init <span class="se">\</span>
+<span class="nt">--apiserver-advertise-address</span><span class="o">=</span>192.0.2.21 <span class="se">\</span>
+<span class="nt">--pod-network-cidr</span><span class="o">=</span>192.168.0.0/16
+</code></pre></div></div>
+
+<p>At the end, the kubeadm will display a command similar to:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm <span class="nb">join </span>192.0.2.21:6443 <span class="se">\</span>
+<span class="nt">--token</span> TOKEN_GERADO <span class="se">\</span>
+<span class="nt">--discovery-token-ca-cert-hash</span> sha256:HASH_GERADO
+</code></pre></div></div>
+
+<p>Save the command. You will use it on the workers.</p>
+
+<hr>
+
+<h2 id="13-configuração-do-kubectl">13. kubectl configuration</h2>
+
+<p>Run on the control plane.</p>
+
+<p>For the root user:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /root/.kube
+<span class="nb">cp</span> /etc/kubernetes/admin.conf /root/.kube/config
+<span class="nb">chown </span>root:root /root/.kube/config
+</code></pre></div></div>
+
+<p>Test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes
+</code></pre></div></div>
+
+<p>At this moment, Control Plane may appear as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NotReady
+</code></pre></div></div>
+
+<p>This is expected because the network plugin has not yet been installed.</p>
+
+<hr>
+
+<h2 id="14-instalação-do-calico">14. Calico Installation</h2>
+
+<p>Run only on the control plane.</p>
+
+<p>Install Tigera Operator:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl create <span class="nt">-f</span> <span class="se">\</span>
+https://raw.githubusercontent.com/projectcalico/calico/v3.32.0/manifests/tigera-operator.yaml
+</code></pre></div></div>
+
+<p>Download custom resource manifest:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-O</span> <span class="se">\</span>
+https://raw.githubusercontent.com/projectcalico/calico/v3.32.0/manifests/custom-resources.yaml
+</code></pre></div></div>
+
+<p>Check the configured network:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-A5</span> cidr custom-resources.yaml
+</code></pre></div></div>
+
+<p>The CIDR must match the one passed to <code class="language-plaintext highlighter-rouge">kubeadm init</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.0.0/16
+</code></pre></div></div>
+
+<p>Apply the manifest:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl create <span class="nt">-f</span> custom-resources.yaml
+</code></pre></div></div>
+
+<p>Monitor the installation:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> tigera-operator
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> calico-system <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>It is also possible to continuously monitor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>watch kubectl get pods <span class="nt">-n</span> calico-system
+</code></pre></div></div>
+
+<p>Wait until the main pods reach the <code class="language-plaintext highlighter-rouge">Running</code> state.</p>
+
+<hr>
+
+<h2 id="15-adição-dos-workers-ao-cluster">15. Adding workers to the cluster</h2>
+
+<p>Execute command <code class="language-plaintext highlighter-rouge">kubeadm join</code> on servers <code class="language-plaintext highlighter-rouge">k8s-worker01</code> and <code class="language-plaintext highlighter-rouge">k8s-worker02</code>.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm <span class="nb">join </span>192.0.2.21:6443 <span class="se">\</span>
+<span class="nt">--token</span> TOKEN_GERADO <span class="se">\</span>
+<span class="nt">--discovery-token-ca-cert-hash</span> sha256:HASH_GERADO
+</code></pre></div></div>
+
+<p>If the command has been lost or the token has expired, generate a new one on the control plane:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm token create <span class="nt">--print-join-command</span>
+</code></pre></div></div>
+
+<p>Run the new command on the workers.</p>
+
+<hr>
+
+<h2 id="16-validação-dos-nós">16. Validation of nodes</h2>
+
+<p>On the control plane:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME            STATUS   ROLES           INTERNAL-IP
+k8s-control01   Ready    control-plane   192.0.2.21
+k8s-worker01    Ready    &lt;none&gt;          192.0.2.17
+k8s-worker02    Ready    &lt;none&gt;          192.0.2.20
+</code></pre></div></div>
+
+<p>In case any node is still <code class="language-plaintext highlighter-rouge">NotReady</code>, wait for Calico to start and check the pods.</p>
+
+<hr>
+
+<h2 id="17-validação-dos-componentes">17. Validation of components</h2>
+
+<h3 id="171-ver-todos-os-pods">17.1 See all pods</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-A</span> <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>The components should be in the <code class="language-plaintext highlighter-rouge">Running</code> state.</p>
+
+<p>Among them:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>calico-node
+calico-kube-controllers
+calico-typha
+csi-node-driver
+coredns
+kube-apiserver
+kube-controller-manager
+kube-scheduler
+kube-proxy
+etcd
+tigera-operator
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="172-ver-os-pods-do-calico">17.2 See Calico pods</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> calico-system <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>Expected result for <code class="language-plaintext highlighter-rouge">calico-node</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1/1 Running
+</code></pre></div></div>
+
+<p>Expected result for CSI:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2/2 Running
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="173-ver-os-pods-do-kubernetes">17.3 See Kubernetes pods</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> kube-system <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="174-ver-os-pods-do-tigera-operator">17.4 See Tigera Operator pods</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> tigera-operator <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="18-teste-de-criação-de-pod">18. Pod creation test</h2>
+
+<p>Create a test pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl run nginx-test <span class="se">\</span>
+<span class="nt">--image</span><span class="o">=</span>nginx:latest <span class="se">\</span>
+<span class="nt">--restart</span><span class="o">=</span>Never
+</code></pre></div></div>
+
+<p>Monitor progress:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pod nginx-test <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Running
+</code></pre></div></div>
+
+<p>See details:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod nginx-test
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="19-teste-com-deployment">19. Deployment Test</h2>
+
+<p>Create a Deployment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl create deployment nginx <span class="se">\</span>
+<span class="nt">--image</span><span class="o">=</span>nginx:latest
+</code></pre></div></div>
+
+<p>Create three replicas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl scale deployment nginx <span class="nt">--replicas</span><span class="o">=</span>3
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployments
+kubectl get pods <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>Pods should be distributed among available workers.</p>
+
+<hr>
+
+<h2 id="20-criação-de-um-service">20. Creation of a Service</h2>
+
+<p>Expose Deployment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl expose deployment nginx <span class="se">\</span>
+<span class="nt">--port</span><span class="o">=</span>80 <span class="se">\</span>
+<span class="nt">--target-port</span><span class="o">=</span>80 <span class="se">\</span>
+<span class="nt">--type</span><span class="o">=</span>NodePort
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc nginx
+</code></pre></div></div>
+
+<p>Example of result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME    TYPE       CLUSTER-IP     PORT(S)
+nginx   NodePort   10.96.x.x      80:30xxx/TCP
+</code></pre></div></div>
+
+<p>Test using the IP of one of the nodes and the NodePort port:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://192.0.2.17:PORTA
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://192.0.2.20:PORTA
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="21-teste-de-comunicação-entre-pods">21. Pod communication test</h2>
+
+<p>See IPs:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>Open a shell in a pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> POD <span class="nt">--</span> /bin/bash
+</code></pre></div></div>
+
+<p>Or, if the image does not have Bash:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> POD <span class="nt">--</span> /bin/sh
+</code></pre></div></div>
+
+<p>Test another pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://IP_DO_OUTRO_POD
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="22-comandos-de-diagnóstico">22. Diagnostic commands</h2>
+
+<h3 id="ver-os-nós">List the nodes</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<h3 id="ver-todos-os-pods">View all pods</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-A</span> <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<h3 id="ver-eventos-recentes">View recent events</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get events <span class="nt">-A</span> <span class="se">\</span>
+<span class="nt">--sort-by</span><span class="o">=</span>.metadata.creationTimestamp
+</code></pre></div></div>
+
+<h3 id="descrever-um-pod">Describe a pod</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod <span class="nt">-n</span> NAMESPACE NOME_DO_POD
+</code></pre></div></div>
+
+<h3 id="ver-logs">View logs</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs <span class="nt">-n</span> NAMESPACE NOME_DO_POD
+</code></pre></div></div>
+
+<p>If the pod has more than one container:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs <span class="nt">-n</span> NAMESPACE NOME_DO_POD <span class="se">\</span>
+<span class="nt">-c</span> NOME_DO_CONTAINER
+</code></pre></div></div>
+
+<h3 id="ver-logs-do-container-anterior">View logs from the previous container</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs <span class="nt">-n</span> NAMESPACE NOME_DO_POD <span class="se">\</span>
+<span class="nt">--previous</span>
+</code></pre></div></div>
+
+<h3 id="ver-logs-do-kubelet">View kubelet logs</h3>
+
+<p>Run the following on the affected node:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> kubelet <span class="nt">-n</span> 100 <span class="nt">--no-pager</span>
+</code></pre></div></div>
+
+<p>To follow the logs in real time:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> kubelet <span class="nt">-f</span>
+</code></pre></div></div>
+
+<h3 id="ver-logs-do-containerd">View containerd logs</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> containerd <span class="nt">-n</span> 100 <span class="nt">--no-pager</span>
+</code></pre></div></div>
+
+<h3 id="ver-imagens-locais">View local images</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ctr <span class="nt">-n</span> k8s.io images list
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>crictl images
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="23-reinicialização-dos-serviços">23. Restarting of services</h2>
+
+<p>The kubelet is an operating system service and should not be restarted by <code class="language-plaintext highlighter-rouge">kubectl</code>.</p>
+
+<p>Incorrect command:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl restart kubelet
+</code></pre></div></div>
+
+<p>Correct command:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart kubelet
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status kubelet <span class="nt">--no-pager</span>
+</code></pre></div></div>
+
+<p>To restart containerd:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart containerd
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="24-configuração-opcional-do-kubectl-nos-workers">24. Optional kubectl configuration on workers</h2>
+
+<p>Normally, you run <code class="language-plaintext highlighter-rouge">kubectl</code> on the control plane or an administrative workstation.</p>
+
+<p>Running <code class="language-plaintext highlighter-rouge">kubectl</code> on a worker without a kubeconfig may produce this error:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>The connection to the server localhost:8080 was refused
+</code></pre></div></div>
+
+<p>To allow administrative use of kubectl on a worker, copy the control plane configuration file.</p>
+
+<p>On the control plane:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>scp /etc/kubernetes/admin.conf <span class="se">\</span>
+root@192.0.2.17:/root/admin.conf
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>scp /etc/kubernetes/admin.conf <span class="se">\</span>
+root@192.0.2.20:/root/admin.conf
+</code></pre></div></div>
+
+<p>In the worker:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /root/.kube
+<span class="nb">mv</span> /root/admin.conf /root/.kube/config
+<span class="nb">chmod </span>600 /root/.kube/config
+</code></pre></div></div>
+
+<p>Test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes
+</code></pre></div></div>
+
+<p>This configuration grants administrative privileges. Use only in a controlled environment.</p>
+
+<hr>
+
+<h2 id="25-remoção-de-um-pod-de-teste">25. Removal of a test pod</h2>
+
+<p>Remove manually created pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete pod nginx-test
+</code></pre></div></div>
+
+<p>Remove Deployment and Service:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete service nginx
+kubectl delete deployment nginx
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="26-remoção-de-um-worker-do-cluster">26. Removal of a cluster worker</h2>
+
+<p>First, drain the node from the control plane:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl drain k8s-worker02 <span class="se">\</span>
+<span class="nt">--ignore-daemonsets</span> <span class="se">\</span>
+<span class="nt">--delete-emptydir-data</span>
+</code></pre></div></div>
+
+<p>Remove the node:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete node k8s-worker02
+</code></pre></div></div>
+
+<p>On the worker itself:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm reset <span class="nt">-f</span>
+</code></pre></div></div>
+
+<p>Remove residual settings:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">rm</span> <span class="nt">-rf</span> /etc/cni/net.d
+<span class="nb">rm</span> <span class="nt">-rf</span> /var/lib/cni
+<span class="nb">rm</span> <span class="nt">-rf</span> /var/lib/kubelet
+<span class="nb">rm</span> <span class="nt">-rf</span> /etc/kubernetes
+</code></pre></div></div>
+
+<p>Restart services:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart containerd
+systemctl restart kubelet
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="27-reinicialização-completa-do-laboratório">27. Full lab reset</h2>
+
+<p>To delete the cluster, start on the workers:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm reset <span class="nt">-f</span>
+</code></pre></div></div>
+
+<p>Then, on the control plane:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubeadm reset <span class="nt">-f</span>
+</code></pre></div></div>
+
+<p>Remove residual files:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">rm</span> <span class="nt">-rf</span> /etc/cni/net.d
+<span class="nb">rm</span> <span class="nt">-rf</span> /var/lib/cni
+<span class="nb">rm</span> <span class="nt">-rf</span> /var/lib/calico
+<span class="nb">rm</span> <span class="nt">-rf</span> /etc/kubernetes
+<span class="nb">rm</span> <span class="nt">-rf</span> /root/.kube
+</code></pre></div></div>
+
+<p>Clear iptables rules only if needed:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>iptables <span class="nt">-F</span>
+iptables <span class="nt">-t</span> nat <span class="nt">-F</span>
+iptables <span class="nt">-t</span> mangle <span class="nt">-F</span>
+iptables <span class="nt">-X</span>
+</code></pre></div></div>
+
+<p>Restart:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart containerd
+systemctl restart kubelet
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="28-checklist-final">28. Final Checklist</h2>
+
+<p>Confirm the following items:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] Swap desabilitada
+[ ] SELinux permissivo
+[ ] Módulos overlay e br_netfilter carregados
+[ ] IP forwarding habilitado
+[ ] containerd em execução
+[ ] SystemdCgroup habilitado
+[ ] kubelet habilitado
+[ ] Control Plane inicializado
+[ ] kubectl configurado
+[ ] Calico instalado
+[ ] Workers adicionados
+[ ] Todos os nós em Ready
+[ ] Todos os pods essenciais em Running
+[ ] Teste com pod realizado
+[ ] Teste com Deployment realizado
+[ ] Teste com Service realizado
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="29-resultado-esperado">29. Expected result</h2>
+
+<p>At the end of installation:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>It should show:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>k8s-control01   Ready
+k8s-worker01    Ready
+k8s-worker02    Ready
+</code></pre></div></div>
+
+<p>And:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-A</span>
+</code></pre></div></div>
+
+<p>No pods should be in these states:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pending
+Error
+ImagePullBackOff
+ErrImagePull
+CrashLoopBackOff
+Init:Error
+</code></pre></div></div>
+
+<p>The cluster will be ready to create Deployments, Services, ConfigMaps, Secrets, volumes and other Kubernetes resources.</p>
+
+<h2 id="revisão-de-compatibilidade-e-laboratório">Compatibility review and lab validation</h2>
+
+<p>Before following this procedure, record the patch versions, package sources, and date you checked them in a compatibility matrix. The <code class="language-plaintext highlighter-rouge">latest</code> documentation for a CNI does not prove that an older manifest is compatible.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Required checks</th>
+      <th>Status in this review</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rocky Linux 9</td>
+      <td>Kernel, modules, NetworkManager, SELinux and firewall policy</td>
+      <td>Installation untested in a lab</td>
+    </tr>
+    <tr>
+      <td>Kubernetes 1.34</td>
+      <td>Active support and an available patch at <a href="https://kubernetes.io/releases/">list of versions</a></td>
+      <td>Reconfirm before installation</td>
+    </tr>
+    <tr>
+      <td>containerd</td>
+      <td>CRI v1 enabled and cgroup driver matching the kubelet</td>
+      <td>Version unpinned in this procedure; combination unvalidated</td>
+    </tr>
+    <tr>
+      <td>Calico 3.32</td>
+      <td>Requirements for the exact release series, supported kernel and Kubernetes versions, and matching operator and CRD versions</td>
+      <td>Compatibility matrix for this release series unconfirmed</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The <a href="https://kubernetes.io/docs/setup/production-environment/container-runtimes/">Kubernetes runtime documentation</a> distinguishes containerd 1.x and 2.x configuration. Do not apply the same TOML plugin path to both series. On systemd hosts with cgroup v2, use the same cgroup driver for the kubelet and the runtime, and confirm that CRI is not in <code class="language-plaintext highlighter-rouge">disabled_plugins</code>.</p>
+
+<p>The <a href="https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements">current Calico requirements</a> already describe a different release series. Therefore, they alone cannot confirm that the Calico 3.32 commands in this article are appropriate. Before choosing the combination, check the archived requirements and release notes of the exact version. Check the kernel running on Rocky Linux, how NetworkManager handles interfaces, which ports the selected encapsulation mode needs, and how the firewall interacts with the CNI rules. Disabling protections by trial and error cannot replace these checks.</p>
+
+<p>Use disposable VMs on an isolated network to install the control plane and workers. Check that nodes are Ready and verify CoreDNS, name resolution between Pods, Services, traffic between nodes, and allow and deny behavior under NetworkPolicy. Test restart and recovery. Record the versions and results. Omit tokens, kubeconfig files, and credentials. To update an existing cluster, follow the official upgrade order and version skew policy. Make a verifiable etcd backup and test restoring it. Use the cleanup sections only to decommission nodes or reset a lab.</p>

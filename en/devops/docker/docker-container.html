@@ -1,0 +1,592 @@
+---
+layout: default
+description: Commands to create, execute, inspect and manage Docker containers on
+  a daily basis.
+title: Docker — containers
+lang: en
+translation_of: /devops/docker/docker-container.html
+permalink: /en/devops/docker/docker-container.html
+---
+<h1 class="no_toc" id="containers">Containers</h1>
+
+<p>This tutorial presents the basic concepts and commands to create, run, inspect and remove Docker containers.</p>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#pr%C3%A9-requisitos" id="markdown-toc-pré-requisitos">Prerequisites</a></li>
+  <li><a href="#1-o-que-%C3%A9-um-container" id="markdown-toc-1-o-que-é-um-container">1. What's a container?</a></li>
+  <li><a href="#2-verificar-se-o-docker-est%C3%A1-instalado" id="markdown-toc-2-verificar-se-o-docker-está-instalado">2. Check that Docker is installed</a></li>
+  <li><a href="#3-criar-o-primeiro-container" id="markdown-toc-3-criar-o-primeiro-container">3. Create your first container</a></li>
+  <li><a href="#4-executar-um-container-nginx" id="markdown-toc-4-executar-um-container-nginx">4. Run an Nginx container</a></li>
+  <li><a href="#5-verificar-os-containers-em-execu%C3%A7%C3%A3o" id="markdown-toc-5-verificar-os-containers-em-execução">5. Check the running containers</a></li>
+  <li><a href="#6-listar-todos-os-containers" id="markdown-toc-6-listar-todos-os-containers">6. List all containers</a></li>
+  <li><a href="#7-verificar-o-container-pelo-navegador" id="markdown-toc-7-verificar-o-container-pelo-navegador">7. Check the container in a browser</a></li>
+  <li><a href="#8-visualizar-os-logs" id="markdown-toc-8-visualizar-os-logs">8. View logs</a></li>
+  <li><a href="#9-executar-comandos-dentro-do-container" id="markdown-toc-9-executar-comandos-dentro-do-container">9. Run commands inside the container</a>    <ul>
+      <li><a href="#diferen%C3%A7a-entre-docker-exec-e-docker-run" id="markdown-toc-diferença-entre-docker-exec-e-docker-run">Difference between <code class="language-plaintext highlighter-rouge">docker exec</code> and <code class="language-plaintext highlighter-rouge">docker run</code></a></li>
+    </ul>
+  </li>
+  <li><a href="#10-parar-um-container" id="markdown-toc-10-parar-um-container">10. Stop container</a></li>
+  <li><a href="#11-iniciar-novamente-um-container-parado" id="markdown-toc-11-iniciar-novamente-um-container-parado">11. Start a stopped container again</a></li>
+  <li><a href="#12-reiniciar-um-container" id="markdown-toc-12-reiniciar-um-container">12. Restart a container</a></li>
+  <li><a href="#13-remover-um-container" id="markdown-toc-13-remover-um-container">13. Remove container</a></li>
+  <li><a href="#14-remover-um-container-em-execu%C3%A7%C3%A3o" id="markdown-toc-14-remover-um-container-em-execução">14. Remove a running container</a></li>
+  <li><a href="#15-ciclo-de-vida-b%C3%A1sico" id="markdown-toc-15-ciclo-de-vida-básico">15. Basic life cycle</a></li>
+  <li><a href="#16-comandos-essenciais" id="markdown-toc-16-comandos-essenciais">16. Essential commands</a></li>
+  <li><a href="#17-exerc%C3%ADcio-pr%C3%A1tico" id="markdown-toc-17-exercício-prático">17. Practical exercise</a>    <ul>
+      <li><a href="#1-criar-o-container" id="markdown-toc-1-criar-o-container">1. Create container</a></li>
+      <li><a href="#2-verificar" id="markdown-toc-2-verificar">2. Check</a></li>
+      <li><a href="#3-testar-o-servi%C3%A7o" id="markdown-toc-3-testar-o-serviço">3. Test the service</a></li>
+      <li><a href="#4-consultar-os-logs" id="markdown-toc-4-consultar-os-logs">4. View logs</a></li>
+      <li><a href="#5-entrar-no-container" id="markdown-toc-5-entrar-no-container">5. Enter container</a></li>
+      <li><a href="#6-parar" id="markdown-toc-6-parar">6. Stop</a></li>
+      <li><a href="#7-verificar" id="markdown-toc-7-verificar">7. Check</a></li>
+      <li><a href="#8-iniciar-novamente" id="markdown-toc-8-iniciar-novamente">8. Start again</a></li>
+      <li><a href="#9-remover" id="markdown-toc-9-remover">9. Remove</a></li>
+    </ul>
+  </li>
+  <li><a href="#18-o-que-aprender-depois" id="markdown-toc-18-o-que-aprender-depois">18. What to learn next?</a></li>
+</ul>
+
+<h2 id="pré-requisitos">Prerequisites</h2>
+
+<ul>
+  <li>Docker Engine installed;</li>
+  <li>access to the terminal;</li>
+  <li>permission to execute Docker commands.</li>
+</ul>
+
+<p>Check that Docker is installed and running:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nt">--version</span>
+docker info
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="1-o-que-é-um-container">1. What's a container?</h2>
+
+<p>A <strong>container</strong> is an isolated unit used to run an application and its dependencies in a standardized way.</p>
+
+<p>Unlike a virtual machine, a container does not need to load a complete operating system. It uses the kernel of the host operating system, keeping processes, files, networking, and other resources isolated.</p>
+
+<p>In a simplified form:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>┌─────────────────────────────────────┐
+│             Host Linux              │
+│                                     │
+│  ┌───────────┐   ┌───────────┐      │
+│  │ Container │   │ Container │      │
+│  │   Nginx   │   │   MySQL   │      │
+│  └───────────┘   └───────────┘      │
+│                                     │
+│              Kernel                 │
+└─────────────────────────────────────┘
+</code></pre></div></div>
+
+<p>A container is usually created from a <strong>Docker image</strong>.</p>
+
+<p>The basic relationship is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Imagem → Container
+</code></pre></div></div>
+
+<p>The image acts as a template, while the container is an instance running from this image.</p>
+
+<hr>
+
+<h2 id="2-verificar-se-o-docker-está-instalado">2. Check that Docker is installed</h2>
+
+<p>Before working with containers, check the Docker installation:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nt">--version</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Docker version 29.x.x, build xxxxxxx
+</code></pre></div></div>
+
+<p>More detailed information can also be checked:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker info
+</code></pre></div></div>
+
+<p>If Docker is working properly, the command will display information about Docker Engine, containers, images, storage and other components.</p>
+
+<hr>
+
+<h2 id="3-criar-o-primeiro-container">3. Create your first container</h2>
+
+<p>To create and run a simple container, use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run hello-world
+</code></pre></div></div>
+
+<p>Docker will:</p>
+
+<ol>
+  <li>check if the image <code class="language-plaintext highlighter-rouge">hello-world</code> is available locally;</li>
+  <li>if the image is unavailable locally, look for the image in a registry;</li>
+  <li>download the image;</li>
+  <li>create a container;</li>
+  <li>run the process defined by the image;</li>
+  <li>display the container message;</li>
+  <li>exit the container.</li>
+</ol>
+
+<p>This command is a good way to check if the Docker Engine is working.</p>
+
+<hr>
+
+<h2 id="4-executar-um-container-nginx">4. Run an Nginx container</h2>
+
+<p>Now let's run a web server using Nginx:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">-d</span> <span class="nt">--name</span> nginx <span class="nt">-p</span> 8080:80 nginx
+</code></pre></div></div>
+
+<p>In this command:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker run</code></td>
+      <td>Create and start a container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-d</code></td>
+      <td>Run container in the background</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--name nginx</code></td>
+      <td>Set container name</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-p 8080:80</code></td>
+      <td>Map host port 8080 to container port 80</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nginx</code></td>
+      <td>Image used to create container</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Mapping:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>8080:80
+</code></pre></div></div>
+
+<p>means:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Host                Container
+┌──────────┐        ┌──────────┐
+│  :8080   │ ─────► │   :80    │
+└──────────┘        └──────────┘
+</code></pre></div></div>
+
+<p>So, a connection made at the door <code class="language-plaintext highlighter-rouge">8080</code> host will be routed to the door <code class="language-plaintext highlighter-rouge">80</code> from the container.</p>
+
+<hr>
+
+<h2 id="5-verificar-os-containers-em-execução">5. Check the running containers</h2>
+
+<p>To list the containers running:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CONTAINER ID   IMAGE   COMMAND                  STATUS         PORTS                  NAMES
+a1b2c3d4e5f6   nginx   "/docker-entrypoint…"   Up 10 seconds  0.0.0.0:8080-&gt;80/tcp   nginx
+</code></pre></div></div>
+
+<p>Some important information:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">CONTAINER ID</code>: container identifier;</li>
+  <li><code class="language-plaintext highlighter-rouge">IMAGE</code>: image used;</li>
+  <li><code class="language-plaintext highlighter-rouge">STATUS</code>: current status;</li>
+  <li><code class="language-plaintext highlighter-rouge">PORTS</code>: published ports;</li>
+  <li><code class="language-plaintext highlighter-rouge">NAMES</code>: name of container.</li>
+</ul>
+
+<hr>
+
+<h2 id="6-listar-todos-os-containers">6. List all containers</h2>
+
+<p>The command <code class="language-plaintext highlighter-rouge">docker ps</code> shows only the containers running.</p>
+
+<p>To also view containers that have exited:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">-a</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CONTAINER ID   IMAGE        STATUS                      NAMES
+a1b2c3d4e5f6   nginx        Up 2 minutes                nginx
+b2c3d4e5f6a1   hello-world  Exited (0) 5 minutes ago    hello-world
+</code></pre></div></div>
+
+<p>This is important because a container can exist even after its main process has exited.</p>
+
+<hr>
+
+<h2 id="7-verificar-o-container-pelo-navegador">7. Check the container in a browser</h2>
+
+<p>With Nginx running, go to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://localhost:8080
+</code></pre></div></div>
+
+<p>If the container is working properly, the default Nginx page will be displayed.</p>
+
+<hr>
+
+<h2 id="8-visualizar-os-logs">8. View logs</h2>
+
+<p>To view container logs:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker logs nginx
+</code></pre></div></div>
+
+<p>To track logs in real time:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker logs <span class="nt">-f</span> nginx
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">-f</code> means <strong>follow</strong>, keeping the terminal following new messages.</p>
+
+<p>To exit the log view:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ctrl + C
+</code></pre></div></div>
+
+<p>This only stops viewing the logs, not the container.</p>
+
+<hr>
+
+<h2 id="9-executar-comandos-dentro-do-container">9. Run commands inside the container</h2>
+
+<p>You can open a shell inside a running container:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> nginx /bin/bash
+</code></pre></div></div>
+
+<p>If the image does not have <code class="language-plaintext highlighter-rouge">bash</code>, use</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> nginx /bin/sh
+</code></pre></div></div>
+
+<p>For example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> nginx /bin/sh
+</code></pre></div></div>
+
+<p>Inside the container:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">hostname</span>
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /etc/os-release
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps
+</code></pre></div></div>
+
+<p>To exit:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">exit</span>
+</code></pre></div></div>
+
+<h3 id="diferença-entre-docker-exec-e-docker-run">Difference between <code class="language-plaintext highlighter-rouge">docker exec</code> and <code class="language-plaintext highlighter-rouge">docker run</code></h3>
+
+<p><code class="language-plaintext highlighter-rouge">docker run</code> creates a <strong>new container</strong>.</p>
+
+<p><code class="language-plaintext highlighter-rouge">docker exec</code> executes a command in one <strong>container that already exists and is running</strong>.</p>
+
+<hr>
+
+<h2 id="10-parar-um-container">10. Stop container</h2>
+
+<p>To stop Nginx:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stop nginx
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps
+</code></pre></div></div>
+
+<p>The container should no longer appear among the containers running.</p>
+
+<p>However, it still exists.</p>
+
+<p>To confirm:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">-a</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-iniciar-novamente-um-container-parado">11. Start a stopped container again</h2>
+
+<p>As the container still exists, no need to use <code class="language-plaintext highlighter-rouge">docker run</code> again.</p>
+
+<p>Use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker start nginx
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps
+</code></pre></div></div>
+
+<p>The container should appear again as <code class="language-plaintext highlighter-rouge">Up</code>.</p>
+
+<hr>
+
+<h2 id="12-reiniciar-um-container">12. Restart a container</h2>
+
+<p>It is also possible to restart directly:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker restart nginx
+</code></pre></div></div>
+
+<p>This command is equivalent, in a simplified manner, to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>stop → start
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="13-remover-um-container">13. Remove container</h2>
+
+<p>To remove container:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">rm </span>nginx
+</code></pre></div></div>
+
+<p>If the container is running, it will be necessary to stop it first:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stop nginx
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">rm </span>nginx
+</code></pre></div></div>
+
+<p>It is possible to verify:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">-a</span>
+</code></pre></div></div>
+
+<p>The container <code class="language-plaintext highlighter-rouge">nginx</code> should no longer appear.</p>
+
+<hr>
+
+<h2 id="14-remover-um-container-em-execução">14. Remove a running container</h2>
+
+<p>There is also the option:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">rm</span> <span class="nt">-f</span> nginx
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">-f</code> forces the container to be removed.</p>
+
+<p>Use this command carefully, especially in production environments.</p>
+
+<hr>
+
+<h2 id="15-ciclo-de-vida-básico">15. Basic life cycle</h2>
+
+<p>The basic cycle of a container can be represented as follows:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>              docker run
+                   │
+                   ▼
+             ┌───────────┐
+             │  Criado   │
+             └─────┬─────┘
+                   │
+                   ▼
+             ┌───────────┐
+             │ Executando│
+             └─────┬─────┘
+                   │
+          docker stop
+                   │
+                   ▼
+             ┌───────────┐
+             │  Parado   │
+             └─────┬─────┘
+                   │
+          docker start
+                   │
+                   └──────────────► Executando
+
+             docker rm
+                   │
+                   ▼
+             ┌───────────┐
+             │  Removido │
+             └───────────┘
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="16-comandos-essenciais">16. Essential commands</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker run</code></td>
+      <td>Create and start a container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker ps</code></td>
+      <td>List of containers running</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker ps -a</code></td>
+      <td>Lists all containers</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker start</code></td>
+      <td>Starts a stopped container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker stop</code></td>
+      <td>Stops a container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker restart</code></td>
+      <td>Restart a container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker logs</code></td>
+      <td>Display logs</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker exec</code></td>
+      <td>Run a command inside the container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker rm</code></td>
+      <td>Remove a container</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="17-exercício-prático">17. Practical exercise</h2>
+
+<p>Run the commands below in order:</p>
+
+<h3 id="1-criar-o-container">1. Create container</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">-d</span> <span class="nt">--name</span> nginx <span class="nt">-p</span> 8080:80 nginx
+</code></pre></div></div>
+
+<h3 id="2-verificar">2. Check</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps
+</code></pre></div></div>
+
+<h3 id="3-testar-o-serviço">3. Test the service</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://localhost:8080
+</code></pre></div></div>
+
+<h3 id="4-consultar-os-logs">4. View logs</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker logs nginx
+</code></pre></div></div>
+
+<h3 id="5-entrar-no-container">5. Enter container</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> nginx /bin/sh
+</code></pre></div></div>
+
+<p>Inside the container:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">hostname</span>
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">exit</span>
+</code></pre></div></div>
+
+<h3 id="6-parar">6. Stop</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stop nginx
+</code></pre></div></div>
+
+<h3 id="7-verificar">7. Check</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">-a</span>
+</code></pre></div></div>
+
+<h3 id="8-iniciar-novamente">8. Start again</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker start nginx
+</code></pre></div></div>
+
+<h3 id="9-remover">9. Remove</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stop nginx
+docker <span class="nb">rm </span>nginx
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="18-o-que-aprender-depois">18. What to learn next?</h2>
+
+<p>After understanding containers, the next step is to study <strong>Docker images</strong>.</p>
+
+<p>The relationship between concepts will be:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Dockerfile
+    │
+    ▼
+Imagem Docker
+    │
+    ▼
+Container
+    │
+    ├── Volume
+    ├── Rede
+    └── Processo
+</code></pre></div></div>
+
+<p>After that, the concepts can be deepened with:</p>
+
+<ol>
+  <li><strong>Docker Images</strong></li>
+  <li><strong>Dockerfile</strong></li>
+  <li><strong>Volumes</strong></li>
+  <li><strong>Docker Networks</strong></li>
+  <li><strong>Docker Compose</strong></li>
+  <li><strong>private registries</strong></li>
+  <li><strong>Troubleshooting</strong></li>
+</ol>

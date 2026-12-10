@@ -1,0 +1,273 @@
+---
+layout: default
+description: Grafana installation on Rocky Linux 9, repository configuration and
+  initial service verification.
+title: Grafana Installation on Rocky Linux 9
+lang: en
+translation_of: /monitoramento/grafana.html
+permalink: /en/monitoramento/grafana.html
+---
+<h1 class="no_toc" id="instalação-do-grafana-no-rocky-linux-9">Grafana Installation on Rocky Linux 9</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a></li>
+  <li><a href="#ambiente" id="markdown-toc-ambiente">Environment</a></li>
+  <li><a href="#adicionando-o-reposit%C3%B3rio-oficial" id="markdown-toc-adicionando-o-repositório-oficial">Adding the official repository</a></li>
+  <li><a href="#instalando-o-grafana" id="markdown-toc-instalando-o-grafana">Installing Grafana</a></li>
+  <li><a href="#habilitando-o-servi%C3%A7o" id="markdown-toc-habilitando-o-serviço">Enabling the service</a></li>
+  <li><a href="#verificando-a-porta-de-escuta" id="markdown-toc-verificando-a-porta-de-escuta">Checking the listening port</a></li>
+  <li><a href="#configurando-o-firewall" id="markdown-toc-configurando-o-firewall">Configuring the firewall</a></li>
+  <li><a href="#obtendo-o-ip-do-servidor" id="markdown-toc-obtendo-o-ip-do-servidor">Finding the server's IP address</a></li>
+  <li><a href="#acessando-o-grafana" id="markdown-toc-acessando-o-grafana">Accessing Grafana</a></li>
+  <li><a href="#credenciais-padr%C3%A3o" id="markdown-toc-credenciais-padrão">Default credentials</a></li>
+  <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Useful commands</a></li>
+  <li><a href="#troubleshooting" id="markdown-toc-troubleshooting">Troubleshooting</a></li>
+  <li><a href="#resultado-esperado" id="markdown-toc-resultado-esperado">Expected result</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objective</h2>
+
+<p>Install Grafana on a Rocky Linux 9 server for dashboard creation and metric viewing.</p>
+
+<hr>
+
+<h2 id="ambiente">Environment</h2>
+
+<ul>
+  <li>Operating System: Rocky Linux 9</li>
+  <li>Grafana: 13.x</li>
+  <li>Default port: 3000/TCP</li>
+</ul>
+
+<hr>
+
+<h2 id="adicionando-o-repositório-oficial">Adding the official repository</h2>
+
+<p>Create the repository file:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> <span class="o">&gt;</span> /etc/yum.repos.d/grafana.repo <span class="o">&lt;&lt;</span> <span class="sh">'</span><span class="no">EOF</span><span class="sh">'
+[grafana]
+name=grafana
+baseurl=https://rpm.grafana.com
+repo_gpgcheck=1
+enabled=1
+gpgcheck=1
+gpgkey=https://rpm.grafana.com/gpg.key
+sslverify=1
+sslcacert=/etc/pki/tls/certs/ca-bundle.crt
+</span><span class="no">EOF
+</span></code></pre></div></div>
+
+<p>Validate repository:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf repolist | <span class="nb">grep </span>grafana
+</code></pre></div></div>
+
+<p>Expected output:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>grafana              grafana
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="instalando-o-grafana">Installing Grafana</h2>
+
+<p>Install package:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install </span>grafana <span class="nt">-y</span>
+</code></pre></div></div>
+
+<p>Verify version:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>grafana-server <span class="nt">-v</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Version 13.0.2
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="habilitando-o-serviço">Enabling the service</h2>
+
+<p>Start Grafana and configure autostart:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable</span> <span class="nt">--now</span> grafana-server
+</code></pre></div></div>
+
+<p>Check status:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status grafana-server
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active grafana-server
+</code></pre></div></div>
+
+<p>Expected output:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>active
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificando-a-porta-de-escuta">Checking the listening port</h2>
+
+<p>Grafana uses the TCP port 3000 by default.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tlnp</span> | <span class="nb">grep </span>3000
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>LISTEN 0 4096 *:3000 *:*
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="configurando-o-firewall">Configuring the firewall</h2>
+
+<p>Check if Firewalld is active:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active firewalld
+</code></pre></div></div>
+
+<p>Open TCP port 3000:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-port</span><span class="o">=</span>3000/tcp
+</code></pre></div></div>
+
+<p>Apply changes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--reload</span>
+</code></pre></div></div>
+
+<p>Validate:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-ports</span>
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3000/tcp
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="obtendo-o-ip-do-servidor">Finding the server's IP address</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">hostname</span> <span class="nt">-I</span>
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nt">-4</span> addr show
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.10
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="acessando-o-grafana">Accessing Grafana</h2>
+
+<p>Open in browser:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://IP_DO_SERVIDOR:3000
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://192.0.2.10:3000
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="credenciais-padrão">Default credentials</h2>
+
+<p>At first sign-in:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Username: admin
+Password: admin
+</code></pre></div></div>
+
+<p>After you sign in, Grafana will prompt you to change the password.</p>
+
+<hr>
+
+<h2 id="comandos-úteis">Useful commands</h2>
+
+<h3 class="no_toc" id="verificar-status">Check Status</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status grafana-server
+</code></pre></div></div>
+
+<h3 class="no_toc" id="reiniciar-serviço">Restart the service</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart grafana-server
+</code></pre></div></div>
+
+<h3 class="no_toc" id="parar-serviço">Stop Service</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl stop grafana-server
+</code></pre></div></div>
+
+<h3 class="no_toc" id="iniciar-serviço">Start Service</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl start grafana-server
+</code></pre></div></div>
+
+<h3 class="no_toc" id="ver-logs">View logs</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> grafana-server <span class="nt">-f</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+
+<h3 class="no_toc" id="serviço-não-inicia">Service does not start</h3>
+<p>Check logs:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-xeu</span> grafana-server
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="porta-3000-não-responde">Port 3000 is not responding</h3>
+<p>Check whether the service is listening:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tlnp</span> | <span class="nb">grep </span>3000
+</code></pre></div></div>
+
+<p>Firewall check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-ports</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="acesso-recusado-pelo-navegador">Browser connection refused</h3>
+<p>Check that the service is active:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active grafana-server
+</code></pre></div></div>
+
+<p>Check network connectivity:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping IP_DO_SERVIDOR
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="resultado-esperado">Expected result</h2>
+
+<p>At the end of the installation, Grafana will be accessible via the browser on port 3000:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://IP_DO_SERVIDOR:3000
+</code></pre></div></div>
+
+<p>Grafana is ready to integrate with Zabbix, Prometheus, InfluxDB, PostgreSQL, MySQL, and other data sources.</p>

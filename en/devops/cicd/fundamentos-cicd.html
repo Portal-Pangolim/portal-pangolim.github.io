@@ -1,0 +1,2397 @@
+---
+layout: default
+description: 'Continuous integration and delivery foundations: pipelines, validation
+  steps and delivery automation.'
+title: CI/CD Fundamentals
+lang: en
+translation_of: /devops/cicd/fundamentos-cicd.html
+permalink: /en/devops/cicd/fundamentos-cicd.html
+---
+<h1 class="no_toc" id="fundamentos-de-cicd">CI/CD Fundamentals</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#1-introdu%C3%A7%C3%A3o" id="markdown-toc-1-introdução">1. Introduction</a></li>
+  <li><a href="#2-o-que-significa-cicd" id="markdown-toc-2-o-que-significa-cicd">2. What does CI/CD mean?</a></li>
+  <li><a href="#3-continuous-integration--ci" id="markdown-toc-3-continuous-integration--ci">3. Continuous Integration — CI</a>    <ul>
+      <li><a href="#objetivo-do-ci" id="markdown-toc-objetivo-do-ci">Purpose of CI</a></li>
+    </ul>
+  </li>
+  <li><a href="#4-continuous-delivery--entrega-cont%C3%ADnua" id="markdown-toc-4-continuous-delivery--entrega-contínua">4. Continuous Delivery</a></li>
+  <li><a href="#5-continuous-deployment--implanta%C3%A7%C3%A3o-cont%C3%ADnua" id="markdown-toc-5-continuous-deployment--implantação-contínua">5. Continuous Deployment</a></li>
+  <li><a href="#6-ci-continuous-delivery-e-continuous-deployment" id="markdown-toc-6-ci-continuous-delivery-e-continuous-deployment">6. CI, Continuous Delivery and Continuous Deployment</a></li>
+  <li><a href="#7-o-pipeline-cicd" id="markdown-toc-7-o-pipeline-cicd">7. The CI/CD pipeline</a></li>
+  <li><a href="#8-c%C3%B3digo-fonte" id="markdown-toc-8-código-fonte">8. Source code</a></li>
+  <li><a href="#9-git-no-cicd" id="markdown-toc-9-git-no-cicd">9. Git in CI/CD</a></li>
+  <li><a href="#10-branches-e-cicd" id="markdown-toc-10-branches-e-cicd">10. Branches and CI/CD</a></li>
+  <li><a href="#11-build" id="markdown-toc-11-build">11. Build</a>    <ul>
+      <li><a href="#java" id="markdown-toc-java">Java</a></li>
+      <li><a href="#nodejs" id="markdown-toc-nodejs">Node.js</a></li>
+      <li><a href="#python" id="markdown-toc-python">Python</a></li>
+    </ul>
+  </li>
+  <li><a href="#12-testes" id="markdown-toc-12-testes">12. Tests</a></li>
+  <li><a href="#13-an%C3%A1lise-de-c%C3%B3digo" id="markdown-toc-13-análise-de-código">13. Code analysis</a></li>
+  <li><a href="#14-artefatos" id="markdown-toc-14-artefatos">14. Artifacts</a></li>
+  <li><a href="#15-containers-e-cicd" id="markdown-toc-15-containers-e-cicd">15. Containers and CI/CD</a></li>
+  <li><a href="#16-tags-de-imagens" id="markdown-toc-16-tags-de-imagens">16. Image tags</a></li>
+  <li><a href="#17-container-registry" id="markdown-toc-17-container-registry">17. Container Registry</a></li>
+  <li><a href="#18-deploy" id="markdown-toc-18-deploy">18. Deploy</a></li>
+  <li><a href="#19-cicd-com-kubernetes" id="markdown-toc-19-cicd-com-kubernetes">19. CI/CD with Kubernetes</a></li>
+  <li><a href="#20-rolling-update" id="markdown-toc-20-rolling-update">20. Rolling Update</a></li>
+  <li><a href="#21-jenkins" id="markdown-toc-21-jenkins">21. Jenkins.</a></li>
+  <li><a href="#22-exemplo-de-jenkinsfile" id="markdown-toc-22-exemplo-de-jenkinsfile">22. Example Jenkinsfile</a></li>
+  <li><a href="#23-github-actions" id="markdown-toc-23-github-actions">23. GitHub Actions</a></li>
+  <li><a href="#24-jenkins-x-github-actions" id="markdown-toc-24-jenkins-x-github-actions">24. Jenkins vs. GitHub Actions</a></li>
+  <li><a href="#25-secrets" id="markdown-toc-25-secrets">25. Secrets</a></li>
+  <li><a href="#26-vari%C3%A1veis-de-ambiente" id="markdown-toc-26-variáveis-de-ambiente">26. Environment variables</a></li>
+  <li><a href="#27-ambientes" id="markdown-toc-27-ambientes">27. Environments</a></li>
+  <li><a href="#28-estrat%C3%A9gia-de-promo%C3%A7%C3%A3o" id="markdown-toc-28-estratégia-de-promoção">28. Promotion strategy</a></li>
+  <li><a href="#29-rollback" id="markdown-toc-29-rollback">29. Rollback</a></li>
+  <li><a href="#30-health-check" id="markdown-toc-30-health-check">30. Health Check</a></li>
+  <li><a href="#31-smoke-test" id="markdown-toc-31-smoke-test">31. Smoke Test</a></li>
+  <li><a href="#32-monitoramento" id="markdown-toc-32-monitoramento">32. Monitoring</a></li>
+  <li><a href="#33-observabilidade" id="markdown-toc-33-observabilidade">33. Observability</a></li>
+  <li><a href="#34-pipeline-completo" id="markdown-toc-34-pipeline-completo">34. Complete pipeline</a></li>
+  <li><a href="#35-exemplo-pr%C3%A1tico-de-pipeline" id="markdown-toc-35-exemplo-prático-de-pipeline">35. Practical pipeline example</a>    <ul>
+      <li><a href="#etapa-1--checkout" id="markdown-toc-etapa-1--checkout">Step 1 — Checkout</a></li>
+      <li><a href="#etapa-2--build" id="markdown-toc-etapa-2--build">Step 2 — Build</a></li>
+      <li><a href="#etapa-3--testes" id="markdown-toc-etapa-3--testes">Step 3 — Tests</a></li>
+      <li><a href="#etapa-4--imagem" id="markdown-toc-etapa-4--imagem">Step 4 — Image</a></li>
+      <li><a href="#etapa-5--registry" id="markdown-toc-etapa-5--registry">Step 5 — Registry</a></li>
+      <li><a href="#etapa-6--deploy" id="markdown-toc-etapa-6--deploy">Step 6 — Deploy</a></li>
+      <li><a href="#etapa-7--verifica%C3%A7%C3%A3o" id="markdown-toc-etapa-7--verificação">Step 7 — Verification</a></li>
+      <li><a href="#etapa-8--monitoramento" id="markdown-toc-etapa-8--monitoramento">Step 8 — Monitoring</a></li>
+    </ul>
+  </li>
+  <li><a href="#36-falhas-no-pipeline" id="markdown-toc-36-falhas-no-pipeline">36. Pipeline Failures</a></li>
+  <li><a href="#37-idempot%C3%AAncia" id="markdown-toc-37-idempotência">37. Idempotence</a></li>
+  <li><a href="#38-infrastructure-as-code" id="markdown-toc-38-infrastructure-as-code">38. Infrastructure as Code</a></li>
+  <li><a href="#39-cicd-e-devops" id="markdown-toc-39-cicd-e-devops">39. CI/CD and DevOps</a></li>
+  <li><a href="#40-cicd-e-linux" id="markdown-toc-40-cicd-e-linux">40. CI/CD and Linux</a>    <ul>
+      <li><a href="#linux" id="markdown-toc-linux">Linux</a></li>
+      <li><a href="#git" id="markdown-toc-git">Git</a></li>
+      <li><a href="#containers" id="markdown-toc-containers">Containers</a></li>
+      <li><a href="#kubernetes" id="markdown-toc-kubernetes">Kubernetes</a></li>
+      <li><a href="#automa%C3%A7%C3%A3o" id="markdown-toc-automação">Automation</a></li>
+    </ul>
+  </li>
+  <li><a href="#41-boas-pr%C3%A1ticas" id="markdown-toc-41-boas-práticas">41. Best practices</a></li>
+  <li><a href="#411-pipeline-como-c%C3%B3digo" id="markdown-toc-411-pipeline-como-código">41.1 Pipeline as code</a></li>
+  <li><a href="#412-falhar-cedo" id="markdown-toc-412-falhar-cedo">41.2 Fail early</a></li>
+  <li><a href="#413-artefatos-versionados" id="markdown-toc-413-artefatos-versionados">41.3 Versioned artifacts</a></li>
+  <li><a href="#414-n%C3%A3o-armazenar-secrets-no-git" id="markdown-toc-414-não-armazenar-secrets-no-git">41.4 Do not store secrets in Git</a></li>
+  <li><a href="#415-logs" id="markdown-toc-415-logs">41.5 Logs</a></li>
+  <li><a href="#416-permiss%C3%B5es-m%C3%ADnimas" id="markdown-toc-416-permissões-mínimas">41.6 Minimum permissions</a></li>
+  <li><a href="#417-reprodutibilidade" id="markdown-toc-417-reprodutibilidade">41.7 Reproducibility</a></li>
+  <li><a href="#42-seguran%C3%A7a-no-cicd" id="markdown-toc-42-segurança-no-cicd">42. CI/CD security</a></li>
+  <li><a href="#43-supply-chain" id="markdown-toc-43-supply-chain">43. Supply Chain</a></li>
+  <li><a href="#44-bluegreen-deployment" id="markdown-toc-44-bluegreen-deployment">44. Blue/Green Deployment</a></li>
+  <li><a href="#45-canary-deployment" id="markdown-toc-45-canary-deployment">45. Canary Deployment</a></li>
+  <li><a href="#46-gitops" id="markdown-toc-46-gitops">46. GitOps</a></li>
+  <li><a href="#47-cicd-tradicional-x-gitops" id="markdown-toc-47-cicd-tradicional-x-gitops">47. Traditional CI/CD vs. GitOps</a></li>
+  <li><a href="#48-m%C3%A9tricas-de-cicd" id="markdown-toc-48-métricas-de-cicd">48. CI/CD metrics</a>    <ul>
+      <li><a href="#lead-time-for-changes" id="markdown-toc-lead-time-for-changes">Lead Time for Changes</a></li>
+      <li><a href="#deployment-frequency" id="markdown-toc-deployment-frequency">Deployment Frequency</a></li>
+      <li><a href="#change-failure-rate" id="markdown-toc-change-failure-rate">Change Failure Rate</a></li>
+      <li><a href="#mean-time-to-recovery--mttr" id="markdown-toc-mean-time-to-recovery--mttr">Mean Time to Recovery — MTTR</a></li>
+    </ul>
+  </li>
+  <li><a href="#49-troubleshooting-de-uma-pipeline" id="markdown-toc-49-troubleshooting-de-uma-pipeline">49. Troubleshooting a pipeline</a>    <ul>
+      <li><a href="#1-verificar-o-gatilho" id="markdown-toc-1-verificar-o-gatilho">1. Check the trigger</a></li>
+      <li><a href="#2-verificar-checkout" id="markdown-toc-2-verificar-checkout">2. Check the checkout</a></li>
+      <li><a href="#3-verificar-build" id="markdown-toc-3-verificar-build">3. Check the build</a></li>
+      <li><a href="#4-verificar-testes" id="markdown-toc-4-verificar-testes">4. Verify tests</a></li>
+      <li><a href="#5-verificar-imagem" id="markdown-toc-5-verificar-imagem">5. Check the image</a></li>
+      <li><a href="#6-verificar-registry" id="markdown-toc-6-verificar-registry">6. Check the registry</a></li>
+      <li><a href="#7-verificar-deploy" id="markdown-toc-7-verificar-deploy">7. Check the deployment</a></li>
+      <li><a href="#8-verificar-aplica%C3%A7%C3%A3o" id="markdown-toc-8-verificar-aplicação">8. Check the application</a></li>
+      <li><a href="#9-verificar-logs" id="markdown-toc-9-verificar-logs">9. Check the logs</a></li>
+      <li><a href="#10-verificar-rollout" id="markdown-toc-10-verificar-rollout">10. Check the rollout</a></li>
+    </ul>
+  </li>
+  <li><a href="#50-fluxo-de-troubleshooting" id="markdown-toc-50-fluxo-de-troubleshooting">50. Troubleshooting flow</a></li>
+  <li><a href="#51-laborat%C3%B3rio-sugerido" id="markdown-toc-51-laboratório-sugerido">51. Suggested lab setup</a></li>
+  <li><a href="#componentes" id="markdown-toc-componentes">Components</a></li>
+  <li><a href="#52-laborat%C3%B3rio-1--pipeline-b%C3%A1sica" id="markdown-toc-52-laboratório-1--pipeline-básica">52. Lab 1 — Basic pipeline</a></li>
+  <li><a href="#53-laborat%C3%B3rio-2--github-actions" id="markdown-toc-53-laboratório-2--github-actions">53. Lab 2 — GitHub Actions</a></li>
+  <li><a href="#54-laborat%C3%B3rio-3--jenkins" id="markdown-toc-54-laboratório-3--jenkins">54. Lab 3 — Jenkins</a></li>
+  <li><a href="#55-laborat%C3%B3rio-4--kubernetes" id="markdown-toc-55-laboratório-4--kubernetes">55. Lab 4 — Kubernetes</a></li>
+  <li><a href="#56-o-que-estudar-primeiro" id="markdown-toc-56-o-que-estudar-primeiro">56. What to study first?</a></li>
+  <li><a href="#57-resumo" id="markdown-toc-57-resumo">57. Summary</a></li>
+  <li><a href="#58-checklist-de-conhecimento" id="markdown-toc-58-checklist-de-conhecimento">58. Knowledge Checklist</a></li>
+  <li><a href="#59-pr%C3%B3ximos-estudos" id="markdown-toc-59-próximos-estudos">59. Further studies</a></li>
+</ul>
+
+<hr>
+
+<h2 id="1-introdução">1. Introduction</h2>
+
+<p>CI/CD is a set of practices used to automate the process of application development, validation, delivery, and deployment.</p>
+
+<p>The central idea is to transform a process that would normally be manual:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Developer
+     ↓
+Code
+     ↓
+Manual build
+     ↓
+Manual tests
+     ↓
+Build package/image
+     ↓
+Copy to server
+     ↓
+Configure application
+     ↓
+Start application
+</code></pre></div></div>
+
+<p>into an automated workflow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+  ↓
+Build
+  ↓
+Tests
+  ↓
+Image/Artifact
+  ↓
+Deploy
+  ↓
+Monitoring
+</code></pre></div></div>
+
+<p>With CI/CD, each change in the code can automatically pass through a validation sequence before reaching an execution environment.</p>
+
+<p>This reduces repetitive tasks, increases traceability and helps identify problems earlier.</p>
+
+<hr>
+
+<h2 id="2-o-que-significa-cicd">2. What does CI/CD mean?</h2>
+
+<p>CI/CD is usually divided into:</p>
+
+<ul>
+  <li><strong>CI — Continuous Integration</strong></li>
+  <li><strong>CD — Continuous Delivery</strong></li>
+  <li><strong>CD — Continuous Deployment</strong></li>
+</ul>
+
+<p>Although the terms are related, they represent different stages of the process.</p>
+
+<hr>
+
+<h2 id="3-continuous-integration--ci">3. Continuous Integration — CI</h2>
+
+<p><strong>Continuous integration (CI)</strong> is the practice of frequently integrating code changes into a shared repository.</p>
+
+<p>Each change can automatically trigger:</p>
+
+<ul>
+  <li>code checkout;</li>
+  <li>installation of dependencies;</li>
+  <li>static analysis;</li>
+  <li>compilation;</li>
+  <li>tests;</li>
+  <li>security checks;</li>
+  <li>generation of artifacts.</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Developer
+     ↓
+git push
+     ↓
+Git repository
+     ↓
+CI pipeline
+     ↓
+Build
+     ↓
+Tests
+     ↓
+Result
+</code></pre></div></div>
+
+<p>If the tests fail, the pipeline should report that the change has a problem.</p>
+
+<h3 id="objetivo-do-ci">Purpose of CI</h3>
+
+<p>The main objective is to detect problems quickly.</p>
+
+<p>The longer a change goes without being integrated into the rest of the project, the greater the difficulty in identifying and correcting conflicts.</p>
+
+<hr>
+
+<h2 id="4-continuous-delivery--entrega-contínua">4. Continuous Delivery</h2>
+
+<p><strong>Continuous delivery</strong> builds on CI.</p>
+
+<p>Once the code passes validation, it is ready to be deployed to an environment.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+  ↓
+Build
+  ↓
+Tests
+  ↓
+Artifact
+  ↓
+Staging environment
+  ↓
+Approval
+  ↓
+Production
+</code></pre></div></div>
+
+<p>The application stays ready for deployment.</p>
+
+<p>Deployment to production may require manual approval.</p>
+
+<hr>
+
+<h2 id="5-continuous-deployment--implantação-contínua">5. Continuous Deployment</h2>
+
+<p><strong>Continuous deployment</strong> goes beyond continuous delivery.</p>
+
+<p>After the change passes through the validations, the system can automatically deploy it to production.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+  ↓
+Build
+  ↓
+Tests
+  ↓
+Image
+  ↓
+Deploy
+  ↓
+Production
+</code></pre></div></div>
+
+<p>In this model, deploying to production does not necessarily require manual approval.</p>
+
+<p>Therefore, the tests and safeguards need to be reliable.</p>
+
+<hr>
+
+<h2 id="6-ci-continuous-delivery-e-continuous-deployment">6. CI, Continuous Delivery and Continuous Deployment</h2>
+
+<p>We can represent the three concepts:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                    CI
+                    │
+                    ▼
+               Build + Tests
+                    │
+                    ▼
+              Valid artifact
+                    │
+                    ▼
+          Continuous Delivery
+                    │
+                    ▼
+           Ready for production
+                    │
+                    ▼
+        Continuous Deployment
+                    │
+                    ▼
+                Production
+</code></pre></div></div>
+
+<p>A simple way to remember:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Objective</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CI</td>
+      <td>Integrate and validate changes</td>
+    </tr>
+    <tr>
+      <td>Continuous Delivery</td>
+      <td>Keep the application ready for delivery</td>
+    </tr>
+    <tr>
+      <td>Continuous Deployment</td>
+      <td>Deploy automatically</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="7-o-pipeline-cicd">7. The CI/CD pipeline</h2>
+
+<p>A <strong>pipeline</strong> is an automated sequence of steps executed to transform source code into a deployed application.</p>
+
+<p>A pipeline can be represented as follows:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+  ↓
+Checkout
+  ↓
+Build
+  ↓
+Tests
+  ↓
+Quality checks
+  ↓
+Image build
+  ↓
+Image push
+  ↓
+Deploy
+  ↓
+Smoke Test
+  ↓
+Monitoring
+</code></pre></div></div>
+
+<p>Each step may depend on the success of the previous stage.</p>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Build
+  │
+  ├── success → Tests
+  │
+  └── failure → Pipeline stopped
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-código-fonte">8. Source code</h2>
+
+<p>The first element of the pipeline is the code.</p>
+
+<p>Usually it is stored in a version control system, such as Git.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/pangolimbr/projeto.git
+<span class="nb">cd </span>projeto
+</code></pre></div></div>
+
+<p>After making a change:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Atualiza aplicação"</span>
+git push
+</code></pre></div></div>
+
+<p>A <code class="language-plaintext highlighter-rouge">push</code> can automatically trigger the pipeline.</p>
+
+<hr>
+
+<h2 id="9-git-no-cicd">9. Git in CI/CD</h2>
+
+<p>Git is one of the main technologies used in CI/CD environments.</p>
+
+<p>A common flow is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Developer
+    │
+    ▼
+Feature Branch
+    │
+    ▼
+Pull Request
+    │
+    ▼
+CI
+    │
+    ├── Build
+    ├── Tests
+    └── Checks
+    │
+    ▼
+Merge
+    │
+    ▼
+main
+    │
+    ▼
+CD
+</code></pre></div></div>
+
+<p>This allows you to associate a code change with pipeline results.</p>
+
+<hr>
+
+<h2 id="10-branches-e-cicd">10. Branches and CI/CD</h2>
+
+<p>Branches allow working on different changes without directly modifying the main version of the project.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>main
+ │
+ ├── feature/login
+ │
+ ├── feature/api
+ │
+ └── fix/database
+</code></pre></div></div>
+
+<p>A common practice is to run CI on every pull request.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pull Request
+      ↓
+CI pipeline
+      ↓
+Build
+      ↓
+Tests
+      ↓
+Checks
+      ↓
+Approved
+      ↓
+Merge
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-build">11. Build</h2>
+
+<p>The <strong>build</strong> transforms the source code into a version that can be executed or distributed.</p>
+
+<p>Depending on the technology, it may involve:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+  ↓
+Compilation
+  ↓
+Dependencies
+  ↓
+Package
+</code></pre></div></div>
+
+<p>Examples:</p>
+
+<h3 id="java">Java</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mvn clean package
+</code></pre></div></div>
+
+<h3 id="nodejs">Node.js</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">install
+</span>npm run build
+</code></pre></div></div>
+
+<h3 id="python">Python</h3>
+
+<p>Depending on the project, build can involve:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install</span> <span class="nt">-r</span> requirements.txt
+</code></pre></div></div>
+
+<p>or the creation of a distributable package.</p>
+
+<hr>
+
+<h2 id="12-testes">12. Tests</h2>
+
+<p>The tests check whether the application continues to work as expected.</p>
+
+<p>Some common types:</p>
+
+<ul>
+  <li>unit tests;</li>
+  <li>integration tests;</li>
+  <li>functional tests;</li>
+  <li>API tests;</li>
+  <li>security tests;</li>
+  <li>regression tests.</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Build
+  ↓
+Unit tests
+  ↓
+Integration tests
+  ↓
+Functional tests
+</code></pre></div></div>
+
+<p>If a critical step fails:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Test
+  ↓
+FAILURE
+  ↓
+Pipeline stopped
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="13-análise-de-código">13. Code analysis</h2>
+
+<p>A pipeline can also perform automatic checks on the code.</p>
+
+<p>Examples:</p>
+
+<ul>
+  <li>static analysis;</li>
+  <li>lint;</li>
+  <li>vulnerabilities;</li>
+  <li>exposed secrets;</li>
+  <li>code quality;</li>
+  <li>vulnerable dependencies.</li>
+</ul>
+
+<p>The goal is to identify problems before deployment.</p>
+
+<hr>
+
+<h2 id="14-artefatos">14. Artifacts</h2>
+
+<p>An <strong>artifact</strong> is a result produced during the pipeline.</p>
+
+<p>Examples:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.jar file
+.war file
+.deb package
+.rpm package
+.zip file
+Docker image
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+   ↓
+Build
+   ↓
+app.jar
+</code></pre></div></div>
+
+<p>The artifact can be stored in a repository to be used later.</p>
+
+<hr>
+
+<h2 id="15-containers-e-cicd">15. Containers and CI/CD</h2>
+
+<p>Containers are widely used in modern pipelines.</p>
+
+<p>Docker lets you package the application with its dependencies.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+  ↓
+Dockerfile
+  ↓
+docker build
+  ↓
+Image
+</code></pre></div></div>
+
+<p>Example of <code class="language-plaintext highlighter-rouge">Dockerfile</code>:</p>
+
+<div class="language-dockerfile highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">FROM</span><span class="s"> nginx:alpine</span>
+
+<span class="k">COPY</span><span class="s"> ./site /usr/share/nginx/html</span>
+
+<span class="k">EXPOSE</span><span class="s"> 80</span>
+</code></pre></div></div>
+
+<p>Build:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">-t</span> minha-aplicacao:1.0 <span class="nb">.</span>
+</code></pre></div></div>
+
+<p>Run:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">-d</span> <span class="nt">-p</span> 8080:80 minha-aplicacao:1.0
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="16-tags-de-imagens">16. Image tags</h2>
+
+<p>The images must have identifiable versions.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>minha-aplicacao:1.0
+minha-aplicacao:1.1
+minha-aplicacao:1.2
+</code></pre></div></div>
+
+<p>You can also use the Git commit hash:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>minha-aplicacao:a81f93c
+</code></pre></div></div>
+
+<p>It improves traceability.</p>
+
+<p>We can figure out exactly what code gave rise to an image.</p>
+
+<hr>
+
+<h2 id="17-container-registry">17. Container Registry</h2>
+
+<p>After creating an image, it can be sent to a <strong>Container Registry</strong>.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pipeline
+   ↓
+docker build
+   ↓
+Image
+   ↓
+docker push
+   ↓
+Registry
+</code></pre></div></div>
+
+<p>Examples of registries:</p>
+
+<ul>
+  <li>GitHub Container Registry;</li>
+  <li>Docker Hub;</li>
+  <li>GitLab Container Registry;</li>
+  <li>Amazon ECR;</li>
+  <li>Google Artifact Registry;</li>
+  <li>Azure Container Registry;</li>
+  <li>Private registries.</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker tag minha-aplicacao:1.0 registry.exemplo.com/minha-aplicacao:1.0
+
+docker push registry.exemplo.com/minha-aplicacao:1.0
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="18-deploy">18. Deploy</h2>
+
+<p><strong>Deployment</strong> is the process of making an application available in an environment.</p>
+
+<p>It may occur on:</p>
+
+<ul>
+  <li>Linux server;</li>
+  <li>virtual machine;</li>
+  <li>container;</li>
+  <li>Kubernetes;</li>
+  <li>cloud;</li>
+  <li>On-premises environment.</li>
+</ul>
+
+<p>Simple example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pipeline
+   ↓
+Image
+   ↓
+Server
+   ↓
+Container
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="19-cicd-com-kubernetes">19. CI/CD with Kubernetes</h2>
+
+<p>In Kubernetes environments, the pipeline can generate an image and then update the Deployment.</p>
+
+<p>Flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Git
+ ↓
+CI
+ ↓
+Build
+ ↓
+Docker Image
+ ↓
+Registry
+ ↓
+Kubernetes
+ ↓
+Deployment
+ ↓
+Pod
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">set </span>image deployment/minha-aplicacao <span class="se">\</span>
+  minha-aplicacao<span class="o">=</span>registry.exemplo.com/minha-aplicacao:1.2
+</code></pre></div></div>
+
+<p>Kubernetes can then create new Pods with the updated version.</p>
+
+<hr>
+
+<h2 id="20-rolling-update">20. Rolling Update</h2>
+
+<p>One of the advantages of Kubernetes is to perform gradual updates.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Version 1.0
+
+Pod 1 → v1.0
+Pod 2 → v1.0
+Pod 3 → v1.0
+</code></pre></div></div>
+
+<p>During deployment:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod 1 → v1.1
+Pod 2 → v1.0
+Pod 3 → v1.0
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod 1 → v1.1
+Pod 2 → v1.1
+Pod 3 → v1.0
+</code></pre></div></div>
+
+<p>Finally:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod 1 → v1.1
+Pod 2 → v1.1
+Pod 3 → v1.1
+</code></pre></div></div>
+
+<p>This reduces the need to interrupt the entire application during an update.</p>
+
+<hr>
+
+<h2 id="21-jenkins">21. Jenkins.</h2>
+
+<p><strong>Jenkins</strong> is an established tool for automating CI/CD.</p>
+
+<p>It allows you to create pipelines composed of different stages.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Jenkins
+   │
+   ├── Checkout
+   ├── Build
+   ├── Test
+   ├── Docker Build
+   ├── Docker Push
+   └── Deploy
+</code></pre></div></div>
+
+<p>A Jenkins pipeline can be defined through a file called:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Jenkinsfile
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="22-exemplo-de-jenkinsfile">22. Example Jenkinsfile</h2>
+
+<p>Basic example:</p>
+
+<div class="language-groovy highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pipeline</span> <span class="o">&#123;</span>
+    <span class="n">agent</span> <span class="n">any</span>
+
+    <span class="n">stages</span> <span class="o">&#123;</span>
+
+        <span class="n">stage</span><span class="o">(</span><span class="s1">'Checkout'</span><span class="o">)</span> <span class="o">&#123;</span>
+            <span class="n">steps</span> <span class="o">&#123;</span>
+                <span class="n">checkout</span> <span class="n">scm</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+
+        <span class="n">stage</span><span class="o">(</span><span class="s1">'Build'</span><span class="o">)</span> <span class="o">&#123;</span>
+            <span class="n">steps</span> <span class="o">&#123;</span>
+                <span class="n">sh</span> <span class="s1">'echo "Executando build"'</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+
+        <span class="n">stage</span><span class="o">(</span><span class="s1">'Test'</span><span class="o">)</span> <span class="o">&#123;</span>
+            <span class="n">steps</span> <span class="o">&#123;</span>
+                <span class="n">sh</span> <span class="s1">'echo "Executando testes"'</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+
+        <span class="n">stage</span><span class="o">(</span><span class="s1">'Deploy'</span><span class="o">)</span> <span class="o">&#123;</span>
+            <span class="n">steps</span> <span class="o">&#123;</span>
+                <span class="n">sh</span> <span class="s1">'echo "Executando deploy"'</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>The structure can be understood as follows:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pipeline
+   │
+   ├── agent
+   │
+   └── stages
+        │
+        ├── Checkout
+        ├── Build
+        ├── Test
+        └── Deploy
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="23-github-actions">23. GitHub Actions</h2>
+
+<p>Another widely used alternative is <strong>GitHub Actions</strong>.</p>
+
+<p>In this model, workflows are inside the repository itself:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.github/
+└── workflows/
+    └── ci.yml
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">name</span><span class="pi">:</span> <span class="s">CI</span>
+
+<span class="na">on</span><span class="pi">:</span>
+  <span class="na">push</span><span class="pi">:</span>
+    <span class="na">branches</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">main</span>
+
+  <span class="na">pull_request</span><span class="pi">:</span>
+    <span class="na">branches</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">main</span>
+
+<span class="na">jobs</span><span class="pi">:</span>
+  <span class="na">build</span><span class="pi">:</span>
+    <span class="na">runs-on</span><span class="pi">:</span> <span class="s">ubuntu-latest</span>
+
+    <span class="na">steps</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Checkout</span>
+        <span class="na">uses</span><span class="pi">:</span> <span class="s">actions/checkout@v4</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Build</span>
+        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
+          <span class="s">echo "Executando build"</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Test</span>
+        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
+          <span class="s">echo "Executando testes"</span>
+</code></pre></div></div>
+
+<p>In this example, a <code class="language-plaintext highlighter-rouge">push</code> to <code class="language-plaintext highlighter-rouge">main</code> or a pull request targeting it can automatically start the pipeline.</p>
+
+<hr>
+
+<h2 id="24-jenkins-x-github-actions">24. Jenkins vs. GitHub Actions</h2>
+
+<p>The two tools can perform similar tasks.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>Jenkins</th>
+      <th>GitHub Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pipeline as code</td>
+      <td>Jenkinsfile</td>
+      <td>YAML</td>
+    </tr>
+    <tr>
+      <td>Execution</td>
+      <td>Agents</td>
+      <td>Runners</td>
+    </tr>
+    <tr>
+      <td>Integration with GitHub</td>
+      <td>Yes</td>
+      <td>Native</td>
+    </tr>
+    <tr>
+      <td>Hosting</td>
+      <td>Usually administered by the organization</td>
+      <td>Integrated with GitHub</td>
+    </tr>
+    <tr>
+      <td>Plugins</td>
+      <td>Large ecosystem</td>
+      <td>Actions</td>
+    </tr>
+    <tr>
+      <td>Self-managed infrastructure</td>
+      <td>Common</td>
+      <td>Optional</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The choice depends on the environment, infrastructure requirements, security, integration and operational model.</p>
+
+<hr>
+
+<h2 id="25-secrets">25. Secrets</h2>
+
+<p>Pipelines often need to access protected resources.</p>
+
+<p>Examples:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Password
+Token
+SSH key
+Registry credentials
+Database credentials
+API token
+</code></pre></div></div>
+
+<p><strong>Do not put these values directly in the code</strong>.</p>
+
+<p>Avoid:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">password</span><span class="pi">:</span> <span class="s">MinhaSenha123</span>
+</code></pre></div></div>
+
+<p>Use the platform's secret management features.</p>
+
+<p>Conceptual example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pipeline
+   │
+   ├── Code
+   │
+   └── Secret
+          ↓
+       Service
+</code></pre></div></div>
+
+<p>Grant secrets only the permissions they need.</p>
+
+<hr>
+
+<h2 id="26-variáveis-de-ambiente">26. Environment variables</h2>
+
+<p>Pipelines also use environment variables.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">export </span><span class="nv">APP_ENV</span><span class="o">=</span>production
+</code></pre></div></div>
+
+<p>An application may use:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>APP_ENV
+DATABASE_HOST
+DATABASE_PORT
+API_URL
+</code></pre></div></div>
+
+<p>This allows you to separate settings from the code.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+   +
+Configuration
+   ↓
+Application
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="27-ambientes">27. Environments</h2>
+
+<p>A CI/CD process usually works with different environments.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Development
+      ↓
+     CI
+      ↓
+Staging
+      ↓
+    Approval
+      ↓
+Production
+</code></pre></div></div>
+
+<p>Names may vary:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DEV
+HML
+PRD
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Development
+Staging
+Production
+</code></pre></div></div>
+
+<p>Each environment can have different settings and resources.</p>
+
+<hr>
+
+<h2 id="28-estratégia-de-promoção">28. Promotion strategy</h2>
+
+<p>An application can be promoted between environments using the same artifact.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Build
+  ↓
+Image 1.5
+  ↓
+DEV
+  ↓
+HML
+  ↓
+PRD
+</code></pre></div></div>
+
+<p>The ideal is to avoid rebuilding the code for each environment when it can alter the artifact.</p>
+
+<p>The same validated artifact can be promoted.</p>
+
+<hr>
+
+<h2 id="29-rollback">29. Rollback</h2>
+
+<p>A production pipeline should consider the possibility of a deployment failing.</p>
+
+<p>Rollback means to return to a previous version.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Production
+
+v1.2
+ ↓
+Problem
+ ↓
+Rollback
+ ↓
+v1.1
+</code></pre></div></div>
+
+<p>In Kubernetes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout <span class="nb">history </span>deployment/minha-aplicacao
+</code></pre></div></div>
+
+<p>To roll back:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout undo deployment/minha-aplicacao
+</code></pre></div></div>
+
+<p>The rollback depends on how deployment was implemented and on the availability of previous versions.</p>
+
+<hr>
+
+<h2 id="30-health-check">30. Health Check</h2>
+
+<p>After deployment, it is important to check if the application is working.</p>
+
+<p>A health check can work like this:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Deploy
+  ↓
+Health Check
+  ↓
+HTTP 200?
+  ↓
+Yes → success
+No → failure
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-f</span> http://localhost:8080/health
+</code></pre></div></div>
+
+<p>If the command returns an error:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Deploy
+  ↓
+Health Check
+  ↓
+FAILURE
+  ↓
+Rollback
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="31-smoke-test">31. Smoke Test</h2>
+
+<p>A <strong>smoke test</strong> quickly checks whether the basic functions of the application work.</p>
+
+<p>Example:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-f</span> https://app.exemplo.com/
+</code></pre></div></div>
+
+<p>We can also test an API:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-f</span> https://app.exemplo.com/api/health
+</code></pre></div></div>
+
+<p>The goal is not to replace the entire test suite, but to quickly check that the system is operational.</p>
+
+<hr>
+
+<h2 id="32-monitoramento">32. Monitoring</h2>
+
+<p>CI/CD does not necessarily end at deployment.</p>
+
+<p>After deployment, we need to observe the application.</p>
+
+<p>A more complete flow is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+  ↓
+Build
+  ↓
+Tests
+  ↓
+Image
+  ↓
+Deploy
+  ↓
+Health Check
+  ↓
+Monitoring
+</code></pre></div></div>
+
+<p>Tools used in this stage include:</p>
+
+<ul>
+  <li>Zabbix</li>
+  <li>Prometheus</li>
+  <li>Grafana</li>
+  <li>Loki</li>
+  <li>Elasticsearch</li>
+  <li>logging systems</li>
+</ul>
+
+
+<hr>
+
+<h2 id="33-observabilidade">33. Observability</h2>
+
+<p>Monitoring allows you to check if the system is working.</p>
+
+<p>Observability expands this capacity by analyzing:</p>
+
+<ul>
+  <li>metrics;</li>
+  <li>logs;</li>
+  <li>traces.</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Application
+   │
+   ├── Metrics
+   ├── Logs
+   └── Traces
+          ↓
+    Observability
+</code></pre></div></div>
+
+<p>In an CI/CD environment, this helps to verify the application behavior after deployment.</p>
+
+<hr>
+
+<h2 id="34-pipeline-completo">34. Complete pipeline</h2>
+
+<p>A modern pipeline can be represented as follows:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                    Git
+                     │
+                     ▼
+                Pull Request
+                     │
+                     ▼
+                   CI
+                     │
+          ┌──────────┼──────────┐
+          ▼          ▼          ▼
+        Build      Tests     Security
+          │          │          │
+          └──────────┼──────────┘
+                     ▼
+                  Artifact
+                     │
+                     ▼
+                Docker Build
+                     │
+                     ▼
+               Container Image
+                     │
+                     ▼
+                  Registry
+                     │
+                     ▼
+                  Deploy
+                     │
+                     ▼
+                Kubernetes
+                     │
+                     ▼
+                Health Check
+                     │
+                     ▼
+                 Monitoring
+</code></pre></div></div>
+
+<p>This flow represents a common architecture, but each organization can adapt it to its needs.</p>
+
+<hr>
+
+<h2 id="35-exemplo-prático-de-pipeline">35. Practical pipeline example</h2>
+
+<p>Consider an application called:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>minha-aplicacao
+</code></pre></div></div>
+
+<p>The developer changes the code:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Atualiza aplicação"</span>
+git push
+</code></pre></div></div>
+
+<p>The pipeline is triggered.</p>
+
+<h3 id="etapa-1--checkout">Step 1 — Checkout</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Git → Pipeline
+</code></pre></div></div>
+
+<h3 id="etapa-2--build">Step 2 — Build</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code → Application
+</code></pre></div></div>
+
+<h3 id="etapa-3--testes">Step 3 — Tests</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Application → Tests
+</code></pre></div></div>
+
+<h3 id="etapa-4--imagem">Step 4 — Image</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">-t</span> minha-aplicacao:1.0 <span class="nb">.</span>
+</code></pre></div></div>
+
+<h3 id="etapa-5--registry">Step 5 — Registry</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker push registry.exemplo.com/minha-aplicacao:1.0
+</code></pre></div></div>
+
+<h3 id="etapa-6--deploy">Step 6 — Deploy</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">set </span>image deployment/minha-aplicacao <span class="se">\</span>
+  minha-aplicacao<span class="o">=</span>registry.exemplo.com/minha-aplicacao:1.0
+</code></pre></div></div>
+
+<h3 id="etapa-7--verificação">Step 7 — Verification</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout status deployment/minha-aplicacao
+</code></pre></div></div>
+
+<h3 id="etapa-8--monitoramento">Step 8 — Monitoring</h3>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods
+kubectl get deployment
+kubectl logs deployment/minha-aplicacao
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="36-falhas-no-pipeline">36. Pipeline Failures</h2>
+
+<p>One of the main advantages of CI/CD is to interrupt the flow when an important step fails.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Checkout
+   ↓
+Build
+   ↓
+Tests
+   ↓
+FAILURE
+   ↓
+Pipeline stopped
+</code></pre></div></div>
+
+<p>Another example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Build
+   ↓
+Tests
+   ↓
+Image
+   ↓
+Push
+   ↓
+Deploy
+   ↓
+Health Check
+   ↓
+FAILURE
+</code></pre></div></div>
+
+<p>In this case, it may be necessary to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Diagnosis
+    ↓
+Fix
+    ↓
+Redeploy
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Failure
+  ↓
+Rollback
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="37-idempotência">37. Idempotence</h2>
+
+<p>An important concept for automation is <strong>idempotence</strong>.</p>
+
+<p>An idempotent operation can be performed several times without producing unexpected effects.</p>
+
+<p>For example, configuration automation should be able to check:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Current state
+     ↓
+Change needed?
+     ↓
+Yes → change it
+No → leave it as is
+</code></pre></div></div>
+
+<p>This is especially important in:</p>
+
+<ul>
+  <li>Ansible;</li>
+  <li>Kubernetes;</li>
+  <li>Terraform;</li>
+  <li>Infrastructure pipelines.</li>
+</ul>
+
+<hr>
+
+<h2 id="38-infrastructure-as-code">38. Infrastructure as Code</h2>
+
+<p>CI/CD can also be used for infrastructure.</p>
+
+<p>Instead of manually configuring servers:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Administrator
+     ↓
+Server
+     ↓
+Manual configuration
+</code></pre></div></div>
+
+<p>we can use code:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Git
+ ↓
+Infrastructure code
+ ↓
+Pipeline
+ ↓
+Validation
+ ↓
+Deploy
+</code></pre></div></div>
+
+<p>Examples of tools:</p>
+
+<ul>
+  <li>Ansible;</li>
+  <li>Terraform;</li>
+  <li>OpenTofu;</li>
+  <li>Kubernetes manifests;</li>
+  <li>Helm.</li>
+</ul>
+
+<hr>
+
+<h2 id="39-cicd-e-devops">39. CI/CD and DevOps</h2>
+
+<p>CI/CD is an important part of DevOps culture.</p>
+
+<p>A simplified view:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Plan
+   ↓
+Code
+   ↓
+Build
+   ↓
+Test
+   ↓
+Release
+   ↓
+Deploy
+   ↓
+Operate
+   ↓
+Monitor
+   ↓
+Feedback
+   └──────────────→ Plan
+</code></pre></div></div>
+
+<p>The objective is to reduce the interval between a change and its availability in a controlled way.</p>
+
+<hr>
+
+<h2 id="40-cicd-e-linux">40. CI/CD and Linux</h2>
+
+<p>For a Linux infrastructure professional, knowing CI/CD also means understanding the components that support the pipeline.</p>
+
+<p>It's important to know:</p>
+
+<h3 id="linux">Linux</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Processes
+Services
+Permissions
+Filesystem
+Networking
+SSH
+Logs
+Shell
+</code></pre></div></div>
+
+<h3 id="git">Git</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>clone
+branch
+add
+commit
+push
+pull
+merge
+rebase
+tag
+</code></pre></div></div>
+
+<h3 id="containers">Containers</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Docker
+Containerd
+OCI
+Registry
+</code></pre></div></div>
+
+<h3 id="kubernetes">Kubernetes</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod
+Deployment
+Service
+ConfigMap
+Secret
+Namespace
+Ingress
+</code></pre></div></div>
+
+<h3 id="automação">Automation</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Jenkins
+GitHub Actions
+GitLab CI/CD
+Ansible
+Terraform/OpenTofu
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="41-boas-práticas">41. Best practices</h2>
+
+<p>Some important practices for pipelines:</p>
+
+<h2 id="411-pipeline-como-código">41.1 Pipeline as code</h2>
+
+<p>Avoid relying exclusively on manual settings.</p>
+
+<p>Prefer versioned files:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Jenkinsfile
+.github/workflows/ci.yml
+.gitlab-ci.yml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="412-falhar-cedo">41.2 Fail early</h2>
+
+<p>Run important validations as soon as possible.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Lint
+ ↓
+Build
+ ↓
+Tests
+ ↓
+Security
+ ↓
+Deploy
+</code></pre></div></div>
+
+<p>If the code has a basic error, it makes no sense to move on to expensive steps.</p>
+
+<hr>
+
+<h2 id="413-artefatos-versionados">41.3 Versioned artifacts</h2>
+
+<p>Use identifiable versions:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>app:1.0.0
+app:1.1.0
+app:1.2.0
+</code></pre></div></div>
+
+<p>or:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>app:a81f93c
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="414-não-armazenar-secrets-no-git">41.4 Do not store secrets in Git</h2>
+
+<p>Never place directly in the repository:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>passwords
+tokens
+private keys
+credentials
+</code></pre></div></div>
+
+<p>Use appropriate secret management mechanisms.</p>
+
+<hr>
+
+<h2 id="415-logs">41.5 Logs</h2>
+
+<p>A pipeline should produce enough logs to diagnose problems.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>BUILD START
+BUILD SUCCESS
+TEST START
+TEST SUCCESS
+IMAGE BUILD
+IMAGE PUSH
+DEPLOY START
+DEPLOY SUCCESS
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="416-permissões-mínimas">41.6 Minimum permissions</h2>
+
+<p>The account used by the pipeline must have only the necessary permissions.</p>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pipeline
+   ↓
+Registry → push
+Kubernetes → update the application
+</code></pre></div></div>
+
+<p>It is not recommended to grant administrative privileges indiscriminately.</p>
+
+<hr>
+
+<h2 id="417-reprodutibilidade">41.7 Reproducibility</h2>
+
+<p>A pipeline should produce predictable results.</p>
+
+<p>Avoid depending on existing manual settings on a particular server.</p>
+
+<p>The more the process is defined in code, the easier it will be to reproduce it.</p>
+
+<hr>
+
+<h2 id="42-segurança-no-cicd">42. CI/CD security</h2>
+
+<p>CI/CD also needs to be protected.</p>
+
+<p>A compromised pipeline may have access to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+Credentials
+Registry
+Servers
+Kubernetes
+Cloud
+</code></pre></div></div>
+
+<p>Consider the following safeguards:</p>
+
+<ul>
+  <li>access control;</li>
+  <li>secrets;</li>
+  <li>RBAC;</li>
+  <li>code review;</li>
+  <li>branch protection;</li>
+  <li>audit;</li>
+  <li>dependency analysis;</li>
+  <li>image scanning;</li>
+  <li>Isolation of runners/agents.</li>
+</ul>
+
+<hr>
+
+<h2 id="43-supply-chain">43. Supply Chain</h2>
+
+<p>The software supply chain also needs to be considered.</p>
+
+<p>An application may depend on:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+ ↓
+Dependencies
+ ↓
+Libraries
+ ↓
+Base image
+ ↓
+Container
+ ↓
+Registry
+ ↓
+Production
+</code></pre></div></div>
+
+<p>A vulnerability in any component can pose a risk.</p>
+
+<p>Therefore, security tools can check:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+Dependencies
+Container Image
+Infrastructure
+Secrets
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="44-bluegreen-deployment">44. Blue/Green Deployment</h2>
+
+<p>In the <strong>Blue/Green</strong> model, two environments can coexist.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>          Load Balancer
+               │
+        ┌──────┴──────┐
+        ▼             ▼
+      Blue          Green
+      v1.0           v1.1
+</code></pre></div></div>
+
+<p>Traffic can initially point to Blue.</p>
+
+<p>After validation:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Blue → v1.0
+Green → v1.1
+
+       ↓
+
+Traffic → Green
+</code></pre></div></div>
+
+<p>If you need to return:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Traffic → Blue
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="45-canary-deployment">45. Canary Deployment</h2>
+
+<p>In a <strong>canary deployment</strong>, the new version initially receives a small share of traffic.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>v1.0 → 90%
+v1.1 → 10%
+</code></pre></div></div>
+
+<p>If the metrics remain within acceptable ranges:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>v1.0 → 50%
+v1.1 → 50%
+</code></pre></div></div>
+
+<p>Then:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>v1.1 → 100%
+</code></pre></div></div>
+
+<p>This model allows us to observe the new version before making it available to all users.</p>
+
+<hr>
+
+<h2 id="46-gitops">46. GitOps</h2>
+
+<p><strong>GitOps</strong> uses Git as a source of truth for the desired state of infrastructure and applications.</p>
+
+<p>Simplified flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Git
+ ↓
+Manifests
+ ↓
+GitOps system
+ ↓
+Kubernetes
+</code></pre></div></div>
+
+<p>A change can be made in Git:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">image</span><span class="pi">:</span>
+  <span class="na">repository</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+  <span class="na">tag</span><span class="pi">:</span> <span class="s2">"</span><span class="s">1.2"</span>
+</code></pre></div></div>
+
+<p>A GitOps agent identifies the change and synchronizes the environment.</p>
+
+<p>Known tools in this model include:</p>
+
+<ul>
+  <li>Argo CD;</li>
+  <li>Flux.</li>
+</ul>
+
+<hr>
+
+<h2 id="47-cicd-tradicional-x-gitops">47. Traditional CI/CD vs. GitOps</h2>
+
+<p>Traditional flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pipeline
+   ↓
+kubectl
+   ↓
+Kubernetes
+</code></pre></div></div>
+
+<p>GitOps flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pipeline
+   ↓
+Git
+   ↓
+Argo CD / Flux
+   ↓
+Kubernetes
+</code></pre></div></div>
+
+<p>In the second model, Git can represent the desired state of the environment.</p>
+
+<hr>
+
+<h2 id="48-métricas-de-cicd">48. CI/CD metrics</h2>
+
+<p>The efficiency of the process can be measured.</p>
+
+<p>Some important metrics:</p>
+
+<h3 id="lead-time-for-changes">Lead Time for Changes</h3>
+
+<p>Time between the change and its availability.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Commit → Production
+</code></pre></div></div>
+
+<h3 id="deployment-frequency">Deployment Frequency</h3>
+
+<p>How often deployments occur.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Deployments per day/week/month
+</code></pre></div></div>
+
+<h3 id="change-failure-rate">Change Failure Rate</h3>
+
+<p>Percentage of changes that result in failures.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Failed deployments / Total deployments
+</code></pre></div></div>
+
+<h3 id="mean-time-to-recovery--mttr">Mean Time to Recovery — MTTR</h3>
+
+<p>Average time required to recover service after a failure.</p>
+
+<p>These metrics help identify bottlenecks in the process.</p>
+
+<hr>
+
+<h2 id="49-troubleshooting-de-uma-pipeline">49. Troubleshooting a pipeline</h2>
+
+<p>When a pipeline fails, analyze step by step.</p>
+
+<h3 id="1-verificar-o-gatilho">1. Check the trigger</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Did the pipeline start?
+</code></pre></div></div>
+
+<h3 id="2-verificar-checkout">2. Check the checkout</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Was the code checked out?
+</code></pre></div></div>
+
+<h3 id="3-verificar-build">3. Check the build</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Did the code compile?
+</code></pre></div></div>
+
+<h3 id="4-verificar-testes">4. Verify tests</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Did any tests fail?
+</code></pre></div></div>
+
+<h3 id="5-verificar-imagem">5. Check the image</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Was the image built?
+</code></pre></div></div>
+
+<h3 id="6-verificar-registry">6. Check the registry</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Did the push succeed?
+</code></pre></div></div>
+
+<h3 id="7-verificar-deploy">7. Check the deployment</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Was the resource updated?
+</code></pre></div></div>
+
+<h3 id="8-verificar-aplicação">8. Check the application</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Are the Pods running?
+</code></pre></div></div>
+
+<h3 id="9-verificar-logs">9. Check the logs</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs &lt;pod&gt;
+</code></pre></div></div>
+
+<h3 id="10-verificar-rollout">10. Check the rollout</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout status deployment/&lt;deployment&gt;
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="50-fluxo-de-troubleshooting">50. Troubleshooting flow</h2>
+
+<p>A practical way to investigate:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pipeline failed
+      ↓
+Which step?
+      ↓
+┌─────┼─────┬─────┬─────┐
+Build Test  Image Deploy
+</code></pre></div></div>
+
+<p>Then analyze the logs of the stage.</p>
+
+<p>It is not recommended to change several things simultaneously.</p>
+
+<p>A structured investigation follows this sequence:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Problem
+   ↓
+Evidence
+   ↓
+Hypothesis
+   ↓
+Test
+   ↓
+Result
+   ↓
+Next step
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="51-laboratório-sugerido">51. Suggested lab setup</h2>
+
+<p>To study CI/CD in practice, we can set up a simple lab.</p>
+
+<h2 id="componentes">Components</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GitHub
+   ↓
+Jenkins
+   ↓
+Docker
+   ↓
+Registry
+   ↓
+Kubernetes
+   ↓
+Application
+</code></pre></div></div>
+
+<p>A simpler alternative:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GitHub
+   ↓
+GitHub Actions
+   ↓
+Docker
+   ↓
+Registry
+</code></pre></div></div>
+
+<p>And then:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GitHub Actions
+      ↓
+Docker Registry
+      ↓
+Kubernetes
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="52-laboratório-1--pipeline-básica">52. Lab 1 — Basic pipeline</h2>
+
+<p>Create a project containing:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>projeto/
+├── README.md
+├── Dockerfile
+└── index.html
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="nt">&lt;html&gt;</span>
+<span class="nt">&lt;head&gt;</span>
+    <span class="nt">&lt;title&gt;</span>CI/CD<span class="nt">&lt;/title&gt;</span>
+<span class="nt">&lt;/head&gt;</span>
+<span class="nt">&lt;body&gt;</span>
+    <span class="nt">&lt;h1&gt;</span>Pangolim<span class="nt">&lt;/h1&gt;</span>
+    <span class="nt">&lt;p&gt;</span>Pipeline CI/CD funcionando.<span class="nt">&lt;/p&gt;</span>
+<span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p>Dockerfile:</p>
+
+<div class="language-dockerfile highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">FROM</span><span class="s"> nginx:alpine</span>
+
+<span class="k">COPY</span><span class="s"> index.html /usr/share/nginx/html/index.html</span>
+</code></pre></div></div>
+
+<p>Build:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">-t</span> infra-linux-cicd:1.0 <span class="nb">.</span>
+</code></pre></div></div>
+
+<p>Run:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">-d</span> <span class="se">\</span>
+  <span class="nt">--name</span> infra-linux-cicd <span class="se">\</span>
+  <span class="nt">-p</span> 8080:80 <span class="se">\</span>
+  infra-linux-cicd:1.0
+</code></pre></div></div>
+
+<p>Test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://localhost:8080
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="53-laboratório-2--github-actions">53. Lab 2 — GitHub Actions</h2>
+
+<p>Create:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.github/
+└── workflows/
+    └── ci.yml
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">name</span><span class="pi">:</span> <span class="s">CI</span>
+
+<span class="na">on</span><span class="pi">:</span>
+  <span class="na">push</span><span class="pi">:</span>
+    <span class="na">branches</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">main</span>
+
+  <span class="na">pull_request</span><span class="pi">:</span>
+    <span class="na">branches</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">main</span>
+
+<span class="na">jobs</span><span class="pi">:</span>
+  <span class="na">build</span><span class="pi">:</span>
+    <span class="na">runs-on</span><span class="pi">:</span> <span class="s">ubuntu-latest</span>
+
+    <span class="na">steps</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Checkout</span>
+        <span class="na">uses</span><span class="pi">:</span> <span class="s">actions/checkout@v4</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Build Docker image</span>
+        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
+          <span class="s">docker build -t infra-linux-cicd:latest .</span>
+
+      <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Test</span>
+        <span class="na">run</span><span class="pi">:</span> <span class="pi">|</span>
+          <span class="s">docker run -d \</span>
+            <span class="s">--name cicd-test \</span>
+            <span class="s">-p 8080:80 \</span>
+            <span class="s">infra-linux-cicd:latest</span>
+
+          <span class="s">sleep 5</span>
+
+          <span class="s">curl --fail http://localhost:8080</span>
+</code></pre></div></div>
+
+<p>The flow will be:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git push
+   ↓
+GitHub
+   ↓
+GitHub Actions
+   ↓
+Checkout
+   ↓
+Docker Build
+   ↓
+Container
+   ↓
+curl
+   ↓
+Result
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="54-laboratório-3--jenkins">54. Lab 3 — Jenkins</h2>
+
+<p>After understanding the basic pipeline, we can reproduce the process using Jenkins.</p>
+
+<p>Flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GitHub
+   ↓
+Jenkins
+   ↓
+Checkout
+   ↓
+Build
+   ↓
+Test
+   ↓
+Docker Build
+   ↓
+Docker Push
+</code></pre></div></div>
+
+<p>Create a:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Jenkinsfile
+</code></pre></div></div>
+
+<p>and store it next to the code.</p>
+
+<hr>
+
+<h2 id="55-laboratório-4--kubernetes">55. Lab 4 — Kubernetes</h2>
+
+<p>After mastering the previous pipeline, add Kubernetes.</p>
+
+<p>Flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GitHub
+   ↓
+CI
+   ↓
+Docker Build
+   ↓
+Registry
+   ↓
+Kubernetes
+   ↓
+Deployment
+   ↓
+Service
+</code></pre></div></div>
+
+<p>Example Deployment:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">apps/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Deployment</span>
+
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">infra-linux-cicd</span>
+
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">replicas</span><span class="pi">:</span> <span class="m">2</span>
+
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">matchLabels</span><span class="pi">:</span>
+      <span class="na">app</span><span class="pi">:</span> <span class="s">infra-linux-cicd</span>
+
+  <span class="na">template</span><span class="pi">:</span>
+    <span class="na">metadata</span><span class="pi">:</span>
+      <span class="na">labels</span><span class="pi">:</span>
+        <span class="na">app</span><span class="pi">:</span> <span class="s">infra-linux-cicd</span>
+
+    <span class="na">spec</span><span class="pi">:</span>
+      <span class="na">containers</span><span class="pi">:</span>
+        <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+          <span class="na">image</span><span class="pi">:</span> <span class="s">nginx:alpine</span>
+
+          <span class="na">ports</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<p>Apply:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> deployment.yaml
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployment
+kubectl get pods
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="56-o-que-estudar-primeiro">56. What to study first?</h2>
+
+<p>To consistently learn CI/CD, a recommended sequence is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Linux
+   ↓
+2. Git
+   ↓
+3. Shell
+   ↓
+4. Docker
+   ↓
+5. CI
+   ↓
+6. Jenkins / GitHub Actions
+   ↓
+7. Registry
+   ↓
+8. Kubernetes
+   ↓
+9. CD
+   ↓
+10. GitOps
+</code></pre></div></div>
+
+<p>It is important not to try to learn all the tools simultaneously.</p>
+
+<p>First understand the flow.</p>
+
+<p>Then learn the tools used to automate each step.</p>
+
+<hr>
+
+<h2 id="57-resumo">57. Summary</h2>
+
+<p>CI/CD automates the path between the code and the running application.</p>
+
+<p>The basic flow can be remembered as:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+  ↓
+Build
+  ↓
+Tests
+  ↓
+Artifact
+  ↓
+Image
+  ↓
+Registry
+  ↓
+Deploy
+  ↓
+Health Check
+  ↓
+Monitoring
+</code></pre></div></div>
+
+<p>CI focuses on the integration and validation of changes.</p>
+
+<p>Continuous Delivery keeps the application ready for delivery.</p>
+
+<p>Continuous Deployment also automates deployment.</p>
+
+<p>Tools like Jenkins and GitHub Actions can run pipelines.</p>
+
+<p>Docker can be used to package applications.</p>
+
+<p>Registries store images.</p>
+
+<p>Kubernetes can run and update applications.</p>
+
+<p>Monitoring tools help track application behavior after deployment.</p>
+
+<p>Focus on understanding the workflow instead of memorizing a particular tool:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Code
+  ↓
+Automation
+  ↓
+Validation
+  ↓
+Artifact
+  ↓
+Delivery
+  ↓
+Deployment
+  ↓
+Observability
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="58-checklist-de-conhecimento">58. Knowledge Checklist</h2>
+
+<p>Before moving on to more complex topics, you should be able to explain:</p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What CI is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What continuous delivery is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What continuous deployment is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What a pipeline is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What an artifact is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What a Docker image is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What a container registry is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>How Git fits into CI/CD.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>How a pipeline is triggered.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What a Jenkinsfile is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What GitHub Actions is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What runners and agents are.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>How secrets are used.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>How deployment works.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>How to check a deployment in Kubernetes.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What rollback is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What a health check is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What a rolling update is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What blue/green deployment is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What canary deployment is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>What GitOps is.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>How to investigate a failed pipeline.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>How CI/CD relates to DevOps.</li>
+</ul>
+
+<hr>
+
+<h2 id="59-próximos-estudos">59. Further studies</h2>
+
+<p>After learning the fundamentals, you can study the following topics in this order:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CI/CD
+ │
+ ├── GitHub Actions
+ │
+ ├── Jenkins
+ │
+ ├── Docker in CI/CD
+ │
+ ├── Container Registry
+ │
+ ├── CI/CD with Kubernetes
+ │
+ ├── Secrets
+ │
+ ├── Deploy Strategies
+ │
+ ├── GitOps
+ │
+ └── Observability
+</code></pre></div></div>
+
+<p>The goal is to evolve from a simple pipeline:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Git
+ ↓
+Build
+ ↓
+Test
+</code></pre></div></div>
+
+<p>to a complete pipeline:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Git
+ ↓
+CI
+ ↓
+Build
+ ↓
+Test
+ ↓
+Security
+ ↓
+Docker
+ ↓
+Registry
+ ↓
+Kubernetes
+ ↓
+Health Check
+ ↓
+Monitoring
+</code></pre></div></div>

@@ -1,0 +1,404 @@
+---
+layout: default
+description: 'COBOL Foundations: history, program divisions, syntax and first examples.'
+title: COBOL Fundamentals
+lang: en
+translation_of: /programacao/cobol/fundamentos.html
+permalink: /en/programacao/cobol/fundamentos.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 6h16M4 12h16M4 18h10"></path>
+    <path d="M17 15l3 3-3 3"></path>
+  </svg>
+  Fundamentals
+</h1>
+
+<blockquote>
+  <p>History, features and the basic structure of a COBOL program: divisions, source code format and syntax rules.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="objetivos">Objectives</h2>
+
+<p>At the end of this section, you should be able to:</p>
+
+<ul>
+  <li>Explain what COBOL is and where it is used.</li>
+  <li>Recognize the four divisions of a program and explain the purpose of each.</li>
+  <li>Write code that follows the column and area rules in fixed format.</li>
+  <li>Read a simple program and understand what it does.</li>
+</ul>
+
+<hr>
+
+<h2 id="o-que-é-cobol">What is COBOL?</h2>
+
+<p>COBOL (<em>Common Business-Oriented Language</em>) is a high-level language designed for <strong>commercial data processing</strong>. Typical workloads include customer records, payroll, statements, billing, insurance policies, and other routines that process many records and require precise calculations.</p>
+
+<p>A COBOL program looks like structured English text. This was intentional: the original idea was that the code should be readable even to those who were not programmers.</p>
+
+<pre><code class="language-cobol">           ADD VALOR-A TO VALOR-B GIVING TOTAL.
+           IF TOTAL &gt; LIMITE
+               DISPLAY "LIMITE EXCEDIDO"
+           END-IF.
+</code></pre>
+
+<hr>
+
+<h2 id="breve-história">Brief history</h2>
+
+<p>The language was defined in 1959 by a committee called CODASYL, formed by government representatives, universities and computer manufacturers. It was based on ideas from earlier languages, such as FLOW-MATIC, associated with the work of Grace Hopper.</p>
+
+<p>Since then, the language has undergone standard revisions:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Standard</th>
+      <th>Remarks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>COBOL-60</td>
+      <td>First specification</td>
+    </tr>
+    <tr>
+      <td>COBOL-68 and COBOL-74</td>
+      <td>First formal standardizations</td>
+    </tr>
+    <tr>
+      <td>COBOL-85</td>
+      <td>The basis of much existing COBOL code. It introduced scope terminators such as <code class="language-plaintext highlighter-rouge">END-IF</code> and <code class="language-plaintext highlighter-rouge">END-PERFORM</code>.</td>
+    </tr>
+    <tr>
+      <td>COBOL 2002</td>
+      <td>Free-format source code, object-oriented programming, and new data types</td>
+    </tr>
+    <tr>
+      <td>COBOL 2014 and 2023</td>
+      <td>Revisions and updates to the standard</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Many production systems use COBOL-85 conventions, so it helps to learn them.</p>
+
+<hr>
+
+<h2 id="características-principais">Main features</h2>
+
+<ul>
+  <li><strong>Readability:</strong> Statements use English-like words, such as <code class="language-plaintext highlighter-rouge">MOVE</code>, <code class="language-plaintext highlighter-rouge">ADD</code>, <code class="language-plaintext highlighter-rouge">DISPLAY</code>, and <code class="language-plaintext highlighter-rouge">PERFORM</code>.</li>
+  <li><strong>Exact decimal arithmetic:</strong> Decimal fields declared with <code class="language-plaintext highlighter-rouge">PIC</code> can represent decimal values without the rounding errors associated with binary floating point.</li>
+  <li><strong>Rigid and predictable structure:</strong> every program follows the same organization in divisions.</li>
+  <li><strong>File and record handling:</strong> COBOL can read, process, and write large volumes of records.</li>
+  <li><strong>Longevity:</strong> Programs written decades ago are still in use, and compatibility with existing code matters.</li>
+  <li><strong>Portability:</strong> The same code can often be compiled in different environments, from a mainframe to GnuCOBOL.</li>
+</ul>
+
+<hr>
+
+<h2 id="onde-cobol-é-usado">Where COBOL is used</h2>
+
+<ul>
+  <li>Banks and financial institutions.</li>
+  <li>Insurance and pension systems.</li>
+  <li>Government services, tax collection, and benefit systems.</li>
+  <li>Retail, logistics and telecommunications.</li>
+  <li><em>batch</em> processing and mainframe transaction systems.</li>
+</ul>
+
+<hr>
+
+<h2 id="estrutura-de-um-programa">Program structure</h2>
+
+<p>A COBOL program has up to <strong>four divisions</strong> in this order:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    A["IDENTIFICATION DIVISION&lt;br/&gt;Program identification"] --&gt; B["ENVIRONMENT DIVISION&lt;br/&gt;Where it runs and which files it uses"]
+    B --&gt; C["DATA DIVISION&lt;br/&gt;Data the program uses"]
+    C --&gt; D["PROCEDURE DIVISION&lt;br/&gt;What the program does"]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Division</th>
+      <th>Function</th>
+      <th>Mandatory?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IDENTIFICATION DIVISION</code></td>
+      <td>Identifies the program through <code class="language-plaintext highlighter-rouge">PROGRAM-ID</code> and may include optional information such as the author.</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ENVIRONMENT DIVISION</code></td>
+      <td>Describes the environment and associates logical files to physical files</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DATA DIVISION</code></td>
+      <td>Declares variables, records and files</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PROCEDURE DIVISION</code></td>
+      <td>Contains logic: executable commands and paragraphs</td>
+      <td>Yes</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="seções-comuns">Common sections</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Division</th>
+      <th>Sections</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ENVIRONMENT DIVISION</code></td>
+      <td><code class="language-plaintext highlighter-rouge">CONFIGURATION SECTION</code>, <code class="language-plaintext highlighter-rouge">INPUT-OUTPUT SECTION</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DATA DIVISION</code></td>
+      <td><code class="language-plaintext highlighter-rouge">FILE SECTION</code>, <code class="language-plaintext highlighter-rouge">WORKING-STORAGE SECTION</code>, <code class="language-plaintext highlighter-rouge">LOCAL-STORAGE SECTION</code>, <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The <a href="{{ "/en/programacao/cobol/estruturas-dados.html" | relative_url }}">Data Structures</a> and <a href="{{ "/en/programacao/cobol/arquivos.html" | relative_url }}">Files</a> chapters explain these sections in more detail.</p>
+
+<h3 id="esqueleto-completo">Complete program skeleton</h3>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MODELO.
+
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           STOP RUN.
+</code></pre>
+
+<hr>
+
+<h2 id="primeiro-programa">First program</h2>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SAUDACAO.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NOME      PIC X(20) VALUE "Mundo".
+       01 WS-MENSAGEM  PIC X(40) VALUE SPACES.
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           STRING "Ola, " DELIMITED BY SIZE
+                  WS-NOME DELIMITED BY SPACE
+                  "!" DELIMITED BY SIZE
+                  INTO WS-MENSAGEM
+           END-STRING.
+           DISPLAY WS-MENSAGEM.
+           STOP RUN.
+</code></pre>
+
+<p>What the program does:</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">PROGRAM-ID</code> names the program <code class="language-plaintext highlighter-rouge">SAUDACAO</code>.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">WORKING-STORAGE SECTION</code> declares two alphanumeric variables using <code class="language-plaintext highlighter-rouge">PIC X</code>.</li>
+  <li>In the <code class="language-plaintext highlighter-rouge">PROCEDURE DIVISION</code>, <code class="language-plaintext highlighter-rouge">STRING</code> builds the message from the name.</li>
+  <li><code class="language-plaintext highlighter-rouge">DISPLAY</code> displays the result, and <code class="language-plaintext highlighter-rouge">STOP RUN</code> ends the program.</li>
+</ol>
+
+<p>See <a href="{{ "/en/programacao/cobol/gnucobol.html" | relative_url }}">GnuCOBOL</a> for compilation and execution instructions. A typical command is:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">-x</span> saudacao.cob <span class="nt">-o</span> saudacao
+./saudacao
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="formato-do-código-fonte">Source format</h2>
+
+<p>Traditional <strong>fixed format</strong> uses an 80-column layout. Each column range serves a purpose:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Columns</th>
+      <th>Name</th>
+      <th>Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1 to 6</td>
+      <td>Numbering area</td>
+      <td>Numbering of lines (usually blank)</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Indicator</td>
+      <td><code class="language-plaintext highlighter-rouge">*</code> for comments, <code class="language-plaintext highlighter-rouge">-</code> for continuation, <code class="language-plaintext highlighter-rouge">/</code> for a page break in the listing, and <code class="language-plaintext highlighter-rouge">D</code> for debugging lines</td>
+    </tr>
+    <tr>
+      <td>8 to 11</td>
+      <td><strong>Area A</strong></td>
+      <td>Division and section headers, paragraph names, and levels <code class="language-plaintext highlighter-rouge">01</code> and <code class="language-plaintext highlighter-rouge">77</code></td>
+    </tr>
+    <tr>
+      <td>12 to 72</td>
+      <td><strong>Area B</strong></td>
+      <td>Commands and other data levels</td>
+    </tr>
+    <tr>
+      <td>73 to 80</td>
+      <td>Identification</td>
+      <td>Ignored as source code</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Example, with column position indicated in comment:</p>
+
+<pre><code class="language-cobol">      *&gt; 1234567890123456789012345678901234567890
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXEMPLO.
+       PROCEDURE DIVISION.
+       INICIO.
+           DISPLAY "CODIGO NA AREA B".
+           STOP RUN.
+</code></pre>
+
+<p>In this example, <code class="language-plaintext highlighter-rouge">IDENTIFICATION DIVISION</code>, <code class="language-plaintext highlighter-rouge">PROCEDURE DIVISION</code>, and the paragraph <code class="language-plaintext highlighter-rouge">INICIO</code> start in column 8 (Area A). The <code class="language-plaintext highlighter-rouge">DISPLAY</code> and <code class="language-plaintext highlighter-rouge">STOP RUN</code> statements start in column 12 (Area B).</p>
+
+<blockquote>
+  <p><strong>Warning:</strong> In fixed format, source code begins in Area A at <strong>column 8</strong>. This is why the examples start with at least seven spaces.</p>
+</blockquote>
+
+<h3 id="formato-livre">Free format</h3>
+
+<p>COBOL 2002 introduced <strong>free format</strong>, which does not use fixed column areas. GnuCOBOL accepts both formats. This guide uses fixed format because it is common on mainframes.</p>
+
+<hr>
+
+<h2 id="regras-de-sintaxe">Syntax Rules</h2>
+
+<ul>
+  <li><strong>Periods:</strong> End sentences and declarations with a period. A sentence can contain more than one statement.</li>
+  <li><strong>Upper and lowercase:</strong> COBOL keywords are case-insensitive. Source code is conventionally written in uppercase.</li>
+  <li><strong>Data names and paragraphs:</strong> Traditional names can contain letters, digits, and hyphens and are limited to 30 characters. The name cannot start or end with a hyphen. Examples include <code class="language-plaintext highlighter-rouge">WS-TOTAL</code> and <code class="language-plaintext highlighter-rouge">CALCULA-SALARIO</code>.</li>
+  <li><strong>Reserved words:</strong> Words such as <code class="language-plaintext highlighter-rouge">DATA</code>, <code class="language-plaintext highlighter-rouge">FILE</code>, <code class="language-plaintext highlighter-rouge">END</code>, and <code class="language-plaintext highlighter-rouge">ADD</code> have a language-defined meaning and cannot be used as names.</li>
+  <li><strong>Literals:</strong> Enclose text in quotes, as in <code class="language-plaintext highlighter-rouge">"TEXTO"</code>. Write numbers such as <code class="language-plaintext highlighter-rouge">100</code>, <code class="language-plaintext highlighter-rouge">-5</code>, and <code class="language-plaintext highlighter-rouge">12.50</code> without quotes.</li>
+  <li><strong>Figurative constants:</strong> <code class="language-plaintext highlighter-rouge">SPACES</code>, <code class="language-plaintext highlighter-rouge">ZEROS</code>, and <code class="language-plaintext highlighter-rouge">HIGH-VALUES</code> represent predefined values.</li>
+  <li><strong>Comments:</strong> a line with <code class="language-plaintext highlighter-rouge">*</code> in column 7 is ignored by the compiler.</li>
+  <li><strong>Prefixes by convention:</strong> it is common to use <code class="language-plaintext highlighter-rouge">WS-</code> for work variables and <code class="language-plaintext highlighter-rouge">LS-</code> for local variables, which facilitates reading.</li>
+</ul>
+
+<pre><code class="language-cobol">      * ESTE E UM COMENTARIO
+       01 WS-SALARIO   PIC 9(5)V99 VALUE ZEROS.
+</code></pre>
+
+<hr>
+
+<h2 id="tipos-de-dados-em-uma-olhada">Data types at a glance</h2>
+
+<p>Fields are described with the clause <code class="language-plaintext highlighter-rouge">PIC</code> (<em>picture</em>):</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Declaration</th>
+      <th>Meaning</th>
+      <th>Value example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PIC X(10)</code></td>
+      <td>Alphanumeric, 10 positions</td>
+      <td><code class="language-plaintext highlighter-rouge">"MARIA"</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PIC 9(5)</code></td>
+      <td>Integer, 5 digits</td>
+      <td><code class="language-plaintext highlighter-rouge">12345</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PIC 9(5)V99</code></td>
+      <td>Numeric with 2 implied decimal places</td>
+      <td><code class="language-plaintext highlighter-rouge">123.45</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PIC S9(4)</code></td>
+      <td>Signed numeric</td>
+      <td><code class="language-plaintext highlighter-rouge">-250</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">V</code> marks the position of the implied decimal point without using any storage. See <a href="{{ "/en/programacao/cobol/estruturas-dados.html" | relative_url }}">Data Structures</a> for more details.</p>
+
+<hr>
+
+<h2 id="erros-comuns-de-iniciantes">Common Beginner Errors</h2>
+
+<ul>
+  <li>Starting source code in column 1 instead of Area A or Area B.</li>
+  <li>Writing past column 72 in fixed format.</li>
+  <li>Omitting the period at the end of a declaration or sentence.</li>
+  <li>Using a reserved word as a variable name.</li>
+  <li>Confusing <code class="language-plaintext highlighter-rouge">PIC X</code> (text) with <code class="language-plaintext highlighter-rouge">PIC 9</code> (numeric data).</li>
+  <li>Forgetting <code class="language-plaintext highlighter-rouge">STOP RUN</code>, which can cause execution beyond the expected end.</li>
+</ul>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<ul>
+  <li>COBOL is a business language, created in 1959 and still widely used in critical systems.</li>
+  <li>A program has up to four divisions: <strong>Identification</strong>, <strong>Environment</strong>, <strong>Data</strong>, and <strong>Procedure</strong>.</li>
+  <li>In fixed format, columns 8 to 11 form Area A and columns 12 to 72 form Area B.</li>
+  <li>Declarations end with a period, and names follow COBOL naming rules.</li>
+  <li>Data are described with <code class="language-plaintext highlighter-rouge">PIC</code>, which defines type and size.</li>
+</ul>
+
+<hr>
+
+<h2 id="próximos-passos">Next steps</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/gnucobol.html" | relative_url }}">
+    <span class="wiki-topic-title">Next: GnuCOBOL</span>
+    <span class="wiki-topic-description">Install the compiler and run your first program.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
+    <span class="wiki-topic-title">Exercises</span>
+    <span class="wiki-topic-description">Practice the concepts from this chapter with beginner exercises.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/" | relative_url }}">
+    <span class="wiki-topic-title">Back to COBOL</span>
+    <span class="wiki-topic-description">Return to the overview and learning path.</span>
+  </a>
+
+</div>

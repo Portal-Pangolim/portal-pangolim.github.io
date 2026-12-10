@@ -1,0 +1,601 @@
+---
+layout: default
+description: 'CICS concepts for COBOL programs: transactions, communication between
+  programs and online processing.'
+title: CICS
+lang: en
+translation_of: /programacao/cobol/cics.html
+permalink: /en/programacao/cobol/cics.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M7 16l-4-4 4-4"></path>
+    <path d="M17 8l4 4-4 4"></path>
+    <path d="M14 4l-4 16"></path>
+  </svg>
+  CICS
+</h1>
+
+<blockquote>
+  <p>Transaction processing, COBOL programs, transactions, COMMAREA, EXEC CICS commands, BMS maps, and data access.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="objetivos">Objectives</h2>
+
+<p>At the end of this section, you should be able to:</p>
+
+<ul>
+  <li>Explain what CICS is and what problem it solves.</li>
+  <li>Distinguish among a transaction, a program, and a task.</li>
+  <li>Write <code class="language-plaintext highlighter-rouge">EXEC CICS</code> commands in a COBOL program.</li>
+  <li>Understand the <strong>pseudoconversational</strong> model and the use of COMMAREA.</li>
+  <li>Recognize the role of BMS maps and the main file commands.</li>
+</ul>
+
+<hr>
+
+<h2 id="o-que-é-o-cics">What is CICS?</h2>
+
+<p><strong>CICS</strong> (<em>Customer Information Control System</em>) is IBM's transaction processing monitor. It receives user requests (from terminals, web applications or other systems), runs the corresponding program and returns the response in a short time, serving thousands of users at the same time.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["User&lt;br/&gt;terminal, web, service"] --&gt; B["CICS"]
+    B --&gt; C["COBOL program"]
+    C --&gt; D["VSAM Files&lt;br/&gt;DB2"]
+    D --&gt; C
+    C --&gt; B
+    B --&gt; A
+</code></pre>
+
+<p>CICS handles functions that programs do not need to implement themselves: concurrent user management, memory management, terminal communication, security, and transaction integrity.</p>
+
+<hr>
+
+<h2 id="conceitos-principais">Main concepts</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Transaction</strong></td>
+      <td>Work unit identified by a code of up to 4 characters (<strong>TRANSID</strong>), as <code class="language-plaintext highlighter-rouge">CONS</code></td>
+    </tr>
+    <tr>
+      <td><strong>Program</strong></td>
+      <td>Executable code associated with a transaction</td>
+    </tr>
+    <tr>
+      <td><strong>Task</strong> (<em>Task</em>)</td>
+      <td>One execution of a transaction for a specific user</td>
+    </tr>
+    <tr>
+      <td><strong>Terminal</strong></td>
+      <td>Device or session in which the user interacts</td>
+    </tr>
+    <tr>
+      <td><strong>Map (BMS)</strong></td>
+      <td>Screen definition presented to the user</td>
+    </tr>
+    <tr>
+      <td><strong>COMMAREA</strong></td>
+      <td>Communication area to pass data between executions</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The user enters the <strong>TRANSID</strong> at the terminal. CICS finds the associated program and creates a task to run it.</p>
+
+<hr>
+
+<h2 id="definições-de-recursos">Definitions of resources</h2>
+
+<p>For a program to run under CICS, it must be defined to the system. The main resource definitions are:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Resource</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>PROGRAM</strong></td>
+      <td>Registers the program (load module)</td>
+    </tr>
+    <tr>
+      <td><strong>TRANSACTION</strong></td>
+      <td>Connects a TRANSID to a program</td>
+    </tr>
+    <tr>
+      <td><strong>FILE</strong></td>
+      <td>Registers the VSAM file used by the program</td>
+    </tr>
+    <tr>
+      <td><strong>MAPSET</strong></td>
+      <td>Registers the map set</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These definitions are made by administrators, with tools such as <strong>CEDA</strong> or CSD files, and may vary according to installation.</p>
+
+<hr>
+
+<h2 id="estrutura-de-um-programa-cics">Structure of a CICS program</h2>
+
+<p>A COBOL program running under CICS is a standard COBOL program with a few differences:</p>
+
+<ul>
+  <li>Uses <code class="language-plaintext highlighter-rouge">EXEC CICS ... END-EXEC</code> commands instead of <code class="language-plaintext highlighter-rouge">OPEN</code>, <code class="language-plaintext highlighter-rouge">READ</code>, and <code class="language-plaintext highlighter-rouge">WRITE</code> for files, and instead of <code class="language-plaintext highlighter-rouge">ACCEPT</code> and <code class="language-plaintext highlighter-rouge">DISPLAY</code> for screens.</li>
+  <li>Ends with <code class="language-plaintext highlighter-rouge">EXEC CICS RETURN</code> instead of <code class="language-plaintext highlighter-rouge">STOP RUN</code>.</li>
+  <li>Receives the COMMAREA through the <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>.</li>
+  <li>Passes through a <strong>CICS translator</strong> before compilation; the translator converts CICS commands into calls.</li>
+</ul>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELLOCIC.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-MENSAGEM   PIC X(30) VALUE "OLA DO CICS".
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           EXEC CICS SEND TEXT
+               FROM(WS-MENSAGEM)
+               LENGTH(LENGTH OF WS-MENSAGEM)
+               ERASE
+           END-EXEC
+
+           EXEC CICS RETURN
+           END-EXEC.
+</code></pre>
+
+<hr>
+
+<h2 id="comandos-exec-cics">EXEC CICS commands</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SEND MAP</code></td>
+      <td>Sends a map (screen) to the terminal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RECEIVE MAP</code></td>
+      <td>Receives data entered by the user</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SEND TEXT</code></td>
+      <td>Sends plain text to the terminal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">READ</code></td>
+      <td>Reads a file record</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WRITE</code></td>
+      <td>Writes a new record</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">REWRITE</code></td>
+      <td>Updates a record read with the <code class="language-plaintext highlighter-rouge">UPDATE</code> option</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DELETE</code></td>
+      <td>Deletes a record</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">STARTBR</code>, <code class="language-plaintext highlighter-rouge">READNEXT</code>, <code class="language-plaintext highlighter-rouge">ENDBR</code></td>
+      <td>Sequential browsing of a file</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LINK</code></td>
+      <td>Call another program and return to the caller</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">XCTL</code></td>
+      <td>Transfers control to another program without returning</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RETURN</code></td>
+      <td>Returns control to CICS</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SYNCPOINT</code></td>
+      <td>Commits changes (or rolls them back with <code class="language-plaintext highlighter-rouge">ROLLBACK</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ASSIGN</code>, <code class="language-plaintext highlighter-rouge">ASKTIME</code>, <code class="language-plaintext highlighter-rouge">FORMATTIME</code></td>
+      <td>Environment, date and time information</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="modelo-pseudoconversacional">Pseudoconversational model</h2>
+
+<p>In a <strong>conversational</strong> program, the task remains in memory while it waits for the user to enter data. This wastes resources because users respond more slowly than the system. CICS programs therefore commonly use the <strong>pseudoconversational</strong> model.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant U as User
+    participant C as CICS
+    participant P as Program
+    U-&gt;&gt;C: Enter TRANSID
+    C-&gt;&gt;P: Start task (without COMMAREA)
+    P-&gt;&gt;U: SEND MAP (first screen)
+    P-&gt;&gt;C: RETURN TRANSID(...) COMMAREA(...)
+    Note over C: Task finishes and releases resources
+    U-&gt;&gt;C: Complete and submit the screen
+    C-&gt;&gt;P: New task (with COMMAREA)
+    P-&gt;&gt;U: SEND MAP (result)
+</code></pre>
+
+<p>With each interaction, the program ends with <code class="language-plaintext highlighter-rouge">RETURN TRANSID</code>, informing CICS which transaction to start next time the user responds. The state that needs to be remembered between interactions travels in <strong>COMMAREA</strong>.</p>
+
+<hr>
+
+<h2 id="commarea">COMMAREA</h2>
+
+<p>A <strong>COMMAREA</strong> (<em>Communication Area</em>) is a data block that CICS passes from one task to the next. The program receives it in the <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>, in a special field named <code class="language-plaintext highlighter-rouge">DFHCOMMAREA</code>.</p>
+
+<p>The length of the received COMMAREA is stored in <code class="language-plaintext highlighter-rouge">EIBCALEN</code> (<em>EXEC Interface Block</em>). A value of zero indicates the first execution.</p>
+
+<pre><code class="language-cobol">       WORKING-STORAGE SECTION.
+       01 WS-COMMAREA.
+          05 WS-ETAPA      PIC X VALUE "1".
+          05 WS-CODIGO     PIC 9(05).
+
+       LINKAGE SECTION.
+       01 DFHCOMMAREA     PIC X(06).
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           IF EIBCALEN = 0
+               PERFORM PRIMEIRA-VEZ
+           ELSE
+               MOVE DFHCOMMAREA TO WS-COMMAREA
+               PERFORM PROCESSA-RESPOSTA
+           END-IF
+
+           EXEC CICS RETURN
+               TRANSID('CONS')
+               COMMAREA(WS-COMMAREA)
+           END-EXEC.
+</code></pre>
+
+<p>To close the conversation for good, you use <code class="language-plaintext highlighter-rouge">EXEC CICS RETURN</code> without <code class="language-plaintext highlighter-rouge">TRANSID</code>.</p>
+
+<hr>
+
+<h2 id="eib-e-campos-importantes">EIB and important fields</h2>
+
+<p>The <strong>EIB</strong> (<em>EXEC Interface Block</em>) is populated by CICS for each task and does not need to be declared. Some of its fields are:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Content</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">EIBCALEN</code></td>
+      <td>COMMAREA size received</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">EIBAID</code></td>
+      <td>Attention key pressed (<code class="language-plaintext highlighter-rouge">ENTER</code>, <code class="language-plaintext highlighter-rouge">PF3</code> etc.)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">EIBTRNID</code></td>
+      <td>Code of the executed transaction</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">EIBTRMID</code></td>
+      <td>Terminal identifier</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">EIBRESP</code></td>
+      <td>Last command response code (if no <code class="language-plaintext highlighter-rouge">RESP</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Attention-key values are stored in a copybook provided by IBM:</p>
+
+<pre><code class="language-cobol">           COPY DFHAID.
+           ...
+           IF EIBAID = DFHPF3
+               PERFORM ENCERRA
+           END-IF
+</code></pre>
+
+<hr>
+
+<h2 id="mapas-bms">BMS maps</h2>
+
+<p>Maps describe the screens users see and are written in <strong>BMS</strong> (<em>Basic Mapping Support</em>). Assembling a map generates two products: a <strong>mapset</strong> (loaded into CICS) and a <strong>symbolic copybook</strong> that provides COBOL with the structure used to populate and read the fields.</p>
+
+<h3 id="exemplo-de-definição-bms">Example of BMS definition</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CONSMAP  DFHMSD TYPE=&amp;SYSPARM,MODE=INOUT,LANG=COBOL,TIOAPFX=YES,     X
+               CTRL=(FREEKB,FRSET)
+CONSULTA DFHMDI SIZE=(24,80)
+         DFHMDF POS=(1,30),LENGTH=17,ATTRB=(ASKIP,BRT),                X
+               INITIAL='CONSULTA CLIENTES'
+         DFHMDF POS=(5,5),LENGTH=8,ATTRB=(ASKIP),INITIAL='CODIGO:'
+CODIGO   DFHMDF POS=(5,14),LENGTH=5,ATTRB=(UNPROT,NUM,IC)
+         DFHMDF POS=(5,20),LENGTH=1,ATTRB=ASKIP
+NOME     DFHMDF POS=(7,14),LENGTH=30,ATTRB=(ASKIP,BRT)
+MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
+         DFHMSD TYPE=FINAL
+         END
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">X</code> in column 72 indicates a line continuation in Assembler, the format used by BMS.</p>
+
+<h3 id="enviando-e-recebendo-o-mapa">Sending and receiving the map</h3>
+
+<pre><code class="language-cobol">       COPY CONSMAP.
+
+           MOVE LOW-VALUES TO CONSULTAO
+           MOVE "DIGITE O CODIGO" TO MSGO
+
+           EXEC CICS SEND MAP('CONSULTA')
+               MAPSET('CONSMAP')
+               FROM(CONSULTAO)
+               ERASE
+           END-EXEC
+
+           EXEC CICS RECEIVE MAP('CONSULTA')
+               MAPSET('CONSMAP')
+               INTO(CONSULTAI)
+           END-EXEC
+</code></pre>
+
+<p>In the symbolic copybook, each field has variants with these suffixes: <code class="language-plaintext highlighter-rouge">I</code> (input), <code class="language-plaintext highlighter-rouge">O</code> (output), <code class="language-plaintext highlighter-rouge">L</code> (length), <code class="language-plaintext highlighter-rouge">A</code> (attribute), and <code class="language-plaintext highlighter-rouge">F</code> (flag).</p>
+
+<hr>
+
+<h2 id="acesso-a-arquivos">Access to files</h2>
+
+<p>CICS accesses VSAM files with <code class="language-plaintext highlighter-rouge">EXEC CICS</code> commands. Use the <strong>file name defined to CICS</strong> (in the FCT/CSD), not the dataset name.</p>
+
+<pre><code class="language-cobol">           EXEC CICS READ
+               FILE('CLIENTES')
+               INTO(WS-REG-CLIENTE)
+               RIDFLD(WS-CODIGO)
+               RESP(WS-RESP)
+           END-EXEC
+
+           EVALUATE WS-RESP
+               WHEN DFHRESP(NORMAL)
+                   PERFORM EXIBE-CLIENTE
+               WHEN DFHRESP(NOTFND)
+                   MOVE "CLIENTE NAO ENCONTRADO" TO MSGO
+               WHEN OTHER
+                   PERFORM TRATA-ERRO
+           END-EVALUATE.
+</code></pre>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">FILE</code> specifies the file name defined to CICS.</li>
+  <li><code class="language-plaintext highlighter-rouge">RIDFLD</code> specifies the key to search for.</li>
+  <li><code class="language-plaintext highlighter-rouge">RESP</code> receives the return code, which is tested with <code class="language-plaintext highlighter-rouge">DFHRESP(...)</code>.</li>
+</ul>
+
+<h3 id="atualização">Update</h3>
+
+<pre><code class="language-cobol">           EXEC CICS READ FILE('CLIENTES')
+               INTO(WS-REG-CLIENTE)
+               RIDFLD(WS-CODIGO)
+               UPDATE
+               RESP(WS-RESP)
+           END-EXEC
+
+           MOVE WS-NOVO-SALDO TO CLI-SALDO
+
+           EXEC CICS REWRITE FILE('CLIENTES')
+               FROM(WS-REG-CLIENTE)
+               RESP(WS-RESP)
+           END-EXEC
+</code></pre>
+
+<h3 id="principais-condições-resp">Main conditions (RESP)</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Condition</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NORMAL</code></td>
+      <td>Success</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NOTFND</code></td>
+      <td>Record not found</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DUPREC</code></td>
+      <td>Duplicate record</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DUPKEY</code></td>
+      <td>Duplicate alternative key</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ENDFILE</code></td>
+      <td>End of file, in navigation</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NOTOPEN</code></td>
+      <td>File is closed in CICS</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MAPFAIL</code></td>
+      <td>The user submitted the screen without entering data</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PGMIDERR</code></td>
+      <td>Program not defined</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="chamando-outro-programa">Calling another program</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LINK</code></td>
+      <td>The called program runs and <strong>returns control</strong> to the caller</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">XCTL</code></td>
+      <td><strong>Transfers control</strong> to another program, and the original program ends</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-cobol">           EXEC CICS LINK
+               PROGRAM('CALCSAL')
+               COMMAREA(WS-DADOS)
+               LENGTH(LENGTH OF WS-DADOS)
+           END-EXEC
+</code></pre>
+
+<hr>
+
+<h2 id="db2-no-cics">DB2 in CICS</h2>
+
+<p>CICS programs can also use embedded SQL, as described in the <a href="{{ "/en/programacao/cobol/bancos-de-dados.html" | relative_url }}">Databases</a> section. Preparation includes the CICS translator and the DB2 precompiler. Replace an explicit SQL <code class="language-plaintext highlighter-rouge">COMMIT</code> with <code class="language-plaintext highlighter-rouge">EXEC CICS SYNCPOINT</code>.</p>
+
+<hr>
+
+<h2 id="transações-de-uso-comum">Common transactions</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Transaction</th>
+      <th>Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CEDA</code></td>
+      <td>Define and install online resources</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CEMT</code></td>
+      <td>Consult and change resource status (open and close files, for example)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CESN</code></td>
+      <td>Sign on to CICS</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CEDF</code></td>
+      <td>Program Debugger (<em>Execution Diagnostic Facility</em>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CECI</code></td>
+      <td>Perform CICS commands interactively</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>The available transactions and authorization to use them depend on the installation and its security configuration.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="boas-práticas">Best practices</h2>
+
+<ul>
+  <li>Use the pseudoconversational model to release resources while waiting for the user.</li>
+  <li>Handle <code class="language-plaintext highlighter-rouge">RESP</code> on <strong>every</strong> command instead of letting the task end with an ABEND.</li>
+  <li>Keep the COMMAREA as small as possible.</li>
+  <li>Avoid <code class="language-plaintext highlighter-rouge">STOP RUN</code> and <code class="language-plaintext highlighter-rouge">GOBACK</code> in CICS programs; use <code class="language-plaintext highlighter-rouge">EXEC CICS RETURN</code>.</li>
+  <li>Do not use <code class="language-plaintext highlighter-rouge">DISPLAY</code>, <code class="language-plaintext highlighter-rouge">ACCEPT</code>, or <code class="language-plaintext highlighter-rouge">OPEN</code> for files managed by CICS.</li>
+  <li>Validate map data before writing it.</li>
+</ul>
+
+<hr>
+
+<h2 id="erros-comuns-de-iniciantes">Common Beginner Errors</h2>
+
+<ul>
+  <li>Forgetting <code class="language-plaintext highlighter-rouge">RETURN</code> and allowing the task to end abnormally.</li>
+  <li>Confusing the file name defined to CICS with the dataset name.</li>
+  <li>Failing to handle <code class="language-plaintext highlighter-rouge">MAPFAIL</code> when the user only presses <code class="language-plaintext highlighter-rouge">ENTER</code>.</li>
+  <li>Using <code class="language-plaintext highlighter-rouge">STOP RUN</code> in a CICS program.</li>
+  <li>Forgetting to check whether <code class="language-plaintext highlighter-rouge">EIBCALEN = 0</code> to identify the first execution.</li>
+  <li>Using <code class="language-plaintext highlighter-rouge">REWRITE</code> without first reading the record with <code class="language-plaintext highlighter-rouge">UPDATE</code>.</li>
+  <li>Trying to use an undefined program (<code class="language-plaintext highlighter-rouge">PGMIDERR</code>) or a closed file (<code class="language-plaintext highlighter-rouge">NOTOPEN</code>).</li>
+</ul>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<ul>
+  <li>CICS is IBM's transaction monitor, which runs COBOL programs online for many users at the same time.</li>
+  <li>A <strong>transaction</strong> is identified by a TRANSID, and each execution of the transaction is a <strong>task</strong>.</li>
+  <li>The program uses <code class="language-plaintext highlighter-rouge">EXEC CICS</code> for screens, files, and flow control, and ends with <code class="language-plaintext highlighter-rouge">RETURN</code>.</li>
+  <li>In the <strong>pseudoconversational</strong> model, the program releases resources between interactions, and the <strong>COMMAREA</strong> carries the state.</li>
+  <li>BMS maps describe screens, and <code class="language-plaintext highlighter-rouge">RESP</code> with <code class="language-plaintext highlighter-rouge">DFHRESP</code> is used to handle command results.</li>
+</ul>
+
+<hr>
+
+<h2 id="próximos-passos">Next steps</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
+    <span class="wiki-topic-title">Exercises</span>
+    <span class="wiki-topic-description">Practice what you learned in this and previous sections.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/mainframe.html" | relative_url }}">
+    <span class="wiki-topic-title">Mainframe</span>
+    <span class="wiki-topic-description">Review the environment where CICS runs.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/" | relative_url }}">
+    <span class="wiki-topic-title">Back to COBOL</span>
+    <span class="wiki-topic-description">Return to the overview and study trail.</span>
+  </a>
+
+</div>

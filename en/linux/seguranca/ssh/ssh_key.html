@@ -1,0 +1,554 @@
+---
+layout: default
+description: Creation and use of SSH keys for authentication, public key distribution
+  and private key protection.
+title: Authentication with SSH keys
+lang: en
+translation_of: /linux/seguranca/ssh/ssh_key.html
+permalink: /en/linux/seguranca/ssh/ssh_key.html
+---
+<h1 class="no_toc" id="configurar-acesso-ssh-por-chave-pública-no-rocky-linux">Configure SSH public-key authentication on Rocky Linux</h1>
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a>    <ul>
+      <li><a href="#ambiente-utilizado" id="markdown-toc-ambiente-utilizado">Environment used</a></li>
+    </ul>
+  </li>
+  <li><a href="#1-verificar-se-existe-uma-chave-no-windows" id="markdown-toc-1-verificar-se-existe-uma-chave-no-windows">1. Check if there is a key in Windows</a></li>
+  <li><a href="#2-criar-uma-chave-ed25519" id="markdown-toc-2-criar-uma-chave-ed25519">2. Create an ED25519 key</a></li>
+  <li><a href="#3-copiar-a-chave-p%C3%BAblica-para-o-rocky-linux" id="markdown-toc-3-copiar-a-chave-pública-para-o-rocky-linux">3. Copy the public key to Rocky Linux</a></li>
+  <li><a href="#4-verificar-a-fingerprint-da-chave" id="markdown-toc-4-verificar-a-fingerprint-da-chave">4. Check the key fingerprint</a></li>
+  <li><a href="#5-verificar-a-configura%C3%A7%C3%A3o-do-ssh" id="markdown-toc-5-verificar-a-configuração-do-ssh">5. Verify SSH configuration</a></li>
+  <li><a href="#6-verificar-authenticationmethods" id="markdown-toc-6-verificar-authenticationmethods">6. Check <code class="language-plaintext highlighter-rouge">AuthenticationMethods</code></a>    <ul>
+      <li><a href="#localizar-a-configura%C3%A7%C3%A3o" id="markdown-toc-localizar-a-configuração">Find the setting</a></li>
+    </ul>
+  </li>
+  <li><a href="#7-remover-a-exig%C3%AAncia-de-senha" id="markdown-toc-7-remover-a-exigência-de-senha">7. Remove password requirement</a></li>
+  <li><a href="#8-validar-a-configura%C3%A7%C3%A3o" id="markdown-toc-8-validar-a-configuração">8. Validate configuration</a></li>
+  <li><a href="#9-recarregar-o-ssh" id="markdown-toc-9-recarregar-o-ssh">9. Reload SSH</a></li>
+  <li><a href="#10-testar-o-acesso-por-chave" id="markdown-toc-10-testar-o-acesso-por-chave">10. Test public-key authentication</a></li>
+  <li><a href="#11-diagn%C3%B3stico-detalhado" id="markdown-toc-11-diagnóstico-detalhado">11. Troubleshooting with verbose logs</a>    <ul>
+      <li><a href="#se-aparecer" id="markdown-toc-se-aparecer">If it appears:</a></li>
+    </ul>
+  </li>
+  <li><a href="#12-monitorar-o-log-do-ssh" id="markdown-toc-12-monitorar-o-log-do-ssh">12. Monitor the SSH service log</a></li>
+  <li><a href="#13-verificar-o-selinux" id="markdown-toc-13-verificar-o-selinux">13. Verify SELinux</a></li>
+  <li><a href="#14-verificar-permiss%C3%B5es" id="markdown-toc-14-verificar-permissões">14. Check permissions</a></li>
+  <li><a href="#15-configura%C3%A7%C3%A3o-mais-segura" id="markdown-toc-15-configuração-mais-segura">15. Harden SSH access</a>    <ul>
+      <li><a href="#aten%C3%A7%C3%A3o" id="markdown-toc-atenção">Warning</a></li>
+    </ul>
+  </li>
+  <li><a href="#16-fluxo-de-diagn%C3%B3stico" id="markdown-toc-16-fluxo-de-diagnóstico">16. Troubleshooting sequence</a></li>
+  <li><a href="#17-comandos-essenciais" id="markdown-toc-17-comandos-essenciais">17. Essential commands</a>    <ul>
+      <li><a href="#windows" id="markdown-toc-windows">Windows</a></li>
+      <li><a href="#rocky-linux" id="markdown-toc-rocky-linux">Rocky Linux</a></li>
+    </ul>
+  </li>
+  <li><a href="#resultado-esperado" id="markdown-toc-resultado-esperado">Expected result</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objective</h2>
+
+<p>Configure SSH access using an <strong>ED25519</strong> key, allowing a Windows computer to access a Rocky Linux server without entering the server account password.</p>
+
+<h3 id="ambiente-utilizado">Environment used</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Client</td>
+      <td>Windows</td>
+    </tr>
+    <tr>
+      <td>Server</td>
+      <td>Rocky Linux</td>
+    </tr>
+    <tr>
+      <td>Server IP</td>
+      <td><code class="language-plaintext highlighter-rouge">10.0.97.38</code></td>
+    </tr>
+    <tr>
+      <td>User</td>
+      <td><code class="language-plaintext highlighter-rouge">root</code></td>
+    </tr>
+    <tr>
+      <td>Key type</td>
+      <td><code class="language-plaintext highlighter-rouge">ED25519</code></td>
+    </tr>
+    <tr>
+      <td>Public key</td>
+      <td><code class="language-plaintext highlighter-rouge">/root/.ssh/authorized_keys</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="1-verificar-se-existe-uma-chave-no-windows">1. Check if there is a key in Windows</h2>
+
+<p>In PowerShell:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ChildItem</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Look for the files:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>id_ed25519
+id_ed25519.pub
+</code></pre></div></div>
+
+<p>The public key is in:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>C:\Users\&lt;usuario&gt;\.ssh\id_ed25519.pub
+</code></pre></div></div>
+
+<p>To view:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Content</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519.pub</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIo8Hh88LZI6zgWqUhyNKaq3F3msM0C4Hc9MT+28iEDM joaopedros111@gmail.com
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Important:</strong> never share the file <code class="language-plaintext highlighter-rouge">id_ed25519</code>. It is your private key.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="2-criar-uma-chave-ed25519">2. Create an ED25519 key</h2>
+
+<p>In case there is no key yet:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh-keygen</span><span class="w"> </span><span class="nt">-t</span><span class="w"> </span><span class="nx">ed25519</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Press <code class="language-plaintext highlighter-rouge">Enter</code> to accept the default location:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>C:\Users\&lt;usuario&gt;\.ssh\id_ed25519
+</code></pre></div></div>
+
+<p>The created files will be:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>id_ed25519       # Chave privada
+id_ed25519.pub   # Chave pública
+</code></pre></div></div>
+
+<p>It is recommended to use a <strong>passphrase</strong> to protect the private key.</p>
+
+<hr>
+
+<h2 id="3-copiar-a-chave-pública-para-o-rocky-linux">3. Copy the public key to Rocky Linux</h2>
+
+<p>If password authentication works, the key can be copied directly from PowerShell:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Content</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519.pub</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ssh</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">10.0.97.38</span><span class="w"> </span><span class="s2">"mkdir -p ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys"</span><span class="w">
+</span></code></pre></div></div>
+
+<p>On Rocky Linux, adjust permissions:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>700 /root/.ssh
+<span class="nb">chmod </span>600 /root/.ssh/authorized_keys
+<span class="nb">chown</span> <span class="nt">-R</span> root:root /root/.ssh
+</code></pre></div></div>
+
+<p>Also restore the SELinux context:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>restorecon <span class="nt">-Rv</span> /root/.ssh
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-verificar-a-fingerprint-da-chave">4. Check the key fingerprint</h2>
+
+<p>On Windows:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh-keygen</span><span class="w"> </span><span class="nt">-lf</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519.pub</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>256 SHA256:d95eYD77DlTxXUznWeojkZgDecbWBGQzOfFQh6tMbQ0 joaopedros111@gmail.com (ED25519)
+</code></pre></div></div>
+
+<p>On Rocky Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-lf</span> /root/.ssh/authorized_keys
+</code></pre></div></div>
+
+<p>The fingerprint should be the same:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>256 SHA256:d95eYD77DlTxUznWeojkZgDecbWBGQzOfFQh6tMbQ0
+</code></pre></div></div>
+
+<p>This confirms that the public key installed on the server corresponds to the client's public key.</p>
+
+<hr>
+
+<h2 id="5-verificar-a-configuração-do-ssh">5. Verify SSH configuration</h2>
+
+<p>On Rocky Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sshd <span class="nt">-T</span> | <span class="nb">grep</span> <span class="nt">-Ei</span> <span class="s1">'pubkeyauthentication|authorizedkeysfile|permitrootlogin|authenticationmethods'</span>
+</code></pre></div></div>
+
+<p>To allow public-key authentication, use:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pubkeyauthentication yes
+authorizedkeysfile .ssh/authorized_keys
+</code></pre></div></div>
+
+<p>To allow login as <code class="language-plaintext highlighter-rouge">root</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>permitrootlogin yes
+</code></pre></div></div>
+
+<p>Or, more securely:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>permitrootlogin prohibit-password
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="6-verificar-authenticationmethods">6. Check <code class="language-plaintext highlighter-rouge">AuthenticationMethods</code></h2>
+
+<p>A common problem is finding:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>authenticationmethods password
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sshd <span class="nt">-T</span> | <span class="nb">grep</span> <span class="s1">'^authenticationmethods'</span>
+</code></pre></div></div>
+
+<p>If it appears:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>authenticationmethods password
+</code></pre></div></div>
+
+<p>The server <strong>requires password authentication</strong>.</p>
+
+<p>In that case, even if:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pubkeyauthentication yes
+</code></pre></div></div>
+
+<p>be configured, the server will continue offering only:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Authentications that can continue: password
+</code></pre></div></div>
+
+<h3 id="localizar-a-configuração">Find the setting</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-RniE</span> <span class="s1">'AuthenticationMethods|PubkeyAuthentication|PermitRootLogin'</span> <span class="se">\</span>
+/etc/ssh/sshd_config /etc/ssh/sshd_config.d/ 2&gt;/dev/null
+</code></pre></div></div>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/etc/ssh/sshd_config.d/99-local.conf:2:PubkeyAuthentication yes
+/etc/ssh/sshd_config.d/99-local.conf:3:AuthenticationMethods password
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-remover-a-exigência-de-senha">7. Remove password requirement</h2>
+
+<p>Edit file:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi /etc/ssh/sshd_config.d/99-local.conf
+</code></pre></div></div>
+
+<p>Remove:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AuthenticationMethods password
+</code></pre></div></div>
+
+<p>Keep:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PubkeyAuthentication yes
+</code></pre></div></div>
+
+<p>You can also remove the setting directly:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sed</span> <span class="nt">-i</span> <span class="s1">'/^AuthenticationMethods password$/d'</span> <span class="se">\</span>
+/etc/ssh/sshd_config.d/99-local.conf
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-validar-a-configuração">8. Validate configuration</h2>
+
+<p>Before reloading SSH:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sshd <span class="nt">-t</span>
+</code></pre></div></div>
+
+<p>If there is no output, the configuration is valid.</p>
+
+<p>Check again:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sshd <span class="nt">-T</span> | <span class="nb">grep</span> <span class="nt">-Ei</span> <span class="s1">'^authenticationmethods|^pubkeyauthentication|^passwordauthentication'</span>
+</code></pre></div></div>
+
+<p>The expected result is similar to:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pubkeyauthentication yes
+passwordauthentication yes
+</code></pre></div></div>
+
+<p>There shall be no:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>authenticationmethods password
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-recarregar-o-ssh">9. Reload SSH</h2>
+
+<p>For remote administration, use <code class="language-plaintext highlighter-rouge">reload</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl reload sshd
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status sshd <span class="nt">--no-pager</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Do not close the current SSH session before testing a new connection.</strong></p>
+</blockquote>
+
+<hr>
+
+<h2 id="10-testar-o-acesso-por-chave">10. Test public-key authentication</h2>
+
+<p>In PowerShell:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">IdentitiesOnly</span><span class="o">=</span><span class="n">yes</span><span class="w"> </span><span class="nt">-i</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">10.0.97.38</span><span class="w">
+</span></code></pre></div></div>
+
+<p>If everything is correct, the client will authenticate with the private key.</p>
+
+<hr>
+
+<h2 id="11-diagnóstico-detalhado">11. Troubleshooting with verbose logs</h2>
+
+<p>If SSH still requests password:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh</span><span class="w"> </span><span class="nt">-vvv</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">IdentitiesOnly</span><span class="o">=</span><span class="n">yes</span><span class="w"> </span><span class="nt">-i</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">10.0.97.38</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Look for:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Offering public key
+</code></pre></div></div>
+
+<p>When the key is accepted:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Server accepts key
+</code></pre></div></div>
+
+<p>And finally:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Authenticated to 10.0.97.38 using "publickey".
+</code></pre></div></div>
+
+<h3 id="se-aparecer">If it appears:</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Authentications that can continue: password
+</code></pre></div></div>
+
+<p>check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sshd <span class="nt">-T</span> | <span class="nb">grep</span> <span class="s1">'^authenticationmethods'</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="12-monitorar-o-log-do-ssh">12. Monitor the SSH service log</h2>
+
+<p>On Rocky Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-f</span> <span class="nt">-u</span> sshd
+</code></pre></div></div>
+
+<p>While the command is running, try connecting again from Windows.</p>
+
+<p>You can also view the latest events:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> sshd <span class="nt">--since</span> <span class="s2">"10 minutes ago"</span>
+</code></pre></div></div>
+
+<p>Or filter authentication events:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> sshd | <span class="nb">grep</span> <span class="nt">-Ei</span> <span class="s1">'publickey|failed|accepted|authentication'</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="13-verificar-o-selinux">13. Verify SELinux</h2>
+
+<p>Check the status:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getenforce
+</code></pre></div></div>
+
+<p>Usually:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Enforcing
+</code></pre></div></div>
+
+<p>Check the contexts:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-Zd</span> /root /root/.ssh /root/.ssh/authorized_keys
+</code></pre></div></div>
+
+<p>Correct contexts, if necessary:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>restorecon <span class="nt">-Rv</span> /root/.ssh
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="14-verificar-permissões">14. Check permissions</h2>
+
+<p>The recommended permissions are:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>700 /root/.ssh
+<span class="nb">chmod </span>600 /root/.ssh/authorized_keys
+<span class="nb">chown</span> <span class="nt">-R</span> root:root /root/.ssh
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-ld</span> /root/.ssh
+<span class="nb">ls</span> <span class="nt">-l</span> /root/.ssh/authorized_keys
+</code></pre></div></div>
+
+<p>Expected result:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>drwx------ root root /root/.ssh
+-rw------- root root /root/.ssh/authorized_keys
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="15-configuração-mais-segura">15. Harden SSH access</h2>
+
+<p>Once you confirm that key access works, you can disable password authentication for <code class="language-plaintext highlighter-rouge">root</code>.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+PasswordAuthentication no
+</code></pre></div></div>
+
+<p>Another option is to explicitly require public-key authentication:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AuthenticationMethods publickey
+</code></pre></div></div>
+
+<h3 id="atenção">Warning</h3>
+
+<p><strong>Do not disable password authentication before testing key access in a second session.</strong></p>
+
+<p>Keep the current session open and open another PowerShell:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">IdentitiesOnly</span><span class="o">=</span><span class="n">yes</span><span class="w"> </span><span class="nt">-i</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">10.0.97.38</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Close the first session only after the second one succeeds.</p>
+
+<hr>
+
+<h2 id="16-fluxo-de-diagnóstico">16. Troubleshooting sequence</h2>
+
+<p>When SSH key access does not work, check in this order:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. A chave privada existe no cliente?
+       ↓
+2. A chave pública está no authorized_keys?
+       ↓
+3. As fingerprints são iguais?
+       ↓
+4. PubkeyAuthentication está habilitado?
+       ↓
+5. AuthenticationMethods está bloqueando publickey?
+       ↓
+6. As permissões de ~/.ssh estão corretas?
+       ↓
+7. O contexto SELinux está correto?
+       ↓
+8. O sshd está funcionando?
+       ↓
+9. O journal do sshd mostra a tentativa?
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="17-comandos-essenciais">17. Essential commands</h2>
+
+<h3 id="windows">Windows</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh-keygen</span><span class="w"> </span><span class="nt">-lf</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519.pub</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh</span><span class="w"> </span><span class="nt">-vvv</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">IdentitiesOnly</span><span class="o">=</span><span class="n">yes</span><span class="w"> </span><span class="nt">-i</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">10.0.97.38</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="rocky-linux">Rocky Linux</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-lf</span> /root/.ssh/authorized_keys
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sshd <span class="nt">-T</span> | <span class="nb">grep</span> <span class="nt">-Ei</span> <span class="s1">'pubkeyauthentication|authorizedkeysfile|permitrootlogin|authenticationmethods'</span>
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sshd <span class="nt">-t</span>
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-f</span> <span class="nt">-u</span> sshd
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>restorecon <span class="nt">-Rv</span> /root/.ssh
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>700 /root/.ssh
+<span class="nb">chmod </span>600 /root/.ssh/authorized_keys
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="resultado-esperado">Expected result</h2>
+
+<p>At the end, access should work:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">10.0.97.38</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Or explicitly specifying the key:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh</span><span class="w"> </span><span class="nt">-i</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">10.0.97.38</span><span class="w">
+</span></code></pre></div></div>
+
+<p>The client log should include:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Authenticated to 10.0.97.38 using "publickey".
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Good practice:</strong> in production environments, prefer to use a regular administrative account with <code class="language-plaintext highlighter-rouge">sudo</code> instead of allowing direct SSH login as <code class="language-plaintext highlighter-rouge">root</code>.</p>
+</blockquote>

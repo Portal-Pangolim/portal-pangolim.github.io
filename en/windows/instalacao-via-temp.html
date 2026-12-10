@@ -1,0 +1,72 @@
+---
+layout: default
+description: Windows installation procedure using a temporary directory and monitoring the installation process.
+title: Installing Applications (.exe) from C:\Temp
+lang: en
+translation_of: /windows/instalacao-via-temp.html
+permalink: /en/windows/instalacao-via-temp.html
+---
+<h1 class="no_toc" id="instalação-de-aplicativos-exe-via-ctemp">Installing Applications (.exe) from C:\Temp</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a></li>
+  <li><a href="#procedimento" id="markdown-toc-procedimento">Procedure</a></li>
+  <li><a href="#exemplo" id="markdown-toc-exemplo">Example</a></li>
+  <li><a href="#observa%C3%A7%C3%A3o" id="markdown-toc-observação">Remarks</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objective</h2>
+
+<p>Install an application from a temporary directory when running it directly from the <strong>Downloads</strong> folder results in an access error.</p>
+
+<h2 id="procedimento">Procedure</h2>
+
+<ol>
+  <li>
+    <p>Open <strong>PowerShell as Administrator</strong>.</p>
+  </li>
+  <li>
+    <p>Create the temporary folder:</p>
+  </li>
+</ol>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mkdir</span><span class="w"> </span><span class="nx">C:\Temp</span><span class="w"> </span><span class="nt">-ErrorAction</span><span class="w"> </span><span class="nx">SilentlyContinue</span><span class="w">
+</span></code></pre></div></div>
+
+<ol start="3">
+  <li>Copy the installer to <code class="language-plaintext highlighter-rouge">C:\Temp</code>:</li>
+</ol>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">copy</span><span class="w"> </span><span class="s2">".\Downloads\programa.exe"</span><span class="w"> </span><span class="nx">C:\Temp\</span><span class="w">
+</span></code></pre></div></div>
+
+<ol start="4">
+  <li>Run the installer:</li>
+</ol>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">C:\Temp\programa.exe</span><span class="w">
+</span></code></pre></div></div>
+
+<p>or</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Start-Process</span><span class="w"> </span><span class="s2">"C:\Temp\programa.exe"</span><span class="w"> </span><span class="nt">-Verb</span><span class="w"> </span><span class="nx">RunAs</span><span class="w">
+</span></code></pre></div></div>
+
+<ol start="5">
+  <li>Complete the installation using the wizard.</li>
+</ol>
+
+<h2 id="exemplo">Example</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mkdir</span><span class="w"> </span><span class="nx">C:\Temp</span><span class="w"> </span><span class="nt">-ErrorAction</span><span class="w"> </span><span class="nx">SilentlyContinue</span><span class="w">
+
+</span><span class="n">copy</span><span class="w"> </span><span class="s2">".\Downloads\VSCodeUserSetup-x64-1.124.0.exe"</span><span class="w"> </span><span class="nx">C:\Temp\</span><span class="w">
+
+</span><span class="n">C:\Temp\VSCodeUserSetup-x64-1.124.0.exe</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="observação">Remarks</h2>
+
+<p>If an installer returns <strong>“Access denied”</strong> when launched from the <strong>Downloads</strong> folder, copying it to <code class="language-plaintext highlighter-rouge">C:\Temp</code> and running it from there may resolve the issue.</p>

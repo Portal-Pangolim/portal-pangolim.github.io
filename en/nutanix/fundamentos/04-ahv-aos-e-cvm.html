@@ -1,0 +1,158 @@
+---
+layout: default
+description: Functions of AHV, AOS and CVM and how these components work together
+  in the Nutanix cluster.
+title: AHV, AOS and CVM
+lang: en
+translation_of: /nutanix/fundamentos/04-ahv-aos-e-cvm.html
+permalink: /en/nutanix/fundamentos/04-ahv-aos-e-cvm.html
+---
+<h1 class="no_toc" id="ahv-aos-e-cvm">AHV, AOS and CVM</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#ahv" id="markdown-toc-ahv">AHV</a></li>
+  <li><a href="#aos" id="markdown-toc-aos">AOS</a></li>
+  <li><a href="#cvm" id="markdown-toc-cvm">CVM</a></li>
+  <li><a href="#comunica%C3%A7%C3%A3o-entre-cvms" id="markdown-toc-comunicação-entre-cvms">Communication between CVMs</a></li>
+  <li><a href="#n%C3%A3o-confunda" id="markdown-toc-não-confunda">Component roles</a></li>
+  <li><a href="#cuidados-com-a-cvm" id="markdown-toc-cuidados-com-a-cvm">Precautions for the CVM</a></li>
+  <li><a href="#fluxo-simplificado" id="markdown-toc-fluxo-simplificado">Simplified flow</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
+</ul>
+
+<hr>
+<h2 id="ahv">AHV</h2>
+
+<p><strong>AHV</strong> is Nutanix's native hypervisor.</p>
+
+<p>It runs and manages virtual machines.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Hardware físico
+      ↓
+AHV
+      ↓
+Máquinas virtuais
+</code></pre></div></div>
+
+<p>Its responsibilities include:</p>
+
+<ul>
+  <li>virtual CPU;</li>
+  <li>Virtual memory;</li>
+  <li>virtual network interfaces;</li>
+  <li>VM startup and shutdown;</li>
+  <li>VM migration;</li>
+  <li>High availability;</li>
+  <li>Connection of virtual disks to storage.</li>
+</ul>
+
+<h2 id="aos">AOS</h2>
+
+<p><strong>AOS</strong> provides the main distributed storage and data services of the Nutanix platform.</p>
+
+<p>Among its functions are:</p>
+
+<ul>
+  <li>Data and metadata management;</li>
+  <li>replication;</li>
+  <li>Failure protection;</li>
+  <li>data distribution;</li>
+  <li>storage efficiency;</li>
+  <li>Rebuilding data after failures;</li>
+  <li>Hypervisor integration.</li>
+</ul>
+
+<h2 id="cvm">CVM</h2>
+
+<p>A <strong>Controller Virtual Machine</strong>, or CVM, is a dedicated VM that runs on a cluster node.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nó físico
+├── AHV
+│   ├── VM de aplicação
+│   ├── VM de banco de dados
+│   └── CVM
+└── Discos locais
+</code></pre></div></div>
+
+<p>The CVM runs essential AOS services.</p>
+
+<h2 id="comunicação-entre-cvms">Communication between CVMs</h2>
+
+<p>CVMs work together across the cluster:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CVM 1 ←→ CVM 2 ←→ CVM 3
+</code></pre></div></div>
+
+<p>This allows the cluster to distribute:</p>
+
+<ul>
+  <li>Input/output operations;</li>
+  <li>Metadata;</li>
+  <li>replication;</li>
+  <li>Reconstruction;</li>
+  <li>Monitoring.</li>
+</ul>
+
+<h2 id="não-confunda">Component roles</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AHV</td>
+      <td>Virtualization</td>
+    </tr>
+    <tr>
+      <td>AOS</td>
+      <td>Storage and data services</td>
+    </tr>
+    <tr>
+      <td>CVM</td>
+      <td>Special VM running Nutanix services</td>
+    </tr>
+    <tr>
+      <td>Prism</td>
+      <td>Management</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="cuidados-com-a-cvm">Precautions for the CVM</h2>
+
+<p>The CVM should not be treated as a general-purpose VM.</p>
+
+<p>Avoid:</p>
+
+<ul>
+  <li>Shutting it down without following the documented procedure;</li>
+  <li>Changing its assigned resources arbitrarily;</li>
+  <li>Manually modifying its configuration;</li>
+  <li>Running destructive commands without validation;</li>
+  <li>Running general-purpose applications on it.</li>
+</ul>
+
+<h2 id="fluxo-simplificado">Simplified flow</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VM
+ ↓
+AHV
+ ↓
+CVM
+ ↓
+AOS
+ ↓
+Discos do cluster
+</code></pre></div></div>
+
+<h2 id="resumo">Summary</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AHV = executa VMs
+AOS = fornece armazenamento distribuído
+CVM = executa os serviços Nutanix no nó
+</code></pre></div></div>

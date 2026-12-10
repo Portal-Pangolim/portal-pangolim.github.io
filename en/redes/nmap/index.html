@@ -1,0 +1,377 @@
+---
+layout: default
+title: Nmap
+description: Concepts, installation, operation and first steps with Nmap.
+lang: en
+translation_of: /redes/nmap/
+permalink: /en/redes/nmap/
+---
+<h1 class="no_toc" id="nmap-conceitos-instalação-e-funcionamento">Nmap: Concepts, Installation, and How It Works</h1>
+
+<p><strong>Nmap</strong> (Network Mapper) is a tool for network discovery, inventory, and security auditing. In an authorized environment, it helps identify reachable hosts, exposed ports, responding services, and filtering controls that may affect connectivity.</p>
+
+<blockquote>
+  <p><strong>Authorized use:</strong> scan only networks, hosts, and services that you own or are formally authorized to scan. Define the scope, scan window, points of contact, and stopping criteria. This material focuses on inventory, diagnostics, and hardening; it does not cover exploitation, brute force, evasion, or denial of service.</p>
+</blockquote>
+
+<hr>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#1-objetivo" id="markdown-toc-1-objetivo">1. Objective</a></li>
+  <li><a href="#2-cen%C3%A1rio-de-laborat%C3%B3rio" id="markdown-toc-2-cenário-de-laboratório">2. Laboratory scenario</a></li>
+  <li><a href="#3-instala%C3%A7%C3%A3o" id="markdown-toc-3-instalação">3. Installation</a>    <ul>
+      <li><a href="#rocky-linux-rhel-almalinux-e-fedora" id="markdown-toc-rocky-linux-rhel-almalinux-e-fedora">Rocky Linux, RHEL, AlmaLinux and Fedora</a></li>
+      <li><a href="#debian-e-ubuntu" id="markdown-toc-debian-e-ubuntu">Debian and Ubuntu</a></li>
+      <li><a href="#verifica%C3%A7%C3%B5es-%C3%BAteis" id="markdown-toc-verificações-úteis">Useful verifications</a></li>
+    </ul>
+  </li>
+  <li><a href="#4-como-o-nmap-funciona" id="markdown-toc-4-como-o-nmap-funciona">4. How Nmap Works</a></li>
+  <li><a href="#5-estados-de-porta" id="markdown-toc-5-estados-de-porta">5. Port States</a></li>
+  <li><a href="#6-tcp-udp-e-contexto" id="markdown-toc-6-tcp-udp-e-contexto">6. TCP, UDP and context</a></li>
+  <li><a href="#7-primeiros-comandos" id="markdown-toc-7-primeiros-comandos">7. Basic commands</a></li>
+  <li><a href="#8-interpreta%C3%A7%C3%A3o-respons%C3%A1vel" id="markdown-toc-8-interpretação-responsável">8. Interpreting results responsibly</a></li>
+  <li><a href="#9-boas-pr%C3%A1ticas" id="markdown-toc-9-boas-práticas">9. Good practice</a></li>
+  <li><a href="#10-pr%C3%B3ximas-p%C3%A1ginas" id="markdown-toc-10-próximas-páginas">10. Next pages</a></li>
+</ul>
+
+<hr>
+
+<h2 id="1-objetivo">1. Objective</h2>
+
+<p>Use Nmap to build a technical inventory, validate exposure after changes, investigate connectivity, and support hardening. Scan results are observations of the network; always verify them against the host configuration, firewall, DNS, CMDB, and logs.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Example of evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Is the host reachable?</td>
+      <td>Host discovery results or a successful TCP connection</td>
+    </tr>
+    <tr>
+      <td>Is a port exposed?</td>
+      <td>State: <code class="language-plaintext highlighter-rouge">open</code>, <code class="language-plaintext highlighter-rouge">closed</code>, or <code class="language-plaintext highlighter-rouge">filtered</code></td>
+    </tr>
+    <tr>
+      <td>Which service is responding?</td>
+      <td>Banner and version detection with <code class="language-plaintext highlighter-rouge">-sV</code></td>
+    </tr>
+    <tr>
+      <td>Is the exposure expected?</td>
+      <td>Comparison with baseline and service owner</td>
+    </tr>
+    <tr>
+      <td>Did the fix work?</td>
+      <td>Comparative scan before and after change</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="2-cenário-de-laboratório">2. Laboratory scenario</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Host</th>
+      <th>IP</th>
+      <th>Role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">admin-lab</code></td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.56.10</code></td>
+      <td>Administration station with Nmap</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">web-lab</code></td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.56.20</code></td>
+      <td>Authorized web server and SSH</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dns-lab</code></td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.56.53</code></td>
+      <td>Lab DNS resolver</td>
+    </tr>
+    <tr>
+      <td>Network</td>
+      <td><code class="language-plaintext highlighter-rouge">192.168.56.0/24</code></td>
+      <td>Isolated test segment</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>admin-lab                         web-lab
+192.168.56.10  ----------------  192.168.56.20
+       |                                 |
+       +---------- 192.168.56.0/24 ------+
+                         |
+                      dns-lab
+                   192.168.56.53
+</code></pre></div></div>
+
+<p>Start in a lab or staging environment. In production, use an explicit target list, scan only a small number of ports, and work within an approved window.</p>
+
+<h2 id="3-instalação">3. Installation</h2>
+
+<h3 id="rocky-linux-rhel-almalinux-e-fedora">Rocky Linux, RHEL, AlmaLinux and Fedora</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> nmap
+rpm <span class="nt">-q</span> nmap
+nmap <span class="nt">--version</span>
+</code></pre></div></div>
+
+<h3 id="debian-e-ubuntu">Debian and Ubuntu</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>apt update
+<span class="nb">sudo </span>apt <span class="nb">install</span> <span class="nt">-y</span> nmap
+nmap <span class="nt">--version</span>
+</code></pre></div></div>
+
+<h3 id="verificações-úteis">Useful verifications</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">command</span> <span class="nt">-v</span> nmap
+man nmap
+nmap <span class="nt">--help</span> | less
+</code></pre></div></div>
+
+<h2 id="4-como-o-nmap-funciona">4. How Nmap Works</h2>
+
+<p>An execution usually follows these steps:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Escopo aprovado
+      |
+      v
+Resolução de nome e rota
+      |
+      v
+Descoberta de host
+      |
+      v
+Varredura de portas TCP/UDP
+      |
+      v
+Detecção de serviço e versão
+      |
+      v
+Scripts NSE, quando autorizados
+      |
+      v
+Validação no ativo e relatório
+</code></pre></div></div>
+
+<p>By default, Nmap performs host discovery before scanning ports. Use <code class="language-plaintext highlighter-rouge">-sn</code> when you want to perform only host discovery. Use <code class="language-plaintext highlighter-rouge">-Pn</code> only when justified: it treats all targets as online, skips host discovery, and can lengthen the scan.</p>
+
+<h2 id="5-estados-de-porta">5. Port States</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>Practical interpretation</th>
+      <th>Next validation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">open</code></td>
+      <td>A service is accepting connections</td>
+      <td>Confirm the process, service owner, and business need</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">closed</code></td>
+      <td>The host responded, but no service is listening on the port</td>
+      <td>Determine whether a service should be running</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">filtered</code></td>
+      <td>A filter prevented Nmap from determining the port state</td>
+      <td>Check ACL, firewall, route and security group</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">unfiltered</code></td>
+      <td>The port is reachable, but this method cannot determine whether it is open or closed</td>
+      <td>Repeat the scan with an appropriate technique and verify the result on the host</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">open|filtered</code></td>
+      <td>Not enough response to distinguish the state</td>
+      <td>Check UDP, firewall and timeout</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">closed|filtered</code></td>
+      <td>Ambiguous result in specific techniques</td>
+      <td>Confirm with another authorized method</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The <code class="language-plaintext highlighter-rouge">filtered</code> state does not mean that the host is unavailable; it usually means a filter blocked or dropped Nmap probes.</p>
+
+<h2 id="6-tcp-udp-e-contexto">6. TCP, UDP and context</h2>
+
+<ul>
+  <li><strong>TCP</strong> is connection-oriented and is commonly used by SSH, HTTP, HTTPS, databases, and APIs.</li>
+  <li><strong>UDP</strong> is connectionless; no response can be normal, so UDP scan results tend to be slower and more ambiguous.</li>
+  <li>Firewalls, NAT, reverse proxies, load balancers, VPNs, IDS/IPS, and asymmetric routing can affect what the scanner sees.</li>
+</ul>
+
+<p>Common ports for controlled validation:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Service</th>
+      <th style="text-align: right">TCP</th>
+      <th style="text-align: right">UDP</th>
+      <th>Remarks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SSH</td>
+      <td style="text-align: right">22</td>
+      <td style="text-align: right">—</td>
+      <td>Remote administration</td>
+    </tr>
+    <tr>
+      <td>DNS</td>
+      <td style="text-align: right">53</td>
+      <td style="text-align: right">53</td>
+      <td>UDP and TCP may be required</td>
+    </tr>
+    <tr>
+      <td>HTTP</td>
+      <td style="text-align: right">80</td>
+      <td style="text-align: right">—</td>
+      <td>Web applications and redirection</td>
+    </tr>
+    <tr>
+      <td>HTTPS</td>
+      <td style="text-align: right">443</td>
+      <td style="text-align: right">—</td>
+      <td>Applications with TLS</td>
+    </tr>
+    <tr>
+      <td>NTP</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">123</td>
+      <td>Time synchronization</td>
+    </tr>
+    <tr>
+      <td>SNMP</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">161</td>
+      <td>Monitoring; restrict allowed sources</td>
+    </tr>
+    <tr>
+      <td>MySQL</td>
+      <td style="text-align: right">3306</td>
+      <td style="text-align: right">—</td>
+      <td>Usually internal</td>
+    </tr>
+    <tr>
+      <td>PostgreSQL</td>
+      <td style="text-align: right">5432</td>
+      <td style="text-align: right">—</td>
+      <td>Usually internal</td>
+    </tr>
+    <tr>
+      <td>Kubernetes API</td>
+      <td style="text-align: right">6443</td>
+      <td style="text-align: right">—</td>
+      <td>Restrict strongly</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="7-primeiros-comandos">7. Basic commands</h2>
+
+<p>Discover hosts in the lab:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sn</span> <span class="nt">-n</span> 192.168.56.0/24
+</code></pre></div></div>
+
+<p>Check the required ports on a host:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="nt">-p</span> 22,80,443 192.168.56.20
+</code></pre></div></div>
+
+<p>Identify services and versions with moderate scan intensity:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span> <span class="nt">-p</span> 22,80,443 192.168.56.20
+</code></pre></div></div>
+
+<p>Save scan evidence to files:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> evidencias
+nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span> <span class="nt">-p</span> 22,80,443   <span class="nt">-oA</span> evidencias/web-lab   192.168.56.20
+</code></pre></div></div>
+
+<h2 id="8-interpretação-responsável">8. Interpreting results responsibly</h2>
+
+<p>For each open port, ask:</p>
+
+<ol>
+  <li>Is the service expected on this host?</li>
+  <li>Does the port need to be accessible from the scan source?</li>
+  <li>Is the firewall rule limited to the minimum necessary set of source addresses?</li>
+  <li>Is the service up to date and properly hardened?</li>
+  <li>Is there an owner, a ticket, documentation, and monitoring?</li>
+</ol>
+
+<p>An open port does not confirm a vulnerability. A detected version does not prove that a vulnerability is exploitable. Correlate the result with the installed package, vendor patches, authentication, network segmentation, and the actual configuration.</p>
+
+<h2 id="9-boas-práticas">9. Good practice</h2>
+
+<ul>
+  <li>Use explicitly approved IPs or target lists.</li>
+  <li>Start with one host and a few ports.</li>
+  <li>Prefer <code class="language-plaintext highlighter-rouge">-sT</code> for simple checks without special privileges.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">-n</code> when reverse DNS is not necessary; this prevents delays and resolution dependent results.</li>
+  <li>Save the output in a protected location; it can reveal IP addresses, services, and versions.</li>
+  <li>Stop if performance degrades, unexpected alerts appear, or the responsible party asks you to stop.</li>
+  <li>Retest after each fix and compare the results with the baseline.</li>
+</ul>
+
+<h2 id="10-próximas-páginas">10. Next pages</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Page</th>
+      <th>Content</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="{{ "/en/redes/nmap/nmap-comandos.html" | relative_url }}">Commands</a></td>
+      <td>Reference of parameters and execution profiles</td>
+    </tr>
+    <tr>
+      <td><a href="{{ "/en/redes/nmap/nmap-troubleshooting.html" | relative_url }}">Troubleshooting</a></td>
+      <td>Troubleshooting for networks, DNS, firewalls, and services</td>
+    </tr>
+    <tr>
+      <td><a href="{{ "/en/redes/nmap/nmap-nse.html" | relative_url }}">NSE</a></td>
+      <td>Scripts, automation, and defensive auditing</td>
+    </tr>
+    <tr>
+      <td><a href="{{ "/en/redes/nmap/nmap-seguranca.html" | relative_url }}">Security</a></td>
+      <td>Baselines, hardening, prioritization, and retesting</td>
+    </tr>
+    <tr>
+      <td><a href="{{ "/en/redes/nmap/exploracao-forca-bruta-evasao.html" | relative_url }}">Exploitation, Brute Force, Evasion and Denial of Service</a></td>
+      <td>Brute-force and evasion techniques</td>
+    </tr>
+    <tr>
+      <td><a href="{{ "/en/redes/nmap/pentest-e-operacoes-ofensivas.html" | relative_url }}">Authorized Pentest and Offensive Operations</a></td>
+      <td>Practical methodology for reconnaissance, vulnerability validation, controlled exploitation, and security test reporting</td>
+    </tr>
+  </tbody>
+</table>

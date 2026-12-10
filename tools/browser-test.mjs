@@ -118,8 +118,8 @@ try {
   assert.equal(await evaluate("document.querySelector('#languageFallback > p:not([hidden])').lang"),'es');
   assert.equal(await evaluate("localStorage.getItem('portal-language')"),'en');
   await choose('en');
-  assert.equal(await language(),'pt-BR');
-  await waitFor("document.querySelector('#languageFallback > p:not([hidden])')?.lang === 'en'");
+  assert.equal(await language(),'en');
+  assert.equal(await evaluate('location.pathname'),baseurl+'/en/devops/');
   await choose('pt-BR');
   await waitFor("document.getElementById('languageFallback').hidden");
 

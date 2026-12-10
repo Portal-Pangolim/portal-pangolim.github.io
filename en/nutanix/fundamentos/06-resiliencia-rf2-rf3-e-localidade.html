@@ -1,0 +1,141 @@
+---
+layout: default
+description: 'Nutanix Resilience: replication factors RF2 and RF3, failure tolerance
+  and data location.'
+title: Resilience, RF2, RF3 and locality
+lang: en
+translation_of: /nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
+permalink: /en/nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
+---
+<h1 class="no_toc" id="resiliência-rf2-rf3-e-localidade">Resilience, RF2, RF3 and locality</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#resili%C3%AAncia-de-dados" id="markdown-toc-resiliência-de-dados">Data resilience</a></li>
+  <li><a href="#rf2" id="markdown-toc-rf2">RF2</a></li>
+  <li><a href="#rf3" id="markdown-toc-rf3">RF3</a></li>
+  <li><a href="#capacidade" id="markdown-toc-capacidade">Capacity</a></li>
+  <li><a href="#localidade-dos-dados" id="markdown-toc-localidade-dos-dados">Data locality</a></li>
+  <li><a href="#leitura-local" id="markdown-toc-leitura-local">Local reads</a></li>
+  <li><a href="#leitura-remota" id="markdown-toc-leitura-remota">Remote reads</a></li>
+  <li><a href="#falha-de-disco" id="markdown-toc-falha-de-disco">Disk failure</a></li>
+  <li><a href="#falha-de-n%C3%B3" id="markdown-toc-falha-de-nó">Node Failure</a>    <ul>
+      <li><a href="#disponibilidade-das-vms" id="markdown-toc-disponibilidade-das-vms">VM availability</a></li>
+      <li><a href="#resili%C3%AAncia-dos-dados" id="markdown-toc-resiliência-dos-dados">Data resilience</a></li>
+    </ul>
+  </li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
+</ul>
+
+<hr>
+<h2 id="resiliência-de-dados">Data resilience</h2>
+
+<p>The Nutanix cluster protects data by keeping copies or using other resilience mechanisms, depending on the configuration.</p>
+
+<p>Two common terms are:</p>
+
+<ul>
+  <li>RF2;</li>
+  <li>RF3.</li>
+</ul>
+
+<h2 id="rf2">RF2</h2>
+
+<p>With <strong>RF2</strong>, the cluster stores two copies of the data.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Bloco de dados
+├── Cópia A
+└── Cópia B
+</code></pre></div></div>
+
+<p>RF2 is designed to tolerate a single failure within the limits of the cluster design and protection policy.</p>
+
+<h2 id="rf3">RF3</h2>
+
+<p>With <strong>RF3</strong>, the cluster stores three copies of the data.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Bloco de dados
+├── Cópia A
+├── Cópia B
+└── Cópia C
+</code></pre></div></div>
+
+<p>RF3 offers a higher level of protection, but consumes more capacity.</p>
+
+<h2 id="capacidade">Capacity</h2>
+
+<p>A simplified calculation illustrates the effect:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10 TB de dados com RF2
+≈ 20 TB antes de eficiências e overheads
+
+10 TB de dados com RF3
+≈ 30 TB antes de eficiências e overheads
+</code></pre></div></div>
+
+<p>Actual capacity usage depends on:</p>
+
+<ul>
+  <li>compression;</li>
+  <li>Snapshots;</li>
+  <li>Metadata;</li>
+  <li>Erasure coding;</li>
+  <li>Operational reserve;</li>
+  <li>temporary data;</li>
+  <li>Different policies.</li>
+</ul>
+
+<h2 id="localidade-dos-dados">Data locality</h2>
+
+<p><strong>Data locality</strong> keeps data close to the VM that uses it when possible.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nó 1
+├── VM A
+├── CVM 1
+└── Dados usados pela VM A
+</code></pre></div></div>
+
+<p>When possible, this reduces remote access over the network.</p>
+
+<h2 id="leitura-local">Local reads</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VM → CVM local → disco local
+</code></pre></div></div>
+
+<h2 id="leitura-remota">Remote reads</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VM → CVM local → outra CVM → disco remoto
+</code></pre></div></div>
+
+<p>Remote reads are a normal part of distributed storage.</p>
+
+<h2 id="falha-de-disco">Disk failure</h2>
+
+<p>Conceptual flow:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. O cluster detecta a falha.
+2. Os metadados identificam os dados afetados.
+3. Outras cópias continuam disponíveis.
+4. O AOS recria a proteção em dispositivos saudáveis.
+5. A resiliência é restaurada.
+</code></pre></div></div>
+
+<h2 id="falha-de-nó">Node Failure</h2>
+
+<p>A node failure affects two separate aspects of a cluster:</p>
+
+<h3 id="disponibilidade-das-vms">VM availability</h3>
+
+<p>VMs can be restarted on other hosts, provided there are adequate resources and conditions.</p>
+
+<h3 id="resiliência-dos-dados">Data resilience</h3>
+
+<p>Copies on other nodes keep the data available within the limits of the configured policy.</p>
+
+<h2 id="resumo">Summary</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RF2 = duas cópias
+RF3 = três cópias
+Localidade = dados próximos da carga quando possível
+Reconstrução = restauração automática da proteção
+</code></pre></div></div>

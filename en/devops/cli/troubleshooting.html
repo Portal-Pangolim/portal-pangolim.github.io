@@ -1,0 +1,72 @@
+---
+layout: default
+title: CLI Troubleshooting
+description: Troubleshoot PATH, authentication, HTTP, proxies, DNS, connectivity, and
+  TLS certificates.
+lang: en
+translation_of: /devops/cli/troubleshooting.html
+permalink: /en/devops/cli/troubleshooting.html
+---
+<h1 id="troubleshooting-de-cli">CLI Troubleshooting</h1>
+
+<h2 id="neste-guia">In this guide</h2>
+<ul>
+  <li><a href="#fluxo-de-diagnostico">Troubleshooting workflow</a></li>
+  <li><a href="#comando-nao-encontrado-e-path">Command not found and PATH</a></li>
+  <li><a href="#autenticacao-e-permissoes">Authentication and permissions</a></li>
+  <li><a href="#http-401-403-407-e-429">HTTP 401, 403, 407 and 429</a></li>
+  <li><a href="#proxy-dns-e-conectividade">Proxy, DNS, and connectivity</a></li>
+  <li><a href="#certificados-ssltls">SSL/TLS certificates</a></li>
+  <li><a href="#diferencas-entre-windows-e-linux">Differences between Windows and Linux</a></li>
+</ul>
+
+<h2 id="fluxo-de-diagnostico">Troubleshooting workflow</h2>
+<ol>
+  <li>Record the command, timestamp, shell, operating system, tool version, and error. Keep tokens out of the log.</li>
+  <li>Confirm the directory, account, project, environment, and target before retrying.</li>
+  <li>Reproduce the smallest failing step using a read-only query or <code class="language-plaintext highlighter-rouge">--help</code>.</li>
+  <li>Check DNS, proxy, routing, the destination port, and TLS in the order used by the connection.</li>
+  <li>Check service status and limits. Honor <code class="language-plaintext highlighter-rouge">Retry-After</code> and use increasing delays between retries for HTTP 429.</li>
+  <li>Change one variable at a time and verify the result. Avoid repeating a deployment because the change may already have taken effect even if the response was lost.</li>
+</ol>
+
+<h2 id="comando-nao-encontrado-e-path">Command not found and PATH</h2>
+<ul>
+  <li>Locate the executable with <code class="language-plaintext highlighter-rouge">command -v gh</code> (Bash), <code class="language-plaintext highlighter-rouge">Get-Command gh</code> (PowerShell), <code class="language-plaintext highlighter-rouge">where gh</code> (CMD).</li>
+  <li>Confirm the installation and version, and check aliases in PowerShell.</li>
+  <li>Check PATH with <code class="language-plaintext highlighter-rouge">printf '%s\n' "$PATH"</code>, <code class="language-plaintext highlighter-rouge">$env:Path</code> or <code class="language-plaintext highlighter-rouge">echo %PATH%</code>.</li>
+  <li>Open a new terminal after making a persistent change. Keep untrusted directories out of the PATH for privileged commands.</li>
+</ul>
+
+<h2 id="autenticacao-e-permissoes">Authentication and permissions</h2>
+<ul>
+  <li>Use the status command to confirm the account and host without exposing the token.</li>
+  <li>Sign in again using the official flow. Check MFA and the system clock.</li>
+  <li>Check whether an environment variable overrides the credential, without printing its value.</li>
+  <li>Authentication does not guarantee authorization. Request the minimum scope required.</li>
+  <li>Revoke exposed credentials and review how they were used.</li>
+</ul>
+
+<h2 id="http-401-403-407-e-429">HTTP 401, 403, 407 and 429</h2>
+<p>HTTP 401: Credentials are missing, invalid, or expired. Sign in again and confirm the host. HTTP 403: A permission, policy, SSO requirement, or limit may be blocking the request. Check access, scopes, and limits. HTTP 407: The proxy requires authentication. Use the approved configuration method and keep credentials out of URLs and logs. HTTP 429: The request rate limit was reached. Honor <code class="language-plaintext highlighter-rouge">Retry-After</code> and send requests less often.</p>
+
+<p>Record the service, endpoint, timestamp, and nonsensitive request ID. The status code alone does not identify the cause.</p>
+
+<h2 id="proxy-dns-e-conectividade">Proxy, DNS, and connectivity</h2>
+<p>Use only authorized destinations. <code class="language-plaintext highlighter-rouge">example.invalid</code> is reserved and does not resolve.
+<strong>Bash:</strong> <code class="language-plaintext highlighter-rouge">getent hosts HOST</code>, <code class="language-plaintext highlighter-rouge">curl -I --max-time 10 https://HOST</code>.
+<strong>PowerShell:</strong> <code class="language-plaintext highlighter-rouge">Resolve-DnsName HOST</code>, <code class="language-plaintext highlighter-rouge">Test-NetConnection HOST -Port 443</code>. Proxy variables may contain credentials, so keep them out of output. A timeout can result from DNS, routing, a firewall, a proxy, the service itself, or a timeout setting that is too short. See <a href="{{ "/en/squid/" | relative_url }}">Squid</a> and <a href="{{ "/en/redes/dns/" | relative_url }}">DNS</a>.</p>
+
+<h2 id="certificados-ssltls">SSL/TLS certificates</h2>
+<p>Never disable TLS validation: do not use <code class="language-plaintext highlighter-rouge">curl -k</code>, <code class="language-plaintext highlighter-rouge">NODE_TLS_REJECT_UNAUTHORIZED=0</code> or <code class="language-plaintext highlighter-rouge">strict-ssl=false</code>. Disabling verification removes identity checks and enables interception.</p>
+
+<p>Check the system date and time and the certificate chain. If an authorized inspection proxy is in use, obtain its CA certificate through the official channel and configure trust, for example with <code class="language-plaintext highlighter-rouge">NODE_EXTRA_CA_CERTS</code> for Node.js. Use certificates only from trusted sources.</p>
+
+<h2 id="diferencas-entre-windows-e-linux">Differences between Windows and Linux</h2>
+<ul>
+  <li>Paths: <code class="language-plaintext highlighter-rouge">C:\projeto</code> and <code class="language-plaintext highlighter-rouge">/home/usuario/projeto</code>.</li>
+  <li>Quoting, expansion, and pipes vary by shell. See <a href="{{ "/en/devops/cli/fundamentos.html" | relative_url }}">the fundamentals guide</a>.</li>
+  <li>Windows ACLs and Unix permissions differ. Use least privilege.</li>
+  <li>Proxy settings, certificates, architecture, and runtimes may differ between a workstation and CI.</li>
+  <li>Reproduce the problem using the same shell and automation version.</li>
+</ul>

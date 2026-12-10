@@ -1,0 +1,639 @@
+---
+layout: default
+description: 'Introduction to JCL: jobs, steps, datasets and execution of COBOL programs
+  in batch processing.'
+title: JCL
+lang: en
+translation_of: /programacao/cobol/jcl.html
+permalink: /en/programacao/cobol/jcl.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="6 3 20 12 6 21 6 3"></polygon>
+  </svg>
+  JCL
+</h1>
+
+<blockquote>
+  <p>Job Control Language: running programs, datasets, parameters and batch processing.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="objetivos">Objectives</h2>
+
+<p>At the end of this section, you should be able to:</p>
+
+<ul>
+  <li>Explain the role of JCL in batch processing.</li>
+  <li>Write <code class="language-plaintext highlighter-rouge">JOB</code>, <code class="language-plaintext highlighter-rouge">EXEC</code>, and <code class="language-plaintext highlighter-rouge">DD</code> statements.</li>
+  <li>Run a COBOL program and associate its files with datasets.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">PARM</code>, <code class="language-plaintext highlighter-rouge">COND</code>, <code class="language-plaintext highlighter-rouge">IF/THEN/ELSE</code>, and procedures.</li>
+  <li>Interpret return codes and ABENDs.</li>
+</ul>
+
+<hr>
+
+<h2 id="o-que-é-jcl">What is JCL</h2>
+
+<p><strong>JCL</strong> (<em>Job Control Language</em>) tells z/OS <strong>what to execute</strong> and <strong>which files to use</strong>. The COBOL program contains the logic; JCL specifies which physical datasets correspond to the program's logical files.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["JCL"] --&gt; B["JES"]
+    B --&gt; C["COBOL program"]
+    C --&gt; D["Input and output datasets"]
+</code></pre>
+
+<hr>
+
+<h2 id="estrutura-de-um-job">Structure of a job</h2>
+
+<p>A job consists of three types of command:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">JOB</code></td>
+      <td>Marks the beginning of a job and identifies it (one per job)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">EXEC</code></td>
+      <td>Defines a <strong>step</strong>: a program or procedure to run</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DD</code></td>
+      <td><em>Data Definition</em>: describes a dataset used by the step</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-jcl">//MEUJOB   JOB (ACCT),'EXECUTA COBOL',CLASS=A,MSGCLASS=X,
+//             NOTIFY=&amp;SYSUID
+//PASSO01  EXEC PGM=CLIENTES
+//STEPLIB  DD DSN=USUARIO.COBOL.LOAD,DISP=SHR
+//ENTRADA  DD DSN=USUARIO.CLIENTES.DADOS,DISP=SHR
+//SAIDA    DD DSN=USUARIO.CLIENTES.RELAT,
+//             DISP=(NEW,CATLG,DELETE),
+//             SPACE=(TRK,(5,5),RLSE),
+//             RECFM=FB,LRECL=80
+//SYSOUT   DD SYSOUT=*
+</code></pre>
+
+<hr>
+
+<h2 id="regras-de-sintaxe">Syntax Rules</h2>
+
+<ul>
+  <li>Each line has <strong>80 columns</strong> and begins with <code class="language-plaintext highlighter-rouge">//</code> in columns 1 and 2.</li>
+  <li>General structure: <code class="language-plaintext highlighter-rouge">//NOME  OPERAÇÃO  PARÂMETROS</code>, separated by spaces.</li>
+  <li>The <strong>name</strong> starts in column 3, is 1 to 8 characters long, and cannot begin with a digit.</li>
+  <li>Parameters are separated by commas, with <strong>no spaces</strong> between them.</li>
+  <li>To continue a statement, end the line with a comma and start the next line with <code class="language-plaintext highlighter-rouge">//</code> followed by spaces (the continuation begins by column 16).</li>
+  <li><code class="language-plaintext highlighter-rouge">//*</code> in columns 1 through 3 marks a <strong>comment</strong>.</li>
+  <li>A line containing only <code class="language-plaintext highlighter-rouge">//</code> marks the end of the job (optional).</li>
+  <li>In-stream data: <code class="language-plaintext highlighter-rouge">DD *</code> followed by data lines and terminated by <code class="language-plaintext highlighter-rouge">/*</code>.</li>
+</ul>
+
+<pre><code class="language-jcl">//* ESTE E UM COMENTARIO
+//ENTRADA  DD *
+00001MARIA SILVA
+00002JOAO SOUZA
+/*
+</code></pre>
+
+<hr>
+
+<h2 id="job">JOB</h2>
+
+<pre><code class="language-jcl">//MEUJOB   JOB (ACCT),'NOME',CLASS=A,MSGCLASS=X,MSGLEVEL=(1,1),
+//             NOTIFY=&amp;SYSUID,REGION=0M
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(ACCT)</code></td>
+      <td>Accounting information</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">'NOME'</code></td>
+      <td>Identifier text (programmer name or description)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CLASS</code></td>
+      <td>Job execution class</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MSGCLASS</code></td>
+      <td>Output class of system messages</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MSGLEVEL</code></td>
+      <td>How much of JCL and messages appears on output</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NOTIFY</code></td>
+      <td>User warned when job ends</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">REGION</code></td>
+      <td>Maximum memory for the job</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>Job classes, accounting values, and defaults vary by installation. Follow the conventions of your organization or practice environment.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="exec">EXEC</h2>
+
+<p>One step executes <strong>a program</strong> (<code class="language-plaintext highlighter-rouge">PGM=</code>) or <strong>a procedure</strong> (<code class="language-plaintext highlighter-rouge">PROC=</code> or only the name).</p>
+
+<pre><code class="language-jcl">//PASSO01  EXEC PGM=CLIENTES,PARM='2024,RELATORIO'
+//PASSO02  EXEC PROC=SORTPROC
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PGM</code></td>
+      <td>Executable module name</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PARM</code></td>
+      <td>Text passed to the program at execution</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COND</code></td>
+      <td>Condition for skipping a step (legacy form)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TIME</code></td>
+      <td>Maximum CPU time</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">REGION</code></td>
+      <td>Memory limit for the step</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="recebendo-parm-no-cobol">Receiving PARM in COBOL</h3>
+
+<pre><code class="language-cobol">       LINKAGE SECTION.
+       01 LK-PARM.
+          05 LK-PARM-TAM   PIC S9(04) COMP.
+          05 LK-PARM-TXT   PIC X(100).
+
+       PROCEDURE DIVISION USING LK-PARM.
+           DISPLAY "PARAMETRO RECEBIDO: " LK-PARM-TXT(1:LK-PARM-TAM)
+</code></pre>
+
+<p>The first two bytes are text size, followed by text itself.</p>
+
+<hr>
+
+<h2 id="dd">DD</h2>
+
+<p>The <code class="language-plaintext highlighter-rouge">DD</code> statement associates a <strong>DD name</strong> with a physical dataset. The DD name must match the name used in the COBOL <code class="language-plaintext highlighter-rouge">ASSIGN TO</code> clause.</p>
+
+<pre><code class="language-cobol">           SELECT ARQ-ENTRADA ASSIGN TO ENTRADA.
+</code></pre>
+
+<pre><code class="language-jcl">//ENTRADA  DD DSN=USUARIO.CLIENTES.DADOS,DISP=SHR
+</code></pre>
+
+<h3 id="parâmetros-principais">Main parameters</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DSN</code></td>
+      <td>Dataset name (<code class="language-plaintext highlighter-rouge">DSNAME</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DISP</code></td>
+      <td>Dataset status and what to do at the end</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SPACE</code></td>
+      <td>Space to allocate</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UNIT</code>, <code class="language-plaintext highlighter-rouge">VOL</code></td>
+      <td>Device and volume (where necessary)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RECFM</code>, <code class="language-plaintext highlighter-rouge">LRECL</code>, <code class="language-plaintext highlighter-rouge">BLKSIZE</code></td>
+      <td>Record Attributes (<code class="language-plaintext highlighter-rouge">DCB</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SYSOUT</code></td>
+      <td>Direct the output to the spool</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*</code> or <code class="language-plaintext highlighter-rouge">DATA</code></td>
+      <td>In-stream data</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="disp">DISP</h3>
+
+<p>It has the form <code class="language-plaintext highlighter-rouge">DISP=(situação,término normal,término anormal)</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Situation</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NEW</code></td>
+      <td>Creates dataset</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">OLD</code></td>
+      <td>Already exists, exclusive access</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SHR</code></td>
+      <td>Already exists, shared access for reading</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MOD</code></td>
+      <td>Add to the end (or create, if not existing)</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Disposition</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CATLG</code></td>
+      <td>Catalog the dataset</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UNCATLG</code></td>
+      <td>Remove from the catalog and keep the dataset</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">KEEP</code></td>
+      <td>Keeps the dataset</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DELETE</code></td>
+      <td>Delete dataset</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PASS</code></td>
+      <td>Passes the dataset to a later step in the same job</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The most common pattern for creating an output is <code class="language-plaintext highlighter-rouge">DISP=(NEW,CATLG,DELETE)</code>. It creates the dataset, catalogs it if the step completes successfully, and deletes it if the step fails.</p>
+
+<h3 id="space">SPACE</h3>
+
+<pre><code class="language-jcl">//SAIDA DD DSN=USUARIO.SAIDA,DISP=(NEW,CATLG,DELETE),
+//         SPACE=(TRK,(10,5),RLSE),
+//         RECFM=FB,LRECL=80
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">SPACE=(TRK,(10,5),RLSE)</code> requests 10 tracks, with secondary extents of 5 tracks as needed, and releases unused space at the end. The unit can also be <code class="language-plaintext highlighter-rouge">CYL</code> (cylinders).</p>
+
+<hr>
+
+<h2 id="dds-especiais">Special DDs</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>DD</th>
+      <th>Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">STEPLIB</code></td>
+      <td>Library containing the step's executable module (<code class="language-plaintext highlighter-rouge">PGM=</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">JOBLIB</code></td>
+      <td>Same role, but applies to all steps in the job</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SYSOUT</code></td>
+      <td>Program output, usually with <code class="language-plaintext highlighter-rouge">SYSOUT=*</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SYSPRINT</code></td>
+      <td>Output of utilities and compilers</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SYSIN</code></td>
+      <td>Control input and in-stream data</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SYSUDUMP</code>, <code class="language-plaintext highlighter-rouge">SYSABEND</code></td>
+      <td>Dump in case of ABEND</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="datasets-temporários">Temporary datasets</h2>
+
+<p>A dataset whose name begins with <code class="language-plaintext highlighter-rouge">&amp;&amp;</code> is temporary and is deleted at the end of the job. It can be used to pass data between steps.</p>
+
+<pre><code class="language-jcl">//PASSO01  EXEC PGM=GERADADO
+//SAIDA    DD DSN=&amp;&amp;TEMP,DISP=(NEW,PASS),
+//             SPACE=(TRK,(5,5)),RECFM=FB,LRECL=80
+//PASSO02  EXEC PGM=USADADO
+//ENTRADA  DD DSN=&amp;&amp;TEMP,DISP=(OLD,DELETE)
+</code></pre>
+
+<hr>
+
+<h2 id="compilar-e-executar-cobol">Build and execute COBOL</h2>
+
+<p>A typical COBOL compile-and-run job has at least three steps: compile, link-edit, and run. Many installations provide a ready-made procedure for this; its name varies by environment.</p>
+
+<pre><code class="language-jcl">//COMPILA  JOB (ACCT),'COMPILA COBOL',CLASS=A,MSGCLASS=X
+//PASSO1   EXEC PROC=COBPROC,PROGRAMA=CLIENTES
+//COB.SYSIN DD DSN=USUARIO.COBOL.FONTE(CLIENTES),DISP=SHR
+//LKED.SYSLMOD DD DSN=USUARIO.COBOL.LOAD(CLIENTES),DISP=SHR
+</code></pre>
+
+<blockquote>
+  <p>The procedure name (<code class="language-plaintext highlighter-rouge">COBPROC</code> here) and its parameters are <strong>fictional</strong>. Consult your installation's compile procedure.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="controle-de-fluxo-entre-passos">Flow control between steps</h2>
+
+<h3 id="cond">COND</h3>
+
+<p>Controls whether to skip a step by comparing its condition with the return codes from previous steps.</p>
+
+<pre><code class="language-jcl">//PASSO02  EXEC PGM=RELATORIO,COND=(4,LT)
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">COND=(4,LT)</code> skips the step if <strong>4 is less than</strong> the return code of any previous step. The logic of <code class="language-plaintext highlighter-rouge">COND</code> is often considered counterintuitive because it specifies when <strong>not</strong> to execute the step.</p>
+
+<h3 id="if--then--else">IF / THEN / ELSE</h3>
+
+<p>This form is easier to read because the condition specifies when to <strong>execute</strong> a step.</p>
+
+<pre><code class="language-jcl">//TESTA    IF (PASSO01.RC = 0) THEN
+//PASSO02    EXEC PGM=RELATORIO
+//         ELSE
+//PASSO03    EXEC PGM=AVISO
+//         ENDIF
+</code></pre>
+
+<p>You can also test <code class="language-plaintext highlighter-rouge">ABEND</code>, <code class="language-plaintext highlighter-rouge">NOT ABEND</code> and compare with <code class="language-plaintext highlighter-rouge">&lt;</code>, <code class="language-plaintext highlighter-rouge">&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;=</code>, <code class="language-plaintext highlighter-rouge">&gt;=</code>, <code class="language-plaintext highlighter-rouge">=</code>, <code class="language-plaintext highlighter-rouge">NOT =</code>.</p>
+
+<hr>
+
+<h2 id="procedures">Procedures</h2>
+
+<p>A <strong>procedure</strong> (<code class="language-plaintext highlighter-rouge">PROC</code>) is a reusable JCL segment with symbolic parameters.</p>
+
+<pre><code class="language-jcl">//MINHAPROC PROC PROG=,ENTRADA=
+//PASSO1    EXEC PGM=&amp;PROG
+//ARQIN     DD DSN=&amp;ENTRADA,DISP=SHR
+//SYSOUT    DD SYSOUT=*
+//          PEND
+</code></pre>
+
+<p>Call the procedure and provide values for its parameters:</p>
+
+<pre><code class="language-jcl">//PASSO01  EXEC MINHAPROC,PROG=CLIENTES,ENTRADA=USUARIO.CLIENTES.DADOS
+</code></pre>
+
+<p>When calling the procedure, you can also override one of its DD statements: <code class="language-plaintext highlighter-rouge">//PASSO1.ARQIN DD DSN=OUTRO.DATASET,DISP=SHR</code>.</p>
+
+<hr>
+
+<h2 id="utilitários-mais-usados">Most used utilities</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Utility</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IEFBR14</code></td>
+      <td>Empty program; used with <code class="language-plaintext highlighter-rouge">DISP</code> to create or delete datasets</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IEBGENER</code></td>
+      <td>Copy one sequential dataset to another</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IEBCOPY</code></td>
+      <td>Copies members between partitioned libraries</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IDCAMS</code></td>
+      <td>Manages VSAM and catalog (<code class="language-plaintext highlighter-rouge">DEFINE</code>, <code class="language-plaintext highlighter-rouge">DELETE</code>, <code class="language-plaintext highlighter-rouge">REPRO</code>, <code class="language-plaintext highlighter-rouge">LISTCAT</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SORT</code> (DFSORT or SYNCSORT)</td>
+      <td>Sort, filter and reformat data</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IKJEFT01</code></td>
+      <td>Executes TSO commands in batch, used in DB2 programs</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="copiando-um-arquivo-com-iebgener">Copying a file with IEBGENER</h3>
+
+<pre><code class="language-jcl">//COPIA    EXEC PGM=IEBGENER
+//SYSPRINT DD SYSOUT=*
+//SYSUT1   DD DSN=USUARIO.ORIGEM,DISP=SHR
+//SYSUT2   DD DSN=USUARIO.DESTINO,DISP=(NEW,CATLG,DELETE),
+//             SPACE=(TRK,(5,5)),RECFM=FB,LRECL=80
+//SYSIN    DD DUMMY
+</code></pre>
+
+<h3 id="ordenando-com-sort">Sorting with SORT</h3>
+
+<pre><code class="language-jcl">//ORDENA   EXEC PGM=SORT
+//SYSOUT   DD SYSOUT=*
+//SORTIN   DD DSN=USUARIO.CLIENTES.DADOS,DISP=SHR
+//SORTOUT  DD DSN=USUARIO.CLIENTES.ORD,DISP=(NEW,CATLG,DELETE),
+//             SPACE=(TRK,(5,5)),RECFM=FB,LRECL=80
+//SYSIN    DD *
+  SORT FIELDS=(6,30,CH,A)
+/*
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">SORT FIELDS=(6,30,CH,A)</code> orders by 30 bytes starting at position 6, as characters (<code class="language-plaintext highlighter-rouge">CH</code>), in ascending order (<code class="language-plaintext highlighter-rouge">A</code>).</p>
+
+<hr>
+
+<h2 id="apagando-um-dataset-com-iefbr14">Deleting a dataset with IEFBR14</h2>
+
+<pre><code class="language-jcl">//APAGA    EXEC PGM=IEFBR14
+//DD1      DD DSN=USUARIO.TESTE.ANTIGO,
+//             DISP=(MOD,DELETE,DELETE),
+//             SPACE=(TRK,(1,1))
+</code></pre>
+
+<hr>
+
+<h2 id="erros-e-abends-comuns">Common Errors and ABENDs</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Common Cause</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">JCL ERROR</code></td>
+      <td>Syntax error; message in <code class="language-plaintext highlighter-rouge">JESMSGLG</code> indicates the line</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IEF212I</code> (DD NOT FOUND)</td>
+      <td>The DD used by the program does not exist in JCL</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IEC030I</code>, <code class="language-plaintext highlighter-rouge">SB37</code>, <code class="language-plaintext highlighter-rouge">SD37</code></td>
+      <td>Dataset insufficient space</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">S806</code></td>
+      <td>Load module not found (check <code class="language-plaintext highlighter-rouge">STEPLIB</code> or <code class="language-plaintext highlighter-rouge">JOBLIB</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">S0C7</code></td>
+      <td>Invalid data in numeric field (data with <code class="language-plaintext highlighter-rouge">COMP-3</code> or <code class="language-plaintext highlighter-rouge">PIC 9</code> corrupted)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">S0C4</code></td>
+      <td>Invalid memory access (e.g. index out of table)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">S222</code></td>
+      <td>Job cancelled by operator or user</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">S322</code></td>
+      <td>CPU time exceeded</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>To debug a job, start with its output in SDSF and review <code class="language-plaintext highlighter-rouge">JESMSGLG</code>, <code class="language-plaintext highlighter-rouge">JESJCL</code>, and <code class="language-plaintext highlighter-rouge">SYSOUT</code>.</p>
+
+<hr>
+
+<h2 id="boas-práticas">Good practice</h2>
+
+<ul>
+  <li>Use meaningful names for jobs, steps, and DD statements.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">DISP=(NEW,CATLG,DELETE)</code> when creating outputs, avoiding incomplete datasets after failure.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">SHR</code> for input datasets to avoid blocking other users.</li>
+  <li>Test the return code between critical steps.</li>
+  <li>Place parameters that change in symbolic variables (<code class="language-plaintext highlighter-rouge">SET</code>) or procedures.</li>
+</ul>
+
+<pre><code class="language-jcl">//         SET DATA=20240131
+//PASSO01  EXEC PGM=CLIENTES,PARM='&amp;DATA'
+</code></pre>
+
+<hr>
+
+<h2 id="erros-comuns-de-iniciantes">Common Beginner Errors</h2>
+
+<ul>
+  <li>Using a DD name in JCL that differs from the name in the COBOL <code class="language-plaintext highlighter-rouge">ASSIGN TO</code> clause.</li>
+  <li>Adding spaces between parameters and breaking the syntax.</li>
+  <li>Forgetting <code class="language-plaintext highlighter-rouge">STEPLIB</code> and getting <code class="language-plaintext highlighter-rouge">S806</code>.</li>
+  <li>Trying to create a dataset that already exists (using <code class="language-plaintext highlighter-rouge">NEW</code> for a cataloged dataset).</li>
+  <li>Writing past column 71 and losing part of the statement.</li>
+</ul>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<ul>
+  <li>JCL describes <strong>what to execute</strong> (<code class="language-plaintext highlighter-rouge">EXEC</code>) and <strong>which datasets to use</strong> (<code class="language-plaintext highlighter-rouge">DD</code>) within a job (<code class="language-plaintext highlighter-rouge">JOB</code>).</li>
+  <li>The DD name in JCL must match the name specified in the COBOL <code class="language-plaintext highlighter-rouge">ASSIGN TO</code> clause.</li>
+  <li><code class="language-plaintext highlighter-rouge">DISP</code>, <code class="language-plaintext highlighter-rouge">SPACE</code> and record attributes control the creation and destination of datasets.</li>
+  <li><code class="language-plaintext highlighter-rouge">IF/THEN/ELSE</code> and <code class="language-plaintext highlighter-rouge">COND</code> control the flow between steps, while procedures let you reuse JCL.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">IEFBR14</code>, <code class="language-plaintext highlighter-rouge">IEBGENER</code>, <code class="language-plaintext highlighter-rouge">IDCAMS</code>, and <code class="language-plaintext highlighter-rouge">SORT</code> utilities handle common tasks without requiring a program.</li>
+  <li>If an error occurs, the job output in SDSF contains the messages needed to diagnose it.</li>
+</ul>
+
+<hr>
+
+<h2 id="próximos-passos">Next steps</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/cics.html" | relative_url }}">
+    <span class="wiki-topic-title">Next: CICS</span>
+    <span class="wiki-topic-description">Learn about transactional processing online.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
+    <span class="wiki-topic-title">Exercises</span>
+    <span class="wiki-topic-description">Practice what you saw in this section.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/" | relative_url }}">
+    <span class="wiki-topic-title">Back to COBOL</span>
+    <span class="wiki-topic-description">Return to the overview and study trail.</span>
+  </a>
+
+</div>

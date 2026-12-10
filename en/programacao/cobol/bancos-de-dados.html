@@ -1,0 +1,358 @@
+---
+layout: default
+description: 'Integration of COBOL with databases: built-in SQL, DB2 and processing
+  of operations and returns.'
+title: COBOL and Databases
+lang: en
+translation_of: /programacao/cobol/bancos-de-dados.html
+permalink: /en/programacao/cobol/bancos-de-dados.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+    <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"></path>
+    <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"></path>
+  </svg>
+  Databases
+</h1>
+
+<blockquote>
+  <p>Integrating COBOL with databases: embedded SQL, essential SQL commands, cursors, and DB2.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="objetivos">Objectives</h2>
+
+<p>At the end of this section, you should be able to:</p>
+
+<ul>
+  <li>Explain how COBOL communicates with a relational database.</li>
+  <li>Write embedded SQL statements (<code class="language-plaintext highlighter-rouge">EXEC SQL</code>) in a COBOL program.</li>
+  <li>Use host variables, <code class="language-plaintext highlighter-rouge">SQLCA</code>, and <code class="language-plaintext highlighter-rouge">SQLCODE</code>.</li>
+  <li>Retrieve multiple rows of results with cursors.</li>
+  <li>Recognize the steps for preparing a COBOL program with DB2.</li>
+</ul>
+
+<hr>
+
+<h2 id="embedded-sql">Embedded SQL</h2>
+
+<p>With <strong>embedded SQL</strong>, SQL statements are written in the COBOL source between <code class="language-plaintext highlighter-rouge">EXEC SQL</code> and <code class="language-plaintext highlighter-rouge">END-EXEC</code>. Before compilation, a <strong>precompiler</strong> replaces these blocks with calls to the database manager.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["COBOL Source&lt;br/&gt;with EXEC SQL"] --&gt; B["Precompiler"]
+    B --&gt; C["Pure COBOL Source&lt;br/&gt;+ DBRM"]
+    C --&gt; D["COBOL compiler"]
+    D --&gt; E["Executable program"]
+</code></pre>
+
+<pre><code class="language-cobol">           EXEC SQL
+               SELECT NOME
+                 INTO :WS-NOME
+                 FROM CLIENTE
+                WHERE CODIGO = :WS-CODIGO
+           END-EXEC.
+</code></pre>
+
+<hr>
+
+<h2 id="variáveis-hospedeiras">Host variables</h2>
+
+<p><strong>Host variables</strong> are COBOL fields used in SQL statements. They are identified by a colon (<code class="language-plaintext highlighter-rouge">:</code>) before the name and declared in the <code class="language-plaintext highlighter-rouge">WORKING-STORAGE SECTION</code>.</p>
+
+<pre><code class="language-cobol">       WORKING-STORAGE SECTION.
+           EXEC SQL BEGIN DECLARE SECTION END-EXEC.
+       01 WS-CODIGO     PIC S9(09) COMP.
+       01 WS-NOME       PIC X(30).
+       01 WS-SALDO      PIC S9(07)V99 COMP-3.
+           EXEC SQL END DECLARE SECTION END-EXEC.
+</code></pre>
+
+<p>A COBOL variable's type must be compatible with the database column's type. For example, <code class="language-plaintext highlighter-rouge">INTEGER</code> is commonly represented by <code class="language-plaintext highlighter-rouge">PIC S9(09) COMP</code>, and <code class="language-plaintext highlighter-rouge">DECIMAL</code> by <code class="language-plaintext highlighter-rouge">PIC S9(n)V9(m) COMP-3</code>.</p>
+
+<hr>
+
+<h2 id="sqlca-e-sqlcode">SQLCA and SQLCODE</h2>
+
+<p>The <strong>SQLCA</strong> (<em>SQL Communication Area</em>) is the area where the database returns the result of each statement. Include it in the program with:</p>
+
+<pre><code class="language-cobol">           EXEC SQL INCLUDE SQLCA END-EXEC.
+</code></pre>
+
+<p>The most commonly used field is <code class="language-plaintext highlighter-rouge">SQLCODE</code>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>SQLCODE</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0</code></td>
+      <td>Command successfully executed</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">+100</code></td>
+      <td>No row found, or end of cursor</td>
+    </tr>
+    <tr>
+      <td>Negative value</td>
+      <td>Execution error</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Examples of negative values in DB2: <code class="language-plaintext highlighter-rouge">-803</code> (duplicate key) and <code class="language-plaintext highlighter-rouge">-811</code> (the <code class="language-plaintext highlighter-rouge">SELECT</code> returned more than one row where only one was expected). Codes vary by database product.</p>
+
+<h3 id="padrão-de-verificação">Verification pattern</h3>
+
+<pre><code class="language-cobol">           EXEC SQL
+               SELECT NOME INTO :WS-NOME
+                 FROM CLIENTE WHERE CODIGO = :WS-CODIGO
+           END-EXEC
+
+           EVALUATE SQLCODE
+               WHEN 0
+                   DISPLAY "CLIENTE: " WS-NOME
+               WHEN +100
+                   DISPLAY "CLIENTE NAO ENCONTRADO"
+               WHEN OTHER
+                   DISPLAY "ERRO SQL: " SQLCODE
+           END-EVALUATE.
+</code></pre>
+
+<hr>
+
+<h2 id="comandos-sql-essenciais">Essential SQL commands</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SELECT ... INTO</code></td>
+      <td>Reads one row into host variables</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">INSERT</code></td>
+      <td>Inserts rows</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UPDATE</code></td>
+      <td>Updates rows</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DELETE</code></td>
+      <td>Deletes rows</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COMMIT</code></td>
+      <td>Commits changes made during the unit of work</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ROLLBACK</code></td>
+      <td>Undo the changes from the last <code class="language-plaintext highlighter-rouge">COMMIT</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-cobol">           EXEC SQL
+               INSERT INTO CLIENTE (CODIGO, NOME, SALDO)
+               VALUES (:WS-CODIGO, :WS-NOME, :WS-SALDO)
+           END-EXEC.
+
+           EXEC SQL
+               UPDATE CLIENTE
+                  SET SALDO = SALDO + :WS-VALOR
+                WHERE CODIGO = :WS-CODIGO
+           END-EXEC.
+
+           EXEC SQL COMMIT END-EXEC.
+</code></pre>
+
+<hr>
+
+<h2 id="cursores">Cursors</h2>
+
+<p>When a query returns <strong>multiple rows</strong>, a <strong>cursor</strong> returns one row at a time to the program.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>Command</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. Declare</td>
+      <td><code class="language-plaintext highlighter-rouge">DECLARE cursor-name CURSOR FOR SELECT ...</code></td>
+    </tr>
+    <tr>
+      <td>2. Open</td>
+      <td><code class="language-plaintext highlighter-rouge">OPEN cursor-name</code></td>
+    </tr>
+    <tr>
+      <td>3. Read</td>
+      <td><code class="language-plaintext highlighter-rouge">FETCH cursor-name INTO ...</code> (in a loop)</td>
+    </tr>
+    <tr>
+      <td>4. Close</td>
+      <td><code class="language-plaintext highlighter-rouge">CLOSE cursor-name</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-cobol">           EXEC SQL
+               DECLARE C-CLIENTES CURSOR FOR
+                   SELECT CODIGO, NOME
+                     FROM CLIENTE
+                    WHERE SALDO &gt; :WS-MINIMO
+                    ORDER BY NOME
+           END-EXEC.
+
+       PROCESSA-CLIENTES.
+           EXEC SQL OPEN C-CLIENTES END-EXEC
+
+           PERFORM UNTIL SQLCODE NOT = 0
+               EXEC SQL
+                   FETCH C-CLIENTES INTO :WS-CODIGO, :WS-NOME
+               END-EXEC
+               IF SQLCODE = 0
+                   DISPLAY WS-CODIGO " " WS-NOME
+               END-IF
+           END-PERFORM
+
+           EXEC SQL CLOSE C-CLIENTES END-EXEC.
+</code></pre>
+
+<blockquote>
+  <p><strong>Tip:</strong> <code class="language-plaintext highlighter-rouge">FETCH</code> returns <code class="language-plaintext highlighter-rouge">SQLCODE = +100</code> when there are no more rows. This is the loop's exit condition.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="valores-nulos">Null values</h2>
+
+<p>Columns that allow <code class="language-plaintext highlighter-rouge">NULL</code> require a <strong>null indicator</strong>: a small integer variable associated with the host variable.</p>
+
+<pre><code class="language-cobol">       01 WS-EMAIL       PIC X(40).
+       01 WS-EMAIL-IND   PIC S9(04) COMP.
+
+           EXEC SQL
+               SELECT EMAIL INTO :WS-EMAIL :WS-EMAIL-IND
+                 FROM CLIENTE WHERE CODIGO = :WS-CODIGO
+           END-EXEC
+
+           IF WS-EMAIL-IND &lt; 0
+               DISPLAY "EMAIL NAO INFORMADO"
+           END-IF
+</code></pre>
+
+<p>A negative indicator means the value is <code class="language-plaintext highlighter-rouge">NULL</code>.</p>
+
+<hr>
+
+<h2 id="db2">DB2</h2>
+
+<p>IBM <strong>DB2</strong> is the relational database most closely associated with COBOL on mainframes. Preparing a COBOL program with DB2 follows a set sequence, usually run by a JCL procedure:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pre-compilation</td>
+      <td>Replaces <code class="language-plaintext highlighter-rouge">EXEC SQL</code> statements with calls and generates the <strong>DBRM</strong></td>
+    </tr>
+    <tr>
+      <td>Compilation</td>
+      <td>Compiles the resulting COBOL source</td>
+    </tr>
+    <tr>
+      <td>Link-edit</td>
+      <td>Generates the executable module</td>
+    </tr>
+    <tr>
+      <td><strong>BIND</strong></td>
+      <td>Creates a <strong>plan</strong> or <strong>package</strong> with the access path selected by the optimizer</td>
+    </tr>
+    <tr>
+      <td>Execution</td>
+      <td>Runs the program under DB2 using the plan or package</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The <strong>DBRM</strong> (<em>Database Request Module</em>) stores the SQL statements extracted from the program. <strong>BIND</strong> turns them into an executable structure within DB2.</p>
+
+<p>In a learning environment, you can also use embedded SQL with other databases. For example, third-party precompilers such as <strong>GixSQL</strong> for GnuCOBOL support PostgreSQL, MySQL, and other databases.</p>
+
+<hr>
+
+<h2 id="boas-práticas">Best practices</h2>
+
+<ul>
+  <li>Check <code class="language-plaintext highlighter-rouge">SQLCODE</code> after <strong>every</strong> SQL statement.</li>
+  <li>Avoid <code class="language-plaintext highlighter-rouge">SELECT *</code>; list only the required columns.</li>
+  <li>Issue <code class="language-plaintext highlighter-rouge">COMMIT</code> at logical points and, in long-running processes, every N records so locks are not held for too long.</li>
+  <li>Close all the cursors that have been opened.</li>
+  <li>Keep host variable types compatible with the corresponding columns.</li>
+</ul>
+
+<hr>
+
+<h2 id="erros-comuns-de-iniciantes">Common Beginner Errors</h2>
+
+<ul>
+  <li>Forgetting the colon before host variables.</li>
+  <li>Using <code class="language-plaintext highlighter-rouge">SELECT INTO</code> for a query that can return multiple rows (error <code class="language-plaintext highlighter-rouge">-811</code>).</li>
+  <li>Failing to handle <code class="language-plaintext highlighter-rouge">SQLCODE = +100</code>.</li>
+  <li>Forgetting the null indicator for columns that allow <code class="language-plaintext highlighter-rouge">NULL</code>.</li>
+  <li>Changing the program's SQL without rerunning precompilation and <code class="language-plaintext highlighter-rouge">BIND</code>.</li>
+</ul>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<ul>
+  <li>Embedded SQL places SQL statements in a COBOL program between <code class="language-plaintext highlighter-rouge">EXEC SQL</code> and <code class="language-plaintext highlighter-rouge">END-EXEC</code>.</li>
+  <li>Host variables carry data between COBOL and the database, and <code class="language-plaintext highlighter-rouge">SQLCODE</code> reports the result.</li>
+  <li>Queries that return multiple rows use cursors: <code class="language-plaintext highlighter-rouge">DECLARE</code>, <code class="language-plaintext highlighter-rouge">OPEN</code>, <code class="language-plaintext highlighter-rouge">FETCH</code>, and <code class="language-plaintext highlighter-rouge">CLOSE</code>.</li>
+  <li>In DB2, a program goes through precompilation, compilation, link-editing, and <code class="language-plaintext highlighter-rouge">BIND</code> before execution.</li>
+</ul>
+
+<hr>
+
+<h2 id="próximos-passos">Next steps</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/mainframe.html" | relative_url }}">
+    <span class="wiki-topic-title">Next: Mainframe</span>
+    <span class="wiki-topic-description">Learn about the environment in which COBOL runs in production.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
+    <span class="wiki-topic-title">Exercises</span>
+    <span class="wiki-topic-description">Practice what you saw in this section.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/" | relative_url }}">
+    <span class="wiki-topic-title">Back to COBOL</span>
+    <span class="wiki-topic-description">Return to the overview and study trail.</span>
+  </a>
+
+</div>

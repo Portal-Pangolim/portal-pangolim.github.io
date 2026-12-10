@@ -1,0 +1,189 @@
+---
+layout: default
+title: Linux with AD — PoC validation report
+description: 'Single-host PoC results: functional validation, limits, and outstanding items before production.'
+status: historical
+lang: en
+translation_of: /linux/seguranca/integracao-linux-active-directory/relatorio-homologacao.html
+permalink: /en/linux/seguranca/integracao-linux-active-directory/relatorio-homologacao.html
+---
+<h1 id="poc-linux-integrado-ao-active-directory--relatório-de-homologação">Linux integration with Active Directory PoC — Validation report</h1>
+
+<blockquote>
+  <p><strong>Anonymized public edition:</strong> This documentation covers a single-host proof of concept (PoC). Generic examples replace identifiable host names, the domain, accounts, groups, organizational units (OUs), and backup paths. IP addresses and operational fingerprints were omitted. These values are illustrative and cannot be used to validate a server. Keep the original evidence in restricted storage. The PoC results and outstanding items have been preserved.</p>
+</blockquote>
+
+<p><strong>Environment:</strong> Staging (anonymized identifiers)<br>
+<strong>Host:</strong> <code class="language-plaintext highlighter-rouge">linux-poc01.ad.example.com</code> (IP omitted in public edition)<br>
+<strong>Operating system:</strong> Rocky Linux 9.8<br>
+<strong>Domain:</strong> <code class="language-plaintext highlighter-rouge">ad.example.com</code> / realm <code class="language-plaintext highlighter-rouge">AD.EXAMPLE.COM</code><br>
+<strong>Date of execution:</strong> 29/10/2026<br>
+<strong>Status:</strong> <strong>Functional validation passed, with outstanding items before production</strong><br>
+<strong>Scope:</strong> only linux-poc01. Deployment to other compatible Linux hosts will take place in a future rollout. Legacy servers are part of a separate project.</p>
+
+<h2 id="1-objetivo-e-escopo">1. Objective and scope</h2>
+
+<p>Validate direct integration of a compatible Linux host with Active Directory using realmd, adcli, and SSSD. Verify SSH authentication for AD accounts, AD group authorization, separation of sudo privileges, basic auditability, cached credentials, and continued local administrative access.</p>
+
+<p>This approval excludes deployment to other servers, changes to corporate AD policies, persistent audit rules, MFA, final SSH hardening, an actual rollback, and testing physical connectivity loss to every domain controller.</p>
+
+<h2 id="2-arquitetura-implementada">2. Implemented architecture</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AD user → SSH / PAM → SSSD → Active Directory (ad.example.com)
+                          ├─ SSH authorization: group LINUX_SSH
+                          ├─ offline authentication: cached credentials
+                          └─ NSS: AD users and groups
+
+Sudo → /etc/sudoers.d/90-linux-ad → LINUX_ADM group
+
+Emergency access → local root account + Nutanix VM console
+Logs → journald / rsyslog / auditd (basic events)
+</code></pre></div></div>
+
+<p><strong>Computer OU:</strong> <code class="language-plaintext highlighter-rouge">OU=Linux,OU=Laboratorio,DC=ad,DC=example,DC=com</code>. The existing computer object was preserved. The host joined the domain using the delegated account <code class="language-plaintext highlighter-rouge">svc-join-linux</code> after the required permissions were configured in AD.</p>
+
+<h3 id="componentes">Components</h3>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">realmd 0.17.1</code>, <code class="language-plaintext highlighter-rouge">adcli 0.9.3.1</code>, <code class="language-plaintext highlighter-rouge">sssd/sssd-ad 2.9.8</code>, <code class="language-plaintext highlighter-rouge">oddjob</code>, <code class="language-plaintext highlighter-rouge">oddjob-mkhomedir</code>, <code class="language-plaintext highlighter-rouge">krb5-workstation</code> — installed (versions recorded in the host inventory).</li>
+  <li>Profile <code class="language-plaintext highlighter-rouge">authselect</code>: <code class="language-plaintext highlighter-rouge">sssd</code>, feature <code class="language-plaintext highlighter-rouge">with-mkhomedir</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">/etc/sssd/sssd.conf</code>: permission <code class="language-plaintext highlighter-rouge">600</code>; <code class="language-plaintext highlighter-rouge">id_provider = ad</code>, <code class="language-plaintext highlighter-rouge">access_provider = ad</code>, <code class="language-plaintext highlighter-rouge">cache_credentials = True</code>, <code class="language-plaintext highlighter-rouge">krb5_store_password_if_offline = True</code>, <code class="language-plaintext highlighter-rouge">use_fully_qualified_names = False</code> and <code class="language-plaintext highlighter-rouge">ad_access_filter</code> set to the SSH group.</li>
+  <li><code class="language-plaintext highlighter-rouge">/etc/sudoers.d/90-linux-ad</code>: <code class="language-plaintext highlighter-rouge">%linux_adm ALL=(ALL:ALL) ALL</code>, permission <code class="language-plaintext highlighter-rouge">440</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code>: present, restricted to root. <strong>Never publish or attach the contents.</strong></li>
+</ul>
+
+<h2 id="3-evidências-e-resultados">3. Evidence and results</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Criterion</th>
+      <th>Evidence observed</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AD domain join</td>
+      <td><code class="language-plaintext highlighter-rouge">realm list</code> indicated <code class="language-plaintext highlighter-rouge">configured: kerberos-member</code> and <code class="language-plaintext highlighter-rouge">client-software: sssd</code>; <code class="language-plaintext highlighter-rouge">adcli testjoin</code> passed.</td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>DC/GC Discovery</td>
+      <td><code class="language-plaintext highlighter-rouge">sssctl domain-status ad.example.com</code> online; DCs and Global Catalog discovered</td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>SSSD Integrity</td>
+      <td><code class="language-plaintext highlighter-rouge">sssctl config-check</code>: 0 errors; the service was active and enabled</td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>AD access via SSH</td>
+      <td>Successful logins by <code class="language-plaintext highlighter-rouge">usuario.admin</code> and <code class="language-plaintext highlighter-rouge">usuario.ssh</code></td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>SSH authorization</td>
+      <td>PAM denied access to a user outside the group. Later, <code class="language-plaintext highlighter-rouge">usuario.ssh</code> was added only to the SSH group and gained access</td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>Separate sudo privileges</td>
+      <td><code class="language-plaintext highlighter-rouge">usuario.admin</code>, member of SSH and ADM: <code class="language-plaintext highlighter-rouge">sudo -l</code>, <code class="language-plaintext highlighter-rouge">sudo id</code> → <code class="language-plaintext highlighter-rouge">uid=0(root)</code></td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>Sudo access denied</td>
+      <td><code class="language-plaintext highlighter-rouge">usuario.ssh</code>, member of the SSH group only: <code class="language-plaintext highlighter-rouge">Sorry, user ... may not run sudo</code></td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>Emergency access</td>
+      <td>Local root via SSH and Nutanix console confirmed</td>
+      <td>Approved for PoC</td>
+    </tr>
+    <tr>
+      <td>SSH Host Keys</td>
+      <td>Replaced cloned/duplicated keys; current ED25519 fingerprint <strong>omitted in public edition; consult the restricted record</strong></td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>Offline Cache</td>
+      <td>SIGUSR1 at 15:51:59. SSH PAM authenticated <code class="language-plaintext highlighter-rouge">usuario.ssh</code> at 15:52:52; SSSD returned online at 15:53:08</td>
+      <td>Passed in the SSSD offline simulation</td>
+    </tr>
+    <tr>
+      <td>Reconnect</td>
+      <td>SSSD returned online; SSH/SSSD active after SIGUSR2 signal</td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>Authentication logs</td>
+      <td>auditd registered <code class="language-plaintext highlighter-rouge">USER_AUTH</code>, <code class="language-plaintext highlighter-rouge">USER_ACCT</code>, <code class="language-plaintext highlighter-rouge">USER_LOGIN</code>, source IP address (omitted in the public edition), user and session</td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>Auditable sudo</td>
+      <td><code class="language-plaintext highlighter-rouge">journalctl _COMM=sudo</code> showed allowed sudo commands <code class="language-plaintext highlighter-rouge">/bin/id</code>, <code class="language-plaintext highlighter-rouge">/bin/su</code> and denied requests</td>
+      <td>Approved (basic)</td>
+    </tr>
+    <tr>
+      <td>Experimental audit</td>
+      <td>Temporary rule <code class="language-plaintext highlighter-rouge">poc_sssd_config</code> captured <code class="language-plaintext highlighter-rouge">openat</code> with <code class="language-plaintext highlighter-rouge">O_WRONLY|O_APPEND</code>; removed; <code class="language-plaintext highlighter-rouge">auditctl -l</code> again reported <code class="language-plaintext highlighter-rouge">No rules</code></td>
+      <td>Approved</td>
+    </tr>
+    <tr>
+      <td>Persistent audit</td>
+      <td>No specific rules loaded</td>
+      <td>Pending policy and approval</td>
+    </tr>
+    <tr>
+      <td>Pre-PoC backup</td>
+      <td><code class="language-plaintext highlighter-rouge">/root/backup-pre-poc-ad-&lt;DATA-HORA-PRE&gt;/configuracoes-autenticacao.tar.gz</code> — Tested GZIP</td>
+      <td>Available</td>
+    </tr>
+    <tr>
+      <td>Post-PoC backup</td>
+      <td><code class="language-plaintext highlighter-rouge">/root/backup-poc-ad-homologada-&lt;DATA-HORA-POS&gt;/configuracoes.tar.gz</code> — GZIP and TAR list tested</td>
+      <td>Available</td>
+    </tr>
+    <tr>
+      <td>Full rollback</td>
+      <td>Procedure prepared but not executed</td>
+      <td><strong>Not approved</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Interpretation of the offline test:</strong> confirms that PAM/SSSD used cached credentials while the backend was marked offline; <strong>cannot substitute for</strong> testing loss of access to all DCs, DNS, or the network. SSSD returned online automatically.</p>
+
+<h2 id="4-segurança-e-operação-observadas">4. Security and operational observations</h2>
+
+<ul>
+  <li>Effective SSH: <code class="language-plaintext highlighter-rouge">usepam yes</code>, <code class="language-plaintext highlighter-rouge">passwordauthentication yes</code>, <code class="language-plaintext highlighter-rouge">pubkeyauthentication yes</code>, <code class="language-plaintext highlighter-rouge">permitrootlogin yes</code>, <code class="language-plaintext highlighter-rouge">maxauthtries 6</code>, <code class="language-plaintext highlighter-rouge">loglevel INFO</code>. Direct root password login has been intentionally preserved <strong>only to ensure recovery access during the PoC</strong>; review before production.</li>
+  <li>Auditd active and enabled, <code class="language-plaintext highlighter-rouge">lost=0</code>, no additional rules. Retention: <code class="language-plaintext highlighter-rouge">max_log_file=8</code>, <code class="language-plaintext highlighter-rouge">num_logs=5</code>, rotation enabled, <code class="language-plaintext highlighter-rouge">space_left_action=SYSLOG</code>, <code class="language-plaintext highlighter-rouge">admin_space_left_action=SUSPEND</code>. Compliance with organizational policy has yet to be assessed.</li>
+  <li>rsyslog and journald were active. The check did not identify any active remote log forwarding. Verify this against organizational requirements.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">authselect check</code> command passed. Files <code class="language-plaintext highlighter-rouge">/etc/pam.d/&#123;system-auth,password-auth,fingerprint-auth,smartcard-auth,postlogin}</code> and <code class="language-plaintext highlighter-rouge">/etc/nsswitch.conf</code> are currently symbolic links managed by authselect.</li>
+  <li>Before PoC, these paths were regular files; PAM for <code class="language-plaintext highlighter-rouge">system-auth</code> and <code class="language-plaintext highlighter-rouge">password-auth</code> used local authentication (<code class="language-plaintext highlighter-rouge">pam_unix</code>) although NSS already referenced <code class="language-plaintext highlighter-rouge">sss</code>. This requires selective and cautious rollback.</li>
+</ul>
+
+<h2 id="5-pendências-e-critérios-para-encerramento-formal">5. Outstanding items and formal closeout criteria</h2>
+
+<ol>
+  <li>Review/approval of SSH configurations for production, with a recovery method independent of AD; evaluate MFA according to institutional policy.</li>
+  <li>Persistent audit approval, retention and centralization of logs; experimental rule was removed at the end.</li>
+  <li>Review the rollback procedure and, if required, rehearse it <strong>in a disposable environment or clone</strong>. Never run it automatically on the validated host.</li>
+  <li>Confirm the AD/DNS unavailability policy and offline credentials limits; possible actual failure test only with previously authorized network window and rollback.</li>
+  <li>Approval of Linux, AD, Security and operation managers for expansion.</li>
+</ol>
+
+<h2 id="6-parecer">6. Assessment</h2>
+
+<p><strong>The PoC passed functional validation for direct integration with SSSD and realmd on linux-poc01</strong>. It demonstrated SSH login control and sudo privileges through separate AD groups, simulated offline authentication with cached credentials, and basic traceability. <strong>It does not represent unrestricted approval for production use or a wider rollout.</strong> The approved configuration shall be preserved until the expansion project is defined.</p>
+
+<p><strong>Evidence:</strong> terminal output collected during the PoC, local logs from <code class="language-plaintext highlighter-rouge">sshd</code>, <code class="language-plaintext highlighter-rouge">sssd</code>, <code class="language-plaintext highlighter-rouge">sudo</code> and <code class="language-plaintext highlighter-rouge">auditd</code>, and the cited local backups. Do not copy keytab, passwords, private keys or complete backups into documentation repositories.</p>
+
+<hr>
+
+<p><a href="{{ "/en/linux/seguranca/integracao-linux-active-directory.html" | relative_url }}">Back to Linux integration with Active Directory</a></p>

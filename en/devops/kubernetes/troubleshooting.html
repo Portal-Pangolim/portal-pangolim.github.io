@@ -1,0 +1,1003 @@
+---
+layout: default
+description: Commands and checks for diagnosing failures in Kubernetes Pods, nodes,
+  and other cluster resources.
+title: Troubleshooting Kubernetes
+lang: en
+translation_of: /devops/kubernetes/troubleshooting.html
+permalink: /en/devops/kubernetes/troubleshooting.html
+---
+<h1 class="no_toc" id="troubleshooting-kubernetes">Troubleshooting Kubernetes</h1>
+
+<p>Troubleshooting Kubernetes involves investigating failures in applications, Pods, Services, Ingress, DNS, permissions, resources, and communication within the cluster.</p>
+
+<p>The goal is to find out where the problem is happening:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário
+   |
+   v
+Ingress / LoadBalancer
+   |
+   v
+Service
+   |
+   v
+Pod
+   |
+   v
+Container / Aplicação
+</code></pre></div></div>
+
+<p>Follow a logical sequence to narrow down where the fault occurs.</p>
+
+<hr>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#fluxo-r%C3%A1pido-de-diagn%C3%B3stico" id="markdown-toc-fluxo-rápido-de-diagnóstico">Quick troubleshooting workflow</a></li>
+  <li><a href="#comandos-essenciais" id="markdown-toc-comandos-essenciais">Essential commands</a>    <ul>
+      <li><a href="#ver-contexto-atual" id="markdown-toc-ver-contexto-atual">View current context</a></li>
+      <li><a href="#ver-informa%C3%A7%C3%B5es-do-cluster" id="markdown-toc-ver-informações-do-cluster">View cluster information</a></li>
+      <li><a href="#ver-nodes" id="markdown-toc-ver-nodes">View Nodes</a></li>
+      <li><a href="#ver-recursos-de-um-namespace" id="markdown-toc-ver-recursos-de-um-namespace">List resources in a namespace</a></li>
+      <li><a href="#ver-eventos-ordenados" id="markdown-toc-ver-eventos-ordenados">List events in order</a></li>
+      <li><a href="#ver-pods-com-labels" id="markdown-toc-ver-pods-com-labels">List Pods with their labels</a></li>
+      <li><a href="#ver-yaml-de-um-recurso" id="markdown-toc-ver-yaml-de-um-recurso">View a resource's YAML</a></li>
+    </ul>
+  </li>
+  <li><a href="#pod-em-pending" id="markdown-toc-pod-em-pending">Pod is Pending</a></li>
+  <li><a href="#imagepullbackoff" id="markdown-toc-imagepullbackoff">ImagePullBackOff</a></li>
+  <li><a href="#errimagepull" id="markdown-toc-errimagepull">ErrImagePull</a></li>
+  <li><a href="#crashloopbackoff" id="markdown-toc-crashloopbackoff">CrashLoopBackOff</a></li>
+  <li><a href="#pod-em-running-mas-aplica%C3%A7%C3%A3o-n%C3%A3o-responde" id="markdown-toc-pod-em-running-mas-aplicação-não-responde">Pod is Running, but the application does not respond</a></li>
+  <li><a href="#readinessprobe-falhando" id="markdown-toc-readinessprobe-falhando">Readiness probe failures</a></li>
+  <li><a href="#livenessprobe-derrubando-o-container" id="markdown-toc-livenessprobe-derrubando-o-container">Liveness probe failures trigger container restarts</a></li>
+  <li><a href="#deployment-n%C3%A3o-cria-pods" id="markdown-toc-deployment-não-cria-pods">Deployment does not create Pods</a></li>
+  <li><a href="#rollout-travado" id="markdown-toc-rollout-travado">Stalled rollout</a></li>
+  <li><a href="#service-sem-endpoints" id="markdown-toc-service-sem-endpoints">Service without Endpoints</a></li>
+  <li><a href="#service-responde-na-porta-errada" id="markdown-toc-service-responde-na-porta-errada">Service responds on the wrong port</a></li>
+  <li><a href="#ingress-retorna-404" id="markdown-toc-ingress-retorna-404">Ingress returns 404</a></li>
+  <li><a href="#ingress-retorna-502-ou-503" id="markdown-toc-ingress-retorna-502-ou-503">Ingress returns 502 or 503</a></li>
+  <li><a href="#dns-interno-n%C3%A3o-resolve" id="markdown-toc-dns-interno-não-resolve">Internal DNS resolution fails</a></li>
+  <li><a href="#dns-externo-n%C3%A3o-resolve" id="markdown-toc-dns-externo-não-resolve">External DNS resolution fails</a></li>
+  <li><a href="#falha-de-comunica%C3%A7%C3%A3o-entre-pods" id="markdown-toc-falha-de-comunicação-entre-pods">Communication between Pods fails</a></li>
+  <li><a href="#node-notready" id="markdown-toc-node-notready">Node NotReady</a></li>
+  <li><a href="#evicted-pods" id="markdown-toc-evicted-pods">Evicted Pods</a></li>
+  <li><a href="#oomkilled" id="markdown-toc-oomkilled">OOMKilled</a></li>
+  <li><a href="#forbidden-ou-erro-de-permiss%C3%A3o" id="markdown-toc-forbidden-ou-erro-de-permissão">Forbidden or permission error</a></li>
+  <li><a href="#configmap-ou-secret-ausente" id="markdown-toc-configmap-ou-secret-ausente">ConfigMap or Secret missing</a></li>
+  <li><a href="#pvc-pending" id="markdown-toc-pvc-pending">PVC Pending</a></li>
+  <li><a href="#namespace-errado" id="markdown-toc-namespace-errado">Wrong namespace</a></li>
+  <li><a href="#checklist-geral" id="markdown-toc-checklist-geral">General Checklist</a></li>
+  <li><a href="#sequ%C3%AAncia-recomendada-por-sintoma" id="markdown-toc-sequência-recomendada-por-sintoma">Recommended sequence by symptom</a>    <ul>
+      <li><a href="#aplica%C3%A7%C3%A3o-n%C3%A3o-abre-pelo-navegador" id="markdown-toc-aplicação-não-abre-pelo-navegador">Application is unreachable in the browser</a></li>
+      <li><a href="#pod-n%C3%A3o-sobe" id="markdown-toc-pod-não-sobe">Pod fails to start</a></li>
+      <li><a href="#service-n%C3%A3o-responde" id="markdown-toc-service-não-responde">Service does not respond</a></li>
+      <li><a href="#deployment-travado" id="markdown-toc-deployment-travado">Deployment is stalled</a></li>
+    </ul>
+  </li>
+  <li><a href="#boas-pr%C3%A1ticas-para-facilitar-troubleshooting" id="markdown-toc-boas-práticas-para-facilitar-troubleshooting">Best practices for troubleshooting</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
+</ul>
+
+<hr>
+<h2 id="fluxo-rápido-de-diagnóstico">Quick troubleshooting workflow</h2>
+
+<p>Use this workflow for an initial diagnosis:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 1. Validar contexto atual</span>
+kubectl config current-context
+
+<span class="c"># 2. Ver namespaces</span>
+kubectl get ns
+
+<span class="c"># 3. Ver recursos principais</span>
+kubectl get all <span class="nt">-n</span> default
+
+<span class="c"># 4. Ver Pods</span>
+kubectl get pods <span class="nt">-n</span> default
+
+<span class="c"># 5. Ver detalhes do Pod com problema</span>
+kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+
+<span class="c"># 6. Ver logs</span>
+kubectl logs NOME_DO_POD <span class="nt">-n</span> default
+
+<span class="c"># 7. Ver eventos</span>
+kubectl get events <span class="nt">-n</span> default <span class="nt">--sort-by</span><span class="o">=</span>.metadata.creationTimestamp
+</code></pre></div></div>
+
+<p>If the application is exposed externally, continue:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc <span class="nt">-n</span> default
+kubectl get ep <span class="nt">-n</span> default
+kubectl get ingress <span class="nt">-n</span> default
+kubectl describe ingress NOME_DO_INGRESS <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="comandos-essenciais">Essential commands</h2>
+
+<h3 id="ver-contexto-atual">View current context</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl config current-context
+</code></pre></div></div>
+
+<h3 id="ver-informações-do-cluster">View cluster information</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl cluster-info
+</code></pre></div></div>
+
+<h3 id="ver-nodes">View Nodes</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes
+kubectl get nodes <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<h3 id="ver-recursos-de-um-namespace">List resources in a namespace</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get all <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<h3 id="ver-eventos-ordenados">List events in order</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get events <span class="nt">-n</span> default <span class="nt">--sort-by</span><span class="o">=</span>.metadata.creationTimestamp
+</code></pre></div></div>
+
+<h3 id="ver-pods-com-labels">List Pods with their labels</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> default <span class="nt">--show-labels</span>
+</code></pre></div></div>
+
+<h3 id="ver-yaml-de-um-recurso">View a resource's YAML</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployment minha-app <span class="nt">-n</span> default <span class="nt">-o</span> yaml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="pod-em-pending">Pod is Pending</h2>
+
+<p>A Pod in the <code class="language-plaintext highlighter-rouge">Pending</code> phase has been accepted by the cluster, but at least one container has not been set up and made ready to run.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>insufficient CPU or memory in the cluster</li>
+  <li>Node unavailable</li>
+  <li>incorrect <code class="language-plaintext highlighter-rouge">nodeSelector</code></li>
+  <li>the node has a taint the Pod does not tolerate</li>
+  <li>no volume available for the PersistentVolumeClaim</li>
+  <li>image still being downloaded</li>
+  <li>scheduling problem</li>
+</ul>
+
+<p>Useful commands:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes
+kubectl describe node NOME_DO_NODE
+kubectl get pvc <span class="nt">-n</span> default
+kubectl describe pvc NOME_DO_PVC <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Look for messages like:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Insufficient cpu
+Insufficient memory
+pod has unbound immediate PersistentVolumeClaims
+node(s) had taint
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="imagepullbackoff">ImagePullBackOff</h2>
+
+<p><code class="language-plaintext highlighter-rouge">ImagePullBackOff</code> means Kubernetes could not pull the container image.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Check the <code class="language-plaintext highlighter-rouge">Events</code> section.</p>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>incorrect image name</li>
+  <li>nonexistent image tag</li>
+  <li>a private registry requires an image pull Secret</li>
+  <li>incorrect image pull Secret</li>
+  <li>network problem</li>
+  <li>proxy or firewall blocking registry access</li>
+  <li>expired credentials</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Failed to pull image
+pull access denied
+repository does not exist
+unauthorized
+</code></pre></div></div>
+
+<p>Check the image name in Deployment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployment minha-app <span class="nt">-n</span> default <span class="nt">-o</span> yaml
+</code></pre></div></div>
+
+<p>Check Secrets:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get secret <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="errimagepull">ErrImagePull</h2>
+
+<p><code class="language-plaintext highlighter-rouge">ErrImagePull</code> usually appears before <code class="language-plaintext highlighter-rouge">ImagePullBackOff</code>.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>temporary error while downloading image</li>
+  <li>wrong tag</li>
+  <li>image registry unavailable</li>
+  <li>invalid authentication</li>
+</ul>
+
+<p>If the pull keeps failing, the status can change to <code class="language-plaintext highlighter-rouge">ImagePullBackOff</code>.</p>
+
+<hr>
+
+<h2 id="crashloopbackoff">CrashLoopBackOff</h2>
+
+<p><code class="language-plaintext highlighter-rouge">CrashLoopBackOff</code> means a container repeatedly fails after starting and Kubernetes backs off between restart attempts.</p>
+
+<p>Check logs:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>If the container restarted, check the logs from the previous instance:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs NOME_DO_POD <span class="nt">-n</span> default <span class="nt">--previous</span>
+</code></pre></div></div>
+
+<p>Check details:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>application error</li>
+  <li>missing environment variable</li>
+  <li>Secret or ConfigMap missing</li>
+  <li>incorrect startup command</li>
+  <li>the application cannot connect to the database</li>
+  <li>incorrect port</li>
+  <li>insufficient permissions on a file or volume</li>
+  <li>a failing liveness probe triggers container restarts</li>
+</ul>
+
+<p>Look for:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Exit Code
+Reason
+Last State
+Restart Count
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="pod-em-running-mas-aplicação-não-responde">Pod is Running, but the application does not respond</h2>
+
+<p>A Pod can be <code class="language-plaintext highlighter-rouge">Running</code> even when the application is unresponsive.</p>
+
+<p>Check logs:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Open a shell in the container:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> NOME_DO_POD <span class="nt">-n</span> default <span class="nt">--</span> /bin/sh
+</code></pre></div></div>
+
+<p>Test locally from inside the Pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl localhost:8080
+</code></pre></div></div>
+
+<p>Check ports:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>the application listens on a different port</li>
+  <li>the application listens only on <code class="language-plaintext highlighter-rouge">127.0.0.1</code></li>
+  <li>failing readiness probe</li>
+  <li>incorrect configuration</li>
+  <li>external dependency unavailable</li>
+  <li>Internal DNS error</li>
+</ul>
+
+<hr>
+
+<h2 id="readinessprobe-falhando">Readiness probe failures</h2>
+
+<p>When the <code class="language-plaintext highlighter-rouge">readinessProbe</code> check fails, the Pod can continue running, but Services generally stop routing traffic to it.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>incorrect HTTP path</li>
+  <li>incorrect port</li>
+  <li>the application takes longer to start than expected</li>
+  <li>health check endpoint returns error</li>
+  <li>timeout is too short</li>
+  <li>external dependency unavailable</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">readinessProbe</span><span class="pi">:</span>
+  <span class="na">httpGet</span><span class="pi">:</span>
+    <span class="na">path</span><span class="pi">:</span> <span class="s">/health</span>
+    <span class="na">port</span><span class="pi">:</span> <span class="m">8080</span>
+  <span class="na">initialDelaySeconds</span><span class="pi">:</span> <span class="m">10</span>
+  <span class="na">periodSeconds</span><span class="pi">:</span> <span class="m">10</span>
+</code></pre></div></div>
+
+<p>Test from inside the Pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl localhost:8080/health
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="livenessprobe-derrubando-o-container">Liveness probe failures trigger container restarts</h2>
+
+<p>When the <code class="language-plaintext highlighter-rouge">livenessProbe</code> check fails repeatedly and reaches the configured failure threshold, Kubernetes restarts the container.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+kubectl logs NOME_DO_POD <span class="nt">-n</span> default <span class="nt">--previous</span>
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>the probe uses an incorrect path</li>
+  <li>the initial delay is too short</li>
+  <li>the application is slow to start</li>
+  <li>health check endpoint unstable</li>
+  <li>timeout is too short</li>
+</ul>
+
+<p>For applications that are slow to start, adjust:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">initialDelaySeconds</span><span class="pi">:</span> <span class="m">30</span>
+<span class="na">timeoutSeconds</span><span class="pi">:</span> <span class="m">5</span>
+<span class="na">failureThreshold</span><span class="pi">:</span> <span class="m">3</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="deployment-não-cria-pods">Deployment does not create Pods</h2>
+
+<p>Check Deployment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployment <span class="nt">-n</span> default
+kubectl describe deployment NOME_DO_DEPLOYMENT <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Check ReplicaSet:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get rs <span class="nt">-n</span> default
+kubectl describe rs NOME_DO_REPLICASET <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">replicas: 0</code></li>
+  <li>incorrect selector</li>
+  <li>Pod template error</li>
+  <li>lack of resources</li>
+  <li>wrong namespace</li>
+  <li>quota policy blocking creation</li>
+</ul>
+
+<p>Check quotas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get resourcequota <span class="nt">-n</span> default
+kubectl describe resourcequota <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="rollout-travado">Stalled rollout</h2>
+
+<p>Check the status:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout status deployment/NOME_DO_DEPLOYMENT <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>View history:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout <span class="nb">history </span>deployment/NOME_DO_DEPLOYMENT <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>the new image is faulty</li>
+  <li>new Pods fail the readiness probe</li>
+  <li>lack of resources</li>
+  <li>unsuitable <code class="language-plaintext highlighter-rouge">maxUnavailable</code> and <code class="language-plaintext highlighter-rouge">maxSurge</code> values</li>
+  <li>the new application crashes at startup</li>
+</ul>
+
+<p>To roll back:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout undo deployment/NOME_DO_DEPLOYMENT <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="service-sem-endpoints">Service without Endpoints</h2>
+
+<p>A Service without ready endpoints has no Pods eligible to receive its traffic.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc <span class="nt">-n</span> default
+kubectl get ep <span class="nt">-n</span> default
+kubectl describe svc NOME_DO_SERVICE <span class="nt">-n</span> default
+kubectl get pods <span class="nt">-n</span> default <span class="nt">--show-labels</span>
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>the Service selector does not match the Pods' labels</li>
+  <li>Pods are in another namespace</li>
+  <li>Pods aren't ready</li>
+  <li>Deployment did not create Pods</li>
+  <li>labels have been altered</li>
+</ul>
+
+<p>Example:</p>
+
+<p>Service:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">selector</span><span class="pi">:</span>
+  <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+</code></pre></div></div>
+
+<p>Pod:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">labels</span><span class="pi">:</span>
+  <span class="na">app</span><span class="pi">:</span> <span class="s">nginx-app</span>
+</code></pre></div></div>
+
+<p>In this case, the Service selector does not match the Pod.</p>
+
+<hr>
+
+<h2 id="service-responde-na-porta-errada">Service responds on the wrong port</h2>
+
+<p>Check Service and Deployment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe svc NOME_DO_SERVICE <span class="nt">-n</span> default
+kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>incorrect <code class="language-plaintext highlighter-rouge">targetPort</code></li>
+  <li>the application listens on a different port</li>
+  <li>incorrectly named port</li>
+  <li>the containerized application does not listen on the expected port</li>
+</ul>
+
+<p>Correct example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ports</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+    <span class="na">targetPort</span><span class="pi">:</span> <span class="m">8080</span>
+</code></pre></div></div>
+
+<p>In this case:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Service porta 80 --&gt; Container porta 8080
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="ingress-retorna-404">Ingress returns 404</h2>
+
+<p>An HTTP 404 often means the Ingress controller received the request but no rule matched.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingress <span class="nt">-n</span> default
+kubectl describe ingress NOME_DO_INGRESS <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>the requested hostname differs from the configured <code class="language-plaintext highlighter-rouge">host</code></li>
+  <li>incorrect path</li>
+  <li>incorrect <code class="language-plaintext highlighter-rouge">ingressClassName</code></li>
+  <li>the test uses an IP address without the <code class="language-plaintext highlighter-rouge">Host</code> header</li>
+  <li>rule created in wrong namespace</li>
+</ul>
+
+<p>Test with the Host header:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-H</span> <span class="s2">"Host: app.exemplo.com.br"</span> http://IP_DO_INGRESS
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="ingress-retorna-502-ou-503">Ingress returns 502 or 503</h2>
+
+<p>An HTTP 502 or 503 often indicates a problem between the Ingress, the Service, and the Pods.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingress <span class="nt">-n</span> default
+kubectl describe ingress NOME_DO_INGRESS <span class="nt">-n</span> default
+kubectl get svc <span class="nt">-n</span> default
+kubectl get ep <span class="nt">-n</span> default
+kubectl get pods <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>Service without Endpoints</li>
+  <li>Pods aren't ready</li>
+  <li>incorrect backend port</li>
+  <li>the Ingress points to the wrong Service</li>
+  <li>application does not respond</li>
+  <li>failing readiness probe</li>
+</ul>
+
+<hr>
+
+<h2 id="dns-interno-não-resolve">Internal DNS resolution fails</h2>
+
+<p>Internal DNS problems affect communication between applications in the cluster.</p>
+
+<p>Check CoreDNS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> kube-system
+</code></pre></div></div>
+
+<p>Test DNS from a temporary Pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl run teste-dns <span class="nt">--image</span><span class="o">=</span>busybox:1.36 <span class="nt">-it</span> <span class="nt">--rm</span> <span class="nt">--</span> nslookup kubernetes.default
+</code></pre></div></div>
+
+<p>Test a Service:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl run teste-dns <span class="nt">--image</span><span class="o">=</span>busybox:1.36 <span class="nt">-it</span> <span class="nt">--rm</span> <span class="nt">--</span> nslookup nginx-service.default.svc.cluster.local
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>CoreDNS unavailable</li>
+  <li>Service does not exist</li>
+  <li>wrong namespace</li>
+  <li>NetworkPolicy blocking traffic</li>
+  <li>a problem with the cluster's network plugin</li>
+</ul>
+
+<hr>
+
+<h2 id="dns-externo-não-resolve">External DNS resolution fails</h2>
+
+<p>If clients cannot reach the application through its domain name:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nslookup app.exemplo.com.br
+</code></pre></div></div>
+
+<p>Or:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig app.exemplo.com.br
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>DNS record not created</li>
+  <li>DNS pointing to wrong IP</li>
+  <li>DNS propagation pending</li>
+  <li>incorrect entry in the hosts file</li>
+  <li>the requested domain differs from the host configured in the Ingress</li>
+</ul>
+
+<hr>
+
+<h2 id="falha-de-comunicação-entre-pods">Communication between Pods fails</h2>
+
+<p>Test from the source Pod to the destination.</p>
+
+<p>Open a shell in the source Pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> POD_ORIGEM <span class="nt">-n</span> default <span class="nt">--</span> /bin/sh
+</code></pre></div></div>
+
+<p>Test the Service:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://NOME_DO_SERVICE:PORTA
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc <span class="nt">-n</span> default
+kubectl get ep <span class="nt">-n</span> default
+kubectl get networkpolicy <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>Service without Endpoints</li>
+  <li>NetworkPolicy blocking traffic</li>
+  <li>the application listens on the wrong port</li>
+  <li>internal DNS issues</li>
+  <li>wrong namespace</li>
+  <li>a problem with the firewall or CNI</li>
+</ul>
+
+<hr>
+
+<h2 id="node-notready">Node NotReady</h2>
+
+<p>When a node becomes <code class="language-plaintext highlighter-rouge">NotReady</code>, Pods running on it may be affected.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes
+kubectl describe node NOME_DO_NODE
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>kubelet stopped</li>
+  <li>lack of CPU, memory or disk</li>
+  <li>network problem</li>
+  <li>faulty container runtime</li>
+  <li>the node cannot communicate with the control plane</li>
+  <li>disk or memory pressure</li>
+</ul>
+
+<p>Look for:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>MemoryPressure
+DiskPressure
+PIDPressure
+Ready
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="evicted-pods">Evicted Pods</h2>
+
+<p>Pods marked <code class="language-plaintext highlighter-rouge">Evicted</code> were removed from the node, usually because of resource pressure.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+kubectl describe node NOME_DO_NODE
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>lack of memory</li>
+  <li>lack of disk</li>
+  <li>excessive log volume</li>
+  <li>no requests and limits</li>
+  <li>Node under pressure</li>
+</ul>
+
+<p>Remedies:</p>
+
+<ul>
+  <li>configure requests and limits</li>
+  <li>remove unused images from the node</li>
+  <li>review logging resource usage</li>
+  <li>increase cluster resources</li>
+  <li>spread workloads across nodes</li>
+</ul>
+
+<hr>
+
+<h2 id="oomkilled">OOMKilled</h2>
+
+<p><code class="language-plaintext highlighter-rouge">OOMKilled</code> means the container was terminated because the system ran out of memory or the container exceeded its memory limit.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+kubectl logs NOME_DO_POD <span class="nt">-n</span> default <span class="nt">--previous</span>
+</code></pre></div></div>
+
+<p>Look for:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Reason: OOMKilled
+Exit Code: 137
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>very low memory limit</li>
+  <li>memory leak in application</li>
+  <li>peak load</li>
+  <li>lack of adequate resource configuration</li>
+</ul>
+
+<p>Example resource settings:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">resources</span><span class="pi">:</span>
+  <span class="na">requests</span><span class="pi">:</span>
+    <span class="na">memory</span><span class="pi">:</span> <span class="s2">"</span><span class="s">256Mi"</span>
+    <span class="na">cpu</span><span class="pi">:</span> <span class="s2">"</span><span class="s">100m"</span>
+  <span class="na">limits</span><span class="pi">:</span>
+    <span class="na">memory</span><span class="pi">:</span> <span class="s2">"</span><span class="s">512Mi"</span>
+    <span class="na">cpu</span><span class="pi">:</span> <span class="s2">"</span><span class="s">500m"</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="forbidden-ou-erro-de-permissão">Forbidden or permission error</h2>
+
+<p>Permission errors are usually related to RBAC.</p>
+
+<p>Example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Error from server (Forbidden)
+</code></pre></div></div>
+
+<p>Check that the user or ServiceAccount can perform the action:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl auth can-i get pods <span class="nt">-n</span> default
+kubectl auth can-i create deployment <span class="nt">-n</span> default
+kubectl auth can-i list secrets <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Check ServiceAccount:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get serviceaccount <span class="nt">-n</span> default
+kubectl get role,rolebinding <span class="nt">-n</span> default
+kubectl get clusterrole,clusterrolebinding
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>the Role does not grant the required permission</li>
+  <li>RoleBinding missing</li>
+  <li>the Pod uses the wrong ServiceAccount</li>
+  <li>the authenticated user is using the wrong context</li>
+  <li>wrong namespace</li>
+</ul>
+
+<hr>
+
+<h2 id="configmap-ou-secret-ausente">ConfigMap or Secret missing</h2>
+
+<p>If a required ConfigMap or Secret does not exist, the Pod may fail to start.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+kubectl get configmap <span class="nt">-n</span> default
+kubectl get secret <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>incorrect name in manifest</li>
+  <li>resource created in another namespace</li>
+  <li>Secret not applied</li>
+  <li>specific key does not exist within Secret or ConfigMap</li>
+</ul>
+
+<p>Example:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">envFrom</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">secretRef</span><span class="pi">:</span>
+      <span class="na">name</span><span class="pi">:</span> <span class="s">app-secret</span>
+</code></pre></div></div>
+
+<p>Secret needs to exist:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get secret app-secret <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="pvc-pending">PVC Pending</h2>
+
+<p>When a PVC is <code class="language-plaintext highlighter-rouge">Pending</code>, it has not yet been bound to a PersistentVolume.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pvc <span class="nt">-n</span> default
+kubectl describe pvc NOME_DO_PVC <span class="nt">-n</span> default
+kubectl get storageclass
+</code></pre></div></div>
+
+<p>Common causes:</p>
+
+<ul>
+  <li>StorageClass missing</li>
+  <li>the storage provisioner has failed</li>
+  <li>available volume does not meet requested size</li>
+  <li>the requested access mode is incompatible</li>
+  <li>local environment without provisioner</li>
+</ul>
+
+<hr>
+
+<h2 id="namespace-errado">Wrong namespace</h2>
+
+<p>Many issues turn out to be resources created in the wrong namespace.</p>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">--all-namespaces</span>
+kubectl get svc <span class="nt">--all-namespaces</span>
+kubectl get ingress <span class="nt">--all-namespaces</span>
+</code></pre></div></div>
+
+<p>Specify the namespace with <code class="language-plaintext highlighter-rouge">-n</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> homologacao
+</code></pre></div></div>
+
+<p>Or set the namespace in the active context:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl config set-context <span class="nt">--current</span> <span class="nt">--namespace</span><span class="o">=</span>homologacao
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="checklist-geral">General Checklist</h2>
+
+<p>Before further investigation, check out:</p>
+
+<ul>
+  <li>Is the active <code class="language-plaintext highlighter-rouge">kubectl</code> context correct?</li>
+  <li>Is the namespace correct?</li>
+  <li>Does the Deployment exist?</li>
+  <li>Did the Deployment create a ReplicaSet?</li>
+  <li>Did the ReplicaSet create Pods?</li>
+  <li>Are the Pods <code class="language-plaintext highlighter-rouge">Running</code> and <code class="language-plaintext highlighter-rouge">Ready</code>?</li>
+  <li>Do the logs indicate application error?</li>
+  <li>Does the Service exist?</li>
+  <li>Does the Service have Endpoints?</li>
+  <li>Is <code class="language-plaintext highlighter-rouge">targetPort</code> correct?</li>
+  <li>Does the Ingress point to the correct Service?</li>
+  <li>Does the DNS point to the correct IP?</li>
+  <li>Is the Ingress Controller running?</li>
+  <li>Are there recent events indicating failure?</li>
+  <li>Is there a lack of CPU, memory or disk?</li>
+  <li>Does a NetworkPolicy block communication?</li>
+  <li>Does RBAC grant the user the required permission?</li>
+</ul>
+
+<hr>
+
+<h2 id="sequência-recomendada-por-sintoma">Recommended sequence by symptom</h2>
+
+<h3 id="aplicação-não-abre-pelo-navegador">Application is unreachable in the browser</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingress <span class="nt">-n</span> default
+kubectl describe ingress NOME_DO_INGRESS <span class="nt">-n</span> default
+kubectl get svc <span class="nt">-n</span> default
+kubectl get ep <span class="nt">-n</span> default
+kubectl get pods <span class="nt">-n</span> default
+kubectl logs NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<h3 id="pod-não-sobe">Pod fails to start</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> default
+kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+kubectl logs NOME_DO_POD <span class="nt">-n</span> default
+kubectl get events <span class="nt">-n</span> default <span class="nt">--sort-by</span><span class="o">=</span>.metadata.creationTimestamp
+</code></pre></div></div>
+
+<h3 id="service-não-responde">Service does not respond</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe svc NOME_DO_SERVICE <span class="nt">-n</span> default
+kubectl get ep NOME_DO_SERVICE <span class="nt">-n</span> default
+kubectl get pods <span class="nt">-n</span> default <span class="nt">--show-labels</span>
+kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<h3 id="deployment-travado">Deployment is stalled</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout status deployment/NOME_DO_DEPLOYMENT <span class="nt">-n</span> default
+kubectl describe deployment NOME_DO_DEPLOYMENT <span class="nt">-n</span> default
+kubectl get rs <span class="nt">-n</span> default
+kubectl get pods <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="boas-práticas-para-facilitar-troubleshooting">Best practices for troubleshooting</h2>
+
+<ul>
+  <li>Use standardized labels.</li>
+  <li>Set resource <code class="language-plaintext highlighter-rouge">requests</code> and <code class="language-plaintext highlighter-rouge">limits</code>.</li>
+  <li>Configure readiness and liveness probes carefully.</li>
+  <li>Avoid using images tagged <code class="language-plaintext highlighter-rouge">latest</code> in production.</li>
+  <li>Document ports, namespaces, domains, and Services.</li>
+  <li>Write clear application logs.</li>
+  <li>Separate environments by namespace.</li>
+  <li>Monitor cluster events.</li>
+  <li>Keep the Ingress Controller documented.</li>
+  <li>Use descriptive names for Deployments, Services and Ingress.</li>
+  <li>Create dashboards and alerts for CPU, memory, disk and restarts.</li>
+</ul>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<p>Trace the traffic path and the sequence in which Kubernetes creates resources.</p>
+
+<p>For application problems:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ingress --&gt; Service --&gt; Endpoints --&gt; Pods --&gt; Logs
+</code></pre></div></div>
+
+<p>For creation problems:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Deployment --&gt; ReplicaSet --&gt; Pod --&gt; Events
+</code></pre></div></div>
+
+<p>For infrastructure problems:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Node --&gt; Recursos --&gt; CNI/DNS --&gt; Storage --&gt; RBAC
+</code></pre></div></div>
+
+<blockquote>
+  <p>If a resource looks healthy, check the next resource in the chain. Events, logs, and missing endpoints often reveal the issue.</p>
+</blockquote>

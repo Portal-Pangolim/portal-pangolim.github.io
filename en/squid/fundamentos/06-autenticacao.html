@@ -1,0 +1,156 @@
+---
+layout: default
+title: Authentication
+description: User authentication concepts and configuration in Squid.
+lang: en
+translation_of: /squid/fundamentos/06-autenticacao.html
+permalink: /en/squid/fundamentos/06-autenticacao.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="8" r="4"></circle>
+    <path d="M5 21a7 7 0 0 1 14 0"></path>
+  </svg>
+  Authentication
+</h1>
+
+<hr>
+
+<h2 id="visão-geral">Overview</h2>
+
+<p>Squid can use authentication to identify the user who is making a request.</p>
+
+<p>This allows you to create policies based not only on the IP address, but also on the user's identity.</p>
+
+<hr>
+
+<h2 id="fluxo-básico">Basic flow</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário
+   |
+   | Credenciais
+   v
+Squid
+   |
+   v
+Autenticação
+   |
+   +----&gt; Aceita
+   |
+   +----&gt; Recusa
+</code></pre></div></div>
+
+<p>After authentication, user information can be used by ACLs.</p>
+
+<hr>
+
+<h2 id="acl-de-autenticação">Authentication ACL</h2>
+
+<p>An authentication ACL can use:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">acl</span> <span class="n">usuarios</span> <span class="n">proxy_auth</span> <span class="n">REQUIRED</span>
+</code></pre></div></div>
+
+<p>In this example, access requires the user to be authenticated.</p>
+
+<hr>
+
+<h2 id="regra-de-acesso">Access rule</h2>
+
+<p>The ACL can be associated with an access rule:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">http_access</span> <span class="n">allow</span> <span class="n">usuarios</span>
+<span class="n">http_access</span> <span class="n">deny</span> <span class="n">all</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="métodos-de-autenticação">Authentication methods</h2>
+
+<p>Squid supports different authentication mechanisms through auxiliary programs.</p>
+
+<p>The choice depends on the existing infrastructure.</p>
+
+<p>Among the possibilities are mechanisms based on:</p>
+
+<ul>
+  <li>local files;</li>
+  <li>LDAP;</li>
+  <li>Active Directory;</li>
+  <li>other compatible authentication systems.</li>
+</ul>
+
+<hr>
+
+<h2 id="autenticação-e-acls">Authentication and ACLs</h2>
+
+<p>Authentication can be combined with other conditions.</p>
+
+<p>For example:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário
+   +
+Rede
+   +
+Destino
+   |
+   v
+Regra de acesso
+</code></pre></div></div>
+
+<p>This allows for more specific policies.</p>
+
+<hr>
+
+<h2 id="exemplo-conceitual">Conceptual example</h2>
+
+<p>A policy could represent:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">acl</span> <span class="n">usuarios</span> <span class="n">proxy_auth</span> <span class="n">REQUIRED</span>
+<span class="n">acl</span> <span class="n">rede_interna</span> <span class="n">src</span> <span class="m">10</span>.<span class="m">0</span>.<span class="m">0</span>.<span class="m">0</span>/<span class="m">8</span>
+
+<span class="n">http_access</span> <span class="n">allow</span> <span class="n">usuarios</span> <span class="n">rede_interna</span>
+<span class="n">http_access</span> <span class="n">deny</span> <span class="n">all</span>
+</code></pre></div></div>
+
+<p>In this scenario, access depends on both conditions.</p>
+
+<hr>
+
+<h2 id="diagnóstico">Troubleshooting</h2>
+
+<p>When authentication does not work, check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> parse
+</code></pre></div></div>
+
+<p>Next, check the Squid service status:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status squid
+</code></pre></div></div>
+
+<p>Also review the logs:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tail</span> <span class="nt">-f</span> /var/log/squid/access.log
+</code></pre></div></div>
+
+<p>It is also important to check the external authentication mechanism when used.</p>
+
+<hr>
+
+<h2 id="cuidados">Considerations</h2>
+
+<p>When configuring authentication:</p>
+
+<ul>
+  <li>Confirm that credentials are valid.</li>
+  <li>Confirm communication with the external service.</li>
+  <li>Check the logs.</li>
+  <li>Validate the order of the ACLs.</li>
+  <li>Test with an authorized user.</li>
+  <li>Keep the configuration documented.</li>
+</ul>
+
+<blockquote>
+  <p><strong>Next:</strong> <a href="{{ "/en/squid/fundamentos/07-logs-e-diagnosticos.html" | relative_url }}">Logs and Diagnostics</a></p>
+</blockquote>

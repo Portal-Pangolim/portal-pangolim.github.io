@@ -1,0 +1,170 @@
+---
+layout: default
+description: 'Hyperconverged architecture: integration of computing and distributed
+  storage into a Nutanix cluster.'
+title: Hyperconverged Architecture
+lang: en
+translation_of: /nutanix/fundamentos/02-arquitetura-hiperconvergente.html
+permalink: /en/nutanix/fundamentos/02-arquitetura-hiperconvergente.html
+---
+<h1 class="no_toc" id="arquitetura-hiperconvergente">Hyperconverged Architecture</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#infraestrutura-tradicional" id="markdown-toc-infraestrutura-tradicional">Traditional infrastructure</a></li>
+  <li><a href="#infraestrutura-hiperconvergente" id="markdown-toc-infraestrutura-hiperconvergente">Hyperconverged infrastructure</a></li>
+  <li><a href="#arquitetura-distribu%C3%ADda" id="markdown-toc-arquitetura-distribuída">Distributed architecture</a></li>
+  <li><a href="#escalabilidade-horizontal" id="markdown-toc-escalabilidade-horizontal">Horizontal scalability</a></li>
+  <li><a href="#separa%C3%A7%C3%A3o-l%C3%B3gica-das-camadas" id="markdown-toc-separação-lógica-das-camadas">Logical separation of layers</a></li>
+  <li><a href="#benef%C3%ADcios-operacionais" id="markdown-toc-benefícios-operacionais">Operational benefits</a></li>
+  <li><a href="#ponto-de-aten%C3%A7%C3%A3o" id="markdown-toc-ponto-de-atenção">Planning considerations</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
+</ul>
+
+<hr>
+<h2 id="infraestrutura-tradicional">Traditional infrastructure</h2>
+
+<p>In a traditional architecture, it is common to find separate components:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servers
+    ↓
+Storage network
+    ↓
+Centralized storage
+</code></pre></div></div>
+
+<p>There may also be different tools for:</p>
+
+<ul>
+  <li>Virtualization;</li>
+  <li>storage;</li>
+  <li>Network;</li>
+  <li>Monitoring;</li>
+  <li>Data protection.</li>
+</ul>
+
+<p>This separation can increase operational complexity.</p>
+
+<h2 id="infraestrutura-hiperconvergente">Hyperconverged infrastructure</h2>
+
+<p>In HCI, each node contributes compute, memory, and storage resources.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HCI cluster
+├── Node 1: compute + storage
+├── Node 2: compute + storage
+└── Node 3: compute + storage
+</code></pre></div></div>
+
+<p>The software distributes data and services between nodes.</p>
+
+<h2 id="arquitetura-distribuída">Distributed architecture</h2>
+
+<p>A Nutanix environment does not depend on a single central storage controller. The CVMs on the nodes work together.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CVM 1 ←→ CVM 2 ←→ CVM 3
+</code></pre></div></div>
+
+<p>This approach offers:</p>
+
+<ul>
+  <li>horizontal scalability;</li>
+  <li>load distribution;</li>
+  <li>Fault tolerance;</li>
+  <li>centralized administration;</li>
+  <li>Expansion by adding nodes.</li>
+</ul>
+
+<h2 id="escalabilidade-horizontal">Horizontal scalability</h2>
+
+<p>When the environment needs more resources, new nodes can be added to the cluster.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Initial cluster
+├── Node 1
+├── Node 2
+└── Node 3
+
+Expansion
+├── Node 1
+├── Node 2
+├── Node 3
+└── Node 4
+</code></pre></div></div>
+
+<p>Depending on the platform and configuration, expansion can increase:</p>
+
+<ul>
+  <li>CPU;</li>
+  <li>Memory;</li>
+  <li>storage capacity;</li>
+  <li>Aggregate performance.</li>
+</ul>
+
+<h2 id="separação-lógica-das-camadas">Logical separation of layers</h2>
+
+<p>Despite integration, the functions remain distinct:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hardware</td>
+      <td>CPU, memory, disks and network</td>
+    </tr>
+    <tr>
+      <td>Hypervisor</td>
+      <td>Running virtual machines</td>
+    </tr>
+    <tr>
+      <td>AOS</td>
+      <td>Storage and distributed services</td>
+    </tr>
+    <tr>
+      <td>Prism</td>
+      <td>Management</td>
+    </tr>
+    <tr>
+      <td>Data services</td>
+      <td>Files, Volumes, Objects and others</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="benefícios-operacionais">Operational benefits</h2>
+
+<p>The hyperconverged architecture seeks to simplify:</p>
+
+<ul>
+  <li>Deployment;</li>
+  <li>capacity expansion;</li>
+  <li>Monitoring;</li>
+  <li>Updates;</li>
+  <li>Recovery after failure;</li>
+  <li>Daily administration.</li>
+</ul>
+
+<h2 id="ponto-de-atenção">Planning considerations</h2>
+
+<p>Hyperconvergence does not eliminate the need for planning. The environment still depends on:</p>
+
+<ul>
+  <li>adequate capacity;</li>
+  <li>a network sized for the workload;</li>
+  <li>reliable DNS and NTP;</li>
+  <li>Resilience policies;</li>
+  <li>Monitoring;</li>
+  <li>Backup and recovery procedures.</li>
+</ul>
+
+<h2 id="resumo">Summary</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Traditional:
+server → SAN → storage
+
+Hyperconverged:
+nodes with compute and storage → distributed services
+</code></pre></div></div>

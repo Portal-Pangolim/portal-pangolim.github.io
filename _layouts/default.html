@@ -4,7 +4,7 @@
 {%- assign source_url = page.translation_of | default: page.url -%}
 {%- assign translations = site.pages | where: 'translation_of', source_url -%}
 {%- if lang != site.lang -%}
-  {%- assign localized_pages = site.pages | where: 'lang', lang -%}
+  {%- capture translation_index -%}{%- include translation-index.html lang=lang -%}{%- endcapture -%}
 {%- endif -%}
 {%- assign description = page.description | default: t.description -%}
 <!doctype html>
@@ -118,6 +118,10 @@
         {% include logo.html class="brand-icon" %}
       </button>
       <span class="brand-name">Portal Pangolim</span>
+      <a class="dock-item sidebar-home" href="{{ language.home | relative_url }}"
+        data-label="{{ t.controls.home | escape }}" aria-label="{{ t.controls.home | escape }}">
+        {% include category-icon.html section="home" %}
+      </a>
     </div>
 
       <!-- Busca -->
@@ -1671,7 +1675,7 @@
         {% for entry in site.data.languages %}
           {% assign code = entry[0] %}
           {% if code != site.lang %}
-          <p lang="{{ code }}" data-fallback-language="{{ code }}" hidden>{{ site.data.i18n[code].switch_to | escape }}
+          <p lang="{{ code }}" data-fallback-language="{{ code }}" data-home-label="{{ site.data.i18n[code].controls.home | escape }}" hidden>{{ site.data.i18n[code].switch_to | escape }}
             <a href="{{ entry[1].home | relative_url }}">{{ site.data.i18n[code].brand | escape }}</a>
           </p>
           {% endif %}

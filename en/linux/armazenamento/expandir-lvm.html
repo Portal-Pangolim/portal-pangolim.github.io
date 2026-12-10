@@ -1,0 +1,221 @@
+---
+layout: default
+description: Create and mount a new LVM volume, configure automatic mounting, and verify the available space.
+  available.
+title: LVM
+lang: en
+translation_of: /linux/armazenamento/expandir-lvm.html
+permalink: /en/linux/armazenamento/expandir-lvm.html
+---
+<h1 class="no_toc" id="lvm">LVM</h1>
+
+<div class="toc-title">Contents</div>
+<ul id="markdown-toc">
+  <li><a href="#como-criar-e-montar-um-novo-volume-lvm" id="markdown-toc-como-criar-e-montar-um-novo-volume-lvm">Create and mount a new LVM volume</a></li>
+  <li><a href="#pr%C3%A9-requisitos" id="markdown-toc-pré-requisitos">Prerequisites</a></li>
+  <li><a href="#identificar-o-disco" id="markdown-toc-identificar-o-disco">Identify the disk</a></li>
+  <li><a href="#criar-o-physical-volume-pv" id="markdown-toc-criar-o-physical-volume-pv">Create the physical volume (PV)</a></li>
+  <li><a href="#criar-o-volume-group-vg" id="markdown-toc-criar-o-volume-group-vg">Create the volume group (VG)</a></li>
+  <li><a href="#o-grupo-dados-vg-deve-aparecer-com-aproximadamente-o-tamanho-dispon%C3%ADvel-em-devsdb" id="markdown-toc-o-grupo-dados-vg-deve-aparecer-com-aproximadamente-o-tamanho-disponível-em-devsdb">The <code class="language-plaintext highlighter-rouge">dados-vg</code> volume group should show approximately the available capacity of <code class="language-plaintext highlighter-rouge">/dev/sdb</code>.</a></li>
+  <li><a href="#criar-o-logical-volume-lv" id="markdown-toc-criar-o-logical-volume-lv">Create the logical volume (LV)</a></li>
+  <li><a href="#criar-o-filesystem" id="markdown-toc-criar-o-filesystem">Create the file system</a></li>
+  <li><a href="#criar-o-ponto-de-montagem" id="markdown-toc-criar-o-ponto-de-montagem">Create the mount point</a></li>
+  <li><a href="#montar-o-volume" id="markdown-toc-montar-o-volume">Mount the volume</a></li>
+  <li><a href="#configurar-montagem-autom%C3%A1tica" id="markdown-toc-configurar-montagem-automática">Configure automatic mounting</a></li>
+  <li><a href="#validar-o-resultado" id="markdown-toc-validar-o-resultado">Validate the result</a></li>
+  <li><a href="#estrutura-criada" id="markdown-toc-estrutura-criada">Resulting storage layout</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
+</ul>
+
+<hr>
+<h2 id="como-criar-e-montar-um-novo-volume-lvm">Create and mount a new LVM volume</h2>
+
+<p>This procedure creates a new LVM volume using a disk already connected to the server.</p>
+
+<blockquote>
+  <p>Warning: This procedure assumes that <code class="language-plaintext highlighter-rouge">/dev/sdb</code> is a new disk with no data. Confirm the device before running commands that modify disks.</p>
+</blockquote>
+
+<h2 id="pré-requisitos">Prerequisites</h2>
+
+<ul>
+  <li>Disk connected to server</li>
+  <li>Access as <code class="language-plaintext highlighter-rouge">root</code> or permission to use <code class="language-plaintext highlighter-rouge">sudo</code></li>
+  <li>The <code class="language-plaintext highlighter-rouge">lvm2</code> package is installed</li>
+</ul>
+
+<p>Install the package if necessary:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> lvm2
+</code></pre></div></div>
+
+<h2 id="identificar-o-disco">Identify the disk</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>lsblk
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME   SIZE TYPE MOUNTPOINTS
+sda     20G disk
+└─sda1  20G part /
+sdb     10G disk
+</code></pre></div></div>
+
+<p>Confirm that the chosen disk does not have partitions or data that should be preserved.</p>
+
+<hr>
+
+<h2 id="criar-o-physical-volume-pv">Create the physical volume (PV)</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pvcreate /dev/sdb
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pvs
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="criar-o-volume-group-vg">Create the volume group (VG)</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vgcreate dados-vg /dev/sdb
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vgs
+</code></pre></div></div>
+
+<h2 id="o-grupo-dados-vg-deve-aparecer-com-aproximadamente-o-tamanho-disponível-em-devsdb">The <code class="language-plaintext highlighter-rouge">dados-vg</code> volume group should show approximately the available capacity of <code class="language-plaintext highlighter-rouge">/dev/sdb</code>.</h2>
+
+<h2 id="criar-o-logical-volume-lv">Create the logical volume (LV)</h2>
+
+<p>To create a volume of 5 GiB:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>lvcreate <span class="nt">-L</span> 5G <span class="nt">-n</span> dados-lv dados-vg
+</code></pre></div></div>
+
+<p>To use all the free space in the volume group instead, use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>lvcreate <span class="nt">-l</span> 100%FREE <span class="nt">-n</span> dados-lv dados-vg
+</code></pre></div></div>
+
+<p>Check:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>lvs
+</code></pre></div></div>
+<hr>
+
+<h2 id="criar-o-filesystem">Create the file system</h2>
+
+<p>Choose one of the following file systems.</p>
+
+<p>XFS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mkfs.xfs /dev/dados-vg/dados-lv
+</code></pre></div></div>
+
+<p>or EXT4:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mkfs.ext4 /dev/dados-vg/dados-lv
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="criar-o-ponto-de-montagem">Create the mount point</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="montar-o-volume">Mount the volume</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount /dev/dados-vg/dados-lv /dados
+</code></pre></div></div>
+
+<p>Validate:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-h</span>
+</code></pre></div></div>
+
+<p>You can also confirm the mounted volume with:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>findmnt /dados
+</code></pre></div></div>
+<hr>
+
+<h2 id="configurar-montagem-automática">Configure automatic mounting</h2>
+
+<p>Get the UUID:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>blkid
+</code></pre></div></div>
+
+<p>Edit:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi /etc/fstab
+</code></pre></div></div>
+
+<p>Add:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>UUID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx /dados xfs defaults 0 0
+</code></pre></div></div>
+
+<p>If you chose ext4, replace <code class="language-plaintext highlighter-rouge">xfs</code> with <code class="language-plaintext highlighter-rouge">ext4</code>.</p>
+
+<p>Test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-a</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="validar-o-resultado">Validate the result</h2>
+
+<p>Check the available space and file system:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-hT</span> /dados
+lsblk <span class="nt">-f</span>
+</code></pre></div></div>
+
+<p>The volume should be mounted at <code class="language-plaintext highlighter-rouge">/dados</code> with the chosen file system.</p>
+
+<h2 id="estrutura-criada">Resulting storage layout</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Disco (/dev/sdb)
+   ↓
+PV
+   ↓
+VG (dados-vg)
+   ↓
+LV (dados-lv)
+   ↓
+Filesystem (XFS)
+   ↓
+/dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="resumo">Summary</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>lsblk
+
+pvcreate /dev/sdb
+vgcreate dados-vg /dev/sdb
+
+lvcreate <span class="nt">-L</span> 5G <span class="nt">-n</span> dados-lv dados-vg
+
+mkfs.xfs /dev/dados-vg/dados-lv
+
+<span class="nb">mkdir</span> <span class="nt">-p</span> /dados
+
+mount /dev/dados-vg/dados-lv /dados
+
+findmnt /dados
+
+blkid /dev/dados-vg/dados-lv
+
+mount <span class="nt">-a</span>
+</code></pre></div></div>

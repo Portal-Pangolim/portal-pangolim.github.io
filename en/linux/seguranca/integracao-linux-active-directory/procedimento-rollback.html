@@ -1,0 +1,129 @@
+---
+layout: default
+title: Linux with AD — PoC rollback plan
+description: PoC backups and recovery steps. The rollback has neither been performed nor validated in practice.
+validation: pending-lab
+lang: en
+translation_of: /linux/seguranca/integracao-linux-active-directory/procedimento-rollback.html
+permalink: /en/linux/seguranca/integracao-linux-active-directory/procedimento-rollback.html
+---
+<h1 id="poc-linuxad--plano-de-rollback-controlado-do-linux-poc01">Linux–AD PoC — Controlled rollback plan for linux-poc01</h1>
+
+<blockquote>
+  <p><strong>Anonymized public edition:</strong> This documentation covers a single-host proof of concept (PoC). Generic examples replace identifiable host names, the domain, accounts, groups, organizational units (OUs), and backup paths. IP addresses and operational fingerprints were omitted. These values are illustrative and cannot be used to validate a server. Keep the original evidence in restricted storage. The PoC results and outstanding items have been preserved.</p>
+</blockquote>
+
+<p><strong>Host:</strong> <code class="language-plaintext highlighter-rouge">linux-poc01.ad.example.com</code> — Rocky Linux 9.8<br>
+<strong>Status:</strong> <strong>Reference procedure, not performed or validated in practice</strong><br>
+<strong>Application:</strong> Use only in response to an incident, with authorization, a change window, and a designated owner. Do not run sequentially as a script.</p>
+
+<h2 id="1-premissas-de-segurança">1. Safety requirements</h2>
+
+<ul>
+  <li>Verify <strong>working root access through the Nutanix console</strong> before intervening and keep a second root session active.</li>
+  <li>Verify that local access works independently of AD. Record the owner and communication plan.</li>
+  <li>Preserve the VM and PoC state, SSH service, connectivity and host configuration until each step has been validated.</li>
+  <li>Do not execute <code class="language-plaintext highlighter-rouge">tar -xzf ... -C /</code> indiscriminately; this would restore <strong>old duplicate SSH keys</strong>, could overwrite changes and damage links managed by authselect.</li>
+  <li>Do not copy <code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code> or private keys into the documentation. Backups contain secrets. Keep their ownership set to <code class="language-plaintext highlighter-rouge">root:root</code> and restrict their permissions.</li>
+  <li>Do not automatically remove packages or run <code class="language-plaintext highlighter-rouge">realm leave --remove</code>. Preserve the existing AD computer object.</li>
+  <li>The rollback <strong>does not automatically undo</strong> permissions and group memberships configured directly in AD. Work with the AD team to reverse those changes separately.</li>
+</ul>
+
+<h2 id="2-pontos-de-recuperação-já-existentes">2. Existing recovery points</h2>
+
+<p><strong>Pre-PoC</strong>: <code class="language-plaintext highlighter-rouge">/root/backup-pre-poc-ad-&lt;DATA-HORA-PRE&gt;/configuracoes-autenticacao.tar.gz</code> (approximately 41 KB, GZIP integrity verified). Contains original PAM/NSS/SSH/Kerberos. <strong>Do not reuse SSH keys from this file.</strong></p>
+
+<p><strong>Validated post-PoC backup</strong>: <code class="language-plaintext highlighter-rouge">/root/backup-poc-ad-homologada-&lt;DATA-HORA-POS&gt;/configuracoes.tar.gz</code> (approximately 32 KB, GZIP and TAR integrity verified). Includes SSSD, keytab, current SSH, PAM, NSS, authselect and sudoers. Keep the backup offline and protected.</p>
+
+<p><strong>Known supplementary backups</strong>: <code class="language-plaintext highlighter-rouge">/root/sssd.conf.pre-restricao-ad</code>, <code class="language-plaintext highlighter-rouge">/root/sssd.conf.pre-nome-curto</code>, <code class="language-plaintext highlighter-rouge">/root/90-linux-ad.pre-grupo-adm</code>, <code class="language-plaintext highlighter-rouge">/root/backup-ssh-hostkeys-&lt;DATA-HORA-CHAVES&gt;</code> (verify that the backups exist and are appropriate before using them).</p>
+
+<h2 id="3-particularidades-que-impedem-restauração-genérica">3. Why a blanket restore is unsafe</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Path</th>
+      <th>Pre-PoC</th>
+      <th>Post-PoC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc/pam.d/system-auth</code> and <code class="language-plaintext highlighter-rouge">password-auth</code></td>
+      <td>regular files, <code class="language-plaintext highlighter-rouge">pam_unix</code></td>
+      <td>links to <code class="language-plaintext highlighter-rouge">/etc/authselect/</code> with <code class="language-plaintext highlighter-rouge">pam_unix</code> and <code class="language-plaintext highlighter-rouge">pam_sss</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc/pam.d/fingerprint-auth</code>, <code class="language-plaintext highlighter-rouge">smartcard-auth</code>, <code class="language-plaintext highlighter-rouge">postlogin</code></td>
+      <td>regular files</td>
+      <td>links to <code class="language-plaintext highlighter-rouge">/etc/authselect/</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc/nsswitch.conf</code></td>
+      <td>regular file; <code class="language-plaintext highlighter-rouge">passwd: sss files systemd</code>, <code class="language-plaintext highlighter-rouge">group: sss files systemd</code></td>
+      <td>link to authselect; <code class="language-plaintext highlighter-rouge">passwd: files sss systemd</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">authselect</code></td>
+      <td>config files present; <strong>Active profile not identified</strong></td>
+      <td>profile <code class="language-plaintext highlighter-rouge">sssd</code> with <code class="language-plaintext highlighter-rouge">with-mkhomedir</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc/ssh/ssh_host_*</code></td>
+      <td>cloned keys identified</td>
+      <td>Regenerated unique keys — <strong>preserve</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Warning:</strong> restoring files over symbolic links can modify the target in <code class="language-plaintext highlighter-rouge">/etc/authselect/</code> and not the intended file. PAM/NSS changes can block logins. Review and validate each change through the console.</p>
+
+<h2 id="4-pré-checagens-somente-leitura">4. Prechecks (read-only)</h2>
+
+<p>Run these checks from the existing root session and confirm the results manually. In the example paths below, replace <code class="language-plaintext highlighter-rouge">&lt;DATA-HORA-PRE&gt;</code> and <code class="language-plaintext highlighter-rouge">&lt;DATA-HORA-POS&gt;</code> with the actual directory names from the restricted record before running the commands:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">hostname</span> <span class="nt">-f</span>
+<span class="nb">who
+</span>realm list
+authselect current
+authselect check
+sssctl config-check
+sshd <span class="nt">-t</span>
+visudo <span class="nt">-c</span>
+systemctl is-active sshd sssd oddjobd
+<span class="nb">ls</span> <span class="nt">-l</span> /etc/pam.d/<span class="o">&#123;</span>system-auth,password-auth,postlogin<span class="o">}</span> /etc/nsswitch.conf
+<span class="nb">ls</span> <span class="nt">-lh</span> <span class="s1">'/root/backup-pre-poc-ad-&lt;DATA-HORA-PRE&gt;/configuracoes-autenticacao.tar.gz'</span>
+<span class="nb">ls</span> <span class="nt">-lh</span> <span class="s1">'/root/backup-poc-ad-homologada-&lt;DATA-HORA-POS&gt;/configuracoes.tar.gz'</span>
+</code></pre></div></div>
+
+<p>Validate <code class="language-plaintext highlighter-rouge">gzip -t</code> and <code class="language-plaintext highlighter-rouge">tar -tzf</code> on both archives. Record the current SSH fingerprint and list configuration files modified since the backup. Keep SSH and network connectivity available.</p>
+
+<h2 id="5-roteiro-de-reversão-a-ser-detalhado-na-mudança-aprovada">5. Rollback steps to detail in the approved change record</h2>
+
+<p><strong>Step A — Preparation and evidence</strong>: Confirm that the Nutanix console is accessible, the local root account can authenticate, a consistent and approved VM snapshot exists if permitted, backups are protected and verified, alternate administrative access is available, and the recovery plan has been tested on a clone. Record the state of <code class="language-plaintext highlighter-rouge">authselect</code>, PAM/NSS, SSH, SSSD, keytab and sudo before changes.</p>
+
+<p><strong>Step B — Restore local authentication safely</strong>: Review the original regular files in the backup and the current symbolic links. Define how to disable management by <code class="language-plaintext highlighter-rouge">authselect</code> <strong>without overwriting symlink targets</strong> and selectively recover the five PAM files and <code class="language-plaintext highlighter-rouge">nsswitch.conf</code>, preserving file contents, permissions, and the SELinux context after technical review. Do not apply <code class="language-plaintext highlighter-rouge">authselect select minimal --force</code> as an unverified replacement for the original configuration. Verify root login in a <strong>new</strong> console session before proceeding.</p>
+
+<p><strong>Step C — Remove PoC access grants</strong>: Remove the rule <code class="language-plaintext highlighter-rouge">/etc/sudoers.d/90-linux-ad</code> and <code class="language-plaintext highlighter-rouge">ad_access_filter</code> only at the appropriate time, after making backups and testing. Confirm <code class="language-plaintext highlighter-rouge">visudo -c</code> and verify that the policies remain consistent. Check for services that depend on NSS/SSSD before disabling it.</p>
+
+<p><strong>Step D — Handle AD membership</strong>: Only after confirming local recovery and obtaining AD team approval, consider <code class="language-plaintext highlighter-rouge">realm leave</code> <strong>without <code class="language-plaintext highlighter-rouge">--remove</code></strong> to leave the domain while retaining the computer object. Verify the actual effect on AD and whether a local keytab remains. Preserve the existing computer object in place and leave the other machines unchanged. Do not assume that the command will restore the original PAM/NSS configuration. Handle that separately.</p>
+
+<p><strong>Step E — Validate after rollback</strong>: <code class="language-plaintext highlighter-rouge">sshd -t</code>, test local root login over SSH in a <strong>new connection</strong> if policy allows it, test root login via the console, <code class="language-plaintext highlighter-rouge">getent passwd root</code>, <code class="language-plaintext highlighter-rouge">visudo -c</code>, <code class="language-plaintext highlighter-rouge">authselect check</code> only if authselect remains in use, status of required services, PAM/SSH logs and network connectivity. Compare with pre-PoC behavior. Keep the console and administrative session available until explicit approval.</p>
+
+<p><strong>Step F — Restore the validated configuration if rollback fails</strong>: Stop changes, assess recovery through the snapshot or console, and restore files <strong>selectively</strong> from the post-PoC backup (including keytab and SSSD configuration, preserving current SSH keys). Check file types and symlink targets before restoring files. Revalidate domain membership, <code class="language-plaintext highlighter-rouge">sssctl</code>, login, sudo and SSH. Contact the AD team if the computer's domain membership has changed.</p>
+
+<h2 id="6-critérios-de-sucesso-e-limites">6. Success criteria and limits</h2>
+
+<ul>
+  <li>Local root login preserved and tested in new session.</li>
+  <li>PAM/NSS functional, without undue dependence on AD for local accounts.</li>
+  <li>SSH works. Verify the current ED25519 fingerprint against the restricted record, where the value is stored, and avoid restoring a cloned key.</li>
+  <li>The sudoers configuration is intact. Remove any AD access grants only after planned isolation.</li>
+  <li>The status of the existing AD computer object is known, the object is preserved, and change logs are available.</li>
+</ul>
+
+<p><strong>Rollback validation:</strong> <strong>pending</strong>. This document describes safeguards and the order of operations, but deliberately <strong>does not provide a block of destructive commands ready to paste</strong>. Approve an executable runbook only after rehearsing it on an isolated clone and validating the host's actual dependencies.</p>
+
+<hr>
+
+<p><a href="{{ "/en/linux/seguranca/integracao-linux-active-directory.html" | relative_url }}">Back to Linux integration with Active Directory</a></p>

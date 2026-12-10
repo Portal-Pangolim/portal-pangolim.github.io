@@ -1,0 +1,203 @@
+---
+layout: default
+description: 'Git guides on commands, branches, and collaboration through pull requests.'
+title: Git
+lang: en
+translation_of: /devops/git/
+permalink: /en/devops/git/
+---
+<h1 id="git">Git</h1>
+
+<hr>
+
+<h2 id="conteúdo">Content</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/en/devops/git/guia-pratico.html" | relative_url }}">
+    <span class="wiki-topic-title">Practical Guide to Git</span>
+    <span class="wiki-topic-description">Commands and practices essential to working with Git.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/devops/git/git-branch-para-main.html" | relative_url }}">
+    <span class="wiki-topic-title">Tutorial: Branches and publishing changes to main</span>
+    <span class="wiki-topic-description">Create a branch, make changes, and publish them to the main branch.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/devops/git/git-clone-branch-pull-request.html" | relative_url }}">
+    <span class="wiki-topic-title">Tutorial: Clone, Branch, Pull Request and Merge</span>
+    <span class="wiki-topic-description">Full flow to clone, create branches, open Pull Requests and merge.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/devops/git/atualizando-projeto-git.html" | relative_url }}">
+    <span class="wiki-topic-title">Synchronizing a Git project</span>
+    <span class="wiki-topic-description">How to update a Git project using pull, fetch, reset and other synchronization options.</span>
+  </a>
+
+</div>
+
+<hr>
+
+<h2 id="introdução">Introduction</h2>
+<p>Git is a version control system. It records the complete history of a project, including who changed what, when, and why.</p>
+
+<p>This allows you to return to previous versions, investigate changes and work safely without relying on copies like <code class="language-plaintext highlighter-rouge">projeto_final</code>, <code class="language-plaintext highlighter-rouge">projeto_final_v2</code> or <code class="language-plaintext highlighter-rouge">projeto_agora-vai</code>.</p>
+
+<p>A commit works as a recorded snapshot of the project.</p>
+
+<hr>
+
+<h2 id="para-que-serve">What's it for?</h2>
+
+<p>Git allows:</p>
+
+<ol>
+  <li><strong>Record changes:</strong> each change is associated with author, date and message.</li>
+  <li><strong>Undo mistakes:</strong> it is possible to return to a known and functional version.</li>
+  <li><strong>Collaborate safely:</strong> several people can work without directly overwriting each other's work.</li>
+  <li><strong>Experiment independently of the main branch:</strong> branches allow you to test changes separately.</li>
+</ol>
+
+<hr>
+
+<h2 id="git-e-github">Git and GitHub</h2>
+
+<p>Git and GitHub are different concepts:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Git</th>
+      <th>GitHub, GitLab or Bitbucket</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Version control tool that runs on your computer</td>
+      <td>Online service hosting Git repositories</td>
+    </tr>
+    <tr>
+      <td>Works locally and can be used without Internet</td>
+      <td>Facilitates sharing, backup, collaboration and Pull Requests</td>
+    </tr>
+    <tr>
+      <td>Maintains project history</td>
+      <td>Provides this history to other people</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>It is possible to use Git without GitHub. Online services are used to host and share Git repositories.</p>
+
+<hr>
+
+<h2 id="conceitos-fundamentais">Fundamental concepts</h2>
+
+<ul>
+  <li><strong>Repository:</strong> project folder monitored by Git, including its history.</li>
+  <li><strong>Commit:</strong> record of a project state at a given time.</li>
+  <li><strong>Branch:</strong> parallel line of development. The main one is usually called <code class="language-plaintext highlighter-rouge">main</code>.</li>
+  <li><strong>Merge:</strong> operation that integrates changes from one branch into another.</li>
+  <li><strong>Remote:</strong> copy of the repository hosted on a server, such as GitHub.</li>
+</ul>
+
+<hr>
+
+<h2 id="as-três-áreas-do-git">The three areas of Git</h2>
+
+<p>The files go through three main areas:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Diretório de trabalho → Área de staging → Repositório
+      você edita          você escolhe       histórico salvo
+			      git add             git commit
+</code></pre></div></div>
+
+<ul>
+  <li><strong>Working directory:</strong> where the files are edited.</li>
+  <li><strong>Staging area:</strong> where changes that will enter the next commit are selected.</li>
+  <li><strong>Repository:</strong> where commits are recorded in the history.</li>
+</ul>
+
+<p>This separation allows you to create commits only with part of the changes when necessary.</p>
+
+<hr>
+
+<h2 id="fluxo-básico-na-prática">Basic flow in practice</h2>
+
+<p>To start a local repository:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git init
+git status
+git add arquivo.txt
+git commit <span class="nt">-m</span> <span class="s2">"Adiciona arquivo inicial"</span>
+git log <span class="nt">--oneline</span>
+</code></pre></div></div>
+
+<p>In a project that already exists in GitHub:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone URL_DO_REPOSITORIO
+<span class="nb">cd </span>nome-do-projeto
+git status
+</code></pre></div></div>
+
+<p>Before publishing changes, review what will be sent:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git diff
+git diff <span class="nt">--staged</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="branches-e-equipe">Branches and teamwork</h2>
+
+<p>Use a separate branch to develop new features or fixes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch nova-funcao
+git switch nova-funcao
+</code></pre></div></div>
+
+<p>After making changes and commits, merge the work into <code class="language-plaintext highlighter-rouge">main</code> when validated:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git merge nova-funcao
+git push origin main
+</code></pre></div></div>
+
+<p>To synchronize a remote project:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+git push
+</code></pre></div></div>
+
+<p>In teams, prefer to open a Pull Request to review changes before the merge.</p>
+
+<hr>
+
+<h2 id="boas-práticas">Best practices</h2>
+
+<ul>
+  <li>Make small and frequent commits, each for a clear purpose.</li>
+  <li>Write descriptive messages such as <code class="language-plaintext highlighter-rouge">Corrige validação do formulário</code>.</li>
+  <li>Use branches for new features and fixes.</li>
+  <li>Run <code class="language-plaintext highlighter-rouge">git status</code> often.</li>
+  <li>Review <code class="language-plaintext highlighter-rouge">git diff --staged</code> before the commit.</li>
+  <li>Never place passwords, tokens or API keys in the repository.</li>
+  <li>Update the <code class="language-plaintext highlighter-rouge">main</code> branch before starting a new change.</li>
+</ul>
+
+<hr>
+
+<h2 id="fluxo-recomendado-de-estudo">Recommended learning sequence</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Introdução ao Git
+	↓
+Repositório e commits
+	↓
+Branches
+	↓
+Revisão das alterações
+	↓
+Pull Request
+	↓
+Merge na main
+</code></pre></div></div>
