@@ -1,61 +1,61 @@
 ---
 layout: default
-description: Git flow to work on a branch and integrate changes in the main, with
-  checks before publication.
-title: Edit a branch and publish in the main branch
+description: A Git workflow for working on a branch, checking changes, and merging
+  them into main before publishing.
+title: Work on a branch and publish changes from main
 lang: en
 translation_of: /devops/git/git-branch-para-main.html
 permalink: /en/devops/git/git-branch-para-main.html
 ---
-<h1 class="no_toc" id="como-editar-uma-branch-e-publicar-na-branch-principal">How to edit a branch and publish in the main branch</h1>
+<h1 class="no_toc" id="como-editar-uma-branch-e-publicar-na-branch-principal">How to work on a branch and publish changes from main</h1>
 
-<p>This tutorial presents a safe stream to develop changes in a <strong>development branch</strong>, test the changes and then publish them in <strong>main branch (<code class="language-plaintext highlighter-rouge">main</code>)</strong>.</p>
+<p>This tutorial describes a workflow for making changes on a <strong>development branch</strong>, testing them, and then publishing them from the <strong>main branch (<code class="language-plaintext highlighter-rouge">main</code>)</strong>.</p>
 
-<p>This process is especially useful in projects that use <strong>GitHub Pages, Jekyll, HTML, CSS or documentation</strong>, because it allows testing a change without immediately modifying the main version of the site.</p>
+<p>This process is especially useful in projects that use <strong>GitHub Pages, Jekyll, HTML, CSS, or documentation</strong>. You can test a change before modifying the main version of the site.</p>
 
 <hr>
 
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
   <li><a href="#1-entendendo-o-fluxo" id="markdown-toc-1-entendendo-o-fluxo">1. Understanding the flow</a></li>
-  <li><a href="#2-verificar-a-situa%C3%A7%C3%A3o-atual" id="markdown-toc-2-verificar-a-situação-atual">2. Check the current situation</a></li>
+  <li><a href="#2-verificar-a-situa%C3%A7%C3%A3o-atual" id="markdown-toc-2-verificar-a-situação-atual">2. Check the repository status</a></li>
   <li><a href="#3-atualizar-a-branch-principal" id="markdown-toc-3-atualizar-a-branch-principal">3. Update the main branch</a></li>
   <li><a href="#4-criar-uma-branch-de-desenvolvimento" id="markdown-toc-4-criar-uma-branch-de-desenvolvimento">4. Create a development branch</a></li>
   <li><a href="#5-editar-os-arquivos" id="markdown-toc-5-editar-os-arquivos">5. Edit files</a></li>
   <li><a href="#6-testar-a-altera%C3%A7%C3%A3o-localmente" id="markdown-toc-6-testar-a-alteração-localmente">6. Test the change locally</a></li>
-  <li><a href="#7-criar-o-commit" id="markdown-toc-7-criar-o-commit">7. Create commit</a></li>
-  <li><a href="#8-enviar-a-branch-para-o-github" id="markdown-toc-8-enviar-a-branch-para-o-github">8. Send branch to GitHub</a></li>
-  <li><a href="#9-testar-a-branch-usando-o-github-pages" id="markdown-toc-9-testar-a-branch-usando-o-github-pages">9. Test branch using GitHub Pages</a></li>
-  <li><a href="#10-voltar-para-a-main" id="markdown-toc-10-voltar-para-a-main">10. Back to <code class="language-plaintext highlighter-rouge">main</code></a></li>
+  <li><a href="#7-criar-o-commit" id="markdown-toc-7-criar-o-commit">7. Create a commit</a></li>
+  <li><a href="#8-enviar-a-branch-para-o-github" id="markdown-toc-8-enviar-a-branch-para-o-github">8. Push the branch to GitHub</a></li>
+  <li><a href="#9-testar-a-branch-usando-o-github-pages" id="markdown-toc-9-testar-a-branch-usando-o-github-pages">9. Test the branch with GitHub Pages</a></li>
+  <li><a href="#10-voltar-para-a-main" id="markdown-toc-10-voltar-para-a-main">10. Switch back to <code class="language-plaintext highlighter-rouge">main</code></a></li>
   <li><a href="#11-fazer-o-merge" id="markdown-toc-11-fazer-o-merge">11. Merge</a></li>
-  <li><a href="#12-verificar-o-resultado" id="markdown-toc-12-verificar-o-resultado">12. Check result</a></li>
+  <li><a href="#12-verificar-o-resultado" id="markdown-toc-12-verificar-o-resultado">12. Verify the result</a></li>
   <li><a href="#13-publicar-a-main-no-github" id="markdown-toc-13-publicar-a-main-no-github">13. Publish <code class="language-plaintext highlighter-rouge">main</code> on GitHub</a></li>
-  <li><a href="#14-excluir-a-branch-de-desenvolvimento" id="markdown-toc-14-excluir-a-branch-de-desenvolvimento">14. Delete Development Branch</a></li>
-  <li><a href="#15-voltar-o-github-pages-para-a-main" id="markdown-toc-15-voltar-o-github-pages-para-a-main">15. Return GitHub Pages to <code class="language-plaintext highlighter-rouge">main</code></a></li>
-  <li><a href="#16-conferir-as-branches" id="markdown-toc-16-conferir-as-branches">16. Check branches</a></li>
-  <li><a href="#17-comparar-a-branch-de-desenvolvimento-com-a-main" id="markdown-toc-17-comparar-a-branch-de-desenvolvimento-com-a-main">17. Compare the development branch with the <code class="language-plaintext highlighter-rouge">main</code></a></li>
-  <li><a href="#18-exemplo-completo" id="markdown-toc-18-exemplo-completo">18. Full example</a></li>
-  <li><a href="#19-fluxo-resumido" id="markdown-toc-19-fluxo-resumido">19. Short flow</a>    <ul>
-      <li><a href="#criar-a-branch" id="markdown-toc-criar-a-branch">Create branch</a></li>
+  <li><a href="#14-excluir-a-branch-de-desenvolvimento" id="markdown-toc-14-excluir-a-branch-de-desenvolvimento">14. Delete the development branch</a></li>
+  <li><a href="#15-voltar-o-github-pages-para-a-main" id="markdown-toc-15-voltar-o-github-pages-para-a-main">15. Restore the GitHub Pages source to <code class="language-plaintext highlighter-rouge">main</code></a></li>
+  <li><a href="#16-conferir-as-branches" id="markdown-toc-16-conferir-as-branches">16. Check the branches</a></li>
+  <li><a href="#17-comparar-a-branch-de-desenvolvimento-com-a-main" id="markdown-toc-17-comparar-a-branch-de-desenvolvimento-com-a-main">17. Compare the development branch with <code class="language-plaintext highlighter-rouge">main</code></a></li>
+  <li><a href="#18-exemplo-completo" id="markdown-toc-18-exemplo-completo">18. Complete example</a></li>
+  <li><a href="#19-fluxo-resumido" id="markdown-toc-19-fluxo-resumido">19. Workflow at a glance</a>    <ul>
+      <li><a href="#criar-a-branch" id="markdown-toc-criar-a-branch">Create a branch</a></li>
       <li><a href="#desenvolver" id="markdown-toc-desenvolver">Develop</a></li>
-      <li><a href="#salvar-no-git" id="markdown-toc-salvar-no-git">Save in Git</a></li>
-      <li><a href="#publicar-na-main" id="markdown-toc-publicar-na-main">Publish in <code class="language-plaintext highlighter-rouge">main</code></a></li>
-      <li><a href="#limpar" id="markdown-toc-limpar">Clear</a></li>
+      <li><a href="#salvar-no-git" id="markdown-toc-salvar-no-git">Save changes in Git</a></li>
+      <li><a href="#publicar-na-main" id="markdown-toc-publicar-na-main">Publish changes to <code class="language-plaintext highlighter-rouge">main</code></a></li>
+      <li><a href="#limpar" id="markdown-toc-limpar">Clean up</a></li>
       <li><a href="#github-pages" id="markdown-toc-github-pages">GitHub Pages</a></li>
     </ul>
   </li>
-  <li><a href="#20-se-ocorrer-um-conflito-no-merge" id="markdown-toc-20-se-ocorrer-um-conflito-no-merge">20. If a conflict occurs in the merge</a></li>
-  <li><a href="#21-boas-pr%C3%A1ticas" id="markdown-toc-21-boas-práticas">21. Good practice</a>    <ul>
-      <li><a href="#n%C3%A3o-desenvolva-diretamente-na-main" id="markdown-toc-não-desenvolva-diretamente-na-main">Do not develop directly in <code class="language-plaintext highlighter-rouge">main</code></a></li>
+  <li><a href="#20-se-ocorrer-um-conflito-no-merge" id="markdown-toc-20-se-ocorrer-um-conflito-no-merge">20. Resolve a merge conflict</a></li>
+  <li><a href="#21-boas-pr%C3%A1ticas" id="markdown-toc-21-boas-práticas">21. Best practices</a>    <ul>
+      <li><a href="#n%C3%A3o-desenvolva-diretamente-na-main" id="markdown-toc-não-desenvolva-diretamente-na-main">Avoid working directly on <code class="language-plaintext highlighter-rouge">main</code></a></li>
       <li><a href="#fa%C3%A7a-commits-pequenos" id="markdown-toc-faça-commits-pequenos">Make small commits</a></li>
       <li><a href="#use-nomes-de-branch-descritivos" id="markdown-toc-use-nomes-de-branch-descritivos">Use descriptive branch names</a></li>
       <li><a href="#sempre-teste-antes-do-merge" id="markdown-toc-sempre-teste-antes-do-merge">Always test before the merge</a></li>
       <li><a href="#atualize-a-main-antes-do-merge" id="markdown-toc-atualize-a-main-antes-do-merge">Update the <code class="language-plaintext highlighter-rouge">main</code> before the merge</a></li>
-      <li><a href="#limpe-as-branches-ap%C3%B3s-o-merge" id="markdown-toc-limpe-as-branches-após-o-merge">Wipe branches after merge</a></li>
+      <li><a href="#limpe-as-branches-ap%C3%B3s-o-merge" id="markdown-toc-limpe-as-branches-após-o-merge">Clean up branches after merging</a></li>
     </ul>
   </li>
   <li><a href="#22-comandos-essenciais" id="markdown-toc-22-comandos-essenciais">22. Essential commands</a></li>
-  <li><a href="#23-regra-pr%C3%A1tica-para-o-pangolim" id="markdown-toc-23-regra-prática-para-o-pangolim">23. Practical rule for Pangolim</a></li>
+  <li><a href="#23-regra-pr%C3%A1tica-para-o-pangolim" id="markdown-toc-23-regra-prática-para-o-pangolim">23. Recommended workflow for Pangolim</a></li>
   <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
 </ul>
 <hr>
@@ -68,8 +68,8 @@ permalink: /en/devops/git/git-branch-para-main.html
   │
   └──► nova-home
           │
-          ├── editar
-          ├── testar
+          ├── edit
+          ├── test
           ├── commit
           └── push
                  │
@@ -77,7 +77,7 @@ permalink: /en/devops/git/git-branch-para-main.html
               GitHub
                  │
                  ▼
-           merge na main
+           merge into main
                  │
                  ▼
                 main
@@ -86,16 +86,16 @@ permalink: /en/devops/git/git-branch-para-main.html
 <p>The idea is simple:</p>
 
 <blockquote>
-  <p><strong>Develop in a separate branch, test and only then merge to the <code class="language-plaintext highlighter-rouge">main</code>.</strong></p>
+  <p><strong>Develop in a separate branch, test and only then merge into <code class="language-plaintext highlighter-rouge">main</code>.</strong></p>
 </blockquote>
 
 <blockquote>
-  <p><strong>Alternative:</strong> instead of doing the merge locally (section 11), you can also open a <strong>Pull Request</strong> from your branch to <code class="language-plaintext highlighter-rouge">main</code> directly on GitHub. This gives a visual history of the change, allows revision before publishing and is the standard used in collaborative projects. The local flow taught here remains perfectly valid for individual projects such as Pangolim.</p>
+  <p><strong>Alternative:</strong> instead of merging locally (section 11), you can also open a <strong>pull request</strong> from your branch to <code class="language-plaintext highlighter-rouge">main</code> directly on GitHub. This gives a visual history of the change, allows review before publishing and is the standard used in collaborative projects. The local workflow shown here also works for individual projects such as Pangolim.</p>
 </blockquote>
 
 <hr>
 
-<h2 id="2-verificar-a-situação-atual">2. Check the current situation</h2>
+<h2 id="2-verificar-a-situação-atual">2. Check the repository status</h2>
 
 <p>Open PowerShell inside the project folder.</p>
 
@@ -133,10 +133,10 @@ permalink: /en/devops/git/git-branch-para-main.html
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span></code></pre></div></div>
 
-<p>This ensures that yours <code class="language-plaintext highlighter-rouge">main</code> local is synchronised with GitHub.</p>
+<p>This brings changes from GitHub into your local <code class="language-plaintext highlighter-rouge">main</code>.</p>
 
 <blockquote>
-  <p>If you also want to clear references from remote branches that have already been deleted in GitHub, run <code class="language-plaintext highlighter-rouge">git fetch --prune</code> prior to <code class="language-plaintext highlighter-rouge">pull</code>.</p>
+  <p>If you also want to remove stale remote-tracking references for branches already deleted on GitHub, run <code class="language-plaintext highlighter-rouge">git fetch --prune</code> prior to <code class="language-plaintext highlighter-rouge">pull</code>.</p>
 </blockquote>
 
 <hr>
@@ -171,7 +171,7 @@ permalink: /en/devops/git/git-branch-para-main.html
 <p>From that moment, the changes will be made in the development branch.</p>
 
 <blockquote>
-  <p><strong>Name Convention:</strong> as the project grows, it helps to use prefixes that indicate the type of change, for example <code class="language-plaintext highlighter-rouge">feature/nova-home</code>, <code class="language-plaintext highlighter-rouge">fix/menu-quebrado</code> or <code class="language-plaintext highlighter-rouge">docs/tcp-ip</code>. . This makes it easier to identify the purpose of the branch by name only.</p>
+  <p><strong>Naming convention:</strong> as the project grows, it helps to use prefixes that indicate the type of change, for example <code class="language-plaintext highlighter-rouge">feature/nova-home</code>, <code class="language-plaintext highlighter-rouge">fix/menu-quebrado</code> or <code class="language-plaintext highlighter-rouge">docs/tcp-ip</code>. This makes it easier to tell what the branch is for from its name.</p>
 </blockquote>
 
 <hr>
@@ -214,13 +214,13 @@ linux/tcp-ip.md
 
 <p>Open the address in the browser and test the change.</p>
 
-<p>Check it out:</p>
+<p>Check the following:</p>
 
 <ul>
   <li>home page;</li>
   <li>menus;</li>
   <li>links;</li>
-  <li>securities;</li>
+  <li>headings;</li>
   <li>images;</li>
   <li>CSS;</li>
   <li>navigation between pages;</li>
@@ -233,12 +233,12 @@ linux/tcp-ip.md
 </code></pre></div></div>
 
 <blockquote>
-  <p><strong>Important:</strong> where possible, test the change before merge to the <code class="language-plaintext highlighter-rouge">main</code>.</p>
+  <p><strong>Important:</strong> whenever possible, test the change before merging into <code class="language-plaintext highlighter-rouge">main</code>.</p>
 </blockquote>
 
 <hr>
 
-<h2 id="7-criar-o-commit">7. Create commit</h2>
+<h2 id="7-criar-o-commit">7. Create a commit</h2>
 
 <p>After testing and confirming that the change is correct, check again:</p>
 
@@ -250,12 +250,12 @@ linux/tcp-ip.md
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Check out what will be included in the commit:</p>
+<p>Check what will be included in the commit:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Now create commit:</p>
+<p>Now create the commit:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="s2">"Atualiza página inicial"</span><span class="w">
 </span></code></pre></div></div>
@@ -275,9 +275,9 @@ linux/tcp-ip.md
 
 <hr>
 
-<h2 id="8-enviar-a-branch-para-o-github">8. Send branch to GitHub</h2>
+<h2 id="8-enviar-a-branch-para-o-github">8. Push the branch to GitHub</h2>
 
-<p>Send the branch to the remote repository:</p>
+<p>Push the branch to the remote repository:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nt">-u</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span></code></pre></div></div>
@@ -289,13 +289,13 @@ linux/tcp-ip.md
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nt">-u</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">altera-menu</span><span class="w">
 </span></code></pre></div></div>
 
-<p>After that, the branch will be available at GitHub.</p>
+<p>After that, the branch will be available on GitHub.</p>
 
 <hr>
 
-<h2 id="9-testar-a-branch-usando-o-github-pages">9. Test branch using GitHub Pages</h2>
+<h2 id="9-testar-a-branch-usando-o-github-pages">9. Test the branch with GitHub Pages</h2>
 
-<p>If you want to test the published version before you put it in <code class="language-plaintext highlighter-rouge">main</code>, you can temporarily configure GitHub Pages to use the development branch.</p>
+<p>If you want to test the published version before merging it into <code class="language-plaintext highlighter-rouge">main</code>, you can temporarily configure GitHub Pages to use the development branch.</p>
 
 <p>In GitHub, go to:</p>
 
@@ -320,17 +320,17 @@ Folder: / (root)
 
 <p><strong>Save</strong></p>
 
-<p>GitHub Pages will publish the existing version in <code class="language-plaintext highlighter-rouge">nova-home</code>.</p>
+<p>GitHub Pages will publish the version from <code class="language-plaintext highlighter-rouge">nova-home</code>.</p>
 
-<p>This allows you to check the version that is in GitHub before you put it in <code class="language-plaintext highlighter-rouge">main</code>.</p>
+<p>You can check the version on GitHub before merging it into <code class="language-plaintext highlighter-rouge">main</code>.</p>
 
 <blockquote>
-  <p><strong>Warning:</strong> while GitHub Pages is pointing to <code class="language-plaintext highlighter-rouge">nova-home</code>, changes made only to the <code class="language-plaintext highlighter-rouge">main</code> <strong>no</strong> will change the published website. Do not forget to reverse this setting in section 15 as soon as you finish the test — this is the most common error when using this technique.</p>
+  <p><strong>Warning:</strong> while GitHub Pages is pointing to <code class="language-plaintext highlighter-rouge">nova-home</code>, changes made only to <code class="language-plaintext highlighter-rouge">main</code> <strong>will not</strong> update the published site. Restore the original setting as soon as you finish testing, as described in section 15.</p>
 </blockquote>
 
 <hr>
 
-<h2 id="10-voltar-para-a-main">10. Back to <code class="language-plaintext highlighter-rouge">main</code></h2>
+<h2 id="10-voltar-para-a-main">10. Switch back to <code class="language-plaintext highlighter-rouge">main</code></h2>
 
 <p>After testing the branch and confirming that everything is correct, go back to the main branch:</p>
 
@@ -367,9 +367,9 @@ Folder: / (root)
 
 <hr>
 
-<h2 id="12-verificar-o-resultado">12. Check result</h2>
+<h2 id="12-verificar-o-resultado">12. Verify the result</h2>
 
-<p>Check it out:</p>
+<p>Check the following:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
 </span></code></pre></div></div>
@@ -385,16 +385,16 @@ Folder: / (root)
 
 <h2 id="13-publicar-a-main-no-github">13. Publish <code class="language-plaintext highlighter-rouge">main</code> on GitHub</h2>
 
-<p>Now send the <code class="language-plaintext highlighter-rouge">main</code> for GitHub:</p>
+<p>Now push <code class="language-plaintext highlighter-rouge">main</code> to GitHub:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span></code></pre></div></div>
 
-<p>At the moment, the change that was in the development branch will also be in the <code class="language-plaintext highlighter-rouge">main</code> remote.</p>
+<p>The changes from the development branch will now be on the remote <code class="language-plaintext highlighter-rouge">main</code> branch.</p>
 
 <hr>
 
-<h2 id="14-excluir-a-branch-de-desenvolvimento">14. Delete Development Branch</h2>
+<h2 id="14-excluir-a-branch-de-desenvolvimento">14. Delete the development branch</h2>
 
 <p>After the merge is completed and published, the development branch has already fulfilled its role. To keep the repository organized, delete it:</p>
 
@@ -414,7 +414,7 @@ Folder: / (root)
 
 <hr>
 
-<h2 id="15-voltar-o-github-pages-para-a-main">15. Return GitHub Pages to <code class="language-plaintext highlighter-rouge">main</code></h2>
+<h2 id="15-voltar-o-github-pages-para-a-main">15. Restore the GitHub Pages source to <code class="language-plaintext highlighter-rouge">main</code></h2>
 
 <p>If you used GitHub Pages to test the development branch, go back to the settings:</p>
 
@@ -440,7 +440,7 @@ Folder: / (root)
 
 <hr>
 
-<h2 id="16-conferir-as-branches">16. Check branches</h2>
+<h2 id="16-conferir-as-branches">16. Check the branches</h2>
 
 <p>You can check local branches:</p>
 
@@ -452,7 +452,7 @@ Folder: / (root)
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>* main
 </code></pre></div></div>
 
-<p>O <code class="language-plaintext highlighter-rouge">*</code> indicates the current branch. Like the <code class="language-plaintext highlighter-rouge">nova-home</code> has already been deleted in section 14, it should no longer appear on the list.</p>
+<p>The <code class="language-plaintext highlighter-rouge">*</code> marks the current branch. After you delete <code class="language-plaintext highlighter-rouge">nova-home</code> in section 14, it should no longer appear in the list.</p>
 
 <p>To check the current branch:</p>
 
@@ -466,24 +466,24 @@ Folder: / (root)
 
 <hr>
 
-<h2 id="17-comparar-a-branch-de-desenvolvimento-com-a-main">17. Compare the development branch with the <code class="language-plaintext highlighter-rouge">main</code></h2>
+<h2 id="17-comparar-a-branch-de-desenvolvimento-com-a-main">17. Compare the development branch with <code class="language-plaintext highlighter-rouge">main</code></h2>
 
 <p>Before deleting the branch (section 14), you can check if there are still differences between it and the <code class="language-plaintext highlighter-rouge">main</code>:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">diff</span><span class="w"> </span><span class="nx">main</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span></code></pre></div></div>
 
-<p>If no exit appears, there are no differences between the two branches — that is, the merge has been completed correctly and it is safe to delete it.</p>
+<p>If the command produces no output, both branch tips have the same file contents. Check separately that the development branch has been merged before deleting it.</p>
 
-<p>It is also possible to compare branches directly by GitHub.</p>
+<p>It is also possible to compare branches directly on GitHub.</p>
 
 <hr>
 
-<h2 id="18-exemplo-completo">18. Full example</h2>
+<h2 id="18-exemplo-completo">18. Complete example</h2>
 
 <p>Suppose you want to create a new version of the Pangolim homepage.</p>
 
-<p>One:</p>
+<p>First:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
@@ -496,24 +496,24 @@ Folder: / (root)
 
 <p>Make the changes in the files.</p>
 
-<p>Locally test:</p>
+<p>Test locally:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">bundle</span><span class="w"> </span><span class="nx">exec</span><span class="w"> </span><span class="nx">jekyll</span><span class="w"> </span><span class="nx">serve</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Then do the commit:</p>
+<p>Then commit the changes:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
 </span><span class="n">git</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="w">
 </span><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="s2">"Atualiza página inicial"</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Send the branch:</p>
+<p>Push the branch:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nt">-u</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span></code></pre></div></div>
 
-<p>GitHub Pages test, if you wish.</p>
+<p>Test with GitHub Pages if you wish.</p>
 
 <p>When it's all right:</p>
 
@@ -536,9 +536,9 @@ Folder: / (root)
 
 <hr>
 
-<h2 id="19-fluxo-resumido">19. Short flow</h2>
+<h2 id="19-fluxo-resumido">19. Workflow at a glance</h2>
 
-<h3 id="criar-a-branch">Create branch</h3>
+<h3 id="criar-a-branch">Create a branch</h3>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
@@ -547,14 +547,14 @@ Folder: / (root)
 
 <h3 id="desenvolver">Develop</h3>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Editar arquivos
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Edit files
         ↓
-Testar localmente
+Test locally
         ↓
-Verificar alterações
+Review changes
 </code></pre></div></div>
 
-<h3 id="salvar-no-git">Save in Git</h3>
+<h3 id="salvar-no-git">Save changes in Git</h3>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
 </span><span class="n">git</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="w">
@@ -562,7 +562,7 @@ Verificar alterações
 </span><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nt">-u</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span></code></pre></div></div>
 
-<h3 id="publicar-na-main">Publish in <code class="language-plaintext highlighter-rouge">main</code></h3>
+<h3 id="publicar-na-main">Publish changes to <code class="language-plaintext highlighter-rouge">main</code></h3>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
@@ -570,7 +570,7 @@ Verificar alterações
 </span><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span></code></pre></div></div>
 
-<h3 id="limpar">Clear</h3>
+<h3 id="limpar">Clean up</h3>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">branch</span><span class="w"> </span><span class="nt">-d</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nt">--delete</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
@@ -584,16 +584,16 @@ Folder: / (root)
 
 <hr>
 
-<h2 id="20-se-ocorrer-um-conflito-no-merge">20. If a conflict occurs in the merge</h2>
+<h2 id="20-se-ocorrer-um-conflito-no-merge">20. Resolve a merge conflict</h2>
 
-<p>It can happen from <code class="language-plaintext highlighter-rouge">main</code> and the development branch have different changes in the same file.</p>
+<p>A merge conflict can occur when <code class="language-plaintext highlighter-rouge">main</code> and the development branch contain different changes to the same part of a file.</p>
 
 <p>In this case:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">merge</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span></code></pre></div></div>
 
-<p>can present a message informing that there are conflicts.</p>
+<p>may report conflicts.</p>
 
 <p><strong>Do not continue to run commands randomly.</strong></p>
 
@@ -625,7 +625,7 @@ alteração da nova-home
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w">
 </span></code></pre></div></div>
 
-<p>And send:</p>
+<p>Then push the changes:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span></code></pre></div></div>
@@ -641,19 +641,19 @@ alteração da nova-home
 
 <hr>
 
-<h2 id="21-boas-práticas">21. Good practice</h2>
+<h2 id="21-boas-práticas">21. Best practices</h2>
 
-<h3 id="não-desenvolva-diretamente-na-main">Do not develop directly in <code class="language-plaintext highlighter-rouge">main</code></h3>
+<h3 id="não-desenvolva-diretamente-na-main">Avoid working directly on <code class="language-plaintext highlighter-rouge">main</code></h3>
 
 <p>Prefer:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>main
  ↓
-branch de desenvolvimento
+development branch
  ↓
-alterações
+changes
  ↓
-testes
+tests
  ↓
 merge
  ↓
@@ -662,7 +662,7 @@ main
 
 <p>This reduces the risk of breaking the main version of the project.</p>
 
-<p>In larger projects, it is common to activate <strong>branch protection rules</strong> in GitHub (Settings → Branches) to prevent direct push in <code class="language-plaintext highlighter-rouge">main</code>, forcing all changes to go through a separate branch — reinforcing exactly the flow taught in this tutorial.</p>
+<p>In larger projects, it is common to activate <strong>branch protection rules</strong> in GitHub (Settings → Branches) to prevent direct pushes to <code class="language-plaintext highlighter-rouge">main</code>, forcing all changes to go through a separate branch — reinforcing exactly the flow taught in this tutorial.</p>
 
 <h3 id="faça-commits-pequenos">Make small commits</h3>
 
@@ -680,7 +680,7 @@ main
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Adiciona documentação TCP/IP
 </code></pre></div></div>
 
-<p>For:</p>
+<p>Instead of:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Alterações
 </code></pre></div></div>
@@ -722,7 +722,7 @@ main
 
 <p>This reduces the possibility of performing the merge using an outdated version of <code class="language-plaintext highlighter-rouge">main</code>.</p>
 
-<h3 id="limpe-as-branches-após-o-merge">Wipe branches after merge</h3>
+<h3 id="limpe-as-branches-após-o-merge">Clean up branches after merging</h3>
 
 <p>After a branch is merged and published, delete it (section 14) to keep the repository organized.</p>
 
@@ -733,7 +733,7 @@ main
 <table>
   <thead>
     <tr>
-      <th>Objective</th>
+      <th>Goal</th>
       <th>Command</th>
     </tr>
   </thead>
@@ -751,15 +751,15 @@ main
       <td><code class="language-plaintext highlighter-rouge">git pull origin main</code></td>
     </tr>
     <tr>
-      <td>Clear old remote references</td>
+      <td>Prune stale remote-tracking references</td>
       <td><code class="language-plaintext highlighter-rouge">git fetch --prune</code></td>
     </tr>
     <tr>
-      <td>Create branch</td>
+      <td>Create a branch</td>
       <td><code class="language-plaintext highlighter-rouge">git switch -c nome-da-branch</code></td>
     </tr>
     <tr>
-      <td>Switch Branch</td>
+      <td>Switch branches</td>
       <td><code class="language-plaintext highlighter-rouge">git switch nome-da-branch</code></td>
     </tr>
     <tr>
@@ -767,7 +767,7 @@ main
       <td><code class="language-plaintext highlighter-rouge">git diff</code></td>
     </tr>
     <tr>
-      <td>Add Changes</td>
+      <td>Stage changes</td>
       <td><code class="language-plaintext highlighter-rouge">git add .</code></td>
     </tr>
     <tr>
@@ -775,7 +775,7 @@ main
       <td><code class="language-plaintext highlighter-rouge">git commit -m "mensagem"</code></td>
     </tr>
     <tr>
-      <td>Send branch</td>
+      <td>Push the branch</td>
       <td><code class="language-plaintext highlighter-rouge">git push -u origin nome-da-branch</code></td>
     </tr>
     <tr>
@@ -783,11 +783,11 @@ main
       <td><code class="language-plaintext highlighter-rouge">git merge nome-da-branch</code></td>
     </tr>
     <tr>
-      <td>Giving up a conflicted merge</td>
+      <td>Abort a merge with conflicts</td>
       <td><code class="language-plaintext highlighter-rouge">git merge --abort</code></td>
     </tr>
     <tr>
-      <td>Send <code class="language-plaintext highlighter-rouge">main</code></td>
+      <td>Push <code class="language-plaintext highlighter-rouge">main</code></td>
       <td><code class="language-plaintext highlighter-rouge">git push origin main</code></td>
     </tr>
     <tr>
@@ -799,7 +799,7 @@ main
       <td><code class="language-plaintext highlighter-rouge">git branch -d nome-da-branch</code></td>
     </tr>
     <tr>
-      <td>Delete Remote Branch</td>
+      <td>Delete the remote branch</td>
       <td><code class="language-plaintext highlighter-rouge">git push origin --delete nome-da-branch</code></td>
     </tr>
   </tbody>
@@ -807,31 +807,31 @@ main
 
 <hr>
 
-<h2 id="23-regra-prática-para-o-pangolim">23. Practical rule for Pangolim</h2>
+<h2 id="23-regra-prática-para-o-pangolim">23. Recommended workflow for Pangolim</h2>
 
-<p>For the project <strong>Pangolim</strong>, always think of this flow:</p>
+<p>For the <strong>Pangolim</strong> project, follow this workflow:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>┌──────────────────────┐
 │        main          │
-│   versão principal   │
+│   primary version    │
 └──────────┬───────────┘
            │
-           │ criar branch
+           │ create branch
            ▼
 ┌──────────────────────┐
 │     nova-home        │
-│    desenvolvimento   │
+│     development      │
 └──────────┬───────────┘
            │
-           ├── editar
-           ├── testar
+           ├── edit
+           ├── test
            ├── commit
            └── push
                     │
                     ▼
                  GitHub
                     │
-                    │ tudo OK?
+                    │ all checks passed?
                     ▼
               merge → main
                     │
@@ -839,18 +839,18 @@ main
              git push origin main
                     │
                     ▼
-              excluir branch
+              delete branch
                     │
                     ▼
               GitHub Pages
-                publica main
+                publishes main
 </code></pre></div></div>
 
 <h2 id="resumo">Summary</h2>
 
 <p>The procedure is:</p>
 
-<p><strong>1. Create branch</strong></p>
+<p><strong>1. Create a branch</strong></p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nt">-c</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span></code></pre></div></div>
@@ -863,12 +863,12 @@ main
 </span><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="s2">"Descrição da alteração"</span><span class="w">
 </span></code></pre></div></div>
 
-<p><strong>4. Send Branch</strong></p>
+<p><strong>4. Push the branch</strong></p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nt">-u</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span></code></pre></div></div>
 
-<p><strong>5. Back to <code class="language-plaintext highlighter-rouge">main</code></strong></p>
+<p><strong>5. Switch back to <code class="language-plaintext highlighter-rouge">main</code></strong></p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
@@ -884,7 +884,7 @@ main
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span></code></pre></div></div>
 
-<p><strong>8. Delete Development Branch</strong></p>
+<p><strong>8. Delete the development branch</strong></p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">branch</span><span class="w"> </span><span class="nt">-d</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nt">--delete</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
@@ -897,5 +897,5 @@ Folder: / (root)
 </code></pre></div></div>
 
 <blockquote>
-  <p><strong>Golden rule:</strong> <code class="language-plaintext highlighter-rouge">branch de desenvolvimento → testar → commit → push → merge → main → excluir branch → GitHub Pages</code>.</p>
+  <p><strong>Golden rule:</strong> <code class="language-plaintext highlighter-rouge">development branch → test → commit → push → merge → main → delete branch → GitHub Pages</code>.</p>
 </blockquote>

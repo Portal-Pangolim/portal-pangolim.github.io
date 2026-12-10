@@ -21,3 +21,9 @@
 | nome totalmente qualificado da coleção | Fully Qualified Collection Name (FQCN) | Em uma referência de módulo, use `namespace.collection.module`, como `ansible.builtin.copy`. |
 | gerenciador de pacotes | package manager | Use package manager para APT, DNF e equivalentes. |
 | módulo genérico de pacotes | generic package module | O módulo ansible.builtin.package seleciona o gerenciador apropriado. Use apt ou dnf para opções específicas. |
+| ambiente de homologação | staging environment | Ambiente de validação antes da produção. |
+| artefato versionado | versioned artifact | Pacote, imagem ou outro resultado de build identificado por versão. |
+| entrega contínua | continuous delivery | Mantém as mudanças prontas para publicação. |
+| implantação contínua | continuous deployment | Implanta automaticamente em produção as mudanças que passam nas verificações do pipeline. |
+| referência de acompanhamento remoto | remote-tracking reference | Exemplo: `origin/main`. |
+| enviar alterações | push changes | Use “push a branch” quando o objeto for uma branch. |
