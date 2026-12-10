@@ -16,7 +16,7 @@ permalink: /en/programacao/cobol/exercicios.html
 </h1>
 
 <blockquote>
-  <p>Practice the content of sections 1 to 10, from beginner to intermediate level. Try to solve it before you open the jig.</p>
+  <p>Practice the material from sections 1 to 10, from beginner to intermediate level. Try each exercise before revealing its answer.</p>
 </blockquote>
 
 <hr>
@@ -24,10 +24,10 @@ permalink: /en/programacao/cobol/exercicios.html
 <h2 id="como-usar-esta-página">How to use this page</h2>
 
 <ul>
-  <li>The exercises are organized <strong>per section</strong>, in the same order as the study trail.</li>
-  <li>Each exercise has one <strong>template</strong> Recollected. Solve it first and check later.</li>
-  <li>Programming exercises can be performed in GnuCOBOL (see <a href="{{ "/en/programacao/cobol/gnucobol.html" | relative_url }}">GnuCOBOL</a>). JCL and CICS require a mainframe environment or code analysis only.</li>
-  <li>There is more than one correct solution for most problems. The feedback shows one of them.</li>
+  <li>The exercises are organized <strong>per section</strong>, in the same order as the learning path.</li>
+  <li>Each exercise has a collapsed <strong>answer</strong>. Solve the problem first, then check your work.</li>
+  <li>Run the programming exercises with <a href="{{ "/en/programacao/cobol/gnucobol.html" | relative_url }}">GnuCOBOL</a>. Use a mainframe environment for the JCL and CICS exercises, or review the code without running it.</li>
+  <li>Most problems have more than one correct solution. The answer key shows one of them.</li>
 </ul>
 
 <table>
@@ -55,39 +55,45 @@ permalink: /en/programacao/cobol/exercicios.html
 
 <hr>
 
-<h2 id="1-fundamentos">1. Reasons</h2>
+<h2 id="1-fundamentos">1. Fundamentals</h2>
 
 <h3 id="exercício-11-">Exercise 1.1 ★</h3>
 
-<p>List the four divisions of a COBOL program in the correct order, and tell them which are mandatory.</p>
+<p>List the four divisions of a COBOL program in the correct order and identify which are required.</p>
 
 <details>
-<summary>View template</summary>
-
-1. 'IDENTIFICATION DIVISION' (required) 2. 'ENVIRONMENT DIVISION' (optional) 3. 'DATA DIVISION' (optional) 4. 'PROCEDURE DIVISION' (required)
-
+<summary>View answer</summary>
+<ol>
+  <li><code>IDENTIFICATION DIVISION</code> (required)</li>
+  <li><code>ENVIRONMENT DIVISION</code> (optional)</li>
+  <li><code>DATA DIVISION</code> (optional)</li>
+  <li><code>PROCEDURE DIVISION</code> (required)</li>
+</ol>
 </details>
 
 <h3 id="exercício-12-">Exercise 1.2 ★</h3>
 
-<p>In which columns do Area A and Area B begin in fixed format? In which should the <code class="language-plaintext highlighter-rouge">DISPLAY</code>?</p>
+<p>Which columns start Area A and Area B in fixed format? In which area does <code class="language-plaintext highlighter-rouge">DISPLAY</code> begin?</p>
 
 <details>
-<summary>View template</summary>
-
-Area A goes from columns 8 to 11, and Area B goes from columns 12 to 72. Commands such as 'DISPLAY' start in **Area B** (column 12 onward).
-
+<summary>View answer</summary>
+<p>Area A spans columns 8 through 11. Area B spans columns 12 through 72. Statements such as <code>DISPLAY</code> begin in <strong>Area B</strong>.</p>
 </details>
 
 <h3 id="exercício-13-">Exercise 1.3 ★</h3>
 
-<p>Write a program that displays the message <code class="language-plaintext highlighter-rouge">OLA, COBOL!</code> And close it.</p>
+<p>Write a program that displays <code class="language-plaintext highlighter-rouge">OLA, COBOL!</code> and then exits.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OLA.
 
-```cobol IDENTIFICATION DIVISION. PROGRAM-ID. Hello. PROCEDER DIVISION. MAIN. DISPLAY "Hello, COBOL!" STOP RUN. ```
-
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           DISPLAY "OLA, COBOL!".
+           STOP RUN.
+</code></pre>
 </details>
 
 <h3 id="exercício-14-">Exercise 1.4 ★</h3>
@@ -100,10 +106,11 @@ Area A goes from columns 8 to 11, and Area B goes from columns 12 to 72. Command
 </code></pre>
 
 <details>
-<summary>View template</summary>
-
-1. `DATA` is a reserved word and cannot be variable name. 2. The declaration of 'WS-VALOR' does not end with end point.
-
+<summary>View answer</summary>
+<ol>
+  <li><code>DATA</code> is a reserved word and cannot be used as a variable name.</li>
+  <li>The <code>WS-VALOR</code> declaration is missing its final period.</li>
+</ol>
 </details>
 
 <hr>
@@ -112,13 +119,13 @@ Area A goes from columns 8 to 11, and Area B goes from columns 12 to 72. Command
 
 <h3 id="exercício-21-">Exercise 2.1 ★</h3>
 
-<p>Write the command to compile the file <code class="language-plaintext highlighter-rouge">ola.cob</code> on an executable called <code class="language-plaintext highlighter-rouge">ola</code>And the command to execute it.</p>
+<p>Write the command to compile <code class="language-plaintext highlighter-rouge">ola.cob</code> into an executable named <code class="language-plaintext highlighter-rouge">ola</code> and the command to run it.</p>
 
 <details>
-<summary>View template</summary>
-
-'`bash cobc -x ola.cob -o ola ./ola ```
-
+<summary>View answer</summary>
+<pre><code class="language-bash">cobc -x ola.cob -o ola
+./ola
+</code></pre>
 </details>
 
 <h3 id="exercício-22-">Exercise 2.2 ★★</h3>
@@ -126,10 +133,8 @@ Area A goes from columns 8 to 11, and Area B goes from columns 12 to 72. Command
 <p>What's the difference between compiling with <code class="language-plaintext highlighter-rouge">cobc -x</code> and with <code class="language-plaintext highlighter-rouge">cobc -m</code>?</p>
 
 <details>
-<summary>View template</summary>
-
-`cobc -x` generates an executable **(main program). `cobc -m` generates a dynamic **module, loaded in runtime by a `CALL`, used for subprograms.
-
+<summary>View answer</summary>
+<p><code>cobc -x</code> builds an <strong>executable</strong> for a main program. <code>cobc -m</code> builds a <strong>dynamically loadable module</strong> for a subprogram that is loaded at run time by <code>CALL</code>.</p>
 </details>
 
 <hr>
@@ -138,46 +143,118 @@ Area A goes from columns 8 to 11, and Area B goes from columns 12 to 72. Command
 
 <h3 id="exercício-31-">Exercise 3.1 ★</h3>
 
-<p>Write a program that declares two numbers (<code class="language-plaintext highlighter-rouge">WS-A</code> with 10 and <code class="language-plaintext highlighter-rouge">WS-B</code> with 3), calculate the sum, subtraction, multiplication and division, and display each result.</p>
+<p>Write a program that declares two numbers (<code class="language-plaintext highlighter-rouge">WS-A</code> with 10 and <code class="language-plaintext highlighter-rouge">WS-B</code> with 3), performs addition, subtraction, multiplication, and division, and displays each result.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPERACOES.
 
-```cobol IDENTIFICATION DIVISION. PROGRAM-ID. OPERATIONS. DATE DIVISION. WORKING-STORAGE SECTION. 01 WS-A PIC 9(03) VALUE 10.01 WS-B PIC 9(03) VALUE 3.01 WS-SOMA PIC 9(04). 01 WS-SUB PIC S9(04). 01 WS-MULT PIC 9(06). 01 WS-DIV PIC 9(03)V99. PROCEDER DIVISION. MAIN. COMPUTE WS-SOMA = WS-A + WS-B COMPUTE WS-SUB = WS-A - WS-B COMPUTE WS-MULT = WS-A * WS-B COMPUTE WS-DIV = WS-A / WS-B DISPLAY "SOMA: " WS-SOMA DISPLAY "SUBTRACAO: " WS-SUB DISPLAY "MULTIPLICACAO: " WS-MULT DISPLAY "DIVISAO: " WS-DIV STOP RUN. ```
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-A      PIC 9(03) VALUE 10.
+       01 WS-B      PIC 9(03) VALUE 3.
+       01 WS-SOMA   PIC 9(04).
+       01 WS-SUB    PIC S9(04).
+       01 WS-MULT   PIC 9(06).
+       01 WS-DIV    PIC 9(03)V99.
 
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           COMPUTE WS-SOMA = WS-A + WS-B
+           COMPUTE WS-SUB  = WS-A - WS-B
+           COMPUTE WS-MULT = WS-A * WS-B
+           COMPUTE WS-DIV  = WS-A / WS-B
+           DISPLAY "SOMA: " WS-SOMA
+           DISPLAY "SUBTRACAO: " WS-SUB
+           DISPLAY "MULTIPLICACAO: " WS-MULT
+           DISPLAY "DIVISAO: " WS-DIV
+           STOP RUN.
+</code></pre>
 </details>
 
 <h3 id="exercício-32-">Exercise 3.2 ★</h3>
 
-<p>Receive a note (0 to 10) from the keyboard and display <code class="language-plaintext highlighter-rouge">APROVADO</code> if it is greater than or equal to 7, <code class="language-plaintext highlighter-rouge">RECUPERACAO</code> if it is between 5 and 6.99, or <code class="language-plaintext highlighter-rouge">REPROVADO</code> In the other cases.</p>
+<p>Read a grade from 0 to 10. Display <code class="language-plaintext highlighter-rouge">APROVADO</code> for 7 or higher, <code class="language-plaintext highlighter-rouge">RECUPERACAO</code> for 5 through 6.99, and <code class="language-plaintext highlighter-rouge">REPROVADO</code> for lower grades.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOTA.
 
-```cobol IDENTIFICATION DIVISION. PROGRAM-ID. NOTE. DATE DIVISION. WORKING-STORAGE SECTION. 01 WS-NOTA PIC 9(02)V99. PROCEDER DIVISION. MAIN. DISPLAY "DIGIT THE NOTE: " ACCEPT WS-NOTE EVALUATE TRUE WHEN WS-NOTE &gt;= 7 DISPLAY "APPROVED" WHEN WS-NOTE &gt;= 5 DISPLAY "RECUPERACAO" WHEN OTHER DISPLAY "REPROVED" AND-EVALUATE STOP RUN. ````
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NOTA   PIC 9(02)V99.
 
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           DISPLAY "DIGITE A NOTA: "
+           ACCEPT WS-NOTA
+           EVALUATE TRUE
+               WHEN WS-NOTA &gt;= 7
+                   DISPLAY "APROVADO"
+               WHEN WS-NOTA &gt;= 5
+                   DISPLAY "RECUPERACAO"
+               WHEN OTHER
+                   DISPLAY "REPROVADO"
+           END-EVALUATE
+           STOP RUN.
+</code></pre>
 </details>
 
 <h3 id="exercício-33-">Exercise 3.3 ★</h3>
 
-<p>Display the 7 tablet from 1 to 10 using <code class="language-plaintext highlighter-rouge">PERFORM VARYING</code>.</p>
+<p>Display the multiplication table for 7, from 1 to 10, using <code class="language-plaintext highlighter-rouge">PERFORM VARYING</code>.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TABUADA.
 
-```cobol IDENTIFICATION DIVISION. PROGRAM-ID. TABUADED. DATE DIVISION. WORKING-STORAGE SECTION. 01 WS-I PIC 9(02). 01 WS-RESULTED PIC 9(03). PROCEDER DIVISION. MAIN. PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I &gt; 10 COMPUTE WS-RESULT = 7 * WS-I DISPLAY "7 X " WS-I " = " WS-RESULTED AND-PERFORM STOP RUN.```
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-I          PIC 9(02).
+       01 WS-RESULTADO  PIC 9(03).
 
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I &gt; 10
+               COMPUTE WS-RESULTADO = 7 * WS-I
+               DISPLAY "7 X " WS-I " = " WS-RESULTADO
+           END-PERFORM
+           STOP RUN.
+</code></pre>
 </details>
 
 <h3 id="exercício-34-">Exercise 3.4 ★★</h3>
 
-<p>Receive numbers by keyboard until the user type <code class="language-plaintext highlighter-rouge">0</code>. . In the end, show the <strong>sum</strong> e a <strong>quantity</strong> numbers typed (without counting zero).</p>
+<p>Read numbers until the user enters <code class="language-plaintext highlighter-rouge">0</code>. Display the <strong>sum</strong> and <strong>count</strong> of the entered numbers, excluding the final zero.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SOMANUM.
 
-```cobol IDENTIFICATION DIVISION. PROGRAM-ID. SOMANUM. DATE DIVISION. WORKING-STORAGE SECTION. 01 WS-NUM PIC S9(05) VALUE 1.01 WS-SOMA PIC S9(07) VALUE ZERO. 01 WS-QTD PIC 9(03) VALUE ZERO. PROCEDER DIVISION. MAIN. PERFORM UNTIL WS-NUM = 0 DISPLAY "DIGIT A NUMER (0 TO OUTSIDE): " ACCEPT WS-NUM IF WS-NUM NOT = 0 ADD WS-NUM TO WS-SOMA ADD 1 TO WS-QTD End-IF End-PERFORM DISPLAY "SOMA: " WS-SOMA DISPLAY "QUANTITY: " WS-QTD STOP RUN.`````
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NUM     PIC S9(05) VALUE 1.
+       01 WS-SOMA    PIC S9(07) VALUE ZERO.
+       01 WS-QTD     PIC 9(03)  VALUE ZERO.
 
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           PERFORM UNTIL WS-NUM = 0
+               DISPLAY "DIGITE UM NUMERO (0 PARA SAIR): "
+               ACCEPT WS-NUM
+               IF WS-NUM NOT = 0
+                   ADD WS-NUM TO WS-SOMA
+                   ADD 1 TO WS-QTD
+               END-IF
+           END-PERFORM
+           DISPLAY "SOMA: " WS-SOMA
+           DISPLAY "QUANTIDADE: " WS-QTD
+           STOP RUN.
+</code></pre>
 </details>
 
 <hr>
@@ -186,42 +263,77 @@ Area A goes from columns 8 to 11, and Area B goes from columns 12 to 72. Command
 
 <h3 id="exercício-41-">Exercise 4.1 ★</h3>
 
-<p>Write the statement <code class="language-plaintext highlighter-rouge">PIC</code> suitable for each given:</p>
+<p>Write the appropriate <code class="language-plaintext highlighter-rouge">PIC</code> clause for each field:</p>
 
 <ol>
   <li>Name of up to 40 characters.</li>
   <li>Age (up to 3 digits).</li>
   <li>Salary with 2 decimal places, up to 99,999.99.</li>
-  <li>Bank balance that can be negative, with 2 decimal places and up to 7 digits in whole.</li>
+  <li>A signed bank balance with two decimal places and up to seven integer digits.</li>
 </ol>
 
 <details>
-<summary>View template</summary>
-
-'``cobol 01 WS-NAME PIC X(40). 01 WS-IDA PIC 9(03). 01 WS-SALARIO PIC 9(05)V99. 01 WS-SALDO PIC S9(07)V99.`
-
+<summary>View answer</summary>
+<pre><code class="language-cobol">       01 WS-NOME     PIC X(40).
+       01 WS-IDADE    PIC 9(03).
+       01 WS-SALARIO  PIC 9(05)V99.
+       01 WS-SALDO    PIC S9(07)V99.
+</code></pre>
 </details>
 
 <h3 id="exercício-42-">Exercise 4.2 ★★</h3>
 
-<p>Create a group <code class="language-plaintext highlighter-rouge">WS-ALUNO</code> with registration (5 digits), name (30 characters) and a table with 4 notes (each <code class="language-plaintext highlighter-rouge">99V9</code>). Then calculate and display the average of the notes.</p>
+<p>Create a <code class="language-plaintext highlighter-rouge">WS-ALUNO</code> group with a five-digit student ID, a 30-character name, and a table of four grades, each with picture <code class="language-plaintext highlighter-rouge">99V9</code>. Calculate and display the average grade.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MEDIA.
 
-```cobol IDENTIFICATION DIVISION. PROGRAM-ID. MEDIA. DATE DIVISION. WORKING-STORAGE SECTION. 01 WS-ALUNO. 05 WS-MATRICULA PIC 9(05) VALUE 12345. 05 WS-NOME PIC X(30) VALUE "MARY SILVA". 05 WS-NOTES. 10 WS-NOTA PIC 99V9 OCTS 4 TIMES. 01 WS-I PIC 9.01 WS-SOMA PIC 9(03)V9 VALUE ZERO. 01 WS-MEDIA PIC 99V99. PROCEDER DIVISION. MAIN. MOVE 8.5 TO WS-NOTE(1) MOVE 7.0 TO WS-NOTE(2) MOVE 9.0 TO WS-NOTE(3) MOVE 6.5 TO WS-NOTE(4) PERFORME VARYING WS-I FROM 1 BY 1 UNTIL WS-I &gt; 4 ADD WS-NOTE(WS-I) TO WS-SOMA END-PERFORM COMPUTE WS-MEDIATE = WS-SOMA / 4 DISPLAY WS-NOME " - MEDIA: " WS-MEDIA STOP RUN.```````
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-ALUNO.
+          05 WS-MATRICULA   PIC 9(05) VALUE 12345.
+          05 WS-NOME        PIC X(30) VALUE "MARIA SILVA".
+          05 WS-NOTAS.
+             10 WS-NOTA     PIC 99V9 OCCURS 4 TIMES.
+       01 WS-I              PIC 9.
+       01 WS-SOMA           PIC 9(03)V9 VALUE ZERO.
+       01 WS-MEDIA          PIC 99V99.
 
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           MOVE 8.5 TO WS-NOTA(1)
+           MOVE 7.0 TO WS-NOTA(2)
+           MOVE 9.0 TO WS-NOTA(3)
+           MOVE 6.5 TO WS-NOTA(4)
+
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I &gt; 4
+               ADD WS-NOTA(WS-I) TO WS-SOMA
+           END-PERFORM
+
+           COMPUTE WS-MEDIA = WS-SOMA / 4
+           DISPLAY WS-NOME " - MEDIA: " WS-MEDIA
+           STOP RUN.
+</code></pre>
 </details>
 
 <h3 id="exercício-43-">Exercise 4.3 ★★</h3>
 
-<p>Explain what it's for <code class="language-plaintext highlighter-rouge">REDEFINES</code> and give an example where a date <code class="language-plaintext highlighter-rouge">AAAAMMDD</code> (8 digits) can also be accessed separately as year, month and day.</p>
+<p>Explain what <code class="language-plaintext highlighter-rouge">REDEFINES</code> does. Show how an eight-digit date in <code class="language-plaintext highlighter-rouge">AAAAMMDD</code> format can expose separate year, month, and day fields.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<p><code>REDEFINES</code> lets <strong>two names refer to the same storage</strong> with different layouts.</p>
 
-`REDEFINES` allows **two names to describe the same memory area** with different layouts. ```cobol 01 WS-DATA PIC 9(08). 01 WS-DATA-R REDEFINES WS-DATA. 05 WS-ANO PIC 9(04). 05 WS-MES PIC 9(02). 05 WS-DIA PIC 9(02). ```When moving `20240131` to `WS-DATA`, `WS-ANO` is worth `2024`, `WS-MES` is worth `01` and `WS-DIA` is worth `31`.
+<pre><code class="language-cobol">       01 WS-DATA          PIC 9(08).
+       01 WS-DATA-R REDEFINES WS-DATA.
+          05 WS-ANO        PIC 9(04).
+          05 WS-MES        PIC 9(02).
+          05 WS-DIA        PIC 9(02).
+</code></pre>
 
+<p>Moving <code>20240131</code> into <code>WS-DATA</code> sets <code>WS-ANO</code> to <code>2024</code>, <code>WS-MES</code> to <code>01</code>, and <code>WS-DIA</code> to <code>31</code>.</p>
 </details>
 
 <hr>
@@ -230,46 +342,85 @@ Area A goes from columns 8 to 11, and Area B goes from columns 12 to 72. Command
 
 <h3 id="exercício-51-">Exercise 5.1 ★</h3>
 
-<p>Write the declaration part (<code class="language-plaintext highlighter-rouge">SELECT</code> e <code class="language-plaintext highlighter-rouge">FD</code>) of a sequential text file <code class="language-plaintext highlighter-rouge">funcionarios.dat</code>, with registrations containing registration (5 digits), name (30 characters) and salary (<code class="language-plaintext highlighter-rouge">9(05)V99</code>). Include <code class="language-plaintext highlighter-rouge">FILE STATUS</code>.</p>
+<p>Write the <code class="language-plaintext highlighter-rouge">SELECT</code> and <code class="language-plaintext highlighter-rouge">FD</code> declarations for the sequential text file <code class="language-plaintext highlighter-rouge">funcionarios.dat</code>. Each record contains a five-digit employee ID, a 30-character name, and a salary with picture <code class="language-plaintext highlighter-rouge">9(05)V99</code>. Include <code class="language-plaintext highlighter-rouge">FILE STATUS</code>.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<pre><code class="language-cobol">       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ARQ-FUNC ASSIGN TO "funcionarios.dat"
+               ORGANIZATION IS LINE SEQUENTIAL
+               FILE STATUS IS WS-FS-FUNC.
 
-```cobol ENVIRONMENT DIVISION. INPUT-OUTPUT SECTION. FILE CONTROL. SELECT ARQ-FUNC ASSIGN TO "Functionaries.dat" ORGANIZATION IS LINE SEQUENTIAL FILE STATE IS WS-FS-FUNC. DATE DIVISION. FILE SECTION. FD ARQ-FUNC. 01 REG-FUNC. 05 FUNC-MATRICULA PIC 9(05). 05 FUNC-NOME PIC X(30). 05 FUNC-SALARIO PIC 9(05)V99. WORKING-STORAGE SECTION. 01 WS-FS-FUNC PIC XX. ```
+       DATA DIVISION.
+       FILE SECTION.
+       FD ARQ-FUNC.
+       01 REG-FUNC.
+          05 FUNC-MATRICULA  PIC 9(05).
+          05 FUNC-NOME       PIC X(30).
+          05 FUNC-SALARIO    PIC 9(05)V99.
 
+       WORKING-STORAGE SECTION.
+       01 WS-FS-FUNC         PIC XX.
+</code></pre>
 </details>
 
 <h3 id="exercício-52-">Exercise 5.2 ★★</h3>
 
-<p>Using the previous exercise file, write a program that <strong>read all the records</strong> and display <strong>Total sheet</strong> (sum of wages) at the end.</p>
+<p>Use the previous exercise's file to <strong>read all the records</strong> and display the <strong>the payroll total</strong> at the end.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<pre><code class="language-cobol">       WORKING-STORAGE SECTION.
+       01 WS-FS-FUNC     PIC XX.
+       01 WS-FIM         PIC X VALUE "N".
+       01 WS-TOTAL       PIC 9(09)V99 VALUE ZERO.
 
-'``cobol WORKING-STORAGE SECTION. 01 WS-FS-FUNC PIC XX. 01 WS-FIM PIC X VALUE "N". 01 WS-TOTAL PIC 9(09)V99 VALUE ZERO. PROCEDER DIVISION. MAIN. OPEN INPUT ARQ-FUNC IF WS-FS-FUNC NOT = "00" DISPLAY "ERREA TO OPEN: " WS-FS-FUNC STOP RUN END-IF PERFORM UNTIL WS-FIM = "S" READ ARQ-FUNC AT End MOVE "S" TO WS-FIM NOT AT End AND ADD FUNC-SALARY TO WS-TOTAL AND-READ AND-PERFORM CLOSE ARQ-FUNC DISPLAY "TOTAL OF THE PACKAGES: "WS-TOTAL STOP RUN.`````
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           OPEN INPUT ARQ-FUNC
+           IF WS-FS-FUNC NOT = "00"
+               DISPLAY "ERRO AO ABRIR: " WS-FS-FUNC
+               STOP RUN
+           END-IF
 
+           PERFORM UNTIL WS-FIM = "S"
+               READ ARQ-FUNC
+                   AT END
+                       MOVE "S" TO WS-FIM
+                   NOT AT END
+                       ADD FUNC-SALARIO TO WS-TOTAL
+               END-READ
+           END-PERFORM
+
+           CLOSE ARQ-FUNC
+           DISPLAY "TOTAL DA FOLHA: " WS-TOTAL
+           STOP RUN.
+</code></pre>
 </details>
 
 <h3 id="exercício-53-">Exercise 5.3 ★</h3>
 
-<p>What do the <code class="language-plaintext highlighter-rouge">FILE STATUS</code> <code class="language-plaintext highlighter-rouge">00</code>, <code class="language-plaintext highlighter-rouge">10</code>, <code class="language-plaintext highlighter-rouge">22</code> e <code class="language-plaintext highlighter-rouge">23</code>?</p>
+<p>What do <code class="language-plaintext highlighter-rouge">FILE STATUS</code> values <code class="language-plaintext highlighter-rouge">00</code>, <code class="language-plaintext highlighter-rouge">10</code>, <code class="language-plaintext highlighter-rouge">22</code>, and <code class="language-plaintext highlighter-rouge">23</code> mean?</p>
 
 <details>
-<summary>View template</summary>
-
-- `00`: operation completed successfully. - `10`: end of file. - `22`: duplicate key. - `23`: record not found.
-
+<summary>View answer</summary>
+<ul>
+  <li><code>00</code>: operation completed successfully.</li>
+  <li><code>10</code>: end of file.</li>
+  <li><code>22</code>: duplicate key.</li>
+  <li><code>23</code>: record not found.</li>
+</ul>
 </details>
 
 <h3 id="exercício-54-">Exercise 5.4 ★★★</h3>
 
-<p>Describe what happens when a program opens an existing file with <code class="language-plaintext highlighter-rouge">OPEN OUTPUT</code>, and which <code class="language-plaintext highlighter-rouge">OPEN</code> You should use it for <strong>add</strong> records at the end.</p>
+<p>What happens when a program opens an existing file with <code class="language-plaintext highlighter-rouge">OPEN OUTPUT</code>? Which <code class="language-plaintext highlighter-rouge">OPEN</code> mode should you use to <strong>add</strong> records at the end?</p>
 
 <details>
-<summary>View template</summary>
-
-`OPEN OUTPUT` **deletes the previous** content of the file and starts a new one. To add records at the end, use `OPEN EXTEND'.
-
+<summary>View answer</summary>
+<p><code>OPEN OUTPUT</code> <strong>replaces the previous contents</strong> and starts a new file. Use <code>OPEN EXTEND</code> to append records.</p>
 </details>
 
 <hr>
@@ -278,7 +429,7 @@ Area A goes from columns 8 to 11, and Area B goes from columns 12 to 72. Command
 
 <h3 id="exercício-61-">Exercise 6.1 ★</h3>
 
-<p>Rewrite the program below by dividing logic into three paragraphs: <code class="language-plaintext highlighter-rouge">INICIALIZA</code>, <code class="language-plaintext highlighter-rouge">PROCESSA</code> e <code class="language-plaintext highlighter-rouge">FINALIZA</code>, called from a paragraph <code class="language-plaintext highlighter-rouge">PRINCIPAL</code>.</p>
+<p>Rewrite the program below as three paragraphs, <code class="language-plaintext highlighter-rouge">INICIALIZA</code>, <code class="language-plaintext highlighter-rouge">PROCESSA</code>, and <code class="language-plaintext highlighter-rouge">FINALIZA</code>, called from <code class="language-plaintext highlighter-rouge">PRINCIPAL</code>.</p>
 
 <pre><code class="language-cobol">       PROCEDURE DIVISION.
            DISPLAY "INICIO"
@@ -288,43 +439,100 @@ Area A goes from columns 8 to 11, and Area B goes from columns 12 to 72. Command
 </code></pre>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<pre><code class="language-cobol">       PROCEDURE DIVISION.
+       PRINCIPAL.
+           PERFORM INICIALIZA
+           PERFORM PROCESSA
+           PERFORM FINALIZA
+           STOP RUN.
 
-``cobol PROCEDURE DIVISION. MAIN. INITIALITY PERFORMS PROCESS TO PERFORM STOP RUN FINALITY. INITIALITY. DISPLAY "INICIO". PROCESS. DISPLAY PROCESSING. FINALITY. DISPLAY "END". ````
+       INICIALIZA.
+           DISPLAY "INICIO".
 
+       PROCESSA.
+           DISPLAY "PROCESSANDO".
+
+       FINALIZA.
+           DISPLAY "FIM".
+</code></pre>
 </details>
 
 <h3 id="exercício-62-">Exercise 6.2 ★★</h3>
 
-<p>Create a subprogram <code class="language-plaintext highlighter-rouge">DOBRO</code> Get a number and double it back, and a main program that calls you with the value <code class="language-plaintext highlighter-rouge">25</code>.</p>
+<p>Create a subprogram named <code class="language-plaintext highlighter-rouge">DOBRO</code> that takes a number and returns twice its value. Call it with <code class="language-plaintext highlighter-rouge">25</code> from a main program.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<p><strong>Subprogram <code>dobro.cob</code></strong></p>
 
-** Subprogramme `double.cob`:**`cobol IDENTIFICATION DIVISION. PROGRAM-ID. Double. DATE DIVISION. LINKAGE SECTION. 01 LK-ENTERED PIC 9(05). 01 LK-RESULTED PIC 9(06). "Proceeding Division using LK-entered LK-Resulted." MAIN. COMPUTE LK-RESULT = LK-ENTERD * 2 GOBACK. ``` ** Main programme `principal.cob`:** ```cobol IDENTIFICATION DIVISION. PROGRAM-ID. MAIN. DATE DIVISION. WORKING-STORAGE SECTION. 01 WS-NUM PIC 9(05) VALUE 25.01 WS-DOBRO PIC 9(06). PROCEDER DIVISION. I'll start. "DOBRO" CALL USING WS-NUM WS-DOBRO DISPLAY "DOBRO DE " WS-NUM" = " WS-DOBRO STOP RUN. ``` **Compilation:** ```bash cobc -m dobre.cob cobc -x principal.cob ./main ```
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DOBRO.
 
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LK-ENTRADA   PIC 9(05).
+       01 LK-RESULTADO PIC 9(06).
+
+       PROCEDURE DIVISION USING LK-ENTRADA LK-RESULTADO.
+       PRINCIPAL.
+           COMPUTE LK-RESULTADO = LK-ENTRADA * 2
+           GOBACK.
+</code></pre>
+
+<p><strong>Main program <code>principal.cob</code></strong></p>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRINCIPAL.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NUM        PIC 9(05) VALUE 25.
+       01 WS-DOBRO      PIC 9(06).
+
+       PROCEDURE DIVISION.
+       INICIO.
+           CALL "DOBRO" USING WS-NUM WS-DOBRO
+           DISPLAY "DOBRO DE " WS-NUM " = " WS-DOBRO
+           STOP RUN.
+</code></pre>
+
+<p><strong>Build commands</strong></p>
+
+<pre><code class="language-bash">cobc -m dobro.cob
+cobc -x principal.cob
+./principal
+</code></pre>
 </details>
 
 <h3 id="exercício-63-">Exercise 6.3 ★</h3>
 
-<p>What's the difference between passing a parameter <code class="language-plaintext highlighter-rouge">BY REFERENCE</code> e <code class="language-plaintext highlighter-rouge">BY CONTENT</code>?</p>
+<p>How does passing a parameter <code class="language-plaintext highlighter-rouge">BY REFERENCE</code> differ from passing it <code class="language-plaintext highlighter-rouge">BY CONTENT</code>?</p>
 
 <details>
-<summary>View template</summary>
-
-In `BY REFERENCE' (default), the subprogram works on the same field** of the caller, and the changes return. In `BY CONTENT`, it receives a **copy**, and changes do not affect the field of the caller.
-
+<summary>View answer</summary>
+<p>With <code>BY REFERENCE</code> (the default), the subprogram operates on the caller’s <strong>same field</strong>, so the caller sees changes. With <code>BY CONTENT</code>, the subprogram receives a <strong>copy</strong>, and changes do not affect the caller’s field.</p>
 </details>
 
 <h3 id="exercício-64-">Exercise 6.4 ★★</h3>
 
-<p>Create a copybook <code class="language-plaintext highlighter-rouge">PRODUTO.cpy</code> with the registration of a product (code with 5 digits, description with 30 characters and price <code class="language-plaintext highlighter-rouge">9(05)V99</code>) and show how to include it in <code class="language-plaintext highlighter-rouge">WORKING-STORAGE SECTION</code>.</p>
+<p>Create a <code class="language-plaintext highlighter-rouge">PRODUTO.cpy</code> copybook containing a product record. Use a five-digit code, a 30-character description, and a price with picture <code class="language-plaintext highlighter-rouge">9(05)V99</code>. Show how to include it in the <code class="language-plaintext highlighter-rouge">WORKING-STORAGE SECTION</code>.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<p><strong><code>PRODUTO.cpy</code></strong></p>
 
-**`PRODUCT.cpy`:**``cobol 01 REG-PRODUCT. 05 PROD-CODIGO PIC 9(05). 05 PROD-DESCRICAO PIC X(30). 05 PROD-PRECE PIC 9(05)V99.``**In the program:**``Cobol WORKING-STORAGE SECTION. PRODUCT COPY.``
+<pre><code class="language-cobol">       01 REG-PRODUTO.
+          05 PROD-CODIGO     PIC 9(05).
+          05 PROD-DESCRICAO  PIC X(30).
+          05 PROD-PRECO      PIC 9(05)V99.
+</code></pre>
 
+<p><strong>In the program</strong></p>
+
+<pre><code class="language-cobol">       WORKING-STORAGE SECTION.
+           COPY PRODUTO.
+</code></pre>
 </details>
 
 <hr>
@@ -333,24 +541,26 @@ In `BY REFERENCE' (default), the subprogram works on the same field** of the cal
 
 <h3 id="exercício-71-">Exercise 7.1 ★</h3>
 
-<p>Write the built-in SQL command that looks for the name of a client whose code is in <code class="language-plaintext highlighter-rouge">WS-CODIGO</code> and store the result in <code class="language-plaintext highlighter-rouge">WS-NOME</code>.</p>
+<p>Write an embedded SQL statement that looks up a customer by the code in <code class="language-plaintext highlighter-rouge">WS-CODIGO</code> and stores the name in <code class="language-plaintext highlighter-rouge">WS-NOME</code>.</p>
 
 <details>
-<summary>View template</summary>
-
-'`Cobol EXEC SQL SELECT NAME INTO :WS-NOME FROM CLIENT WHERE CODE = :WS-CODIGO END-EXEC.``
-
+<summary>View answer</summary>
+<pre><code class="language-cobol">           EXEC SQL
+               SELECT NOME
+                 INTO :WS-NOME
+                 FROM CLIENTE
+                WHERE CODIGO = :WS-CODIGO
+           END-EXEC.
+</code></pre>
 </details>
 
 <h3 id="exercício-72-">Exercise 7.2 ★</h3>
 
-<p>Which <code class="language-plaintext highlighter-rouge">SQLCODE</code> indicates success, and which indicates that no line has been found or that the cursor has ended?</p>
+<p>Which <code class="language-plaintext highlighter-rouge">SQLCODE</code> means success, and which means no row was found or the cursor reached the end?</p>
 
 <details>
-<summary>View template</summary>
-
-`0` indicates success, and `+100` indicates that there are no more lines (or none was found).
-
+<summary>View answer</summary>
+<p><code>0</code> indicates success, and <code>+100</code> indicates that there are no more rows or that no rows were found.</p>
 </details>
 
 <h3 id="exercício-73-">Exercise 7.3 ★★</h3>
@@ -358,21 +568,44 @@ In `BY REFERENCE' (default), the subprogram works on the same field** of the cal
 <p>List, in order, the four commands used to work with a cursor, and write the loop displaying the code and the name of all customers with a balance greater than <code class="language-plaintext highlighter-rouge">WS-MINIMO</code>.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<p>The order is <code>DECLARE</code>, <code>OPEN</code>, <code>FETCH</code> (repeat as needed), and <code>CLOSE</code>.</p>
 
-The order is: `DECLARE`, `OPEN`, `FETCH` (repeated) and `CLOSE`. ``Cobol EXEC SQL DECLAR C-CLI CURSOR FOR SELECT CODE, NAME OF CUSTOMER WHOE SALDO &gt; :WS-MINIMO END-EXEC. LIST-CLIENTS. EXEC SQL OPEN C-CLI END-EXEC PERFORMS UNTIL SQLCODE NOT = 0 EXEC SQL FETCH C-CLI INTO :WS-CODIGO :WS-NOME END-EXEC IF SQLCODE = 0 DISPLAY WS-CODIGO " WS-NOME END-IF END-PERFORMS EXEC SQL CLOSE C-CLI END-EXEC.```
+<pre><code class="language-cobol">           EXEC SQL
+               DECLARE C-CLI CURSOR FOR
+                   SELECT CODIGO, NOME
+                     FROM CLIENTE
+                    WHERE SALDO &gt; :WS-MINIMO
+           END-EXEC.
 
+       LISTA-CLIENTES.
+           EXEC SQL OPEN C-CLI END-EXEC
+
+           PERFORM UNTIL SQLCODE NOT = 0
+               EXEC SQL
+                   FETCH C-CLI INTO :WS-CODIGO, :WS-NOME
+               END-EXEC
+               IF SQLCODE = 0
+                   DISPLAY WS-CODIGO " " WS-NOME
+               END-IF
+           END-PERFORM
+
+           EXEC SQL CLOSE C-CLI END-EXEC.
+</code></pre>
 </details>
 
 <h3 id="exercício-74-">Exercise 7.4 ★★</h3>
 
-<p>Why a column that accepts <code class="language-plaintext highlighter-rouge">NULL</code> Do you need a null indicator? How to test if the read value was null?</p>
+<p>Why does a nullable column need a null indicator when it can return <code class="language-plaintext highlighter-rouge">NULL</code>? How do you test for a null value?</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<p>A normal COBOL variable cannot represent SQL <code>NULL</code>. A <strong>null indicator</strong> (<code>PIC S9(04) COMP</code>) records whether the returned value is <code>NULL</code>. An indicator <strong>less than zero</strong> means the result is null in this example.</p>
 
-Because `NULL` has no representation on a common COBOL variable. The **null indicator** (`PIC S9(04) COMP`) informs whether the value came as `NULL`. If the indicator is **less than zero**, the value is null. ```Cobol IF WS-EMAIL-IND &lt; 0 DISPLAY "EMAIL NOT INFORMED" END-IF ``
-
+<pre><code class="language-cobol">           IF WS-EMAIL-IND &lt; 0
+               DISPLAY "EMAIL NAO INFORMADO"
+           END-IF
+</code></pre>
 </details>
 
 <hr>
@@ -381,35 +614,31 @@ Because `NULL` has no representation on a common COBOL variable. The **null indi
 
 <h3 id="exercício-81-">Exercise 8.1 ★</h3>
 
-<p>Explain the difference between processing <strong>batch</strong> e <strong>online</strong>, with one example of each.</p>
+<p>Explain the difference between <strong>batch</strong> and <strong>online</strong> processing, with one example of each.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<p><strong>Batch</strong> processes large volumes of data without user interaction, usually on a schedule. Examples include a monthly close and payroll.</p>
 
-**Batch:**processes large volumes without interaction with the user, usually scheduled. Example: monthly closure or payroll. **Online:** the user interacts and receives the answer in seconds. Example: balance query in an ATM.
-
+<p><strong>Online processing</strong> responds to user requests promptly. An ATM balance inquiry is an example.</p>
 </details>
 
 <h3 id="exercício-82-">Exercise 8.2 ★</h3>
 
-<p>What is the difference between a dataset <strong>sequential</strong> and a dataset <strong>partitioned (PDS)</strong>? ? How do you indicate a member of a PDS?</p>
+<p>How does a <strong>sequential</strong> data set differ from a <strong>partitioned (PDS)</strong> data set? How do you identify a member of a PDS?</p>
 
 <details>
-<summary>View template</summary>
-
-A sequential dataset** is a unique set of records. A **PDS** is a library with several**members**, each functioning as a separate file. The member is indicated in parentheses after the name, as 'USUARIO.COBOL.FONTE(CLIENTS)`.
-
+<summary>View answer</summary>
+<p>A <strong>sequential data set</strong> is one collection of records. A <strong>PDS</strong> is a library containing <strong>members</strong> that each act as a separate file. Specify a member in parentheses after the data set name, as in <code>USUARIO.COBOL.FONTE(CLIENTES)</code>.</p>
 </details>
 
 <h3 id="exercício-83-">Exercise 8.3 ★</h3>
 
-<p>In what tool is the output of a job and its return code consulted? Which DDs normally examine themselves first in case of error?</p>
+<p>Which tool shows a job's output and return code? Which DDs do you inspect first when a job fails?</p>
 
 <details>
-<summary>View template</summary>
-
-In **SFSD**. In the event of an error, ‘JESMSGLG’, ‘JESJCL’ and ‘SYSOUT’ or ‘SYSPRINT’ are examined.
-
+<summary>View answer</summary>
+<p>Use <strong>SDSF</strong>. When a job fails, inspect <code>JESMSGLG</code>, <code>JESJCL</code>, and the program output in <code>SYSOUT</code> or <code>SYSPRINT</code>.</p>
 </details>
 
 <h3 id="exercício-84-">Exercise 8.4 ★</h3>
@@ -417,10 +646,8 @@ In **SFSD**. In the event of an error, ‘JESMSGLG’, ‘JESJCL’ and ‘SYSOU
 <p>What is the maximum size of a dataset name and each qualifier?</p>
 
 <details>
-<summary>View template</summary>
-
-The full name has up to **44 characters**, and each qualifier has up to **8 characters**, separated by point.
-
+<summary>View answer</summary>
+<p>The full name can contain up to <strong>44 characters</strong>, including periods. Each qualifier can contain up to <strong>8 characters</strong>.</p>
 </details>
 
 <hr>
@@ -429,57 +656,74 @@ The full name has up to **44 characters**, and each qualifier has up to **8 char
 
 <h3 id="exercício-91-">Exercise 9.1 ★</h3>
 
-<p>Write a JCL that runs the program <code class="language-plaintext highlighter-rouge">CLIENTES</code> (module in <code class="language-plaintext highlighter-rouge">USUARIO.COBOL.LOAD</code>), with entry into <code class="language-plaintext highlighter-rouge">USUARIO.CLIENTES.DADOS</code> (name of DD <code class="language-plaintext highlighter-rouge">ENTRADA</code>) and spool-directed exit in DD <code class="language-plaintext highlighter-rouge">SYSOUT</code>.</p>
+<p>Write JCL to run <code class="language-plaintext highlighter-rouge">CLIENTES</code> from the load library <code class="language-plaintext highlighter-rouge">USUARIO.COBOL.LOAD</code>. Read <code class="language-plaintext highlighter-rouge">USUARIO.CLIENTES.DADOS</code> through DD <code class="language-plaintext highlighter-rouge">ENTRADA</code> and send output to the spool through DD <code class="language-plaintext highlighter-rouge">SYSOUT</code>.</p>
 
 <details>
-<summary>View template</summary>
-
-'`jcl //MEUJOB JOB (ACT),'EXECUTA CLIENTS',CLASS=A,MSGCLASS=X, //NOTIFY=&amp;SYSUID //PASSO01 EXEC PGM=CLIENTS //STEPLIB DD DD DSN=USUARIO.COBOL.LOAD,DISP=SHR //ENTERED DD DSN=USUARIO.CLIENTS.DSYSOP=SHR //SYSOUTD SYSOUT=*```
-
+<summary>View answer</summary>
+<pre><code class="language-jcl">//MEUJOB   JOB (ACCT),'EXECUTA CLIENTES',CLASS=A,MSGCLASS=X,
+//             NOTIFY=&amp;SYSUID
+//PASSO01  EXEC PGM=CLIENTES
+//STEPLIB  DD DSN=USUARIO.COBOL.LOAD,DISP=SHR
+//ENTRADA  DD DSN=USUARIO.CLIENTES.DADOS,DISP=SHR
+//SYSOUT   DD SYSOUT=*
+</code></pre>
 </details>
 
 <h3 id="exercício-92-">Exercise 9.2 ★★</h3>
 
-<p>Complete JCL to create a new output dataset <code class="language-plaintext highlighter-rouge">USUARIO.CLIENTES.RELAT</code>, with records of 80 bytes of fixed block size, 5 primary space tracks and 5 secondary space, so that it is cataloged in case of success and erased in case of failure.</p>
+<p>Complete the JCL for a new output data set named <code class="language-plaintext highlighter-rouge">USUARIO.CLIENTES.RELAT</code>. Use fixed-blocked records of 80 bytes, five primary tracks, and five secondary tracks. Catalog the data set on success and delete it on failure.</p>
 
 <details>
-<summary>View template</summary>
-
-‘`jcl //SAIDA DD DSN=USUARIO.CLAIMS.RELAT, //DISP=(NEW,CATLG,DELETE), //SPACE=(TRK,(5)),RLSE), // RECFM=FB,LRECL=80 ``
-
+<summary>View answer</summary>
+<pre><code class="language-jcl">//SAIDA    DD DSN=USUARIO.CLIENTES.RELAT,
+//             DISP=(NEW,CATLG,DELETE),
+//             SPACE=(TRK,(5,5),RLSE),
+//             RECFM=FB,LRECL=80
+</code></pre>
 </details>
 
 <h3 id="exercício-93-">Exercise 9.3 ★</h3>
 
-<p>What is the function of each command? <code class="language-plaintext highlighter-rouge">JOB</code>, <code class="language-plaintext highlighter-rouge">EXEC</code> e <code class="language-plaintext highlighter-rouge">DD</code>?</p>
+<p>What does each of the <code class="language-plaintext highlighter-rouge">JOB</code>, <code class="language-plaintext highlighter-rouge">EXEC</code>, and <code class="language-plaintext highlighter-rouge">DD</code> statements do?</p>
 
 <details>
-<summary>View template</summary>
-
-- `JOB`: identifies and starts the job. - `EXEC`: sets a step, indicating the program (`PGM=`) or the procedure to run. - 'DD`: describes a dataset used by the step.
-
+<summary>View answer</summary>
+<ul>
+  <li><code>JOB</code> identifies the job.</li>
+  <li><code>EXEC</code> defines a step and selects the program (<code>PGM=</code>) or procedure to run.</li>
+  <li><code>DD</code> describes a data set the step uses.</li>
+</ul>
 </details>
 
 <h3 id="exercício-94-">Exercise 9.4 ★★</h3>
 
-<p>Write a two-step JCL, in which the second (<code class="language-plaintext highlighter-rouge">PGM=RELATORIO</code>) only execute if the first (<code class="language-plaintext highlighter-rouge">PGM=CLIENTES</code>) end with return code <code class="language-plaintext highlighter-rouge">0</code>. . Use <code class="language-plaintext highlighter-rouge">IF/THEN/ELSE</code>.</p>
+<p>Write a two-step job. Run the second step (<code class="language-plaintext highlighter-rouge">PGM=RELATORIO</code>) only when the first step (<code class="language-plaintext highlighter-rouge">PGM=CLIENTES</code>) returns <code class="language-plaintext highlighter-rouge">0</code>. Use <code class="language-plaintext highlighter-rouge">IF/THEN/ELSE</code>.</p>
 
 <details>
-<summary>View template</summary>
-
-'``jcl //MEUJOB JOB (ACT),' TWO STEPS',CLASS=A,MSGCLASS=X //PASSO01 EXEC PGM=CLIENTS //STEPLIB DD DD DSN=USUARIO.COBOL.LOAD,DISP=SHR //SYSOUT DD SYSOUT=* //TESTA IF (PASSO01.RC = 0) THEN //PASSO02 EXEC PGM=RELATORY //STEPLIB DD DSN=USUARIO.COBOL.LOAD,DISP=SHR //SYSOUTD SYSOUT=* //ENDIF ``
-
+<summary>View answer</summary>
+<pre><code class="language-jcl">//MEUJOB   JOB (ACCT),'DOIS PASSOS',CLASS=A,MSGCLASS=X
+//PASSO01  EXEC PGM=CLIENTES
+//STEPLIB  DD DSN=USUARIO.COBOL.LOAD,DISP=SHR
+//SYSOUT   DD SYSOUT=*
+//TESTA    IF (PASSO01.RC = 0) THEN
+//PASSO02    EXEC PGM=RELATORIO
+//STEPLIB    DD DSN=USUARIO.COBOL.LOAD,DISP=SHR
+//SYSOUT     DD SYSOUT=*
+//         ENDIF
+</code></pre>
 </details>
 
 <h3 id="exercício-95-">Exercise 9.5 ★★</h3>
 
-<p>What do mistakes mean? <code class="language-plaintext highlighter-rouge">S806</code>, <code class="language-plaintext highlighter-rouge">S0C7</code> e <code class="language-plaintext highlighter-rouge">SB37</code>?</p>
+<p>What do abend codes <code class="language-plaintext highlighter-rouge">S806</code>, <code class="language-plaintext highlighter-rouge">S0C7</code>, and <code class="language-plaintext highlighter-rouge">SB37</code> mean?</p>
 
 <details>
-<summary>View template</summary>
-
-- `S806`: load module not found (check 'STEPLIB` or 'JOBLIB`). - `S0C7`: invalid data in numerical field. - `SB37`: insufficient space in output dataset.
-
+<summary>View answer</summary>
+<ul>
+  <li><code>S806</code>: load module not found. Check <code>STEPLIB</code> or <code>JOBLIB</code>.</li>
+  <li><code>S0C7</code>: data exception, commonly caused by invalid numeric data.</li>
+  <li><code>SB37</code>: the output data set ran out of space.</li>
+</ul>
 </details>
 
 <h3 id="exercício-96-">Exercise 9.6 ★★★</h3>
@@ -492,10 +736,11 @@ The full name has up to **44 characters**, and each qualifier has up to **8 char
 <p>Write the DD line pointing to the dataset <code class="language-plaintext highlighter-rouge">USUARIO.VENDAS.MENSAL</code>.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<p>Use the DD name specified by <code>ASSIGN TO</code>, which is <code>VENDAS</code> here.</p>
 
-The name of the DD is the one reported in `ASSIGN TO`, i.e. `VENDAS`. ``jcl //VENDAS DD DSN=USUARIO.VENDAS.MENSAL,DISP=SHR ``
-
+<pre><code class="language-jcl">//VENDAS   DD DSN=USUARIO.VENDAS.MENSAL,DISP=SHR
+</code></pre>
 </details>
 
 <hr>
@@ -504,13 +749,15 @@ The name of the DD is the one reported in `ASSIGN TO`, i.e. `VENDAS`. ``jcl //VE
 
 <h3 id="exercício-101-">Exercise 10.1 ★</h3>
 
-<p>Explain the difference between <strong>transaction</strong>, <strong>program</strong> e <strong>task</strong> at the CICS.</p>
+<p>Explain the difference between a <strong>transaction</strong>, a <strong>program</strong>, and a <strong>task</strong> in CICS.</p>
 
 <details>
-<summary>View template</summary>
-
-- **Transaction:** Work unit identified by a code of up to 4 characters (TRANSID). - ** Program:** Executable code associated with transaction. - ** Task:** An execution of a transaction for a specific user.
-
+<summary>View answer</summary>
+<ul>
+  <li><strong>Transaction:</strong> a unit of work identified by a transaction ID (TRANSID) of up to four characters.</li>
+  <li><strong>Program:</strong> the executable code associated with the transaction.</li>
+  <li><strong>Task:</strong> one execution of a transaction.</li>
+</ul>
 </details>
 
 <h3 id="exercício-102-">Exercise 10.2 ★</h3>
@@ -518,54 +765,70 @@ The name of the DD is the one reported in `ASSIGN TO`, i.e. `VENDAS`. ``jcl //VE
 <p>Which command should terminate a CICS program instead of <code class="language-plaintext highlighter-rouge">STOP RUN</code>?</p>
 
 <details>
-<summary>View template</summary>
-
-'`Cobol EXEC CICS RETURN END-EXEC`
-
+<summary>View answer</summary>
+<pre><code class="language-cobol">           EXEC CICS RETURN
+           END-EXEC
+</code></pre>
 </details>
 
 <h3 id="exercício-103-">Exercise 10.3 ★★</h3>
 
-<p>Explain why the model <strong>pseudoconversational</strong> It's preferred and what the COMMAREA's role is in it.</p>
+<p>Explain why the <strong>pseudoconversational</strong> model is preferred and how it uses the COMMAREA.</p>
 
 <details>
-<summary>View template</summary>
-
-In the pseudo-conversational model, the task **terminates** after sending the screen and releases memory and other features as the user type. This allows you to meet many more users at the same time. **COMMAREA** keeps the information that the program needs to remember between an interaction and the following, since the previous task is over.
-
+<summary>View answer</summary>
+<p>In the pseudoconversational model, the CICS task <strong>ends</strong> after sending the screen. This frees memory and other resources while the user types, allowing more users to work concurrently. The <strong>COMMAREA</strong> carries the state the next task must use.</p>
 </details>
 
 <h3 id="exercício-104-">Exercise 10.4 ★★</h3>
 
-<p>How does the program find out it's the <strong>first execution</strong> the transaction? Write the test on COBOL.</p>
+<p>How can the program detect the <strong>first execution</strong> of a transaction? Write the test in COBOL.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<p>Check the length of the received COMMAREA. In this design, a length of zero indicates the first invocation.</p>
 
-Checking the size of the COMMAREA received. If it's zero, it's the first execution. '`Cobol IF EIBCALEN = 0 PERFORME FIRST-VELSE ELSE PERFORMS PROCESS-RESPOSED END-IF```
-
+<pre><code class="language-cobol">           IF EIBCALEN = 0
+               PERFORM PRIMEIRA-VEZ
+           ELSE
+               PERFORM PROCESSA-RESPOSTA
+           END-IF
+</code></pre>
 </details>
 
 <h3 id="exercício-105-">Exercise 10.5 ★★</h3>
 
-<p>Write the CICS command that reads the file log <code class="language-plaintext highlighter-rouge">CLIENTES</code> with key <code class="language-plaintext highlighter-rouge">WS-CODIGO</code>, keeping the result in <code class="language-plaintext highlighter-rouge">WS-REG-CLIENTE</code>, and the section that treats <code class="language-plaintext highlighter-rouge">NOTFND</code>.</p>
+<p>Write the CICS command that reads a record from <code class="language-plaintext highlighter-rouge">CLIENTES</code> with key <code class="language-plaintext highlighter-rouge">WS-CODIGO</code> and stores it in <code class="language-plaintext highlighter-rouge">WS-REG-CLIENTE</code>. Show how to handle <code class="language-plaintext highlighter-rouge">NOTFND</code>.</p>
 
 <details>
-<summary>View template</summary>
+<summary>View answer</summary>
+<pre><code class="language-cobol">           EXEC CICS READ
+               FILE('CLIENTES')
+               INTO(WS-REG-CLIENTE)
+               RIDFLD(WS-CODIGO)
+               RESP(WS-RESP)
+           END-EXEC
 
-``Cobol EXEC CICS READ FILE('CLUDED') INTO(WS-REG-CLIENT) RIDFLD(WS-CODIGO) RESP(WS-RESP) END-EXEC EVALUATE WS-RESP WHEN DFHRESP(NORMAL) PERFORM EXIBE-CLIENT WHEN DFHRESP(NOTFND) DISPLAY-MESSAGE-NAO-UNCED WEN OTHER PERFORM TRATA-ERRO End-EVALUATE.````In a real program instead of a loose message, the text would be sent to the user by a map (`SEND MAP`).
+           EVALUATE WS-RESP
+               WHEN DFHRESP(NORMAL)
+                   PERFORM EXIBE-CLIENTE
+               WHEN DFHRESP(NOTFND)
+                   DISPLAY-MENSAGEM-NAO-ENCONTRADO
+               WHEN OTHER
+                   PERFORM TRATA-ERRO
+           END-EVALUATE.
+</code></pre>
 
+<p>In a real program, you could send the message to the user through a map with <code>SEND MAP</code>.</p>
 </details>
 
 <h3 id="exercício-106-">Exercise 10.6 ★★★</h3>
 
-<p>What's the difference between <code class="language-plaintext highlighter-rouge">EXEC CICS LINK</code> e <code class="language-plaintext highlighter-rouge">EXEC CICS XCTL</code>?</p>
+<p>How does <code class="language-plaintext highlighter-rouge">EXEC CICS LINK</code> differ from <code class="language-plaintext highlighter-rouge">EXEC CICS XCTL</code>?</p>
 
 <details>
-<summary>View template</summary>
-
-`LINK` calls another program and, when it ends, the control **back to the caller. `XCTL` **transfers**control to the other program, and the original program does not resume execution.
-
+<summary>View answer</summary>
+<p><code>LINK</code> calls another program, and control <strong>returns</strong> when that program completes. <code>XCTL</code> <strong>transfers</strong> control to another program without returning to the program that issued the command.</p>
 </details>
 
 <hr>
@@ -578,29 +841,29 @@ Checking the size of the COMMAREA received. If it's zero, it's the first executi
 
 <ol>
   <li>Read the file <code class="language-plaintext highlighter-rouge">funcionarios.dat</code> (exercise 5.1).</li>
-  <li>For each employee, calculate the <strong>10% discount</strong> with a sub-programme <code class="language-plaintext highlighter-rouge">CALCDESC</code>.</li>
-  <li>Record an exit file with the license plate, name and net salary.</li>
-  <li>Display gross total, total discounts and net total.</li>
+  <li>Calculate a <strong>10% deduction</strong> for each employee with the subprogram <code class="language-plaintext highlighter-rouge">CALCDESC</code>.</li>
+  <li>Write an output record containing the employee ID, name, and net pay.</li>
+  <li>Display the gross payroll, total deductions, and net payroll.</li>
 </ol>
 
-<h3 id="projeto-b---cadastro-de-produtos-indexado">Project B ★★★ — Indexed Product Registration</h3>
+<h3 id="projeto-b---cadastro-de-produtos-indexado">Project B ★★★ — Indexed product catalog</h3>
 
 <ol>
-  <li>Create a file <strong>indexed</strong> of products, with <code class="language-plaintext highlighter-rouge">PROD-CODIGO</code> as a key.</li>
-  <li>Make a menu with the following options: include, query, change, delete and list.</li>
-  <li>Treat the <code class="language-plaintext highlighter-rouge">FILE STATUS</code> in all operations.</li>
+  <li>Create an <strong>indexed</strong> product file keyed by <code class="language-plaintext highlighter-rouge">PROD-CODIGO</code>.</li>
+  <li>Create a menu with options to add, look up, update, delete, and list products.</li>
+  <li>Handle <code class="language-plaintext highlighter-rouge">FILE STATUS</code> for every file operation.</li>
   <li>Use copybook <code class="language-plaintext highlighter-rouge">PRODUTO.cpy</code> (exercise 6.4).</li>
 </ol>
 
-<h3 id="projeto-c---job-completo">Project C ★★★ — Full Job</h3>
+<h3 id="projeto-c---job-completo">Project C ★★★ — Complete batch job</h3>
 
-<p>Write a JCL that:</p>
+<p>Write JCL that performs the following steps:</p>
 
 <ol>
-  <li>Delete (with <code class="language-plaintext highlighter-rouge">IEFBR14</code>) exit from previous execution.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">IEFBR14</code> to delete the output from the previous run.</li>
   <li>Sort the input file with <code class="language-plaintext highlighter-rouge">SORT</code>.</li>
-  <li>Run Project A COBOL program on the ordered file.</li>
-  <li>Copy the result to a final dataset only if the program ends with return code <code class="language-plaintext highlighter-rouge">0</code>.</li>
+  <li>Run the Project A COBOL program on the sorted file.</li>
+  <li>Copy the output to the final data set only if the program returns <code class="language-plaintext highlighter-rouge">0</code>.</li>
 </ol>
 
 <hr>
@@ -610,8 +873,8 @@ Checking the size of the COMMAREA received. If it's zero, it's the first executi
 <div class="wiki-topic-list">
 
   <a class="wiki-topic" href="{{ "/en/programacao/cobol/fundamentos.html" | relative_url }}">
-    <span class="wiki-topic-title">Review Foundations</span>
-    <span class="wiki-topic-description">Go back to the beginning of the trail to reinforce the base.</span>
+    <span class="wiki-topic-title">Review Fundamentals</span>
+    <span class="wiki-topic-description">Review the concepts at the start of the learning path.</span>
   </a>
 
   <a class="wiki-topic" href="{{ "/en/programacao/cobol/gnucobol.html" | relative_url }}">
@@ -621,7 +884,7 @@ Checking the size of the COMMAREA received. If it's zero, it's the first executi
 
   <a class="wiki-topic" href="{{ "/en/programacao/cobol/" | relative_url }}">
     <span class="wiki-topic-title">Back to COBOL</span>
-    <span class="wiki-topic-description">Return to the overview and study trail.</span>
+    <span class="wiki-topic-description">Return to the overview and learning path.</span>
   </a>
 
 </div>

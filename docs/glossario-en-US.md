@@ -38,3 +38,20 @@
 | ensaio de reversão | rollback rehearsal | Teste prévio do procedimento de reversão. |
 | encaminhador DNS | DNS forwarder | Servidor que recebe as consultas encaminhadas. |
 | zona autoritativa | authoritative zone | DNS. |
+| conta de ingresso no domínio | domain join account | Active Directory. |
+| relação de confiança | trust relationship | Active Directory. |
+| autenticação por chave pública | public-key authentication | SSH. |
+| encaminhamento de portas | port forwarding | Redes e virtualização. |
+| localidade dos dados | data locality | Nutanix. |
+| reserva operacional | operational reserve | Capacidade reservada para operações internas. |
+| lista de acesso | access list | Nutanix Volumes e iSCSI. |
+| cadeia de certificados | certificate chain | TLS/SSL. |
+| módulo RSA | RSA modulus | Comparação de chaves RSA. |
+| chave de host SSH | SSH host key | Identidade do servidor SSH. |
+| caminho de leitura/gravação | read/write path | Armazenamento. |
+| gravação | write | Operação de armazenamento. |
+| homologação funcional | functional validation | Validação do comportamento do sistema. |
+| porta do agente | agent port | Zabbix. |
+| fila de entrada | incoming queue | Métrica de processamento. |
+| latência de armazenamento | storage latency | Métrica de desempenho. |
+| ponto de recuperação | recovery point | Backup e recuperação. |

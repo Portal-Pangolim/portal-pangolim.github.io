@@ -24,3 +24,9 @@
 - `linux/armazenamento/nfs/cliente-nfs-windows-10-11.md` e `linux/armazenamento/nfs/troubleshooting-nfs.md`. Alguns caminhos UNC têm três barras invertidas no início. A sintaxe usada nos demais exemplos tem duas.
 - `linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.md`. A tabela mostra um diretório na coluna IP. O procedimento não explica o alcance global de `nfs_export_all_rw`.
 - `linux/redes/configuracaodns.md`. O exemplo desativa a validação DNSSEC sem explicar a escolha e mostra um `resolv.conf` gerenciado sem procedimento persistente correspondente.
+- `linux/seguranca/integracao-linux-active-directory.md`. O nome de conta `usuario.teste` no exemplo muda para `usuario.admin` no relato, sem explicar a troca.
+- `linux/seguranca/ssh/ssh_key.md`. Remover `AuthenticationMethods password` pode reduzir a política de autenticação do ambiente. Repetir o exemplo com `cat >>` também duplica a chave.
+- `linux/seguranca/ssh/ssh-acesso-via-nome.md`. O texto diz que Windows não inclui mDNS e requer Bonjour. O suporte nativo existe desde Windows 10 1703. Outros mecanismos podem resolver nomes curtos, conforme a rede.
+- `monitoramento/zabbix/hsc-mailinspector.md`. O sumário aparece como item sem links no original.
+- `nutanix/volumes/configurando-volumes-nutanix.md`. Os requisitos de portas precisam de direção, endpoints e escopo de versão e implantação.
+- `nutanix/clone/configuracao-vm-apos-clone.md`. A sanitização da máquina clonada ainda exige revisão humana, conforme o aviso existente.

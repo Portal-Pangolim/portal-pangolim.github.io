@@ -9,35 +9,35 @@ permalink: /en/programacao/javascript/projeto-nodejs.html
 ---
 <h1 id="javascript-primeiro-projeto-com-nodejs">JavaScript: first project with Node.js</h1>
 
-<p>This tutorial presents the first concepts of JavaScript using <strong>Node.js</strong> on Windows.</p>
+<p>Learn the basics of JavaScript using <strong>Node.js</strong> on Windows.</p>
 
-<p>The idea is to learn JavaScript in practice, starting with a simple program and evolving to a small server management project.</p>
+<p>Start with a simple program and build toward a small server management project.</p>
 
 <blockquote>
-  <p><strong>How to use this tutorial:</strong> enter the examples instead of just copying them, run each one and only advance when you understand the result. The exercises at the end help to fix the content.</p>
+  <p><strong>How to use this tutorial:</strong> Type and run each example yourself. Check the output before moving on, then practice with the exercises at the end.</p>
 </blockquote>
 
 <h2 id="sumário">Contents</h2>
 
 <ol>
   <li><a href="#1-pr%C3%A9-requisitos">Prerequisites</a></li>
-  <li><a href="#2-criar-a-pasta-do-projeto">Create project folder</a></li>
+  <li><a href="#2-criar-a-pasta-do-projeto">Create the project folder</a></li>
   <li><a href="#3-criar-o-primeiro-arquivo-javascript">Create the first JavaScript file</a></li>
   <li><a href="#4-vari%C3%A1veis-e-tipos-de-dados">Variables and data types</a></li>
   <li><a href="#5-opera%C3%A7%C3%B5es-matem%C3%A1ticas">Mathematical operations</a></li>
   <li><a href="#6-condi%C3%A7%C3%B5es">Conditions</a></li>
   <li><a href="#7-arrays">Arrays</a></li>
-  <li><a href="#8-percorrendo-uma-lista">Going through a list</a></li>
+  <li><a href="#8-percorrendo-uma-lista">Iterate over an array</a></li>
   <li><a href="#9-objetos">Objects</a></li>
   <li><a href="#10-fun%C3%A7%C3%B5es">Functions</a></li>
-  <li><a href="#11-template-strings">Template strings</a></li>
-  <li><a href="#12-primeiro-programa-usando-v%C3%A1rios-conceitos">First program using various concepts</a></li>
-  <li><a href="#13-inicializar-um-projeto-com-npm">Initialize project with npm</a></li>
-  <li><a href="#14-criar-o-comando-npm-start">Create npm start command</a></li>
-  <li><a href="#15-receber-entrada-do-usu%C3%A1rio">Receive user input</a></li>
-  <li><a href="#16-erros-comuns">Common Errors</a></li>
+  <li><a href="#11-template-strings">Template literals</a></li>
+  <li><a href="#12-primeiro-programa-usando-v%C3%A1rios-conceitos">Combine the concepts in one program</a></li>
+  <li><a href="#13-inicializar-um-projeto-com-npm">Initialize a project with npm</a></li>
+  <li><a href="#14-criar-o-comando-npm-start">Configure the npm start script</a></li>
+  <li><a href="#15-receber-entrada-do-usu%C3%A1rio">Read user input</a></li>
+  <li><a href="#16-erros-comuns">Common errors</a></li>
   <li><a href="#17-pr%C3%B3ximo-projeto-gerenciador-de-servidores">Next Project: Server Manager</a></li>
-  <li><a href="#18-o-que-estudar-depois">What to study after</a></li>
+  <li><a href="#18-o-que-estudar-depois">What to study next</a></li>
   <li><a href="#19-exerc%C3%ADcios">Exercises</a></li>
 </ol>
 
@@ -48,35 +48,35 @@ permalink: /en/programacao/javascript/projeto-nodejs.html
 <p>You will need:</p>
 
 <ul>
-  <li><strong>Node.js</strong> (LTS version) and <strong>npm</strong>That's coming along with Node.js.</li>
-  <li>One <strong>source editor</strong>Like the VS Code.</li>
-  <li>O <strong>PowerShell</strong>It's already on Windows.</li>
+  <li>The LTS version of <strong>Node.js</strong>, which includes <strong>npm</strong>.</li>
+  <li>A <strong>code editor</strong> such as VS Code.</li>
+  <li><strong>PowerShell</strong>, which is included with Windows.</li>
 </ul>
 
 <p>Check that Node.js and npm are installed.</p>
 
-<p>On PowerShell:</p>
+<p>In PowerShell:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">node</span><span class="w"> </span><span class="nt">--version</span><span class="w">
 </span><span class="n">npm</span><span class="w"> </span><span class="nt">--version</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Example of result (numbers may vary):</p>
+<p>Example output. Version numbers may vary.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>v24.x.x
 11.x.x
 </code></pre></div></div>
 
-<p>If command <code class="language-plaintext highlighter-rouge">node</code> not recognized, install Node.js by <a href="https://nodejs.org/">official website</a> or by <code class="language-plaintext highlighter-rouge">winget</code>:</p>
+<p>If PowerShell cannot find <code class="language-plaintext highlighter-rouge">node</code>, install Node.js from the <a href="https://nodejs.org/">official website</a> or with <code class="language-plaintext highlighter-rouge">winget</code>:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">winget</span><span class="w"> </span><span class="nx">install</span><span class="w"> </span><span class="nx">OpenJS.NodeJS.LTS</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Then, <strong>Close and open PowerShell again</strong> so that the <code class="language-plaintext highlighter-rouge">PATH</code> Be updated.</p>
+<p><strong>Restart PowerShell</strong> to pick up the updated <code class="language-plaintext highlighter-rouge">PATH</code>.</p>
 
 <h3 id="11-erro-de-política-de-execução-do-powershell">1.1 PowerShell execution policy error</h3>
 
-<p>If the <code class="language-plaintext highlighter-rouge">npm</code> present a message stating that the execution of scripts is disabled, the PowerShell policy can be adjusted only for the current user:</p>
+<p>If running <code class="language-plaintext highlighter-rouge">npm</code> produces a script execution policy error, you can change the policy for your current user:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Set-ExecutionPolicy</span><span class="w"> </span><span class="nt">-Scope</span><span class="w"> </span><span class="nx">CurrentUser</span><span class="w"> </span><span class="nt">-ExecutionPolicy</span><span class="w"> </span><span class="nx">RemoteSigned</span><span class="w">
 </span></code></pre></div></div>
@@ -87,14 +87,14 @@ permalink: /en/programacao/javascript/projeto-nodejs.html
 </span></code></pre></div></div>
 
 <blockquote>
-  <p><strong>Alternative:</strong> without changing the policy, it is possible to call the <code class="language-plaintext highlighter-rouge">npm.cmd</code> directly, for example <code class="language-plaintext highlighter-rouge">npm.cmd --version</code>.</p>
+  <p><strong>Alternative:</strong> Run <code class="language-plaintext highlighter-rouge">npm.cmd</code> directly, for example <code class="language-plaintext highlighter-rouge">npm.cmd --version</code>, to use npm with your current execution policy.</p>
 </blockquote>
 
 <hr>
 
 <h2 id="2-criar-a-pasta-do-projeto">2. Create project folder</h2>
 
-<p>On PowerShell:</p>
+<p>In PowerShell:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="bp">$HOME</span><span class="w">
 </span><span class="n">mkdir</span><span class="w"> </span><span class="nx">meu-primeiro-js</span><span class="w">
@@ -122,7 +122,7 @@ C:\Users\SeuUsuario\meu-primeiro-js
 
 <h2 id="3-criar-o-primeiro-arquivo-javascript">3. Create the first JavaScript file</h2>
 
-<p>Create a file called <code class="language-plaintext highlighter-rouge">app.js</code>. . By PowerShell:</p>
+<p>Create a file named <code class="language-plaintext highlighter-rouge">app.js</code> in PowerShell:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">New-Item</span><span class="w"> </span><span class="nx">app.js</span><span class="w"> </span><span class="nt">-ItemType</span><span class="w"> </span><span class="nx">File</span><span class="w">
 </span></code></pre></div></div>
@@ -132,12 +132,12 @@ C:\Users\SeuUsuario\meu-primeiro-js
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">code</span><span class="w"> </span><span class="o">.</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Place the following content in <code class="language-plaintext highlighter-rouge">app.js</code>:</p>
+<p>Add the following code to <code class="language-plaintext highlighter-rouge">app.js</code>:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Olá, mundo!</span><span class="dl">"</span><span class="p">);</span>
 </code></pre></div></div>
 
-<p>Run by PowerShell:</p>
+<p>Run it in PowerShell:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">node</span><span class="w"> </span><span class="nx">app.js</span><span class="w">
 </span></code></pre></div></div>
@@ -148,18 +148,18 @@ C:\Users\SeuUsuario\meu-primeiro-js
 </code></pre></div></div>
 
 <blockquote>
-  <p><strong>Important:</strong> command <code class="language-plaintext highlighter-rouge">node app.js</code> must be executed inside the folder where the file <code class="language-plaintext highlighter-rouge">app.js</code> There is.</p>
+  <p><strong>Important:</strong> Run <code class="language-plaintext highlighter-rouge">node app.js</code> from the directory containing <code class="language-plaintext highlighter-rouge">app.js</code>.</p>
 
-  <p>If you're in <code class="language-plaintext highlighter-rouge">C:\Windows\System32</code>For example, Node will try to find:</p>
+  <p>For example, if you run the command from <code class="language-plaintext highlighter-rouge">C:\Windows\System32</code>, Node.js will look for:</p>
 
   <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>C:\Windows\System32\app.js
 </code></pre></div>  </div>
 
-  <p>and will present <code class="language-plaintext highlighter-rouge">MODULE_NOT_FOUND</code> In case the file doesn't exist there.</p>
+  <p>Node.js reports <code class="language-plaintext highlighter-rouge">MODULE_NOT_FOUND</code> if the file is missing from that directory.</p>
 </blockquote>
 
 <blockquote>
-  <p><strong>Tip:</strong> enter only <code class="language-plaintext highlighter-rouge">node</code> (no file) opens the interactive mode (REPL), useful for testing small snippets. To get out, use <code class="language-plaintext highlighter-rouge">.exit</code> or <code class="language-plaintext highlighter-rouge">Ctrl + C</code> Twice.</p>
+  <p><strong>Tip:</strong> Run <code class="language-plaintext highlighter-rouge">node</code> without a file name to open the interactive REPL and test short snippets. To exit, type <code class="language-plaintext highlighter-rouge">.exit</code> or press <code class="language-plaintext highlighter-rouge">Ctrl + C</code> twice.</p>
 </blockquote>
 
 <hr>
@@ -170,7 +170,7 @@ C:\Users\SeuUsuario\meu-primeiro-js
 
 <h3 id="41-const">4.1 <code class="language-plaintext highlighter-rouge">const</code></h3>
 
-<p>Use <code class="language-plaintext highlighter-rouge">const</code> when the value is not replaced:</p>
+<p>Use <code class="language-plaintext highlighter-rouge">const</code> when the variable will keep the same binding:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nome</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">João</span><span class="dl">"</span><span class="p">;</span>
 <span class="kd">const</span> <span class="nx">idade</span> <span class="o">=</span> <span class="mi">35</span><span class="p">;</span>
@@ -185,7 +185,7 @@ C:\Users\SeuUsuario\meu-primeiro-js
 Idade: 35
 </code></pre></div></div>
 
-<p>Try to reassign a <code class="language-plaintext highlighter-rouge">const</code> generates error:</p>
+<p>Reassigning a <code class="language-plaintext highlighter-rouge">const</code> variable produces an error:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">pais</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">Brasil</span><span class="dl">"</span><span class="p">;</span>
 <span class="nx">pais</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">Argentina</span><span class="dl">"</span><span class="p">;</span>
@@ -196,7 +196,7 @@ Idade: 35
 
 <h3 id="42-let">4.2 <code class="language-plaintext highlighter-rouge">let</code></h3>
 
-<p>Use <code class="language-plaintext highlighter-rouge">let</code> when the value can change:</p>
+<p>Use <code class="language-plaintext highlighter-rouge">let</code> when you need to reassign a variable:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">let</span> <span class="nx">idade</span> <span class="o">=</span> <span class="mi">35</span><span class="p">;</span>
 
@@ -211,7 +211,7 @@ Idade: 35
 </code></pre></div></div>
 
 <blockquote>
-  <p><strong>Practical rule:</strong> Always start with <code class="language-plaintext highlighter-rouge">const</code> and use <code class="language-plaintext highlighter-rouge">let</code> only when you need to change the value. Avoid <code class="language-plaintext highlighter-rouge">var</code>, which is the old way and has confused behaviors.</p>
+  <p><strong>Practical rule:</strong> Start with <code class="language-plaintext highlighter-rouge">const</code> and use <code class="language-plaintext highlighter-rouge">let</code> when you need reassignment. <code class="language-plaintext highlighter-rouge">var</code> is the older, function-scoped declaration.</p>
 </blockquote>
 
 <h3 id="43-tipos-de-dados">4.3 Data types</h3>
@@ -245,12 +245,12 @@ Idade: 35
     <tr>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">undefined</code></td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">undefined</code></td>
-      <td style="text-align: left">Undefined variable</td>
+      <td style="text-align: left">The absence of an assigned value</td>
     </tr>
     <tr>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">null</code></td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">null</code></td>
-      <td style="text-align: left">Intentional absence of value</td>
+      <td style="text-align: left">An explicitly missing value</td>
     </tr>
     <tr>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">object</code></td>
@@ -260,7 +260,7 @@ Idade: 35
   </tbody>
 </table>
 
-<p>To find out the type of a value, use <code class="language-plaintext highlighter-rouge">typeof</code>:</p>
+<p>Use <code class="language-plaintext highlighter-rouge">typeof</code> to inspect a value's type:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="k">typeof</span> <span class="dl">"</span><span class="s2">srv01</span><span class="dl">"</span><span class="p">);</span>
 <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="k">typeof</span> <span class="mi">35</span><span class="p">);</span>
@@ -307,7 +307,7 @@ boolean
   <tbody>
     <tr>
       <td style="text-align: center"><code class="language-plaintext highlighter-rouge">+</code></td>
-      <td style="text-align: left">Sum</td>
+      <td style="text-align: left">Addition</td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10 + 3</code></td>
       <td style="text-align: right">13</td>
     </tr>
@@ -331,13 +331,13 @@ boolean
     </tr>
     <tr>
       <td style="text-align: center"><code class="language-plaintext highlighter-rouge">%</code></td>
-      <td style="text-align: left">Rest of division</td>
+      <td style="text-align: left">Remainder</td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10 % 3</code></td>
       <td style="text-align: right">1</td>
     </tr>
     <tr>
       <td style="text-align: center"><code class="language-plaintext highlighter-rouge">**</code></td>
-      <td style="text-align: left">Power</td>
+      <td style="text-align: left">Exponentiation</td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">2 ** 3</code></td>
       <td style="text-align: right">8</td>
     </tr>
@@ -360,14 +360,14 @@ boolean
 </code></pre></div></div>
 
 <blockquote>
-  <p><strong>Caution:</strong> the operator <code class="language-plaintext highlighter-rouge">+</code> also concatenates texts. <code class="language-plaintext highlighter-rouge">"10" + 5</code> results in <code class="language-plaintext highlighter-rouge">"105"</code>, and not in <code class="language-plaintext highlighter-rouge">15</code>. . That's why it's important to know the type of each value.</p>
+  <p><strong>Caution:</strong> The <code class="language-plaintext highlighter-rouge">+</code> operator also concatenates strings. For example, <code class="language-plaintext highlighter-rouge">"10" + 5</code> produces the string <code class="language-plaintext highlighter-rouge">"105"</code>. Adding numeric values would produce <code class="language-plaintext highlighter-rouge">15</code>.</p>
 </blockquote>
 
 <hr>
 
 <h2 id="6-condições">6. Conditions</h2>
 
-<p>We can make the program make decisions using <code class="language-plaintext highlighter-rouge">if</code> e <code class="language-plaintext highlighter-rouge">else</code>.</p>
+<p>Use <code class="language-plaintext highlighter-rouge">if</code> and <code class="language-plaintext highlighter-rouge">else</code> to choose which code runs.</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">idade</span> <span class="o">=</span> <span class="mi">20</span><span class="p">;</span>
 
@@ -383,7 +383,7 @@ boolean
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>idade &gt;= 18
 </code></pre></div></div>
 
-<p>If she's real:</p>
+<p>If the condition is true:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Maior de idade
 </code></pre></div></div>
@@ -393,7 +393,7 @@ boolean
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Menor de idade
 </code></pre></div></div>
 
-<h3 id="61-operadores-de-comparação-e-lógicos">6.1 Comparative and logical operators</h3>
+<h3 id="61-operadores-de-comparação-e-lógicos">6.1 Comparison and logical operators</h3>
 
 <table>
   <thead>
@@ -405,37 +405,37 @@ boolean
   <tbody>
     <tr>
       <td style="text-align: center"><code class="language-plaintext highlighter-rouge">===</code></td>
-      <td style="text-align: left">Equal (value and type)</td>
+      <td style="text-align: left">Strict equality (no type coercion)</td>
     </tr>
     <tr>
       <td style="text-align: center"><code class="language-plaintext highlighter-rouge">!==</code></td>
-      <td style="text-align: left">Different</td>
+      <td style="text-align: left">Strict inequality (no type coercion)</td>
     </tr>
     <tr>
       <td style="text-align: center"><code class="language-plaintext highlighter-rouge">&gt;</code> e <code class="language-plaintext highlighter-rouge">&lt;</code></td>
-      <td style="text-align: left">Bigger and smaller</td>
+      <td style="text-align: left">Greater than and less than</td>
     </tr>
     <tr>
       <td style="text-align: center"><code class="language-plaintext highlighter-rouge">&gt;=</code> e <code class="language-plaintext highlighter-rouge">&lt;=</code></td>
-      <td style="text-align: left">Bigger or equal and smaller or equal</td>
+      <td style="text-align: left">Greater than or equal to and less than or equal to</td>
     </tr>
     <tr>
       <td style="text-align: center"><code class="language-plaintext highlighter-rouge">&amp;&amp;</code></td>
-      <td style="text-align: left">And (the two true conditions)</td>
+      <td style="text-align: left">Logical AND</td>
     </tr>
     <tr>
       <td style="text-align: center"><code class="language-plaintext highlighter-rouge">\|\|</code></td>
-      <td style="text-align: left">Or (at least a real one)</td>
+      <td style="text-align: left">Logical OR</td>
     </tr>
     <tr>
       <td style="text-align: center"><code class="language-plaintext highlighter-rouge">!</code></td>
-      <td style="text-align: left">Denial</td>
+      <td style="text-align: left">Logical NOT</td>
     </tr>
   </tbody>
 </table>
 
 <blockquote>
-  <p><strong>Good practice:</strong> Always use <code class="language-plaintext highlighter-rouge">===</code> instead of <code class="language-plaintext highlighter-rouge">==</code>. O <code class="language-plaintext highlighter-rouge">==</code> converts types automatically and can give unexpected results.</p>
+  <p><strong>Good practice:</strong> Prefer <code class="language-plaintext highlighter-rouge">===</code> to <code class="language-plaintext highlighter-rouge">==</code>. The <code class="language-plaintext highlighter-rouge">==</code> operator can coerce types before comparing values.</p>
 </blockquote>
 
 <h3 id="62-else-if">6.2 <code class="language-plaintext highlighter-rouge">else if</code></h3>
@@ -492,7 +492,7 @@ boolean
 2 → Laranja
 </code></pre></div></div>
 
-<h3 id="72-adicionar-elementos-e-contar">7.2 Add elements and count</h3>
+<h3 id="72-adicionar-elementos-e-contar">7.2 Add elements and check the array length</h3>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">frutas</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="dl">"</span><span class="s2">Uva</span><span class="dl">"</span><span class="p">);</span>
 
@@ -507,14 +507,14 @@ Uva
 </code></pre></div></div>
 
 <blockquote>
-  <p>Even declared with <code class="language-plaintext highlighter-rouge">const</code>, the array may have added elements. O <code class="language-plaintext highlighter-rouge">const</code> only prevents the variable <code class="language-plaintext highlighter-rouge">frutas</code> be replaced by another value.</p>
+  <p>You can add elements to an array declared with <code class="language-plaintext highlighter-rouge">const</code>. The <code class="language-plaintext highlighter-rouge">const</code> declaration prevents reassigning <code class="language-plaintext highlighter-rouge">frutas</code> itself.</p>
 </blockquote>
 
 <hr>
 
-<h2 id="8-percorrendo-uma-lista">8. Going through a list</h2>
+<h2 id="8-percorrendo-uma-lista">8. Iterate over an array</h2>
 
-<p>We can use <code class="language-plaintext highlighter-rouge">for...of</code> to go through the elements of an array:</p>
+<p>Use <code class="language-plaintext highlighter-rouge">for...of</code> to iterate over the values in an array:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">frutas</span> <span class="o">=</span> <span class="p">[</span>
     <span class="dl">"</span><span class="s2">Maçã</span><span class="dl">"</span><span class="p">,</span>
@@ -534,7 +534,7 @@ Banana
 Laranja
 </code></pre></div></div>
 
-<p>There is also a <code class="language-plaintext highlighter-rouge">for</code> classic, useful when you need the index:</p>
+<p>Use a traditional <code class="language-plaintext highlighter-rouge">for</code> loop when you need the index:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="p">(</span><span class="kd">let</span> <span class="nx">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="nx">i</span> <span class="o">&lt;</span> <span class="nx">frutas</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span> <span class="nx">i</span><span class="o">++</span><span class="p">)</span> <span class="p">&#123;</span>
     <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span> <span class="nx">frutas</span><span class="p">[</span><span class="nx">i</span><span class="p">]);</span>
@@ -554,7 +554,7 @@ Laranja
 
 <p>Objects are fundamental in JavaScript.</p>
 
-<p>They allow grouping related information into pairs of <strong>key</strong> e <strong>value</strong>.</p>
+<p>Objects group related information as <strong>key</strong> and <strong>value</strong> pairs.</p>
 
 <p>Example:</p>
 
@@ -661,14 +661,14 @@ Olá, Maria
 </code></pre></div></div>
 
 <blockquote>
-  <p>There is also the syntax of <strong>arrow function</strong> (<code class="language-plaintext highlighter-rouge">const somar = (a, b) =&gt; a + b;</code>), very common in modern code. It will be studied in a next guide.</p>
+  <p>Modern JavaScript also has an <strong>arrow function</strong> syntax, such as <code class="language-plaintext highlighter-rouge">const somar = (a, b) =&gt; a + b;</code>. A later guide covers it.</p>
 </blockquote>
 
 <hr>
 
-<h2 id="11-template-strings">11. Template strings</h2>
+<h2 id="11-template-strings">11. Template literals</h2>
 
-<p>Template strings facilitate the creation of texts that have variables.</p>
+<p>Template literals make it easier to include values in strings.</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nome</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">João</span><span class="dl">"</span><span class="p">;</span>
 <span class="kd">const</span> <span class="nx">idade</span> <span class="o">=</span> <span class="mi">35</span><span class="p">;</span>
@@ -681,9 +681,9 @@ Olá, Maria
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Meu nome é João e tenho 35 anos.
 </code></pre></div></div>
 
-<p>Template strings use <strong>crases</strong> (<code class="language-plaintext highlighter-rouge">`</code>) instead of quotation marks (<code class="language-plaintext highlighter-rouge">"</code>). Within them, the passage <code class="language-plaintext highlighter-rouge">$&#123;...}</code> inserts the value of a variable or expression.</p>
+<p>Template literals use <strong>backticks</strong> (<code class="language-plaintext highlighter-rouge">`</code>) as delimiters instead of quotes (<code class="language-plaintext highlighter-rouge">"</code>). Inside a template literal, <code class="language-plaintext highlighter-rouge">$&#123;...}</code> evaluates the expression and inserts its value.</p>
 
-<p>They also allow texts with various lines:</p>
+<p>Template literals also support multiline text:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">relatorio</span> <span class="o">=</span> <span class="s2">`Servidor: srv01
 Status: online`</span><span class="p">;</span>
@@ -706,11 +706,11 @@ Status: online
 
 <hr>
 
-<h2 id="12-primeiro-programa-usando-vários-conceitos">12. First program using various concepts</h2>
+<h2 id="12-primeiro-programa-usando-vários-conceitos">12. Combine the concepts in one program</h2>
 
-<p>Now let's gather the concepts learned and create a list of servers.</p>
+<p>Use what you have learned to build a list of servers.</p>
 
-<p>Create or replace content from <code class="language-plaintext highlighter-rouge">app.js</code>:</p>
+<p>Create or replace the contents of <code class="language-plaintext highlighter-rouge">app.js</code>:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">servidores</span> <span class="o">=</span> <span class="p">[</span>
     <span class="p">&#123;</span>
@@ -766,7 +766,7 @@ Sistema:  Windows
 Status:   online
 </code></pre></div></div>
 
-<p>In this example we have already used:</p>
+<p>This example uses:</p>
 
 <ul>
   <li><code class="language-plaintext highlighter-rouge">const</code></li>
@@ -778,14 +778,14 @@ Status:   online
 </ul>
 
 <blockquote>
-  <p><strong>Tip:</strong> to view the same data in table format in the terminal, try adding <code class="language-plaintext highlighter-rouge">console.table(servidores);</code> at the end of the file.</p>
+  <p><strong>Tip:</strong> Add <code class="language-plaintext highlighter-rouge">console.table(servidores);</code> at the end of the file to display the same data as a table in the terminal.</p>
 </blockquote>
 
 <hr>
 
-<h2 id="13-inicializar-um-projeto-com-npm">13. Initialize project with npm</h2>
+<h2 id="13-inicializar-um-projeto-com-npm">13. Initialize a project with npm</h2>
 
-<p>Npm is the Node.js package manager.</p>
+<p>npm is the Node.js package manager.</p>
 
 <p>Inside the project folder:</p>
 
@@ -824,11 +824,11 @@ Status:   online
 
 <hr>
 
-<h2 id="14-criar-o-comando-npm-start">14. Create npm start command</h2>
+<h2 id="14-criar-o-comando-npm-start">14. Configure the npm start script</h2>
 
-<p>We can configure npm to run the program.</p>
+<p>You can configure npm to run your program.</p>
 
-<p>Open file <code class="language-plaintext highlighter-rouge">package.json</code> and, inside <code class="language-plaintext highlighter-rouge">scripts</code>, add the line <code class="language-plaintext highlighter-rouge">start</code>:</p>
+<p>In <code class="language-plaintext highlighter-rouge">package.json</code>, add a <code class="language-plaintext highlighter-rouge">start</code> entry to <code class="language-plaintext highlighter-rouge">scripts</code>:</p>
 
 <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nl">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">&#123;</span><span class="w">
   </span><span class="nl">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node app.js"</span><span class="p">,</span><span class="w">
@@ -836,7 +836,7 @@ Status:   online
 </span><span class="p">}</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Attention to <strong>comma</strong> among the items. JSON does not accept comma after the last item or comments.</p>
+<p>Separate entries with a <strong>comma</strong>. JSON does not allow trailing commas or comments.</p>
 
 <p>The file will look like:</p>
 
@@ -860,22 +860,22 @@ Status:   online
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">npm</span><span class="w"> </span><span class="nx">start</span><span class="w">
 </span></code></pre></div></div>
 
-<p>For:</p>
+<p>In place of the direct Node.js command:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">node</span><span class="w"> </span><span class="nx">app.js</span><span class="w">
 </span></code></pre></div></div>
 
 <hr>
 
-<h2 id="15-receber-entrada-do-usuário">15. Receive user input</h2>
+<h2 id="15-receber-entrada-do-usuário">15. Read user input</h2>
 
 <p>So far, all the information has been placed directly in the code.</p>
 
 <p>Node.js has modules that allow you to interact with the terminal.</p>
 
-<p>Let's use the module. <code class="language-plaintext highlighter-rouge">readline</code>.</p>
+<p>Use the <code class="language-plaintext highlighter-rouge">readline</code> module:</p>
 
-<p>Create a file <code class="language-plaintext highlighter-rouge">entrada.js</code>:</p>
+<p>Create a file named <code class="language-plaintext highlighter-rouge">entrada.js</code>:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">readline</span> <span class="o">=</span> <span class="nx">require</span><span class="p">(</span><span class="dl">"</span><span class="s2">readline</span><span class="dl">"</span><span class="p">);</span>
 
@@ -901,16 +901,16 @@ Status:   online
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Qual é o seu nome?
 </code></pre></div></div>
 
-<p>Enter <code class="language-plaintext highlighter-rouge">João</code> and press <code class="language-plaintext highlighter-rouge">Enter</code>:</p>
+<p>Type <code class="language-plaintext highlighter-rouge">João</code> and press <code class="language-plaintext highlighter-rouge">Enter</code>:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Olá, João!
 </code></pre></div></div>
 
-<p>Now the program is receiving user information.</p>
+<p>The program now reads input from the user.</p>
 
 <h3 id="151-a-entrada-é-sempre-texto">15.1 The input is always text</h3>
 
-<p>Everything the user type arrives as <strong>string</strong>. . To make numerical calculations or comparisons, convert with <code class="language-plaintext highlighter-rouge">Number()</code>:</p>
+<p>Input from the terminal arrives as a <strong>string</strong>. Use <code class="language-plaintext highlighter-rouge">Number()</code> before doing arithmetic or numeric comparisons:</p>
 
 <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">readline</span> <span class="o">=</span> <span class="nx">require</span><span class="p">(</span><span class="dl">"</span><span class="s2">readline</span><span class="dl">"</span><span class="p">);</span>
 
@@ -933,12 +933,12 @@ Status:   online
 </code></pre></div></div>
 
 <blockquote>
-  <p>Examples Use <code class="language-plaintext highlighter-rouge">require</code>, the format of modules <strong>CommonJS</strong>, which is the pattern when the <code class="language-plaintext highlighter-rouge">package.json</code> It doesn't define another type. ES modules (<code class="language-plaintext highlighter-rouge">import</code>) will be seen in a future guide.</p>
+  <p>These examples use <code class="language-plaintext highlighter-rouge">require</code> with the <strong>CommonJS</strong> module system. Their <code class="language-plaintext highlighter-rouge">package.json</code> file does not declare an ECMAScript module package. A later guide covers ES modules and <code class="language-plaintext highlighter-rouge">import</code>.</p>
 </blockquote>
 
 <hr>
 
-<h2 id="16-erros-comuns">16. Common Errors</h2>
+<h2 id="16-erros-comuns">16. Common errors</h2>
 
 <table>
   <thead>
@@ -950,45 +950,45 @@ Status:   online
   </thead>
   <tbody>
     <tr>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">node</code> is not recognised</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">node</code> is not recognized</td>
       <td style="text-align: left">Node.js not installed or terminal opened before installation</td>
       <td style="text-align: left">Install Node.js and open a new PowerShell</td>
     </tr>
     <tr>
-      <td style="text-align: left">Execution of disabled scripts (<code class="language-plaintext highlighter-rouge">npm.ps1</code>)</td>
-      <td style="text-align: left">PowerShell Implementing Policy</td>
+      <td style="text-align: left">Script execution is disabled (<code class="language-plaintext highlighter-rouge">npm.ps1</code>)</td>
+      <td style="text-align: left">PowerShell execution policy</td>
       <td style="text-align: left">Section 1.1</td>
     </tr>
     <tr>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">MODULE_NOT_FOUND</code></td>
       <td style="text-align: left">Command executed in wrong folder or incorrect file name</td>
-      <td style="text-align: left">Use <code class="language-plaintext highlighter-rouge">pwd</code> e <code class="language-plaintext highlighter-rouge">Get-ChildItem</code> to check</td>
+      <td style="text-align: left">Use <code class="language-plaintext highlighter-rouge">pwd</code> and <code class="language-plaintext highlighter-rouge">Get-ChildItem</code> to check the path and file name</td>
     </tr>
     <tr>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">SyntaxError: Unexpected token</code></td>
-      <td style="text-align: left">Lack of comma, key, parenthesis or quotation marks</td>
-      <td style="text-align: left">Can not open message</td>
+      <td style="text-align: left">Missing comma, brace, parenthesis, or quotation mark</td>
+      <td style="text-align: left">Check the line identified in the error message</td>
     </tr>
     <tr>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">ReferenceError: x is not defined</code></td>
-      <td style="text-align: left">Undeclared variable or wrong typed name</td>
-      <td style="text-align: left">Check the statement and the spelling</td>
+      <td style="text-align: left">Undeclared or misspelled variable</td>
+      <td style="text-align: left">Check the declaration and spelling</td>
     </tr>
     <tr>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">TypeError: Assignment to constant variable.</code></td>
-      <td style="text-align: left">Reassignment of a <code class="language-plaintext highlighter-rouge">const</code></td>
-      <td style="text-align: left">Use <code class="language-plaintext highlighter-rouge">let</code> if the value needs to change</td>
+      <td style="text-align: left">Reassignment of a variable declared with <code class="language-plaintext highlighter-rouge">const</code></td>
+      <td style="text-align: left">Use <code class="language-plaintext highlighter-rouge">let</code> when the variable needs reassignment</td>
     </tr>
     <tr>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Missing script: "start"</code></td>
-      <td style="text-align: left">Script <code class="language-plaintext highlighter-rouge">start</code> does not exist in <code class="language-plaintext highlighter-rouge">package.json</code></td>
+      <td style="text-align: left">The <code class="language-plaintext highlighter-rouge">start</code> script is missing from <code class="language-plaintext highlighter-rouge">package.json</code></td>
       <td style="text-align: left">Section 14</td>
     </tr>
   </tbody>
 </table>
 
 <blockquote>
-  <p><strong>Tip:</strong> Read the error message calmly. Node.js informs the file and the line where the problem occurred.</p>
+  <p><strong>Tip:</strong> Read the error message carefully. Node.js usually identifies the file and line where the problem occurred.</p>
 </blockquote>
 
 <hr>
@@ -1028,7 +1028,7 @@ Escolha uma opção:
 <pre><code class="language-mermaid">flowchart TD
     A["Terminal Menu&lt;br&gt;(readline)"] --&gt; B["Data in a JSON file&lt;br&gt;(fs module)"]
     B --&gt; C["Functions and modules"]
-    C --&gt; D["API REST&lt;br&gt;(Express)"]
+    C --&gt; D["REST API&lt;br&gt;(Express)"]
     D --&gt; E["Database"]
 </code></pre>
 
@@ -1038,33 +1038,33 @@ Escolha uma opção:
 
 <hr>
 
-<h2 id="18-o-que-estudar-depois">18. What to study after</h2>
+<h2 id="18-o-que-estudar-depois">18. What to study next</h2>
 
-<h3 id="181-já-visto-neste-tutorial">18.1 Seen in this tutorial</h3>
+<h3 id="181-já-visto-neste-tutorial">18.1 Covered in this tutorial</h3>
 
 <ul>
-  <li>Variables (<code class="language-plaintext highlighter-rouge">const</code> e <code class="language-plaintext highlighter-rouge">let</code>)</li>
+  <li>Variables (<code class="language-plaintext highlighter-rouge">const</code> and <code class="language-plaintext highlighter-rouge">let</code>)</li>
   <li>Operators and conditions (<code class="language-plaintext highlighter-rouge">if / else</code>)</li>
   <li>Arrays and <code class="language-plaintext highlighter-rouge">for...of</code></li>
   <li>Objects</li>
   <li>Functions</li>
   <li>Template strings</li>
-  <li><code class="language-plaintext highlighter-rouge">npm</code> basic and input data with <code class="language-plaintext highlighter-rouge">readline</code></li>
+  <li>Basic <code class="language-plaintext highlighter-rouge">npm</code> commands and input with <code class="language-plaintext highlighter-rouge">readline</code></li>
 </ul>
 
-<h3 id="182-próximos-passos-recomendados">18.2 Next recommended steps</h3>
+<h3 id="182-próximos-passos-recomendados">18.2 Recommended next topics</h3>
 
 <ol>
   <li>Data types and conversions</li>
   <li><code class="language-plaintext highlighter-rouge">while</code> e <code class="language-plaintext highlighter-rouge">for</code></li>
-  <li>Methods of arrays (<code class="language-plaintext highlighter-rouge">map</code>, <code class="language-plaintext highlighter-rouge">filter</code>, <code class="language-plaintext highlighter-rouge">find</code>, <code class="language-plaintext highlighter-rouge">forEach</code>)</li>
+  <li>Array methods (<code class="language-plaintext highlighter-rouge">map</code>, <code class="language-plaintext highlighter-rouge">filter</code>, <code class="language-plaintext highlighter-rouge">find</code>, and <code class="language-plaintext highlighter-rouge">forEach</code>)</li>
   <li>Arrow functions</li>
   <li>JSON (<code class="language-plaintext highlighter-rouge">JSON.parse</code> e <code class="language-plaintext highlighter-rouge">JSON.stringify</code>)</li>
-  <li>Modules (<code class="language-plaintext highlighter-rouge">require</code>, <code class="language-plaintext highlighter-rouge">import</code> e <code class="language-plaintext highlighter-rouge">export</code>)</li>
+  <li>Modules (<code class="language-plaintext highlighter-rouge">require</code>, <code class="language-plaintext highlighter-rouge">import</code>, and <code class="language-plaintext highlighter-rouge">export</code>)</li>
   <li>File handling with module <code class="language-plaintext highlighter-rouge">fs</code></li>
   <li>Promises</li>
   <li><code class="language-plaintext highlighter-rouge">async/await</code></li>
-  <li>API consumption with <code class="language-plaintext highlighter-rouge">fetch</code></li>
+  <li>Calling APIs with <code class="language-plaintext highlighter-rouge">fetch</code></li>
   <li>Creating APIs with Express</li>
 </ol>
 
@@ -1076,9 +1076,9 @@ Escolha uma opção:
 
 <p>Try to solve it yourself before opening the solution.</p>
 
-<h3 id="exercício-1-saudação">Exercise 1: Greetings</h3>
+<h3 id="exercício-1-saudação">Exercise 1: Greeting</h3>
 
-<p>Create a program that has a variable <code class="language-plaintext highlighter-rouge">nome</code> and show:</p>
+<p>Create a variable named <code class="language-plaintext highlighter-rouge">nome</code> and display:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Olá, João!
 </code></pre></div></div>
@@ -1103,7 +1103,7 @@ Escolha uma opção:
 <span class="kd">const</span> <span class="nx">numero2</span> <span class="o">=</span> <span class="mi">5</span><span class="p">;</span>
 </code></pre></div></div>
 
-<p>Show me:</p>
+<p>Display:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Soma: 15
 Subtração: 5
@@ -1127,9 +1127,9 @@ Divisão: 2
 
 <hr>
 
-<h3 id="exercício-3-maioridade">Exercise 3: Ageing</h3>
+<h3 id="exercício-3-maioridade">Exercise 3: Age of majority</h3>
 
-<p>Create a variable <code class="language-plaintext highlighter-rouge">idade</code> and inform if the person is older or younger.</p>
+<p>Create a variable named <code class="language-plaintext highlighter-rouge">idade</code>, then report whether the person is an adult or a minor.</p>
 
 <details>
   <summary>View solution</summary>
@@ -1149,7 +1149,7 @@ Divisão: 2
 
 <h3 id="exercício-4-lista">Exercise 4: List</h3>
 
-<p>Create an array containing five names and scroll through the list using <code class="language-plaintext highlighter-rouge">for...of</code>.</p>
+<p>Create an array of five names and iterate over it using <code class="language-plaintext highlighter-rouge">for...of</code>.</p>
 
 <details>
   <summary>View solution</summary>
@@ -1198,15 +1198,15 @@ Divisão: 2
 
 <hr>
 
-<h3 id="exercício-6-contar-servidores-online">Exercise 6: Count servers online</h3>
+<h3 id="exercício-6-contar-servidores-online">Exercise 6: Count online servers</h3>
 
-<p>Using the previous exercise array, count how many servers you have <code class="language-plaintext highlighter-rouge">status</code> equal to <code class="language-plaintext highlighter-rouge">"online"</code> and show:</p>
+<p>Using the array from the previous exercise, count the servers whose <code class="language-plaintext highlighter-rouge">status</code> is <code class="language-plaintext highlighter-rouge">"online"</code> and display:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidores online: 2
 </code></pre></div></div>
 
 <blockquote>
-  <p><strong>Tip:</strong> create a variable <code class="language-plaintext highlighter-rouge">let online = 0;</code> and disappear <code class="language-plaintext highlighter-rouge">1</code> within the <code class="language-plaintext highlighter-rouge">for...of</code> whenever the condition is true.</p>
+  <p><strong>Tip:</strong> Declare <code class="language-plaintext highlighter-rouge">let online = 0;</code> and increment the counter by <code class="language-plaintext highlighter-rouge">1</code> inside the <code class="language-plaintext highlighter-rouge">for...of</code> loop whenever the condition is true.</p>
 </blockquote>
 
 <details>
@@ -1229,28 +1229,28 @@ Divisão: 2
 
 <h2 id="checklist">Checklist</h2>
 
-<p>Before moving on to the next tab, check if you can:</p>
+<p>Before moving on to the next guide, check that you can:</p>
 
 <ul class="task-list">
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Run a file with <code class="language-plaintext highlighter-rouge">node arquivo.js</code> in the correct folder.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Explain the difference between <code class="language-plaintext highlighter-rouge">const</code> e <code class="language-plaintext highlighter-rouge">let</code>.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Use <code class="language-plaintext highlighter-rouge">if</code>, <code class="language-plaintext highlighter-rouge">else if</code> e <code class="language-plaintext highlighter-rouge">else</code>.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Create and scroll an array with <code class="language-plaintext highlighter-rouge">for...of</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Explain the difference between <code class="language-plaintext highlighter-rouge">const</code> and <code class="language-plaintext highlighter-rouge">let</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Use <code class="language-plaintext highlighter-rouge">if</code>, <code class="language-plaintext highlighter-rouge">else if</code>, and <code class="language-plaintext highlighter-rouge">else</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Create an array and iterate over it with <code class="language-plaintext highlighter-rouge">for...of</code>.</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Create an object and access its properties.</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Write a function with parameters and <code class="language-plaintext highlighter-rouge">return</code>.</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Use template strings with <code class="language-plaintext highlighter-rouge">$&#123;...}</code>.</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Create a project with <code class="language-plaintext highlighter-rouge">npm init -y</code> and a script <code class="language-plaintext highlighter-rouge">start</code>.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Read a user entry with <code class="language-plaintext highlighter-rouge">readline</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Read user input with <code class="language-plaintext highlighter-rouge">readline</code>.</li>
 </ul>
 
 <hr>
 
 <h2 id="conclusão">Conclusion</h2>
 
-<p>In this first tutorial you created your first JavaScript program using Node.js and learned the main basics needed to get started.</p>
+<p>You have created your first JavaScript program with Node.js and learned the basics you need to get started.</p>
 
 <p>The most important thing right now is <strong>practice</strong>.</p>
 
-<p>Instead of trying to learn all the language at once, develop small programs and gradually increase complexity.</p>
+<p>Build small programs and increase their complexity gradually.</p>
 
-<p>The next natural step is to transform the example of servers into a <strong>Linux Server Manager in JavaScript</strong>, adding menu, registration, query, removal and storage of data.</p>
+<p>Next, turn the server example into a <strong>Linux Server Manager in JavaScript</strong> with a menu, server lookup, add and remove operations, and persistent storage.</p>
