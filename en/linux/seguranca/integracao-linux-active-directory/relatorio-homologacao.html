@@ -40,7 +40,7 @@ Emergency access → local root account + Nutanix VM console
 Logs → journald / rsyslog / auditd (basic events)
 </code></pre></div></div>
 
-<p><strong>Computer OU:</strong> <code class="language-plaintext highlighter-rouge">OU=Linux,OU=Laboratorio,DC=ad,DC=example,DC=com</code>.The existing computer object was preserved. The host joined the domain using the delegated account <code class="language-plaintext highlighter-rouge">svc-join-linux</code> after the required permissions were configured in AD.</p>
+<p><strong>Computer OU:</strong> <code class="language-plaintext highlighter-rouge">OU=Linux,OU=Laboratorio,DC=ad,DC=example,DC=com</code>. The existing computer object was preserved. The host joined the domain using the delegated account <code class="language-plaintext highlighter-rouge">svc-join-linux</code> after the required permissions were configured in AD.</p>
 
 <h3 id="componentes">Components</h3>
 
@@ -161,11 +161,11 @@ Logs → journald / rsyslog / auditd (basic events)
 <h2 id="4-segurança-e-operação-observadas">4. Security and operational observations</h2>
 
 <ul>
-  <li>Effective SSH: <code class="language-plaintext highlighter-rouge">usepam yes</code>, <code class="language-plaintext highlighter-rouge">passwordauthentication yes</code>, <code class="language-plaintext highlighter-rouge">pubkeyauthentication yes</code>, <code class="language-plaintext highlighter-rouge">permitrootlogin yes</code>, <code class="language-plaintext highlighter-rouge">maxauthtries 6</code>, <code class="language-plaintext highlighter-rouge">loglevel INFO</code>.Direct root password login has been intentionally preserved <strong>only to ensure recovery access during the PoC</strong>; review before production.</li>
-  <li>Auditd active and enabled, <code class="language-plaintext highlighter-rouge">lost=0</code>, no additional rules. Retention: <code class="language-plaintext highlighter-rouge">max_log_file=8</code>, <code class="language-plaintext highlighter-rouge">num_logs=5</code>, rotation enabled, <code class="language-plaintext highlighter-rouge">space_left_action=SYSLOG</code>, <code class="language-plaintext highlighter-rouge">admin_space_left_action=SUSPEND</code>.Compliance with organizational policy has yet to be assessed.</li>
+  <li>Effective SSH: <code class="language-plaintext highlighter-rouge">usepam yes</code>, <code class="language-plaintext highlighter-rouge">passwordauthentication yes</code>, <code class="language-plaintext highlighter-rouge">pubkeyauthentication yes</code>, <code class="language-plaintext highlighter-rouge">permitrootlogin yes</code>, <code class="language-plaintext highlighter-rouge">maxauthtries 6</code>, <code class="language-plaintext highlighter-rouge">loglevel INFO</code>. Direct root password login has been intentionally preserved <strong>only to ensure recovery access during the PoC</strong>; review before production.</li>
+  <li>Auditd active and enabled, <code class="language-plaintext highlighter-rouge">lost=0</code>, no additional rules. Retention: <code class="language-plaintext highlighter-rouge">max_log_file=8</code>, <code class="language-plaintext highlighter-rouge">num_logs=5</code>, rotation enabled, <code class="language-plaintext highlighter-rouge">space_left_action=SYSLOG</code>, <code class="language-plaintext highlighter-rouge">admin_space_left_action=SUSPEND</code>. Compliance with organizational policy has yet to be assessed.</li>
   <li>rsyslog and journald were active. The check did not identify any active remote log forwarding. Verify this against organizational requirements.</li>
   <li>The <code class="language-plaintext highlighter-rouge">authselect check</code> command passed. Files <code class="language-plaintext highlighter-rouge">/etc/pam.d/&#123;system-auth,password-auth,fingerprint-auth,smartcard-auth,postlogin}</code> and <code class="language-plaintext highlighter-rouge">/etc/nsswitch.conf</code> are currently symbolic links managed by authselect.</li>
-  <li>Before PoC, these paths were regular files; PAM for <code class="language-plaintext highlighter-rouge">system-auth</code> and <code class="language-plaintext highlighter-rouge">password-auth</code> used local authentication (<code class="language-plaintext highlighter-rouge">pam_unix</code>) although NSS already referenced <code class="language-plaintext highlighter-rouge">sss</code>.This requires selective and cautious rollback.</li>
+  <li>Before PoC, these paths were regular files; PAM for <code class="language-plaintext highlighter-rouge">system-auth</code> and <code class="language-plaintext highlighter-rouge">password-auth</code> used local authentication (<code class="language-plaintext highlighter-rouge">pam_unix</code>) although NSS already referenced <code class="language-plaintext highlighter-rouge">sss</code>. This requires selective and cautious rollback.</li>
 </ul>
 
 <h2 id="5-pendências-e-critérios-para-encerramento-formal">5. Outstanding items and formal closeout criteria</h2>
@@ -180,7 +180,7 @@ Logs → journald / rsyslog / auditd (basic events)
 
 <h2 id="6-parecer">6. Assessment</h2>
 
-<p><strong>Functional validation of direct integration with SSSD and realmd is approved on linux-poc01</strong>, with SSH login control and sudo privileges by different AD groups, demonstrated offline authentication using cached credentials, and basic traceability. <strong>It does not represent unrestricted approval for production use or a wider rollout.</strong> The approved configuration shall be preserved until the expansion project is defined.</p>
+<p><strong>The PoC passed functional validation for direct integration with SSSD and realmd on linux-poc01</strong>. It demonstrated SSH login control and sudo privileges through separate AD groups, simulated offline authentication with cached credentials, and basic traceability. <strong>It does not represent unrestricted approval for production use or a wider rollout.</strong> The approved configuration shall be preserved until the expansion project is defined.</p>
 
 <p><strong>Evidence:</strong> terminal output collected during the PoC, local logs from <code class="language-plaintext highlighter-rouge">sshd</code>, <code class="language-plaintext highlighter-rouge">sssd</code>, <code class="language-plaintext highlighter-rouge">sudo</code> and <code class="language-plaintext highlighter-rouge">auditd</code>, and the cited local backups. Do not copy keytab, passwords, private keys or complete backups into documentation repositories.</p>
 
