@@ -55,3 +55,7 @@
 | fila de entrada | incoming queue | Métrica de processamento. |
 | latência de armazenamento | storage latency | Métrica de desempenho. |
 | ponto de recuperação | recovery point | Backup e recuperação. |
+| bloco de código cercado | fenced code block | Markdown; delimitado por crases ou tils. |
+| realce de sintaxe | syntax highlighting | Colorização de código em documentação. |
+| processamento em lote | batch processing | COBOL e mainframe; processamento sem interação direta do usuário. |
+| processamento online | online processing | COBOL e mainframe; interação do usuário com resposta em poucos segundos. |

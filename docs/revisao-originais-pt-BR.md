@@ -30,3 +30,12 @@
 - `monitoramento/zabbix/hsc-mailinspector.md`. O sumário aparece como item sem links no original.
 - `nutanix/volumes/configurando-volumes-nutanix.md`. Os requisitos de portas precisam de direção, endpoints e escopo de versão e implantação.
 - `nutanix/clone/configuracao-vm-apos-clone.md`. A sanitização da máquina clonada ainda exige revisão humana, conforme o aviso existente.
+
+## Lote 004
+
+- `programacao/cobol/estruturas-dados.md`, tabela USAGE/COMP-3. A expressão “2 dígitos por byte, mais o sinal” é ambígua: o sinal ocupa um nibble dentro dos bytes; a fórmula posterior `(dígitos + 1) / 2` descreve o espaço com mais precisão.
+- `programacao/cobol/estruturas-dados.md`, seção de erros comuns. A orientação para usar VALUE em item com OCCURS é ampla sem especificar dialeto e posição, e pode depender do compilador.
+- `programacao/cobol/exercicios.md`, exercício 9.4. O enunciado pede `IF/THEN/ELSE`, mas o gabarito contém apenas `IF/THEN/ENDIF`.
+- `programacao/cobol/exercicios.md`, exercício 10.5. `DISPLAY-MENSAGEM-NAO-ENCONTRADO` aparece como instrução; provavelmente falta `PERFORM` antes do nome do parágrafo.
+- `programacao/cobol/exercicios.md`. O conteúdo Markdown dos gabaritos dentro de `<details>` não é renderizado pelo Jekyll como blocos formatados; na saída original, apenas três dos 30 blocos esperados aparecem como `<pre><code>`.
+- `programacao/html/guia-de-estudo.md`, seção Formulários. O texto afirma que todo campo exige `<label>` ligado por `for`/`id`, mas o próprio exemplo associa os rótulos de rádio/checkbox envolvendo os campos sem esses atributos. O padrão descrito é mais estrito do que o requisito de nome acessível.

@@ -139,7 +139,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
 </ul>
 
 <blockquote>
-  <p><strong>Tip:</strong> A text editor cannot interpret <code class="language-plaintext highlighter-rouge">COMP</code> and <code class="language-plaintext highlighter-rouge">COMP-3</code> fields as numbers. These fields are common in mainframe files, and their storage sizes determine the length of each record.</p>
+  <p><strong>Tip:</strong> A text editor cannot display <code class="language-plaintext highlighter-rouge">COMP</code> and <code class="language-plaintext highlighter-rouge">COMP-3</code> fields as text. These fields are common in mainframe files, and their storage sizes determine the length of each record.</p>
 </blockquote>
 
 <hr>
@@ -212,7 +212,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
        01 WS-VAZIO      PIC X(10)   VALUE SPACES.
 </code></pre>
 
-<p>The examples use <code class="language-plaintext highlighter-rouge">VALUE</code> on elementary items to initialize individual fields.</p>
+<p>Within a group, <code class="language-plaintext highlighter-rouge">VALUE</code> is allowed only on elementary items.</p>
 
 <hr>
 
@@ -347,7 +347,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
 <p>Main rules:</p>
 
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">REDEFINES</code> must be declared at the same level as the item it redefines, in the sequence allowed by your compiler.</li>
+  <li>A <code class="language-plaintext highlighter-rouge">REDEFINES</code> item must immediately follow the item it redefines and be at the same level.</li>
   <li>The redefined item cannot have <code class="language-plaintext highlighter-rouge">OCCURS</code>.</li>
   <li>Do not put <code class="language-plaintext highlighter-rouge">VALUE</code> on a <code class="language-plaintext highlighter-rouge">REDEFINES</code> entry. Associated level-<code class="language-plaintext highlighter-rouge">88</code> condition names can still declare their values.</li>
   <li>For portable code below level <code class="language-plaintext highlighter-rouge">01</code>, keep the redefining item within the size of the original item.</li>
@@ -440,7 +440,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
            END-SEARCH.
 </code></pre>
 
-<p><code class="language-plaintext highlighter-rouge">SEARCH</code> scans the table in sequence. If the table is <strong>sorted by key</strong>, <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> can use a binary search:</p>
+<p><code class="language-plaintext highlighter-rouge">SEARCH</code> scans the table in sequence. If the table is <strong>sorted by key</strong>, <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> uses a binary search and is much faster:</p>
 
 <pre><code class="language-cobol">          05 WS-ITEM OCCURS 50 TIMES
                 ASCENDING KEY IS WS-COD
@@ -454,7 +454,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
 </code></pre>
 
 <blockquote>
-  <p><strong>Warning:</strong> <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> requires the table entries to be sorted by the declared key.</p>
+  <p><strong>Warning:</strong> <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> works correctly only if the table is actually sorted by the declared key. Otherwise, the result is unpredictable.</p>
 </blockquote>
 
 <h3 id="tabelas-de-tamanho-variável">Variable-size tables</h3>
@@ -555,7 +555,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
   <li>Starting a subscript at 0 instead of 1.</li>
   <li>Using an edited field in a calculation.</li>
   <li>Forgetting <code class="language-plaintext highlighter-rouge">S</code> in fields that may become negative, losing the sign.</li>
-  <li>Using widely spaced levels, such as <code class="language-plaintext highlighter-rouge">10</code> directly below <code class="language-plaintext highlighter-rouge">01</code>, can make a hierarchy harder to read.</li>
+  <li>Using levels in a confusing order, such as <code class="language-plaintext highlighter-rouge">10</code> directly below <code class="language-plaintext highlighter-rouge">01</code>. This is accepted, but can make the hierarchy harder to read.</li>
   <li>Using <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> on an unsorted table.</li>
   <li>Forgetting that a group <code class="language-plaintext highlighter-rouge">MOVE</code> copies bytes without converting individual field types.</li>
 </ul>
