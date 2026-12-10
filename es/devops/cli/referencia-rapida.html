@@ -1,0 +1,39 @@
+---
+layout: default
+title: Referencia rápida de CLI
+description: Comandos habituales de GitHub CLI, Firebase, Wrangler, npm, Bash, PowerShell y pruebas de conectividad.
+lang: es
+translation_of: /devops/cli/referencia-rapida.html
+permalink: /es/devops/cli/referencia-rapida.html
+---
+<h1 id="referência-rápida-de-cli">Referencia rápida de CLI</h1>
+
+<h2 id="github-cli-gh">GitHub CLI (`gh`)</h2>
+<p>Inicia sesión y consulta el estado: <code class="language-plaintext highlighter-rouge">gh auth login</code> y luego <code class="language-plaintext highlighter-rouge">gh auth status</code>. Consulta el repositorio actual: <code class="language-plaintext highlighter-rouge">gh repo view</code>. Lista las incidencias abiertas: <code class="language-plaintext highlighter-rouge">gh issue list --state open</code>. Lista las solicitudes de incorporación de cambios y consulta sus verificaciones: <code class="language-plaintext highlighter-rouge">gh pr list</code>, <code class="language-plaintext highlighter-rouge">gh pr checks</code>. Lista los flujos de trabajo y las ejecuciones: <code class="language-plaintext highlighter-rouge">gh workflow list</code>, <code class="language-plaintext highlighter-rouge">gh run list</code>. Sigue una ejecución: <code class="language-plaintext highlighter-rouge">gh run watch ID --exit-status</code>. Consulta los registros de errores: <code class="language-plaintext highlighter-rouge">gh run view ID --log-failed</code>. Lista las versiones o consulta una de ellas: <code class="language-plaintext highlighter-rouge">gh release list</code>, <code class="language-plaintext highlighter-rouge">gh release view TAG</code>.</p>
+
+<p>Más información: <a href="{{ "/es/devops/cli/github-cli.html" | relative_url }}">GitHub CLI</a>.</p>
+
+<h2 id="firebase-cli">Firebase CLI</h2>
+<p>Inicia sesión y lista los proyectos: <code class="language-plaintext highlighter-rouge">firebase login</code> y luego <code class="language-plaintext highlighter-rouge">firebase projects:list</code>. Consulta el proyecto activo: <code class="language-plaintext highlighter-rouge">firebase use</code>. Inicia los emuladores: <code class="language-plaintext highlighter-rouge">firebase emulators:start</code>. Despliega una vista previa: <code class="language-plaintext highlighter-rouge">firebase hosting:channel:deploy CANAL --expires 7d</code>. Despliega Hosting en el entorno de staging: <code class="language-plaintext highlighter-rouge">firebase deploy --only hosting --project ID_STAGING</code>.</p>
+
+<p>Un despliegue en producción modifica el sitio remoto. Confirma el destino. <a href="{{ "/es/devops/cli/firebase-cli.html" | relative_url }}">Más información sobre Firebase CLI</a>.</p>
+
+<h2 id="cloudflare-wrangler">Cloudflare Wrangler</h2>
+<p>Instala Wrangler localmente: <code class="language-plaintext highlighter-rouge">npm install --save-dev wrangler</code>. Inicia sesión y consulta la cuenta: <code class="language-plaintext highlighter-rouge">npx wrangler login</code> y luego <code class="language-plaintext highlighter-rouge">npx wrangler whoami</code>. Inicia el desarrollo local: <code class="language-plaintext highlighter-rouge">npx wrangler dev</code>. Despliega en staging: <code class="language-plaintext highlighter-rouge">npx wrangler deploy --env staging</code>. Define un secreto: <code class="language-plaintext highlighter-rouge">npx wrangler secret put NOME --env staging</code>. Transmite los registros: <code class="language-plaintext highlighter-rouge">npx wrangler tail --env staging</code>.</p>
+
+<p><a href="{{ "/es/devops/cli/cloudflare-cli.html" | relative_url }}">Más información sobre Wrangler</a>.</p>
+
+<h2 id="npm-e-npx">npm y npx</h2>
+<p>Consulta las versiones: <code class="language-plaintext highlighter-rouge">node --version</code>, <code class="language-plaintext highlighter-rouge">npm --version</code>. Instala las dependencias de forma reproducible: <code class="language-plaintext highlighter-rouge">npm ci</code>. Añade una dependencia de desarrollo: <code class="language-plaintext highlighter-rouge">npm install --save-dev PACOTE</code>. Lista los scripts disponibles: <code class="language-plaintext highlighter-rouge">npm run</code>. Ejecuta las pruebas y la compilación: <code class="language-plaintext highlighter-rouge">npm test</code>, <code class="language-plaintext highlighter-rouge">npm run build</code>. Audita las dependencias: <code class="language-plaintext highlighter-rouge">npm audit</code>. Consulta la ayuda de una herramienta: <code class="language-plaintext highlighter-rouge">npx FERRAMENTA --help</code>.</p>
+
+<p><code class="language-plaintext highlighter-rouge">npm ci</code> elimina <code class="language-plaintext highlighter-rouge">node_modules</code>. <a href="{{ "/es/devops/cli/npm-npx.html" | relative_url }}">Más información sobre Node.js y npm</a>.</p>
+
+<h2 id="bash-e-powershell">Bash y PowerShell</h2>
+<p>Localiza un ejecutable — Bash: <code class="language-plaintext highlighter-rouge">command -v gh</code>; PowerShell: <code class="language-plaintext highlighter-rouge">Get-Command gh</code>. Consulta un código de salida nativo — Bash: <code class="language-plaintext highlighter-rouge">$?</code>; PowerShell: <code class="language-plaintext highlighter-rouge">$LASTEXITCODE</code>. Define una variable de sesión — Bash: <code class="language-plaintext highlighter-rouge">export MODE=dev</code>; PowerShell: <code class="language-plaintext highlighter-rouge">$env:MODE = 'dev'</code>. Lee JSON — Bash: <code class="language-plaintext highlighter-rouge">jq -r '.name' arquivo.json</code>; PowerShell: <code class="language-plaintext highlighter-rouge">Get-Content -Raw arquivo.json | ConvertFrom-Json</code>. Lista archivos — Bash: <code class="language-plaintext highlighter-rouge">ls -la</code>; PowerShell: <code class="language-plaintext highlighter-rouge">Get-ChildItem -Force</code>.</p>
+
+<p><a href="{{ "/es/devops/cli/fundamentos.html" | relative_url }}">Fundamentos</a> y <a href="{{ "/es/devops/cli/automacao.html" | relative_url }}">automatización</a>.</p>
+
+<h2 id="diagnostico-de-conectividade">Diagnóstico de conectividad</h2>
+<p>DNS — Bash: <code class="language-plaintext highlighter-rouge">getent hosts HOST</code>; PowerShell: <code class="language-plaintext highlighter-rouge">Resolve-DnsName HOST</code>. Puerto TCP 443 — Bash: <code class="language-plaintext highlighter-rouge">nc -vz HOST 443</code>; PowerShell: <code class="language-plaintext highlighter-rouge">Test-NetConnection HOST -Port 443</code>. HTTPS — Bash: <code class="language-plaintext highlighter-rouge">curl -I --max-time 10 https://HOST</code>; PowerShell: <code class="language-plaintext highlighter-rouge">Invoke-WebRequest -Method Head -Uri https://HOST -TimeoutSec 10</code>. Certificado TLS — Bash: <code class="language-plaintext highlighter-rouge">openssl s_client -connect HOST:443 -servername HOST</code>; PowerShell: <code class="language-plaintext highlighter-rouge">curl.exe -Iv --max-time 10 https://HOST</code>.</p>
+
+<p>Usa solo destinos autorizados y mantén habilitada la verificación TLS. <a href="{{ "/es/devops/cli/troubleshooting.html" | relative_url }}">Solución de problemas</a>.</p>

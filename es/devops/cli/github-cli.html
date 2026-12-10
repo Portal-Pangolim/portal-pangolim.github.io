@@ -1,0 +1,75 @@
+---
+layout: default
+title: GitHub CLI (gh)
+
+description: Instala y usa gh para administrar repositorios, incidencias, solicitudes de incorporación, Actions y publicaciones.
+lang: es
+translation_of: /devops/cli/github-cli.html
+permalink: /es/devops/cli/github-cli.html
+---
+<h1 id="github-cli-gh">GitHub CLI (gh)</h1>
+
+<h2 id="neste-guia">En esta guía</h2>
+<ul>
+  <li><a href="#instalacao">Instalación</a></li>
+  <li><a href="#autenticacao-e-configuracao">Autenticación y configuración</a></li>
+  <li><a href="#repositorios-issues-e-pull-requests">Repositorios, incidencias y solicitudes de incorporación</a></li>
+  <li><a href="#actions-e-monitoramento">Actions y supervisión</a></li>
+  <li><a href="#releases-e-tags">Versiones y etiquetas</a></li>
+  <li><a href="#json-e-jq">JSON y jq</a></li>
+  <li><a href="#troubleshooting-e-seguranca">Solución de problemas y seguridad</a></li>
+</ul>
+
+<h2 id="instalacao">Instalación</h2>
+<p>En Windows, usa el instalador MSI oficial o <code class="language-plaintext highlighter-rouge">winget install --id GitHub.cli</code>. En Linux, sigue la <a href="https://github.com/cli/cli#installation">guía oficial</a> para tu distribución y prefiere los repositorios firmados. Confirma la instalación con <code class="language-plaintext highlighter-rouge">gh --version</code>. GitHub CLI complementa <a href="{{ "/en/devops/git/" | relative_url }}">Git</a>.</p>
+
+<h2 id="autenticacao-e-configuracao">Autenticación y configuración</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh auth login
+gh auth status
+gh config <span class="nb">set </span>editor <span class="s2">"code --wait"</span>
+</code></pre></div></div>
+<p>El inicio de sesión interactivo autoriza el acceso en el navegador y, si está disponible, usa el almacén de credenciales del sistema. Para automatizaciones, proporciona un token de corta duración con los privilegios mínimos necesarios como el secreto <code class="language-plaintext highlighter-rouge">GH_TOKEN</code>. No lo incluyas en la salida ni en el control de versiones.</p>
+
+<h2 id="repositorios-issues-e-pull-requests">Repositorios, incidencias y solicitudes de incorporación</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh repo view <span class="nt">--json</span> nameWithOwner,url
+gh repo clone octo-org/hello-world
+gh issue list <span class="nt">--state</span> open <span class="nt">--limit</span> 20
+gh issue create <span class="nt">--title</span> <span class="s2">"Corrige guia"</span> <span class="nt">--body</span> <span class="s2">"Descreva o problema."</span>
+gh <span class="nb">pr </span>list <span class="nt">--state</span> open
+gh <span class="nb">pr </span>checks
+</code></pre></div></div>
+<p>Los nombres son ficticios. Después de publicar la rama, abre una solicitud de incorporación con <code class="language-plaintext highlighter-rouge">gh pr create --base main --title "docs: atualiza guia" --body "Resumo e validações."</code>. <code class="language-plaintext highlighter-rouge">gh pr merge</code> integra los cambios. Sigue el proceso de revisión del repositorio.</p>
+
+<h2 id="actions-e-monitoramento">Actions y supervisión</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh workflow list
+gh run list <span class="nt">--branch</span> docs/exemplo <span class="nt">--limit</span> 10
+gh run watch 123456789 <span class="nt">--exit-status</span>
+gh run view 123456789 <span class="nt">--log-failed</span>
+</code></pre></div></div>
+<p>Los ID son ficticios. <code class="language-plaintext highlighter-rouge">--exit-status</code> propaga el fallo. <code class="language-plaintext highlighter-rouge">gh workflow run quality.yml --ref docs/exemplo</code> inicia una ejecución remota si el flujo de trabajo declara <code class="language-plaintext highlighter-rouge">workflow_dispatch</code>. Antes, confirma el archivo del flujo de trabajo y la referencia.</p>
+
+<h2 id="releases-e-tags">Versiones y etiquetas</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git tag <span class="nt">-a</span> v1.2.0 <span class="nt">-m</span> <span class="s2">"Versão 1.2.0"</span>
+git show v1.2.0
+gh release create v1.2.0 <span class="nt">--title</span> <span class="s2">"Versão 1.2.0"</span> <span class="nt">--notes</span> <span class="s2">"Resumo das mudanças."</span>
+gh release list
+</code></pre></div></div>
+<p>Al publicar una versión, esta queda disponible para las personas con acceso al repositorio y se puede crear una etiqueta si aún no existe. Revisa el repositorio, la etiqueta, los artefactos y las notas de la versión.</p>
+
+<h2 id="json-e-jq">JSON y jq</h2>
+<p><code class="language-plaintext highlighter-rouge">--json</code> selecciona campos y <code class="language-plaintext highlighter-rouge">--jq</code> filtra la salida mediante una expresión jq. GitHub CLI realiza este filtrado directamente.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gh <span class="nb">pr </span>list <span class="nt">--json</span> number,title,url,state <span class="nt">--jq</span> <span class="s1">'.[] | "#\(.number) \(.title) — \(.url)"'</span>
+gh run list <span class="nt">--json</span> databaseId,name,status,conclusion <span class="nt">--jq</span> <span class="s1">'.[] | select(.status == "completed")'</span>
+</code></pre></div></div>
+<p>Trata el contenido proporcionado por usuarios como datos no confiables y evita <code class="language-plaintext highlighter-rouge">eval</code>.</p>
+
+<h2 id="troubleshooting-e-seguranca">Solución de problemas y seguridad</h2>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">gh auth status</code> confirma la cuenta y el host sin mostrar el token.</li>
+  <li><code class="language-plaintext highlighter-rouge">gh repo view</code> muestra qué repositorio detectó GitHub CLI a partir del directorio actual.</li>
+  <li>El error HTTP 401 suele indicar credenciales inválidas o vencidas. El error HTTP 403 puede deberse a permisos, a un requisito de SSO o a un límite.</li>
+  <li>Comprueba si GH_TOKEN está definido sin imprimir su valor. En Bash: <code class="language-plaintext highlighter-rouge">test -n "$GH_TOKEN"</code>; en PowerShell: <code class="language-plaintext highlighter-rouge">if ($env:GH_TOKEN) &#123; 'definido' }</code>.</li>
+  <li>En un dispositivo compartido, usa <code class="language-plaintext highlighter-rouge">gh auth logout</code>. Revoca las credenciales que se hayan expuesto.</li>
+</ul>
+
+<p>Fuentes oficiales: <a href="https://cli.github.com/manual/">manual</a>, <a href="https://cli.github.com/manual/gh_auth_login">inicio de sesión</a>, <a href="https://cli.github.com/manual/gh_run">ejecuciones</a> y <a href="https://cli.github.com/manual/gh_workflow">flujos de trabajo</a>.</p>

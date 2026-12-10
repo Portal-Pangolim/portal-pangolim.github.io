@@ -67,3 +67,8 @@
 - `watchguard/watchguardndrcollectionagent.md`, linha 38. A numeração salta da seção 1 para a 3, inclusive no sumário; confirmar se a seção 2 foi removida intencionalmente.
 - `windows/windowsproxyparalinux.md`, linha 16. A nota começa com `#>` em vez de `>`; a tradução mantém a nota e remove o prefixo inválido.
 - `windows/windowsproxyparalinux.md`, linhas 71, 77, 83, 214 e 220, em conflito com a orientação da linha 157. Os passos usam `C:\Temp` para instalar e criar o serviço, enquanto a orientação pede que `cntlm.ini` e credenciais fiquem fora de `\Temp`, em diretório protegido.
+
+## Fase 3, lote 1
+
+- `devops/cli/firebase-cli.md`, linha 24. O artigo ainda menciona `firebase login:ci`; a referência atual do Firebase CLI marca esse comando como obsoleto e recomenda Application Default Credentials por meio de uma conta de serviço do Google Cloud: https://firebase.google.com/docs/cli/index.
+- `devops/cli/github-cli.md`, linha 55. A frase “Publicar uma release é público” generaliza a visibilidade. Acesso às releases acompanha o acesso de leitura ao repositório, portanto uma release de repositório privado não é pública: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases.

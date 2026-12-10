@@ -1,0 +1,74 @@
+---
+layout: default
+title: Firebase CLI
+
+description: Usa Firebase CLI para administrar proyectos, Hosting, canales de vista previa, emuladores y despliegues selectivos.
+lang: es
+translation_of: /devops/cli/firebase-cli.html
+permalink: /es/devops/cli/firebase-cli.html
+---
+<h1 id="firebase-cli">Firebase CLI</h1>
+
+<h2 id="neste-guia">En esta guía</h2>
+<ul>
+  <li><a href="#instalacao-e-autenticacao">Instalación y autenticación</a></li>
+  <li><a href="#projetos">Proyectos</a></li>
+  <li><a href="#hosting-e-canais-de-preview">Hosting y canales de vista previa</a></li>
+  <li><a href="#emuladores-locais">Emuladores locales</a></li>
+  <li><a href="#deploy-seletivo-validacao-e-rollback">Despliegue selectivo, validación y reversión</a></li>
+  <li><a href="#troubleshooting-e-seguranca">Solución de problemas y seguridad</a></li>
+</ul>
+
+<h2 id="instalacao-e-autenticacao">Instalación y autenticación</h2>
+<p>Con Node.js y npm, instala la CLI de forma global o como herramienta local.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">install</span> <span class="nt">--global</span> firebase-tools
+firebase <span class="nt">--version</span>
+firebase login
+firebase projects:list
+</code></pre></div></div>
+<p>En CI, usa el método de autenticación recomendado y secretos protegidos. <code class="language-plaintext highlighter-rouge">firebase login:ci</code> puede emitir tokens de larga duración. Trátalos como secretos y, cuando esté disponible, prefiere la federación de identidades.</p>
+
+<h2 id="projetos">Proyectos</h2>
+<p>Ejecuta estos comandos desde la raíz del proyecto:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firebase init
+firebase use <span class="nt">--add</span>
+firebase use
+firebase projects:list
+</code></pre></div></div>
+<p><code class="language-plaintext highlighter-rouge">firebase.json</code> guarda la configuración local y <code class="language-plaintext highlighter-rouge">.firebaserc</code> asocia alias con ID de proyecto. Confirma el ID del proyecto activo y prueba en un proyecto de staging.</p>
+
+<h2 id="hosting-e-canais-de-preview">Hosting y canales de vista previa</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Inicia el emulador local.</span>
+firebase emulators:start <span class="nt">--only</span> hosting
+<span class="c"># Vista previa temporal durante siete días.</span>
+firebase hosting:channel:deploy revisao-documentacao <span class="nt">--expires</span> 7d
+firebase hosting:channel:list
+</code></pre></div></div>
+<p>Revisa el contenido antes de compartir la URL. No incluyas datos privados en el contenido publicado.</p>
+
+<h2 id="emuladores-locais">Emuladores locales</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firebase emulators:start
+firebase emulators:start <span class="nt">--only</span> hosting,firestore
+firebase emulators:exec <span class="nt">--only</span> firestore <span class="s2">"npm test"</span>
+</code></pre></div></div>
+<p>Configura los servicios y puertos en <code class="language-plaintext highlighter-rouge">firebase.json</code>. Los emuladores no sustituyen la revisión de las reglas en el entorno real.</p>
+
+<h2 id="deploy-seletivo-validacao-e-rollback">Despliegue selectivo, validación y reversión</h2>
+<p><strong>Advertencia:</strong> un despliegue modifica recursos remotos. Confirma la cuenta, el ID del proyecto, el destino y la aprobación. Prueba y utiliza un canal de vista previa antes de desplegar en el canal activo.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firebase use
+firebase hosting:channel:deploy revisao <span class="nt">--expires</span> 7d
+<span class="c"># ID ficticio: sustitúyelo por un proyecto de staging autorizado.</span>
+firebase deploy <span class="nt">--only</span> hosting <span class="nt">--project</span> app-exemplo-staging
+</code></pre></div></div>
+<p><code class="language-plaintext highlighter-rouge">--only hosting</code> limita el despliegue a Hosting, pero aun así modifica el sitio activo. Para revertirlo, consulta el historial de versiones en la consola y confirma el proyecto y el sitio. La reversión de Hosting no revierte automáticamente otros servicios.</p>
+
+<h2 id="troubleshooting-e-seguranca">Solución de problemas y seguridad</h2>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">firebase login:list</code> y <code class="language-plaintext highlighter-rouge">firebase projects:list</code> permiten verificar la cuenta y su acceso a los proyectos.</li>
+  <li>Si no se encuentra el proyecto, comprueba el alias, <code class="language-plaintext highlighter-rouge">firebase use</code> y los permisos.</li>
+  <li>Si falla el despliegue, valida <code class="language-plaintext highlighter-rouge">firebase.json</code>, el directorio público y las exclusiones.</li>
+  <li>No uses <code class="language-plaintext highlighter-rouge">--force</code> para omitir la confirmación sin comprender sus efectos.</li>
+  <li>No guardes credenciales locales en Git ni en los registros.</li>
+</ul>
+
+<p>Fuentes oficiales: <a href="https://firebase.google.com/docs/cli">CLI</a>, <a href="https://firebase.google.com/docs/hosting/quickstart">Hosting</a>, <a href="https://firebase.google.com/docs/cli/targets">destinos de despliegue</a> y <a href="https://firebase.google.com/docs/emulator-suite">Emulator Suite</a>.</p>

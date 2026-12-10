@@ -1,0 +1,74 @@
+---
+layout: default
+title: Node.js, npm y npx
+description: Instala Node.js y gestiona dependencias, scripts y herramientas con npm y
+  npx.
+lang: es
+translation_of: /devops/cli/npm-npx.html
+permalink: /es/devops/cli/npm-npx.html
+---
+<h1 id="nodejs-npm-e-npx">Node.js, npm y npx</h1>
+
+<h2 id="neste-guia">En esta guía</h2>
+<ul>
+  <li><a href="#conceitos">Conceptos</a></li>
+  <li><a href="#instalacao-no-windows-e-linux">Instalación en Windows y Linux</a></li>
+  <li><a href="#packagejson-e-lockfile">package.json y archivo de bloqueo</a></li>
+  <li><a href="#dependencias-e-instalacao">Dependencias e instalación</a></li>
+  <li><a href="#scripts-testes-e-builds">Scripts, pruebas y compilaciones</a></li>
+  <li><a href="#npx-e-auditoria">npx y auditoría</a></li>
+  <li><a href="#troubleshooting-e-seguranca">Solución de problemas y seguridad</a></li>
+</ul>
+
+<h2 id="conceitos">Conceptos</h2>
+<p><strong>Node.js</strong> ejecuta JavaScript fuera del navegador. <strong>npm</strong> administra paquetes. <strong>npx</strong>, incluido con npm, ejecuta binarios locales o remotos. Ninguna de estas herramientas es un shell.</p>
+
+<h2 id="instalacao-no-windows-e-linux">Instalación en Windows y Linux</h2>
+<p>Usa una versión LTS compatible con el proyecto. Descárgala desde <a href="https://nodejs.org/en/download/">nodejs.org</a> o utiliza un gestor de versiones mantenido. El instalador oficial de Windows incluye npm; en Linux, sigue las instrucciones oficiales o utiliza un gestor de versiones.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>node <span class="nt">--version</span>
+npm <span class="nt">--version</span>
+</code></pre></div></div>
+<p>Fija la versión usada por el equipo en <code class="language-plaintext highlighter-rouge">.nvmrc</code>, <code class="language-plaintext highlighter-rouge">engines</code> o la documentación. Verifica la firma o la suma de comprobación cuando instales un binario manualmente.</p>
+
+<h2 id="packagejson-e-lockfile">package.json y archivo de bloqueo</h2>
+<p><code class="language-plaintext highlighter-rouge">package.json</code> declara metadatos, dependencias, scripts y rangos de versiones. <code class="language-plaintext highlighter-rouge">package-lock.json</code> registra el árbol de dependencias resuelto. Incluye ambos archivos en el control de versiones y deja que npm actualice el archivo de bloqueo; revisa el diff.</p>
+
+<h2 id="dependencias-e-instalacao">Dependencias e instalación</h2>
+<ul>
+  <li>Las dependencias locales pertenecen al proyecto.</li>
+  <li><code class="language-plaintext highlighter-rouge">--save-dev</code> registra una herramienta como dependencia de desarrollo.</li>
+  <li>Evita exigir una instalación global para obtener compilaciones reproducibles.
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">install
+</span>npm ci
+</code></pre></div>    </div>
+    <p><code class="language-plaintext highlighter-rouge">npm ci</code> elimina <code class="language-plaintext highlighter-rouge">node_modules</code> antes de instalar las dependencias; confirma que estás en la raíz del proyecto y no guardes archivos creados manualmente en esta carpeta.</p>
+  </li>
+</ul>
+
+<h2 id="scripts-testes-e-builds">Scripts, pruebas y compilaciones</h2>
+<p>Los scripts se definen en <code class="language-plaintext highlighter-rouge">package.json</code>; <code class="language-plaintext highlighter-rouge">npm test</code> ejecuta el script <code class="language-plaintext highlighter-rouge">test</code>, si está definido.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm run
+npm <span class="nb">test
+</span>npm run build
+</code></pre></div></div>
+<p>Investiga los fallos; no ocultes los códigos de salida.</p>
+
+<h2 id="npx-e-auditoria">npx y auditoría</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npx eslint <span class="nb">.</span>
+npx <span class="nt">--yes</span> prettier@3.5.3 <span class="nt">--check</span> <span class="nb">.</span>
+npm audit
+npm audit <span class="nt">--json</span>
+</code></pre></div></div>
+<p>Confirma el nombre, la versión y el origen antes de ejecutar un paquete remoto. <code class="language-plaintext highlighter-rouge">npm audit fix</code> modifica las dependencias; <code class="language-plaintext highlighter-rouge">--force</code> puede aceptar cambios incompatibles. Revisa y prueba los cambios.</p>
+
+<h2 id="troubleshooting-e-seguranca">Solución de problemas y seguridad</h2>
+<ul>
+  <li>Si no se encuentra un ejecutable, comprueba PATH y abre una terminal nueva.</li>
+  <li>En Linux, prefiere un gestor de versiones o un prefijo del usuario en lugar de <code class="language-plaintext highlighter-rouge">sudo</code>.</li>
+  <li>Ante un error <code class="language-plaintext highlighter-rouge">ERESOLVE</code>, revisa las dependencias peer antes de considerar <code class="language-plaintext highlighter-rouge">--force</code>.</li>
+  <li>Si aparecen errores de integridad, compara el manifiesto y el archivo de bloqueo.</li>
+  <li>Comprueba el registro y el proxy sin exponer las credenciales de <code class="language-plaintext highlighter-rouge">.npmrc</code>.</li>
+  <li>Los scripts de instalación ejecutan código de terceros; evalúa las dependencias y limita los permisos de CI.</li>
+</ul>
+
+<p>Fuentes: <a href="https://nodejs.org/en/download/">Node.js</a>, <a href="https://docs.npmjs.com/cli/commands/npm-ci/">npm ci</a>, <a href="https://docs.npmjs.com/cli/commands/npm-audit/">npm audit</a> y <a href="https://docs.npmjs.com/cli/commands/">comandos</a>.</p>

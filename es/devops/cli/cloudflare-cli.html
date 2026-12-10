@@ -1,0 +1,65 @@
+---
+layout: default
+title: Cloudflare Wrangler
+description: Usa Wrangler para configurar, desarrollar, publicar y supervisar Workers.
+lang: es
+translation_of: /devops/cli/cloudflare-cli.html
+permalink: /es/devops/cli/cloudflare-cli.html
+---
+<h1 id="cloudflare-wrangler">Cloudflare Wrangler</h1>
+
+<h2 id="neste-guia">En esta guía</h2>
+<ul>
+  <li><a href="#introducao-e-instalacao">Introducción e instalación</a></li>
+  <li><a href="#autenticacao-e-configuracao">Autenticación y configuración</a></li>
+  <li><a href="#desenvolvimento-local">Desarrollo local</a></li>
+  <li><a href="#deploy-e-versoes">Despliegues y versiones</a></li>
+  <li><a href="#variaveis-secrets-e-logs">Variables, secretos y registros</a></li>
+  <li><a href="#rollback-e-troubleshooting">Reversión y solución de problemas</a></li>
+</ul>
+
+<h2 id="introducao-e-instalacao">Introducción e instalación</h2>
+<p>Wrangler es la CLI de Cloudflare. Mantenlo como dependencia local para fijar la versión que usa tu equipo.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">install</span> <span class="nt">--save-dev</span> wrangler
+npx wrangler <span class="nt">--version</span>
+</code></pre></div></div>
+<p><code class="language-plaintext highlighter-rouge">npx</code> usa la copia local si está disponible; de lo contrario, puede descargar una versión remota. Confirma el nombre y la versión del paquete.</p>
+
+<h2 id="autenticacao-e-configuracao">Autenticación y configuración</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npx wrangler login
+npx wrangler <span class="nb">whoami</span>
+</code></pre></div></div>
+<p>En las automatizaciones, configura <code class="language-plaintext highlighter-rouge">CLOUDFLARE_API_TOKEN</code> como secreto con los permisos mínimos necesarios. No expongas el token en la salida de la terminal ni en el control de versiones. Mantén <code class="language-plaintext highlighter-rouge">wrangler.toml</code> o <code class="language-plaintext highlighter-rouge">wrangler.jsonc</code> bajo control de versiones y separa el entorno de staging del de producción.</p>
+
+<h2 id="desenvolvimento-local">Desarrollo local</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npx wrangler dev
+npx wrangler types
+</code></pre></div></div>
+<p>Valida las solicitudes y los bindings antes del despliegue. No incluyas <code class="language-plaintext highlighter-rouge">.dev.vars</code> en Git.</p>
+
+<h2 id="deploy-e-versoes">Despliegues y versiones</h2>
+<p><strong>Un despliegue modifica un servicio remoto.</strong> Verifica la cuenta, el Worker, el entorno, las rutas, los bindings, los resultados de las pruebas y los cambios. Usa el entorno de staging.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npx wrangler deploy <span class="nt">--env</span> staging
+npx wrangler deployments list
+npx wrangler versions list
+</code></pre></div></div>
+<p>Revisa cualquier configuración sugerida por Wrangler antes de aceptarla.</p>
+
+<h2 id="variaveis-secrets-e-logs">Variables, secretos y registros</h2>
+<p>Usa <code class="language-plaintext highlighter-rouge">vars</code> para valores no confidenciales y guarda las credenciales como secretos.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Solicita el valor sin incluirlo en la línea de comandos.</span>
+npx wrangler secret put API_KEY <span class="nt">--env</span> staging
+npx wrangler <span class="nb">tail</span> <span class="nt">--env</span> staging
+</code></pre></div></div>
+<p><code class="language-plaintext highlighter-rouge">secret put</code> crea una versión y puede desplegarla de inmediato. Confirma el entorno. Los registros pueden contener datos de solicitudes, así que limita los campos, el período de recopilación y el acceso.</p>
+
+<h2 id="rollback-e-troubleshooting">Reversión y solución de problemas</h2>
+<p>Enumera los despliegues y confirma el Worker, el entorno, la versión y el tráfico antes de volver a activar una versión anterior. Una reversión modifica producción. Consulta la <a href="https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/">documentación sobre reversiones de Workers</a>.</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">whoami</code> confirma la cuenta. Comprueba también el Worker y el entorno.</li>
+  <li>Si falla <code class="language-plaintext highlighter-rouge">wrangler dev</code>, revisa Node.js, los bindings, los puertos y la configuración.</li>
+  <li>Si se produce un error TLS relacionado con un proxy, configura una CA aprobada mediante <code class="language-plaintext highlighter-rouge">NODE_EXTRA_CA_CERTS</code>. Mantén activada la verificación TLS.</li>
+  <li>Consulta <code class="language-plaintext highlighter-rouge">npx wrangler &lt;comando&gt; --help</code>.</li>
+</ul>
+
+<p>Fuentes: <a href="https://developers.cloudflare.com/workers/wrangler/install-and-update/">instalación</a>, <a href="https://developers.cloudflare.com/workers/wrangler/commands/workers/">comandos</a>, <a href="https://developers.cloudflare.com/workers/configuration/secrets/">secretos</a> y <a href="https://developers.cloudflare.com/workers/wrangler/configuration/">configuración</a>.</p>

@@ -1,0 +1,72 @@
+---
+layout: default
+title: Solución de problemas de CLI
+description: Diagnostica problemas de PATH, autenticación, HTTP, proxies, DNS, conectividad y
+  certificados TLS.
+lang: es
+translation_of: /devops/cli/troubleshooting.html
+permalink: /es/devops/cli/troubleshooting.html
+---
+<h1 id="troubleshooting-de-cli">Solución de problemas de CLI</h1>
+
+<h2 id="neste-guia">En esta guía</h2>
+<ul>
+  <li><a href="#fluxo-de-diagnostico">Flujo de diagnóstico</a></li>
+  <li><a href="#comando-nao-encontrado-e-path">Comando no encontrado y PATH</a></li>
+  <li><a href="#autenticacao-e-permissoes">Autenticación y permisos</a></li>
+  <li><a href="#http-401-403-407-e-429">HTTP 401, 403, 407 y 429</a></li>
+  <li><a href="#proxy-dns-e-conectividade">Proxy, DNS y conectividad</a></li>
+  <li><a href="#certificados-ssltls">Certificados SSL/TLS</a></li>
+  <li><a href="#diferencas-entre-windows-e-linux">Diferencias entre Windows y Linux</a></li>
+</ul>
+
+<h2 id="fluxo-de-diagnostico">Flujo de diagnóstico</h2>
+<ol>
+  <li>Registra el comando, la fecha y hora, el shell, el sistema operativo, la versión de la herramienta y el error. No incluyas tokens en el registro.</li>
+  <li>Confirma el directorio, la cuenta, el proyecto, el entorno y el destino antes de volver a intentarlo.</li>
+  <li>Reproduce el paso mínimo que falla con una consulta de solo lectura o con <code class="language-plaintext highlighter-rouge">--help</code>.</li>
+  <li>Comprueba DNS, el proxy, el enrutamiento, el puerto de destino y TLS siguiendo el orden de la conexión.</li>
+  <li>Comprueba el estado del servicio y los límites. Respeta <code class="language-plaintext highlighter-rouge">Retry-After</code> y aumenta la espera entre reintentos ante HTTP 429.</li>
+  <li>Cambia una variable a la vez y verifica el resultado. No repitas un despliegue sin comprobarlo: el cambio podría haberse aplicado aunque se haya perdido la respuesta.</li>
+</ol>
+
+<h2 id="comando-nao-encontrado-e-path">Comando no encontrado y PATH</h2>
+<ul>
+  <li>Localiza el ejecutable con <code class="language-plaintext highlighter-rouge">command -v gh</code> (Bash), <code class="language-plaintext highlighter-rouge">Get-Command gh</code> (PowerShell) o <code class="language-plaintext highlighter-rouge">where gh</code> (CMD).</li>
+  <li>Confirma la instalación y la versión, y comprueba los alias en PowerShell.</li>
+  <li>Consulta PATH con <code class="language-plaintext highlighter-rouge">printf '%s\n' "$PATH"</code>, <code class="language-plaintext highlighter-rouge">$env:Path</code> o <code class="language-plaintext highlighter-rouge">echo %PATH%</code>.</li>
+  <li>Abre una terminal nueva después de aplicar un cambio persistente. No añadas directorios no confiables al PATH de comandos con privilegios.</li>
+</ul>
+
+<h2 id="autenticacao-e-permissoes">Autenticación y permisos</h2>
+<ul>
+  <li>Usa el comando de estado para confirmar la cuenta y el host sin exponer el token.</li>
+  <li>Vuelve a autenticarte mediante el flujo oficial. Comprueba la autenticación multifactor (MFA) y el reloj del sistema.</li>
+  <li>Comprueba si una variable de entorno tiene prioridad sobre la credencial, sin mostrar su valor.</li>
+  <li>La autenticación no garantiza la autorización. Solicita el alcance mínimo necesario.</li>
+  <li>Revoca las credenciales expuestas y revisa cómo se utilizaron.</li>
+</ul>
+
+<h2 id="http-401-403-407-e-429">HTTP 401, 403, 407 y 429</h2>
+<p>HTTP 401: faltan credenciales, son inválidas o caducaron. Vuelve a autenticarte y confirma el host. HTTP 403: un permiso, una política, un requisito de SSO o un límite puede bloquear la solicitud. Comprueba el acceso, los alcances y los límites. HTTP 407: el proxy requiere autenticación. Usa el método de configuración aprobado y no incluyas credenciales en URL ni registros. HTTP 429: se alcanzó el límite de solicitudes. Respeta <code class="language-plaintext highlighter-rouge">Retry-After</code> y reduce la frecuencia de las solicitudes.</p>
+
+<p>Registra el servicio, el endpoint, la fecha y hora, y un ID de solicitud que no sea confidencial. El código de estado por sí solo no identifica la causa.</p>
+
+<h2 id="proxy-dns-e-conectividade">Proxy, DNS y conectividad</h2>
+<p>Usa únicamente destinos autorizados. <code class="language-plaintext highlighter-rouge">example.invalid</code> está reservado y no resuelve.
+<strong>Bash:</strong> <code class="language-plaintext highlighter-rouge">getent hosts HOST</code>, <code class="language-plaintext highlighter-rouge">curl -I --max-time 10 https://HOST</code>.
+<strong>PowerShell:</strong> <code class="language-plaintext highlighter-rouge">Resolve-DnsName HOST</code>, <code class="language-plaintext highlighter-rouge">Test-NetConnection HOST -Port 443</code>. Las variables del proxy pueden contener credenciales; no las muestres. Un tiempo de espera agotado puede deberse a DNS, el enrutamiento, un firewall, un proxy, el propio servicio o un tiempo de espera demasiado corto. Consulta <a href="{{ "/en/squid/" | relative_url }}">Squid</a> y <a href="{{ "/en/redes/dns/" | relative_url }}">DNS</a>.</p>
+
+<h2 id="certificados-ssltls">Certificados SSL/TLS</h2>
+<p>Nunca desactives la validación TLS: no uses <code class="language-plaintext highlighter-rouge">curl -k</code>, <code class="language-plaintext highlighter-rouge">NODE_TLS_REJECT_UNAUTHORIZED=0</code> ni <code class="language-plaintext highlighter-rouge">strict-ssl=false</code>. Al desactivar la verificación se elimina la comprobación de identidad y se facilita la interceptación.</p>
+
+<p>Comprueba la fecha y hora del sistema y la cadena de certificados. Si se utiliza un proxy de inspección autorizado, obtén su certificado de CA por el canal oficial y configura la confianza; por ejemplo, con <code class="language-plaintext highlighter-rouge">NODE_EXTRA_CA_CERTS</code> para Node.js. Instala únicamente certificados de fuentes confiables.</p>
+
+<h2 id="diferencas-entre-windows-e-linux">Diferencias entre Windows y Linux</h2>
+<ul>
+  <li>Rutas: <code class="language-plaintext highlighter-rouge">C:\projeto</code> y <code class="language-plaintext highlighter-rouge">/home/usuario/projeto</code>.</li>
+  <li>El uso de comillas, la expansión y las tuberías varían según el shell. Consulta la <a href="{{ "/es/devops/cli/fundamentos.html" | relative_url }}">guía de fundamentos</a>.</li>
+  <li>Las ACL de Windows y los permisos de Unix son distintos. Aplica el principio de mínimo privilegio.</li>
+  <li>La configuración del proxy, los certificados, la arquitectura y los entornos de ejecución pueden diferir entre una estación de trabajo y CI.</li>
+  <li>Reproduce el problema con el mismo shell y la misma versión de la automatización.</li>
+</ul>

@@ -1,0 +1,95 @@
+---
+layout: default
+title: Fundamentos de CLI
+description: Sintaxis, argumentos, variables, flujos de datos, códigos de salida y shells.
+lang: es
+translation_of: /devops/cli/fundamentos.html
+permalink: /es/devops/cli/fundamentos.html
+---
+<h1 id="fundamentos-de-cli">Fundamentos de CLI</h1>
+
+<h2 id="neste-guia">En esta guía</h2>
+<ul>
+  <li><a href="#anatomia-de-um-comando">Anatomía de un comando</a></li>
+  <li><a href="#argumentos-parametros-e-flags">Argumentos, parámetros e indicadores</a></li>
+  <li><a href="#ambiente-e-path">Entorno y PATH</a></li>
+  <li><a href="#entrada-saida-e-pipes">Entrada, salida y tuberías</a></li>
+  <li><a href="#codigos-de-saida">Códigos de salida</a></li>
+  <li><a href="#bash-powershell-e-cmd">Bash, PowerShell y CMD</a></li>
+  <li><a href="#exercicios">Ejercicios</a></li>
+</ul>
+
+<h2 id="anatomia-de-um-comando">Anatomía de un comando</h2>
+<p>Una forma habitual es <code class="language-plaintext highlighter-rouge">programa [subcomando] [opções] [argumentos]</code>; la sintaxis exacta depende del programa. En <code class="language-plaintext highlighter-rouge">git log --oneline -5</code>, <code class="language-plaintext highlighter-rouge">git</code> es el programa, <code class="language-plaintext highlighter-rouge">log</code> el subcomando y <code class="language-plaintext highlighter-rouge">--oneline</code> una opción. Las comillas agrupan valores que contienen espacios: <code class="language-plaintext highlighter-rouge">git add "relatório final.md"</code>. En Linux, consulta <code class="language-plaintext highlighter-rouge">comando --help</code> o <code class="language-plaintext highlighter-rouge">man comando</code>.</p>
+
+<h2 id="argumentos-parametros-e-flags">Argumentos, parámetros e indicadores</h2>
+<table>
+  <thead>
+    <tr><th>Forma</th><th>Uso habitual</th><th>Ejemplo</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Argumento posicional</td><td>Su significado depende de la posición</td><td><code class="language-plaintext highlighter-rouge">git switch main</code></td></tr>
+    <tr><td>Opción corta</td><td>Forma compacta</td><td><code class="language-plaintext highlighter-rouge">ls -la</code></td></tr>
+    <tr><td>Opción larga</td><td>Nombre descriptivo</td><td><code class="language-plaintext highlighter-rouge">npm install --save-dev eslint</code></td></tr>
+    <tr><td>Indicador u opción</td><td>Activa un comportamiento o establece un valor</td><td><code class="language-plaintext highlighter-rouge">gh run list --limit 10</code></td></tr>
+  </tbody>
+</table>
+
+<p>Las convenciones varían. <code class="language-plaintext highlighter-rouge">--force</code> puede omitir protecciones; comprende sus efectos antes de usarlo.</p>
+
+<h2 id="ambiente-e-path">Entorno y PATH</h2>
+<p><code class="language-plaintext highlighter-rouge">PATH</code> contiene los directorios donde el sistema busca ejecutables. Si no encuentra un programa, comprueba que esté instalado y revisa la ruta. Después de cambiar PATH de forma permanente, abre una terminal nueva.</p>
+
+<p><strong>Bash:</strong> <code class="language-plaintext highlighter-rouge">printf '%s\n' "$PATH"</code>; en la sesión: <code class="language-plaintext highlighter-rouge">export APP_MODE=dev</code>.
+<strong>PowerShell:</strong> <code class="language-plaintext highlighter-rouge">$env:Path</code>; en la sesión: <code class="language-plaintext highlighter-rouge">$env:APP_MODE = 'dev'</code>.
+<strong>CMD:</strong> <code class="language-plaintext highlighter-rouge">echo %PATH%</code>; en la sesión: <code class="language-plaintext highlighter-rouge">set APP_MODE=dev</code>. <code class="language-plaintext highlighter-rouge">setx</code> afecta a las ventanas futuras; no reemplaces todo PATH sin conservar su valor.</p>
+
+<h2 id="entrada-saida-e-pipes">Entrada, salida y tuberías</h2>
+<p>Los procesos usan stdin (entrada estándar), stdout (salida estándar) y stderr (salida de error estándar).</p>
+<table>
+  <thead>
+    <tr><th>Operador</th><th>Bash</th><th>PowerShell</th><th>Efecto</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code class="language-plaintext highlighter-rouge">&gt;</code></td><td><code class="language-plaintext highlighter-rouge">&gt;</code></td><td><code class="language-plaintext highlighter-rouge">&gt;</code></td><td>Crea o reemplaza el destino</td></tr>
+    <tr><td><code class="language-plaintext highlighter-rouge">&gt;&gt;</code></td><td><code class="language-plaintext highlighter-rouge">&gt;&gt;</code></td><td><code class="language-plaintext highlighter-rouge">&gt;&gt;</code></td><td>Añade contenido al archivo</td></tr>
+    <tr><td>stderr</td><td><code class="language-plaintext highlighter-rouge">2&gt;</code></td><td><code class="language-plaintext highlighter-rouge">2&gt;</code></td><td>Redirige los errores</td></tr>
+    <tr><td>tubería</td><td><code class="language-plaintext highlighter-rouge">|</code></td><td><code class="language-plaintext highlighter-rouge">|</code></td><td>Pasa la salida al siguiente comando</td></tr>
+  </tbody>
+</table>
+
+<p>El operador <code class="language-plaintext highlighter-rouge">&gt;</code> puede sobrescribir datos. Bash transmite texto o bytes; los cmdlets de PowerShell transmiten objetos. <code class="language-plaintext highlighter-rouge">2&gt;&amp;1</code> combina los flujos.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Bash: escribe solo las líneas encontradas.</span>
+<span class="nb">printf</span> <span class="s1">'%s\n'</span> alpha beta | <span class="nb">grep </span>beta <span class="o">&gt;</span> resultado.txt
+</code></pre></div></div>
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># PowerShell: filtra texto y guarda los resultados.</span><span class="w">
+</span><span class="n">Get-Content</span><span class="w"> </span><span class="o">.</span><span class="nx">\entrada.txt</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Select-String</span><span class="w"> </span><span class="s1">'erro'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Set-Content</span><span class="w"> </span><span class="o">.</span><span class="nx">\erros.txt</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="codigos-de-saida">Códigos de salida</h2>
+<p>Por convención, 0 indica éxito; otro valor indica un error o una condición especial. Bash usa <code class="language-plaintext highlighter-rouge">$?</code>; PowerShell expone el código de salida del ejecutable nativo en <code class="language-plaintext highlighter-rouge">$LASTEXITCODE</code>; CMD usa <code class="language-plaintext highlighter-rouge">%ERRORLEVEL%</code>. Los cmdlets también indican errores mediante excepciones. Comprueba el resultado antes de continuar: un <code class="language-plaintext highlighter-rouge">;</code> por sí solo no detiene la secuencia cuando falla un comando.</p>
+
+<h2 id="bash-powershell-e-cmd">Bash, PowerShell y CMD</h2>
+<table>
+  <thead>
+    <tr><th>Tarea</th><th>Bash</th><th>PowerShell</th><th>CMD</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Asignar una variable</td><td><code class="language-plaintext highlighter-rouge">export MODE=dev</code></td><td><code class="language-plaintext highlighter-rouge">$env:MODE = 'dev'</code></td><td><code class="language-plaintext highlighter-rouge">set MODE=dev</code></td></tr>
+    <tr><td>Leer una variable</td><td><code class="language-plaintext highlighter-rouge">$MODE</code></td><td><code class="language-plaintext highlighter-rouge">$env:MODE</code></td><td><code class="language-plaintext highlighter-rouge">%MODE%</code></td></tr>
+    <tr><td>Archivos</td><td><code class="language-plaintext highlighter-rouge">ls -la</code></td><td><code class="language-plaintext highlighter-rouge">Get-ChildItem -Force</code></td><td><code class="language-plaintext highlighter-rouge">dir</code></td></tr>
+    <tr><td>Ayuda</td><td><code class="language-plaintext highlighter-rouge">man</code>, <code class="language-plaintext highlighter-rouge">--help</code></td><td><code class="language-plaintext highlighter-rouge">Get-Help</code></td><td><code class="language-plaintext highlighter-rouge">/?</code></td></tr>
+  </tbody>
+</table>
+
+<p>PowerShell trabaja con objetos y cmdlets cuyos nombres siguen la convención verbo-sustantivo (<code class="language-plaintext highlighter-rouge">Verbo-Sustantivo</code> en español); los alias como <code class="language-plaintext highlighter-rouge">ls</code> no garantizan que se admitan las opciones de Unix. Bash y CMD pasan principalmente texto por las tuberías. Identifica el shell antes de adaptar scripts.</p>
+
+<h2 id="exercicios">Ejercicios</h2>
+<ol>
+  <li>Consulta <code class="language-plaintext highlighter-rouge">git status --help</code> e identifica el subcomando y las opciones.</li>
+  <li>En una carpeta de pruebas, filtra una palabra con grep o Select-String.</li>
+  <li>Redirige stdout y stderr por separado; consulta una ruta inexistente.</li>
+  <li>Compara los códigos de salida tras una ejecución exitosa y un error inocuo.</li>
+</ol>
+
+<p><strong>Resultado esperado:</strong> explicar las partes de un comando, anticipar sobrescrituras y comprobar si hay errores antes de continuar.</p>
