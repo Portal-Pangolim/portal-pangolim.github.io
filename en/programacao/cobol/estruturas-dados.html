@@ -134,7 +134,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
 
 <ul>
   <li><code class="language-plaintext highlighter-rouge">DISPLAY</code> uses one byte per digit.</li>
-  <li>For <code class="language-plaintext highlighter-rouge">COMP-3</code>, round <code class="language-plaintext highlighter-rouge">(dígitos + 1) / 2</code> up to the next whole byte. For example, <code class="language-plaintext highlighter-rouge">PIC S9(7)V99</code> contains nine digits and uses five bytes.</li>
+  <li>For <code class="language-plaintext highlighter-rouge">COMP-3</code>, round <code class="language-plaintext highlighter-rouge">(digits + 1) / 2</code> up to the next whole byte. For example, <code class="language-plaintext highlighter-rouge">PIC S9(7)V99</code> contains nine digits and uses five bytes.</li>
   <li>IBM-style <code class="language-plaintext highlighter-rouge">COMP</code> uses 2 bytes for up to 4 digits, 4 bytes for 5 to 9 digits, and 8 bytes for 10 to 18 digits. GnuCOBOL may use different sizes depending on the dialect selected with <code class="language-plaintext highlighter-rouge">-std</code>.</li>
 </ul>
 
@@ -171,7 +171,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
       <td>Record or independent item (Area A)</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">02</code> a <code class="language-plaintext highlighter-rouge">49</code></td>
+      <td><code class="language-plaintext highlighter-rouge">02</code> to <code class="language-plaintext highlighter-rouge">49</code></td>
       <td>Subordinate items in a group</td>
     </tr>
     <tr>
@@ -218,7 +218,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
 
 <h2 id="campos-editados">Edited fields</h2>
 
-<p>A numeric <strong>edited</strong> field formats a value for display or printing. Use <code class="language-plaintext highlighter-rouge">MOVE</code> to transfer the value from a numeric field into the edited field.</p>
+<p>A numeric <strong>edited</strong> field formats a value for display or printing. It is not used directly in arithmetic calculations. Use <code class="language-plaintext highlighter-rouge">MOVE</code> to transfer the value from a numeric field into the edited field.</p>
 
 <table>
   <thead>
@@ -348,7 +348,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
 
 <ul>
   <li><code class="language-plaintext highlighter-rouge">REDEFINES</code> must be declared at the same level as the item it redefines, in the sequence allowed by your compiler.</li>
-  <li>Redefined item cannot have <code class="language-plaintext highlighter-rouge">OCCURS</code>.</li>
+  <li>The redefined item cannot have <code class="language-plaintext highlighter-rouge">OCCURS</code>.</li>
   <li>Do not put <code class="language-plaintext highlighter-rouge">VALUE</code> on a <code class="language-plaintext highlighter-rouge">REDEFINES</code> entry. Associated level-<code class="language-plaintext highlighter-rouge">88</code> condition names can still declare their values.</li>
   <li>For portable code below level <code class="language-plaintext highlighter-rouge">01</code>, keep the redefining item within the size of the original item.</li>
 </ul>
@@ -537,7 +537,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
 
 <h2 id="reutilizando-definições-com-copy">Reuse definitions with COPY</h2>
 
-<p>In large COBOL programs, record definitions are often stored in separate <strong>copybooks</strong> files and included with <code class="language-plaintext highlighter-rouge">COPY</code>:</p>
+<p>In large COBOL programs, record definitions are often stored in separate files called <strong>copybooks</strong> and included with <code class="language-plaintext highlighter-rouge">COPY</code>:</p>
 
 <pre><code class="language-cobol">       WORKING-STORAGE SECTION.
            COPY CLIENTE.
@@ -550,11 +550,11 @@ permalink: /en/programacao/cobol/estruturas-dados.html
 <h2 id="erros-comuns">Common Errors</h2>
 
 <ul>
-  <li>Assign <code class="language-plaintext highlighter-rouge">PIC</code> to a group item.</li>
+  <li>Assigning <code class="language-plaintext highlighter-rouge">PIC</code> to a group item.</li>
   <li>Using <code class="language-plaintext highlighter-rouge">VALUE</code> on a redefining item or relying on initialization of a table declared with <code class="language-plaintext highlighter-rouge">OCCURS</code> without checking your compiler.</li>
   <li>Starting a subscript at 0 instead of 1.</li>
-  <li>Use an edited field in a calculation.</li>
-  <li>Forget <code class="language-plaintext highlighter-rouge">S</code> in fields that may become negative, losing the signal.</li>
+  <li>Using an edited field in a calculation.</li>
+  <li>Forgetting <code class="language-plaintext highlighter-rouge">S</code> in fields that may become negative, losing the sign.</li>
   <li>Using widely spaced levels, such as <code class="language-plaintext highlighter-rouge">10</code> directly below <code class="language-plaintext highlighter-rouge">01</code>, can make a hierarchy harder to read.</li>
   <li>Using <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> on an unsorted table.</li>
   <li>Forgetting that a group <code class="language-plaintext highlighter-rouge">MOVE</code> copies bytes without converting individual field types.</li>
@@ -566,7 +566,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
 
 <ul>
   <li><code class="language-plaintext highlighter-rouge">PIC</code> specifies type and size. <code class="language-plaintext highlighter-rouge">USAGE</code> specifies the internal representation, such as <code class="language-plaintext highlighter-rouge">DISPLAY</code>, <code class="language-plaintext highlighter-rouge">COMP</code>, or <code class="language-plaintext highlighter-rouge">COMP-3</code>.</li>
-  <li>Levels <code class="language-plaintext highlighter-rouge">01</code> a <code class="language-plaintext highlighter-rouge">49</code> form hierarchies; only elementary items have <code class="language-plaintext highlighter-rouge">PIC</code>.</li>
+  <li>Levels <code class="language-plaintext highlighter-rouge">01</code> to <code class="language-plaintext highlighter-rouge">49</code> form hierarchies; only elementary items have <code class="language-plaintext highlighter-rouge">PIC</code>.</li>
   <li>Edited fields format output values and do not enter calculations.</li>
   <li><code class="language-plaintext highlighter-rouge">REDEFINES</code> shares memory between different descriptions.</li>
   <li><code class="language-plaintext highlighter-rouge">OCCURS</code> creates tables with subscripts starting at 1. Use <code class="language-plaintext highlighter-rouge">INDEXED BY</code> to declare an index, then use <code class="language-plaintext highlighter-rouge">SEARCH</code> or <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> for lookups.</li>
