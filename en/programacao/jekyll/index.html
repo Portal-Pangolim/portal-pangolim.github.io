@@ -9,7 +9,7 @@ permalink: /en/programacao/jekyll/
 ---
 <h1 id="jekyll">Jekyll</h1>
 
-<p>Jekyll is a static website generator. It reads Markdown and HTML files, applies a layout and generates a site ready, made of HTML, CSS and JavaScript only. GitHub Pages uses Jekyll by default, so it's the basis of this wiki.</p>
+<p>Jekyll is a static site generator. It reads Markdown and HTML files, applies a layout, and generates a site made only of HTML, CSS, and JavaScript, ready to publish. GitHub Pages uses Jekyll by default, so it forms the basis of this wiki.</p>
 
 <h2 id="conteúdo">Content</h2>
 
@@ -33,7 +33,7 @@ permalink: /en/programacao/jekyll/
             Publicação (GitHub Pages)
 </code></pre></div></div>
 
-<p>Each page written in Markdown receives the layout defined in the header and is converted into a full HTML page, with menu, footer and styles.</p>
+<p>Each Markdown page receives the layout specified in its front matter and is converted into a complete HTML page with navigation, a footer, and styles.</p>
 
 <h2 id="estrutura-de-um-projeto">Structure of a project</h2>
 
@@ -51,11 +51,11 @@ permalink: /en/programacao/jekyll/
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">_layouts/</code></td>
-      <td>Page templates such as <code class="language-plaintext highlighter-rouge">default.html</code>.</td>
+      <td>Page templates, such as <code class="language-plaintext highlighter-rouge">default.html</code>.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">_includes/</code></td>
-      <td>Reusable threads, like logo and footer.</td>
+      <td>Reusable snippets, such as the logo and footer.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">assets/</code></td>
@@ -67,18 +67,18 @@ permalink: /en/programacao/jekyll/
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">pasta/index.md</code></td>
-      <td>Home of a section, accessed in <code class="language-plaintext highlighter-rouge">/pasta/</code>.</td>
+      <td>Section homepage, available at <code class="language-plaintext highlighter-rouge">/pasta/</code>.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">_site/</code></td>
-      <td>Result generated. It must not be edited or versioned.</td>
+      <td>Generated output. Do not edit it or commit it to version control.</td>
     </tr>
   </tbody>
 </table>
 
-<h2 id="cabeçalho-das-páginas-front-matter">Page Header (front matter)</h2>
+<h2 id="cabeçalho-das-páginas-front-matter">Page header (front matter)</h2>
 
-<p>Every file starts with a block between <code class="language-plaintext highlighter-rouge">---</code> defining the layout and metadata:</p>
+<p>Every file starts with a block delimited by <code class="language-plaintext highlighter-rouge">---</code> that defines its layout and metadata:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
 <span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
@@ -89,7 +89,7 @@ permalink: /en/programacao/jekyll/
 
 <h2 id="liquid">Liquid</h2>
 
-<p>Jekyll uses template language <strong>Liquid</strong>. . Variables are between double keys and commands between keys with percentage.</p>
+<p>Jekyll uses the <strong>Liquid</strong> templating language. Variables use double curly braces (&#123;&#123; ... &#125;&#125;), and tags use curly braces with percent signs (&#123;% ... %&#125;).</p>
 
 <div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;a href="<span class="p">&#123;&#123;</span><span class="w"> </span><span class="s1">'linux/'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nf">relative_url</span><span class="w"> </span><span class="p">}}</span>"&gt;Linux&lt;/a&gt;
 
@@ -99,7 +99,7 @@ permalink: /en/programacao/jekyll/
 </code></pre></div></div>
 
 <blockquote>
-  <p>To show Liquid code within a page, as above, wrap the snippet with <code class="language-plaintext highlighter-rouge">raw</code> e <code class="language-plaintext highlighter-rouge">endraw</code>. . Without it, Jekyll tries to execute him.</p>
+  <p>To display Liquid code in a page, as shown above, wrap the snippet in <code class="language-plaintext highlighter-rouge">raw</code> and <code class="language-plaintext highlighter-rouge">endraw</code> tags. Otherwise, Jekyll will try to process the code.</p>
 </blockquote>
 
 <h2 id="comandos-básicos">Basic commands</h2>
@@ -119,23 +119,23 @@ bundle <span class="nb">exec </span>jekyll build
 <h2 id="publicando-no-github-pages">Publishing on GitHub Pages</h2>
 
 <ol>
-  <li>Send the project to a repository in GitHub.</li>
+  <li>Push the project to a GitHub repository.</li>
   <li>In <strong>Settings → Pages</strong>, choose the publication branch.</li>
-  <li>Wait for the build. Each <code class="language-plaintext highlighter-rouge">git push</code> republish the site automatically.</li>
+  <li>Wait for the build. Each <code class="language-plaintext highlighter-rouge">git push</code> republishes the site automatically.</li>
 </ol>
 
 <h2 id="problemas-comuns">Common problems</h2>
 
 <ul>
-  <li><strong>Page does not appear:</strong> check if the file has the front matter (<code class="language-plaintext highlighter-rouge">---</code>) at the beginning.</li>
-  <li><strong>Broken link:</strong> use <code class="language-plaintext highlighter-rouge">relative_url</code> on the internal links.</li>
-  <li><strong>Double key content goes missing:</strong> wrap the stretch with <code class="language-plaintext highlighter-rouge">raw</code> e <code class="language-plaintext highlighter-rouge">endraw</code>.</li>
-  <li><strong>Change does not appear on the site:</strong> wait for the GitHub Pages build and clear the browser cache (Ctrl+F5).</li>
+  <li>Page does not appear: check that the file starts with front matter (<code class="language-plaintext highlighter-rouge">---</code>).</li>
+  <li><strong>Broken link:</strong> use <code class="language-plaintext highlighter-rouge">relative_url</code> for internal links.</li>
+  <li><strong>Content inside double curly braces disappears:</strong> wrap the snippet in <code class="language-plaintext highlighter-rouge">raw</code> and <code class="language-plaintext highlighter-rouge">endraw</code>.</li>
+  <li>A change does not appear on the site: wait for the GitHub Pages build, then clear the browser cache (Ctrl+F5).</li>
 </ul>
 
 <h2 id="próximos-passos">Next steps</h2>
 
 <ol>
-  <li>Read the <strong>Complete Guide</strong>.</li>
-  <li>Learn to write pages on <a href="{{ "/en/programacao/markdown/" | relative_url }}">Markdown</a>.</li>
+  <li>Read the Complete Guide.</li>
+  <li>Learn to write pages in <a href="{{ "/en/programacao/markdown/" | relative_url }}">Markdown</a>.</li>
 </ol>

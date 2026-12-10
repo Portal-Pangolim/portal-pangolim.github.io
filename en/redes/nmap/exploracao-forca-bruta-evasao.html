@@ -2,7 +2,7 @@
 layout: default
 title: Exploitation, Brute Force, Evasion and Denial of Service
 description: Concepts, indicators, defensive controls and practical examples about
-  exploration, attacks of credentials, evasion and denial of service.
+  exploitation, credential attacks, evasion, and denial of service.
 lang: en
 translation_of: /redes/nmap/exploracao-forca-bruta-evasao.html
 permalink: /en/redes/nmap/exploracao-forca-bruta-evasao.html
@@ -11,44 +11,44 @@ permalink: /en/redes/nmap/exploracao-forca-bruta-evasao.html
 
 <h3 class="no_toc" id="objetivos">Objectives</h3>
 
-<p>At the end of this content, you should be able to:</p>
+<p>By the end of this article, you should be able to:</p>
 
 <ul>
-  <li>Differentiate vulnerability, exploit and exploit</li>
-  <li>Identify behaviors associated with credentials attacks</li>
-  <li>Understanding how escape attempts affect security controls</li>
-  <li>Recognizing service denial indicators</li>
+  <li>Distinguish among vulnerabilities, exploits, and exploitation</li>
+  <li>Identify behaviors associated with credential attacks</li>
+  <li>Understand how evasion attempts affect security controls</li>
+  <li>Recognize indicators of denial of service</li>
   <li>Apply defensive controls on servers, applications and networks</li>
-  <li>Structure authorised safety tests with low operational risk</li>
+  <li>Plan authorized security tests with low operational risk</li>
   <li>Create basic rules for incident monitoring and response</li>
 </ul>
 
 <blockquote>
-  <p><strong>Authorized use:</strong> perform tests only in own environments, isolated laboratories or systems for which there is formal authorization. In corporate environments, set scope, responsible, execution window, interruption criteria, and reversal plan before starting any activity.</p>
+  <p><strong>Authorized use:</strong> perform tests only in environments you own, isolated laboratories, or systems for which you have formal authorization. In corporate environments, define the scope, responsible people, testing window, stop criteria, and rollback plan before beginning any activity.</p>
 </blockquote>
 
 <hr>
 
 <ul id="markdown-toc">
   <li><a href="#vis%C3%A3o-geral" id="markdown-toc-visão-geral">Overview</a></li>
-  <li><a href="#1-explora%C3%A7%C3%A3o" id="markdown-toc-1-exploração">1. Operation</a></li>
-  <li><a href="#2-vulnerabilidade-exploit-e-explora%C3%A7%C3%A3o" id="markdown-toc-2-vulnerabilidade-exploit-e-exploração">2. Vulnerability, explosion and exploitation</a></li>
-  <li><a href="#3-ciclo-de-explora%C3%A7%C3%A3o" id="markdown-toc-3-ciclo-de-exploração">3. Operating cycle</a></li>
-  <li><a href="#4-tipos-comuns-de-explora%C3%A7%C3%A3o" id="markdown-toc-4-tipos-comuns-de-exploração">4. Common types of operation</a></li>
-  <li><a href="#5-explora%C3%A7%C3%A3o-local-e-remota" id="markdown-toc-5-exploração-local-e-remota">5. Local and remote exploration</a></li>
+  <li><a href="#1-explora%C3%A7%C3%A3o" id="markdown-toc-1-exploração">1. Exploitation</a></li>
+  <li><a href="#2-vulnerabilidade-exploit-e-explora%C3%A7%C3%A3o" id="markdown-toc-2-vulnerabilidade-exploit-e-exploração">2. Vulnerability, exploit, and exploitation</a></li>
+  <li><a href="#3-ciclo-de-explora%C3%A7%C3%A3o" id="markdown-toc-3-ciclo-de-exploração">3. Exploitation lifecycle</a></li>
+  <li><a href="#4-tipos-comuns-de-explora%C3%A7%C3%A3o" id="markdown-toc-4-tipos-comuns-de-exploração">4. Common types of exploitation</a></li>
+  <li><a href="#5-explora%C3%A7%C3%A3o-local-e-remota" id="markdown-toc-5-exploração-local-e-remota">5. Local and remote exploitation</a></li>
   <li><a href="#6-valida%C3%A7%C3%A3o-segura-de-vulnerabilidades" id="markdown-toc-6-validação-segura-de-vulnerabilidades">6. Safe validation of vulnerabilities</a></li>
-  <li><a href="#7-for%C3%A7a-bruta" id="markdown-toc-7-força-bruta">7. Gross force</a></li>
-  <li><a href="#8-prote%C3%A7%C3%A3o-contra-ataques-de-credenciais" id="markdown-toc-8-proteção-contra-ataques-de-credenciais">8. Protection against attacks of credentials</a></li>
-  <li><a href="#9-for%C3%A7a-bruta-contra-hashes" id="markdown-toc-9-força-bruta-contra-hashes">9. Crude force against hashes</a></li>
+  <li><a href="#7-for%C3%A7a-bruta" id="markdown-toc-7-força-bruta">7. Brute force</a></li>
+  <li><a href="#8-prote%C3%A7%C3%A3o-contra-ataques-de-credenciais" id="markdown-toc-8-proteção-contra-ataques-de-credenciais">8. Protection against credential attacks</a></li>
+  <li><a href="#9-for%C3%A7a-bruta-contra-hashes" id="markdown-toc-9-força-bruta-contra-hashes">9. Brute force against hashes</a></li>
   <li><a href="#10-evas%C3%A3o" id="markdown-toc-10-evasão">10. Evasion</a></li>
-  <li><a href="#11-evas%C3%A3o-em-redes" id="markdown-toc-11-evasão-em-redes">11. Network leakage</a></li>
+  <li><a href="#11-evas%C3%A3o-em-redes" id="markdown-toc-11-evasão-em-redes">11. Network evasion</a></li>
   <li><a href="#12-evas%C3%A3o-de-autentica%C3%A7%C3%A3o-e-autoriza%C3%A7%C3%A3o" id="markdown-toc-12-evasão-de-autenticação-e-autorização">12. Authentication and Authorization Evasion</a></li>
   <li><a href="#13-evas%C3%A3o-e-ofusca%C3%A7%C3%A3o" id="markdown-toc-13-evasão-e-ofuscação">13. Evasion and obfuscation</a></li>
   <li><a href="#14-como-detectar-evas%C3%A3o" id="markdown-toc-14-como-detectar-evasão">14. How to detect evasion</a></li>
   <li><a href="#15-nega%C3%A7%C3%A3o-de-servi%C3%A7o" id="markdown-toc-15-negação-de-serviço">15. Denial of service</a></li>
   <li><a href="#16-camadas-afetadas-por-dos" id="markdown-toc-16-camadas-afetadas-por-dos">16. Layers affected by DoS</a></li>
   <li><a href="#17-dos-l%C3%B3gico" id="markdown-toc-17-dos-lógico">17. Logical DoS</a></li>
-  <li><a href="#18-indicadores-de-dos" id="markdown-toc-18-indicadores-de-dos">18. DoS Indicators</a></li>
+  <li><a href="#18-indicadores-de-dos" id="markdown-toc-18-indicadores-de-dos">18. DoS indicators</a></li>
   <li><a href="#19-prote%C3%A7%C3%A3o-contra-dos" id="markdown-toc-19-proteção-contra-dos">19. DoS protection</a></li>
   <li><a href="#20-arquitetura-defensiva" id="markdown-toc-20-arquitetura-defensiva">20. Defensive architecture</a></li>
   <li><a href="#21-rela%C3%A7%C3%A3o-entre-as-quatro-categorias" id="markdown-toc-21-relação-entre-as-quatro-categorias">21. Relationship between the four categories</a></li>
@@ -57,13 +57,13 @@ permalink: /en/redes/nmap/exploracao-forca-bruta-evasao.html
   <li><a href="#24-siem-e-correla%C3%A7%C3%A3o" id="markdown-toc-24-siem-e-correlação">24. SIEM and correlation</a></li>
   <li><a href="#25-exemplos-de-regras-de-detec%C3%A7%C3%A3o" id="markdown-toc-25-exemplos-de-regras-de-detecção">25. Examples of detection rules</a></li>
   <li><a href="#26-baseline" id="markdown-toc-26-baseline">26. Baseline</a></li>
-  <li><a href="#27-laborat%C3%B3rio-de-seguran%C3%A7a-autorizado" id="markdown-toc-27-laboratório-de-segurança-autorizado">27. Authorised safety laboratory</a></li>
-  <li><a href="#28-metodologia-de-teste-autorizado" id="markdown-toc-28-metodologia-de-teste-autorizado">28. Authorised test methodology</a></li>
+  <li><a href="#27-laborat%C3%B3rio-de-seguran%C3%A7a-autorizado" id="markdown-toc-27-laboratório-de-segurança-autorizado">27. Authorized security lab</a></li>
+  <li><a href="#28-metodologia-de-teste-autorizado" id="markdown-toc-28-metodologia-de-teste-autorizado">28. Authorized test methodology</a></li>
   <li><a href="#29-controles-recomendados" id="markdown-toc-29-controles-recomendados">29. Recommended controls</a></li>
   <li><a href="#30-checklists" id="markdown-toc-30-checklists">30. Checklists</a></li>
   <li><a href="#31-resposta-a-incidentes" id="markdown-toc-31-resposta-a-incidentes">31. Incident response</a></li>
-  <li><a href="#32-erros-comuns" id="markdown-toc-32-erros-comuns">32. Common Errors</a></li>
-  <li><a href="#33-seguran%C3%A7a-em-profundidade" id="markdown-toc-33-segurança-em-profundidade">33. In-depth security</a></li>
+  <li><a href="#32-erros-comuns" id="markdown-toc-32-erros-comuns">32. Common mistakes</a></li>
+  <li><a href="#33-seguran%C3%A7a-em-profundidade" id="markdown-toc-33-segurança-em-profundidade">33. Defense in depth</a></li>
   <li><a href="#34-resumo" id="markdown-toc-34-resumo">34. Summary</a></li>
   <li><a href="#35-conclus%C3%A3o" id="markdown-toc-35-conclusão">35. Conclusion</a></li>
 </ul>
@@ -76,25 +76,25 @@ permalink: /en/redes/nmap/exploracao-forca-bruta-evasao.html
   <thead>
     <tr>
       <th>Property</th>
-      <th>Safety objective</th>
+      <th>Security objective</th>
       <th>Example of impact</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Confidentiality</td>
-      <td>Avoid undue access to information</td>
+      <td>Prevent unauthorized access to information</td>
       <td>Internal data exposure</td>
     </tr>
     <tr>
       <td>Integrity</td>
-      <td>Avoid unauthorised change</td>
+      <td>Prevent unauthorized changes</td>
       <td>Change in logs or settings</td>
     </tr>
     <tr>
       <td>Availability</td>
-      <td>Maintaining accessible services</td>
-      <td>Program not available or slow</td>
+      <td>Keep services available</td>
+      <td>Application unavailable or slow</td>
     </tr>
     <tr>
       <td>Authenticity</td>
@@ -109,58 +109,58 @@ permalink: /en/redes/nmap/exploracao-forca-bruta-evasao.html
   </tbody>
 </table>
 
-<p>Four categories frequently appear in safety tests, incidents and investigations:</p>
+<p>Four categories frequently appear in security tests, incidents, and investigations:</p>
 
 <ul>
-  <li><strong>Operation:</strong> use of a vulnerability to provoke unforeseeable behavior</li>
-  <li><strong>Gross force:</strong> multiple attempts to discover passwords, PINs, tokens or other secrets</li>
-  <li><strong>Evasion:</strong> attempt to avoid detection, blocking or correlation by safety controls</li>
+  <li><strong>Exploitation:</strong> using a vulnerability to cause unintended behavior</li>
+  <li><strong>Brute force:</strong> repeated attempts to discover passwords, PINs, tokens, or other secrets</li>
+  <li><strong>Evasion:</strong> attempts to evade detection, blocking, or correlation by security controls</li>
   <li><strong>Denial of service:</strong> consumption or exhaustion of resources to degrade or interrupt a service</li>
 </ul>
 
 <p>These techniques can occur alone or form a chain of attack.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Reconhecimento
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Reconnaissance
       |
       v
-Identificação de serviço
+Service identification
       |
       v
-Exploração ou tentativa de credenciais
+Exploitation or credential attempts
       |
       v
-Acesso inicial
+Initial access
       |
       v
-Evasão de controles
+Evasion of controls
       |
       v
-Persistência, movimentação ou impacto
+Persistence, lateral movement, or impact
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="1-exploração">1. Operation</h2>
+<h2 id="1-exploração">1. Exploitation</h2>
 
 <h3 class="no_toc" id="11-conceito">1.1 Concept</h3>
 
-<p>Exploration is the process of taking advantage of an existing vulnerability in a system, application, service, protocol or configuration to obtain a behavior that should not be allowed.</p>
+<p>Exploitation is the process of taking advantage of an existing vulnerability in a system, application, service, protocol or configuration to obtain a behavior that should not be allowed.</p>
 
 <p>This behavior may result in:</p>
 
 <ul>
-  <li>Unwarranted access to information</li>
+  <li>Unauthorized access to information</li>
   <li>Data modification</li>
   <li>Elevated privileges</li>
-  <li>Execution of unauthorised actions</li>
-  <li>Authentication border</li>
-  <li>Access to resources of other users</li>
+  <li>Execution of unauthorized actions</li>
+  <li>Authentication bypass</li>
+  <li>Access to resources owned by other users</li>
   <li>Partial or total unavailability</li>
   <li>Lateral movement within the network</li>
 </ul>
 
 <blockquote>
-  <p>Exploration does not necessarily mean remote execution of code. An authorization failure that allows you to view data from another user is also an exploration.</p>
+  <p>Exploitation does not necessarily mean remote execution of code. An authorization failure that allows you to view data from another user is also exploitation.</p>
 </blockquote>
 
 <h3 class="no_toc" id="12-onde-vulnerabilidades-podem-existir">1.2 Where vulnerabilities may exist</h3>
@@ -173,21 +173,21 @@ Persistência, movimentação ou impacto
   <li>Operating systems</li>
   <li>Network services</li>
   <li>Libraries and dependencies</li>
-  <li>Third party components</li>
+  <li>Third-party components</li>
   <li>Containers and container images</li>
-  <li>Orchestrators like Kubernetes</li>
-  <li>Firewall Settings</li>
-  <li>Proxy Rules</li>
+  <li>Orchestrators such as Kubernetes</li>
+  <li>Firewall settings</li>
+  <li>Proxy rules</li>
   <li>Authentication mechanisms</li>
   <li>Insecure or obsolete protocols</li>
-  <li>Equipment Firmware</li>
+  <li>Device firmware</li>
   <li>Cloud services</li>
   <li>Excessive permissions</li>
 </ul>
 
-<h3 class="no_toc" id="13-exemplo-prático-autorização-inadequada">1.3 Practical example: inadequate authorisation</h3>
+<h3 class="no_toc" id="13-exemplo-prático-autorização-inadequada">1.3 Practical example: inadequate authorization</h3>
 
-<p>Consider an application that has URLs to view requests:</p>
+<p>Consider an application that has URLs to view orders:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[https://sistema.exemplo.local/pedido/1001](https://sistema.exemplo.local/pedido/1001)
 [https://sistema.exemplo.local/pedido/1002](https://sistema.exemplo.local/pedido/1002)
@@ -198,94 +198,94 @@ Persistência, movimentação ou impacto
 
 <p>The problem could be a failure of authorization.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário autenticado
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Authenticated user
       |
       v
-Solicita pedido de outro cliente
+Requests another customer’s order
       |
       v
-Aplicação não valida propriedade do recurso
+Application does not validate resource ownership
       |
       v
-Dados expostos indevidamente
+Data exposed without authorization
 </code></pre></div></div>
 
-<p>A secure application shall validate, in each request:</p>
+<p>A secure application should check every request:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário autenticado
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Authenticated user
       |
       v
-Recurso solicitado
+Requested resource
       |
       v
-Usuário possui permissão?
+Does the user have permission?
       |
-      +-- Sim --&gt; Permitir acesso
+      +-- Yes --&gt; Allow access
       |
-      +-- Não --&gt; Retornar acesso negado
+      +-- No --&gt; Return access denied
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="2-vulnerabilidade-exploit-e-exploração">2. Vulnerability, explosion and exploitation</h2>
+<h2 id="2-vulnerabilidade-exploit-e-exploração">2. Vulnerability, exploit, and exploitation</h2>
 
 <p>These terms are related, but have different meanings.</p>
 
 <h3 class="no_toc" id="21-vulnerabilidade">2.1 Vulnerability</h3>
 
-<p>Vulnerability is a weakness in software, configuration, process, or architecture that can allow unwanted behavior.</p>
+<p>A vulnerability is a weakness in software, configuration, a process, or an architecture that can allow unintended behavior.</p>
 
 <p>Conceptual example:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Aplicação
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Application
    |
-   +-- Entrada recebida do usuário
+   +-- Input received from the user
              |
-             +-- Validação insuficiente
+             +-- Insufficient validation
                        |
-                       +-- Comportamento inesperado
+                       +-- Unexpected behavior
 </code></pre></div></div>
 
 <p>Examples of vulnerabilities:</p>
 
 <ul>
   <li>Out-of-date software</li>
-  <li>Service exposed without need</li>
-  <li>Active default password</li>
-  <li>Excess permission in directories</li>
+  <li>Unnecessary service exposure</li>
+  <li>Enabled default password</li>
+  <li>Excessive directory permissions</li>
   <li>API without proper authorization control</li>
   <li>Lack of input validation</li>
   <li>Access keys displayed in files or repositories</li>
-  <li>Low authentication policy</li>
+  <li>Weak authentication policy</li>
 </ul>
 
 <h3 class="no_toc" id="22-exploit">2.2 Exploit</h3>
 
 <p>An exploit is a technique, code, procedure or mechanism used to demonstrate or take advantage of a vulnerability.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerabilidade
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerability
       |
       v
-Técnica de exploração
+Exploitation technique
       |
       v
-Comportamento não previsto
+Unintended behavior
 </code></pre></div></div>
 
-<h3 class="no_toc" id="23-exploração">2.3 Operation</h3>
+<h3 class="no_toc" id="23-exploração">2.3 Exploitation</h3>
 
 <p>Exploitation is the effective use of a vulnerability against a target.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerabilidade identificada
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerability identified
             |
             v
-Validação controlada
+Controlled validation
             |
             v
-Exploração autorizada
+Authorized exploitation
             |
             v
-Evidência de impacto
+Evidence of impact
 </code></pre></div></div>
 
 <h3 class="no_toc" id="24-exemplo-resumido">2.4 Summary example</h3>
@@ -300,78 +300,78 @@ Evidência de impacto
   <tbody>
     <tr>
       <td>Vulnerability</td>
-      <td>Service with version known to have failed</td>
+      <td>Service running a version known to contain a vulnerability</td>
     </tr>
     <tr>
       <td>Exploit</td>
-      <td>Technique capable of demonstrating failure</td>
+      <td>Technique that can demonstrate the vulnerability</td>
     </tr>
     <tr>
-      <td>Operation</td>
-      <td>Controlled use of the technique against the authorised service</td>
+      <td>Exploitation</td>
+      <td>Controlled use of the technique against the authorized service</td>
     </tr>
     <tr>
       <td>Impact</td>
-      <td>Inappropriate access, unavailability or exposure of data</td>
+      <td>Unauthorized access, service outage, or data exposure</td>
     </tr>
     <tr>
       <td>Correction</td>
-      <td>Update, matching or configuration change</td>
+      <td>Update, hardening, or configuration change</td>
     </tr>
   </tbody>
 </table>
 
 <hr>
 
-<h2 id="3-ciclo-de-exploração">3. Operating cycle</h2>
+<h2 id="3-ciclo-de-exploração">3. Exploitation lifecycle</h2>
 
-<p>In an offensive scenario, a chain of exploration can follow this flow:</p>
+<p>In an offensive scenario, a chain of exploitation can follow this flow:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Reconhecimento
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Reconnaissance
       |
       v
-Identificação de serviços
+Service identification
       |
       v
-Identificação de versões
+Version identification
       |
       v
-Avaliação de vulnerabilidades
+Vulnerability assessment
       |
       v
-Validação
+Validation
       |
       v
-Exploração
+Exploitation
       |
       v
-Impacto
+Impact
       |
       v
-Pós-exploração
+Post-exploitation
 </code></pre></div></div>
 
 <p>In an authorized professional test, the flow should include risk controls:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Definição de escopo
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Scope definition
         |
         v
-Inventário e reconhecimento
+Inventory and reconnaissance
         |
         v
-Validação de vulnerabilidade
+Vulnerability validation
         |
         v
-Teste controlado
+Controlled test
         |
         v
-Coleta de evidências
+Evidence collection
         |
         v
-Recomendação de correção
+Remediation recommendation
         |
         v
-Reteste
+Retest
 </code></pre></div></div>
 
 <h3 class="no_toc" id="31-princípios-de-uma-validação-segura">3.1 Principles of safe validation</h3>
@@ -379,7 +379,7 @@ Reteste
 <p>A professional validation should seek to answer:</p>
 
 <ul>
-  <li>Does vulnerability really exist?</li>
+  <li>Does the vulnerability really exist?</li>
   <li>What asset is affected?</li>
   <li>Which version or configuration is involved?</li>
   <li>Is the impact theoretical or reproducible?</li>
@@ -393,11 +393,11 @@ Reteste
 
 <hr>
 
-<h2 id="4-tipos-comuns-de-exploração">4. Common types of operation</h2>
+<h2 id="4-tipos-comuns-de-exploração">4. Common types of exploitation</h2>
 
 <h3 class="no_toc" id="41-exploração-de-aplicações-web">4.1 Exploitation of web applications</h3>
 
-<p>Common applications failures include:</p>
+<p>Common application vulnerabilities include:</p>
 
 <ul>
   <li>SQL Injection</li>
@@ -408,7 +408,7 @@ Reteste
   <li>Unsecured File Upload</li>
   <li>Insecure deserialization</li>
   <li>Authentication failures</li>
-  <li>Failures of authorisation</li>
+  <li>Failures of authorization</li>
   <li>Exposure of sensitive information</li>
   <li>Inadequate session management</li>
 </ul>
@@ -422,14 +422,14 @@ Reteste
 
 <p>If there is no proper validation, the application may try to access paths outside the allowed directory.</p>
 
-<p>The defense shall:</p>
+<p>The defense should:</p>
 
 <ul>
   <li>Use internal identifiers instead of user provided paths</li>
   <li>Normalize and validate paths</li>
-  <li>Restrict allowed file directory</li>
-  <li>Perform Service with Minimum Privilege</li>
-  <li>Register invalid attempts in logs</li>
+  <li>Restrict access to the allowed file directory</li>
+  <li>Run the service with least privilege</li>
+  <li>Log invalid attempts</li>
 </ul>
 
 <p>Example of an event that deserves investigation:</p>
@@ -443,20 +443,20 @@ reason=invalid_file_path
 user=joao
 </code></pre></div></div>
 
-<h3 class="no_toc" id="42-exploração-de-serviços-de-rede">4.2 Operation of network services</h3>
+<h3 class="no_toc" id="42-exploração-de-serviços-de-rede">4.2 Exploitation of network services</h3>
 
 <p>Network services may present risks due to:</p>
 
 <ul>
-  <li>Old versions</li>
-  <li>Insecure Settings</li>
+  <li>Outdated versions</li>
+  <li>Insecure settings</li>
   <li>Weak encryption</li>
   <li>Obsolete protocols</li>
-  <li>Low Authentication</li>
+  <li>Weak authentication policies</li>
   <li>Unnecessary internet exposure</li>
   <li>Lack of segmentation</li>
   <li>Default passwords</li>
-  <li>Known faults in installed components</li>
+  <li>Known vulnerabilities in installed components</li>
 </ul>
 
 <p>Services frequently assessed:</p>
@@ -470,9 +470,9 @@ SMTP
 LDAP
 RDP
 SNMP
-Bancos de dados
-Serviços de container
-APIs internas
+Databases
+Container services
+Internal APIs
 </code></pre></div></div>
 
 <h3 class="no_toc" id="43-exemplo-prático-serviço-ssh-exposto">4.3 Practical example: exposed SSH service</h3>
@@ -497,55 +497,55 @@ AllowUsers usuarios_autorizados
 
 <ul>
   <li>Require key authentication when possible</li>
-  <li>Use MFA for administrative accesses when supported</li>
-  <li>Restrict VPN access, base host or administrative network</li>
-  <li>Monitor Repeat Authentication Failures</li>
-  <li>Update OpenSSH as patch policy</li>
+  <li>Use MFA for administrative access when supported</li>
+  <li>Restrict access to a VPN, bastion host, or administrative network</li>
+  <li>Monitor repeated authentication failures</li>
+  <li>Update OpenSSH according to the patch policy</li>
 </ul>
 
 <hr>
 
-<h2 id="5-exploração-local-e-remota">5. Local and remote exploration</h2>
+<h2 id="5-exploração-local-e-remota">5. Local and remote exploitation</h2>
 
-<h3 class="no_toc" id="51-exploração-remota">5.1 Remote exploration</h3>
+<h3 class="no_toc" id="51-exploração-remota">5.1 Remote exploitation</h3>
 
-<p>In remote exploration, the attacker interacts with the target over the network.</p>
+<p>In remote exploitation, the attacker interacts with the target over the network.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[Origem]
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[Source]
     |
-    | Rede
+    | Network
     v
-[Serviço vulnerável]
+[Vulnerable service]
 </code></pre></div></div>
 
 <p>Examples:</p>
 
 <ul>
-  <li>Web application displayed</li>
+  <li>Exposed web application</li>
   <li>Vulnerable public API</li>
-  <li>Remote access service with failure</li>
+  <li>Remote access service with a known vulnerability</li>
   <li>Externally accessible database</li>
   <li>Out-of-date service exposed to the internet</li>
 </ul>
 
 <h3 class="no_toc" id="52-exploração-local">5.2 Local exploitation</h3>
 
-<p>In local exploration, the user or process already has some level of access to the system and tries to obtain more privileges or access restricted resources.</p>
+<p>In local exploitation, the user or process already has some level of access to the system and tries to obtain more privileges or access restricted resources.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[Usuário limitado]
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[Limited user]
        |
        v
-[Processo ou recurso vulnerável]
+[Vulnerable process or resource]
        |
        v
-[Privilégios maiores]
+[Higher privileges]
 </code></pre></div></div>
 
 <p>Examples:</p>
 
 <ul>
   <li>Incorrect permissions in sensitive files</li>
-  <li>Service Excessively Executed</li>
+  <li>Service running with excessive privileges</li>
   <li>Binary with inadequate permissions</li>
   <li>Credentials displayed in configuration files</li>
   <li>Access token available in environment variable</li>
@@ -587,19 +587,19 @@ AllowUsers usuarios_autorizados
 
 <h2 id="6-validação-segura-de-vulnerabilidades">6. Safe validation of vulnerabilities</h2>
 
-<p>In many cases, it is not necessary to carry out a full exploration.</p>
+<p>In many cases, it is not necessary to carry out a full exploitation.</p>
 
-<p>Evidence may record:</p>
+<p>Evidence may include:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ativo: api-interna.exemplo.local
-Serviço: API HTTPS
-Componente: biblioteca X
-Versão identificada: X.Y.Z
-Situação: versão afetada por vulnerabilidade conhecida
-Evidência: versão confirmada e comportamento reproduzível em ambiente controlado
-Impacto potencial: acesso indevido ou indisponibilidade
-Recomendação: atualizar componente e retestar
-Status: pendente de correção
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Asset: api-interna.exemplo.local
+Service: API HTTPS
+Component: library X
+Identified version: X.Y.Z
+Status: version affected by a known vulnerability
+Evidence: version confirmed and behavior reproduced in a controlled environment
+Potential impact: unauthorized access or service outage
+Recommendation: update the component and retest
+Status: pending remediation
 </code></pre></div></div>
 
 <h3 class="no_toc" id="61-modelo-de-evidência">6.1 Evidence model</h3>
@@ -614,7 +614,7 @@ Status: pendente de correção
   <tbody>
     <tr>
       <td>Identifier</td>
-      <td>Inner Find Code</td>
+      <td>Finding identifier</td>
     </tr>
     <tr>
       <td>Asset affected</td>
@@ -622,11 +622,11 @@ Status: pendente de correção
     </tr>
     <tr>
       <td>Severity</td>
-      <td>Criticism, high, medium, low or informative</td>
+      <td>Critical, high, medium, low, or informational</td>
     </tr>
     <tr>
       <td>Evidence</td>
-      <td>Log, capture, configuration or playable result</td>
+      <td>Log, capture, configuration, or reproducible result</td>
     </tr>
     <tr>
       <td>Impact</td>
@@ -634,19 +634,19 @@ Status: pendente de correção
     </tr>
     <tr>
       <td>Probability</td>
-      <td>Facility or condition required for operation</td>
+      <td>Ease of exploitation or conditions required for it</td>
     </tr>
     <tr>
       <td>Recommendation</td>
       <td>Suggested technical action</td>
     </tr>
     <tr>
-      <td>Responsible</td>
-      <td>Asset team or owner</td>
+      <td>Owner</td>
+      <td>Asset team or service owner</td>
     </tr>
     <tr>
-      <td>Time limit</td>
-      <td>Expected date for mitigation</td>
+      <td>Remediation deadline</td>
+      <td>Expected mitigation date</td>
     </tr>
     <tr>
       <td>Retest</td>
@@ -657,11 +657,11 @@ Status: pendente de correção
 
 <hr>
 
-<h2 id="7-força-bruta">7. Gross force</h2>
+<h2 id="7-força-bruta">7. Brute force</h2>
 
 <h3 class="no_toc" id="71-conceito">7.1 Concept</h3>
 
-<p>Crude force is a technique based on multiple attempts to discover a secret.</p>
+<p>Brute force is a technique based on multiple attempts to discover a secret.</p>
 
 <p>It may be used against:</p>
 
@@ -671,9 +671,9 @@ Status: pendente de correção
   <li>Keys</li>
   <li>Tokens</li>
   <li>Recovery codes</li>
-  <li>Password Hashes</li>
+  <li>Password hashes</li>
   <li>Combinations of credentials</li>
-  <li>Misprotected sessions</li>
+  <li>Poorly secured sessions</li>
 </ul>
 
 <p>Conceptual functioning is:</p>
@@ -697,7 +697,7 @@ Candidato N --&gt; Tentativa
   </thead>
   <tbody>
     <tr>
-      <td>Brute force pure</td>
+      <td>Brute force</td>
       <td>Test combinations systematically</td>
       <td>Short or predictable passwords</td>
     </tr>
@@ -709,7 +709,7 @@ Candidato N --&gt; Tentativa
     <tr>
       <td>Password spraying</td>
       <td>Test few passwords in many accounts</td>
-      <td>Avoids user locks</td>
+      <td>Can evade account lockouts</td>
     </tr>
     <tr>
       <td>Credential stuffing</td>
@@ -719,12 +719,12 @@ Candidato N --&gt; Tentativa
     <tr>
       <td>Attack on hash</td>
       <td>Try to recover passwords from hashes</td>
-      <td>weak KDF or simple password</td>
+      <td>Weak KDF or weak password</td>
     </tr>
   </tbody>
 </table>
 
-<h3 class="no_toc" id="73-brute-force-puro">7.3 Brute force pure</h3>
+<h3 class="no_toc" id="73-brute-force-puro">7.3 Basic brute force</h3>
 
 <p>Conceptual example against a four-digit PIN:</p>
 
@@ -738,20 +738,20 @@ Candidato N --&gt; Tentativa
 
 <p>This method is simple, but it can require many attempts.</p>
 
-<p>The protection shall consider:</p>
+<p>Protection should include:</p>
 
 <ul>
-  <li>Limit of attempts</li>
-  <li>Temporary locking</li>
+  <li>Attempt limit</li>
+  <li>Temporary lockout</li>
   <li>Progressive delay</li>
   <li>MFA</li>
   <li>Alerts</li>
-  <li>Automated behaviour detection</li>
+  <li>Automated behavior detection</li>
 </ul>
 
 <h3 class="no_toc" id="74-dictionary-attack">7.4 Dictionary attack</h3>
 
-<p>In a dictionary attack, common, predictable or organizational-related passwords are used.</p>
+<p>A dictionary attack uses common or predictable passwords, including ones related to an organization.</p>
 
 <p>Examples of weak patterns:</p>
 
@@ -766,16 +766,16 @@ usuario123
 
 <p>A long, unique password is usually more resistant than a short password with few predictable substitutions.</p>
 
-<p>Example of phrase-password:</p>
+<p>Example passphrase:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ponte-Cacto-Livro-Estrela-72
 </code></pre></div></div>
 
 <h3 class="no_toc" id="75-password-spraying">7.5 Password spraying</h3>
 
-<p>In the password spraying, the same password or a small set of passwords is tested against multiple accounts.</p>
+<p>In password spraying, the same password or a small set of passwords is tested against multiple accounts.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Senha candidata
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Candidate password
       |
       +-- usuario01
       +-- usuario02
@@ -784,48 +784,48 @@ usuario123
       +-- usuario05
 </code></pre></div></div>
 
-<p>This behavior can try to avoid blockages triggered only by many failures in the same account.</p>
+<p>This can help evade lockouts triggered by repeated failures on a single account.</p>
 
 <p>Common indicators:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Mesma origem
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Same source
       |
-      +-- muitas contas
-      +-- poucas tentativas por conta
-      +-- intervalo semelhante
-      +-- falhas concentradas em curto período
+      +-- many accounts
+      +-- few attempts per account
+      +-- similar intervals
+      +-- failures concentrated in a short period
 </code></pre></div></div>
 
 <h3 class="no_toc" id="76-credential-stuffing">7.6 Credential stuffing</h3>
 
 <p>Credential stuffing uses previously exposed credentials in other services.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Base comprometida anteriormente
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Previously compromised database
              |
              v
-Usuário + senha
+Username + password
              |
              v
-Tentativa em outro sistema
+Attempt on another system
 </code></pre></div></div>
 
-<p>Risk increases when users reuse the same password on personal, corporate, and external services systems.</p>
+<p>Risk increases when users reuse the same password across personal, corporate, and external services.</p>
 
 <p>Important controls:</p>
 
 <ul>
   <li>MFA</li>
   <li>Exclusive passwords</li>
-  <li>Monitoring of compromised credentials</li>
+  <li>Detection of compromised credentials</li>
   <li>Abnormal login detection</li>
-  <li>Locking of suspicious authentications</li>
-  <li>Re-authentication at risk events</li>
+  <li>Lockout after suspicious login attempts</li>
+  <li>Re-authentication after risk-related events</li>
   <li>Location, device and behavior analysis</li>
 </ul>
 
 <hr>
 
-<h2 id="8-proteção-contra-ataques-de-credenciais">8. Protection against attacks of credentials</h2>
+<h2 id="8-proteção-contra-ataques-de-credenciais">8. Protection against credential attacks</h2>
 
 <h3 class="no_toc" id="81-controles-principais">8.1 Main controls</h3>
 
@@ -839,7 +839,7 @@ Tentativa em outro sistema
   <tbody>
     <tr>
       <td>MFA</td>
-      <td>Reduces password commitment impact</td>
+      <td>Reduces the impact of password compromise</td>
     </tr>
     <tr>
       <td>Rate limiting</td>
@@ -847,7 +847,7 @@ Tentativa em outro sistema
     </tr>
     <tr>
       <td>Temporary locking</td>
-      <td>Stop repeated attempts</td>
+      <td>Blocks repeated attempts</td>
     </tr>
     <tr>
       <td>Progressive delay</td>
@@ -855,7 +855,7 @@ Tentativa em outro sistema
     </tr>
     <tr>
       <td>Adaptive CAPTCHA</td>
-      <td>Difficulty automation in specific scenarios</td>
+      <td>Makes automation more difficult in some scenarios</td>
     </tr>
     <tr>
       <td>Exclusive passwords</td>
@@ -863,22 +863,22 @@ Tentativa em outro sistema
     </tr>
     <tr>
       <td>Behavioral detection</td>
-      <td>Identifies anomalous access pattern</td>
+      <td>Identifies anomalous access patterns</td>
     </tr>
     <tr>
       <td>Centralised logs</td>
-      <td>Allows research and correlation</td>
+      <td>Supports analysis and correlation</td>
     </tr>
     <tr>
       <td>Monitoring of privileged accounts</td>
-      <td>Prioritises higher-risk identities</td>
+      <td>Prioritizes higher-risk identities</td>
     </tr>
   </tbody>
 </table>
 
 <h3 class="no_toc" id="82-exemplo-prático-rate-limiting-no-nginx">8.2 Practical example: rate limiting in Nginx</h3>
 
-<p>Conceptual example to limit attempts at IP address authentication:</p>
+<p>Conceptual example of limiting requests to an authentication endpoint by source IP address:</p>
 
 <div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">http</span> <span class="p">&#123;</span>
     <span class="kn">limit_req_zone</span> <span class="nv">$binary_remote_addr</span> <span class="s">zone=login_limit:10m</span> <span class="s">rate=5r/m</span><span class="p">;</span>
@@ -892,10 +892,10 @@ Tentativa em outro sistema
 <span class="p">}</span>
 </code></pre></div></div>
 
-<p>This example establishes an average rate of five requests per minute per origin, with a small burst tolerance.</p>
+<p>This example sets a rate of five requests per minute per source IP address, with a small burst allowance.</p>
 
 <blockquote>
-  <p>The values shall be adjusted according to the application profile. Very aggressive limits can block legitimate users, integrations or devices sharing the same IP address.</p>
+  <p>Adjust these values to the application. Overly strict limits can block legitimate users, integrations, or devices that share an IP address.</p>
 </blockquote>
 
 <h3 class="no_toc" id="83-exemplo-prático-análise-de-log-ssh">8.3 Practical example: SSH log analysis</h3>
@@ -907,23 +907,23 @@ Oct 05 17:20:35 servidor sshd[1028]: Failed password for invalid user admin from
 Oct 05 17:20:39 servidor sshd[1031]: Failed password for invalid user admin from 203.0.113.10 port 40228 ssh2
 </code></pre></div></div>
 
-<p>Points that deserve research:</p>
+<p>Indicators to investigate:</p>
 
 <ul>
-  <li>Same origin</li>
-  <li>Same user</li>
+  <li>Same source IP address</li>
+  <li>Same username</li>
   <li>Short interval between events</li>
-  <li>Doors of different origin</li>
+  <li>Different source ports</li>
   <li>Non-existent or privileged accounts</li>
-  <li>Volume of failures above normal pattern</li>
+  <li>Failure volume above the normal baseline</li>
 </ul>
 
-<p>With <code class="language-plaintext highlighter-rouge">journalctl</code>, an initial analysis can be done as follows:</p>
+<p>Use <code class="language-plaintext highlighter-rouge">journalctl</code> for an initial analysis:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>journalctl <span class="nt">-u</span> ssh <span class="nt">--since</span> <span class="s2">"1 hour ago"</span> | <span class="nb">grep</span> <span class="s2">"Failed password"</span>
 </code></pre></div></div>
 
-<p>In distributions that use traditional files:</p>
+<p>On distributions that use traditional log files:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo grep</span> <span class="s2">"Failed password"</span> /var/log/secure
 </code></pre></div></div>
@@ -935,30 +935,30 @@ Oct 05 17:20:39 servidor sshd[1031]: Failed password for invalid user admin from
 
 <hr>
 
-<h2 id="9-força-bruta-contra-hashes">9. Crude force against hashes</h2>
+<h2 id="9-força-bruta-contra-hashes">9. Brute force against hashes</h2>
 
 <p>Systems should not store passwords in plain text.</p>
 
 <p>The expected flow is:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Senha do usuário
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>User password
       |
       v
-Função de derivação de senha
+Password derivation function
       |
       v
-Hash armazenado
+Stored hash
 </code></pre></div></div>
 
 <p>During authentication:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Senha informada
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Submitted password
       |
       v
-Mesma função de derivação
+Same derivation function
       |
       v
-Comparação com hash armazenado
+Compare with the stored hash
 </code></pre></div></div>
 
 <p>Modern password derivation algorithms include:</p>
@@ -966,22 +966,22 @@ Comparação com hash armazenado
 <ul>
   <li>Argon2</li>
   <li>bcrypt</li>
-  <li>crypt</li>
+  <li>scrypt</li>
   <li>PBKDF2</li>
 </ul>
 
-<p>These mechanisms make each attempt more costly and hinder mass attacks against compromised hashe bases.</p>
+<p>These mechanisms make each password guess more costly and hinder large-scale attacks against compromised hash databases.</p>
 
 <h3 class="no_toc" id="91-boas-práticas-para-armazenamento-de-senha">9.1 Good practices for password storage</h3>
 
 <ul>
   <li>Use password-specific algorithms, not generic quick hashes</li>
-  <li>Use individual salt by password</li>
-  <li>Adopting appropriate cost parameters</li>
+  <li>Use a unique salt for each password</li>
+  <li>Use appropriate cost parameters</li>
   <li>Review parameters periodically</li>
-  <li>Never register passwords in logs</li>
+  <li>Never write passwords to logs</li>
   <li>Never send passwords in plain text</li>
-  <li>Never reuse application keys as password secret</li>
+  <li>Never reuse application secrets as password storage keys</li>
   <li>Apply MFA to important accounts</li>
 </ul>
 
@@ -991,9 +991,9 @@ Comparação com hash armazenado
 
 <h3 class="no_toc" id="101-conceito">10.1 Concept</h3>
 
-<p>Evasion is an attempt to prevent or reduce the ability of safety mechanisms to detect, block or correlate a suspicious activity.</p>
+<p>Evasion is an attempt to prevent or reduce the ability of security mechanisms to detect, block or correlate suspicious activity.</p>
 
-<p>It may be related to:</p>
+<p>Evasion may involve:</p>
 
 <ul>
   <li>IDS</li>
@@ -1007,7 +1007,7 @@ Comparação com hash armazenado
   <li>Logging systems</li>
   <li>SIEM</li>
   <li>DLP</li>
-  <li>Endpoint Controls</li>
+  <li>Endpoint controls</li>
 </ul>
 
 <p>In a defensive context, studying evasion helps validate the quality of controls and identify monitoring gaps.</p>
@@ -1016,42 +1016,42 @@ Comparação com hash armazenado
 
 <p>Security controls can analyze:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Tráfego ou evento
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Traffic or event
       |
       v
-[Sensor ou agente]
+[Sensor or agent]
       |
-      +-- Assinatura
-      +-- Reputação
-      +-- Comportamento
-      +-- Contexto
-      +-- Anomalia
+      +-- Signature
+      +-- Reputation
+      +-- Behavior
+      +-- Context
+      +-- Anomaly
       |
       v
-Alerta, bloqueio ou registro
+Alert, block, or log
 </code></pre></div></div>
 
-<p>An attempt to escape seeks to make an activity appear legitimate, unknown or less visible to the sensors.</p>
+<p>An evasion attempt seeks to make activity appear legitimate, go unnoticed, or remain less visible to security sensors.</p>
 
 <h3 class="no_toc" id="103-evasão-por-alteração-de-características">10.3 Evasion by change of characteristics</h3>
 
 <p>A mechanism based only on known patterns can look for a specific signature:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Padrão conhecido
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Known pattern
       |
       v
-Alerta
+Alert
 </code></pre></div></div>
 
 <p>A change in the form of presentation may reduce correspondence with a simple signature:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Atividade original
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Original activity
       |
       v
-Alteração da representação
+Change in representation
       |
       v
-Atividade modificada
+Modified activity
 </code></pre></div></div>
 
 <p>Therefore, modern controls should combine:</p>
@@ -1059,27 +1059,27 @@ Atividade modificada
 <ul>
   <li>Signatures</li>
   <li>Behavioral analysis</li>
-  <li>Event Correlation</li>
+  <li>Event correlation</li>
   <li>Reputation</li>
   <li>Identity context</li>
   <li>Asset inventory</li>
-  <li>Endpoint Telemetry</li>
-  <li>Inspection of protocols</li>
+  <li>Endpoint telemetry</li>
+  <li>Protocol inspection</li>
 </ul>
 
 <hr>
 
-<h2 id="11-evasão-em-redes">11. Network leakage</h2>
+<h2 id="11-evasão-em-redes">11. Network evasion</h2>
 
 <h3 class="no_toc" id="111-fragmentação-e-ambiguidade">11.1 Fragmentation and ambiguity</h3>
 
 <p>In networks, a message can be transmitted in parts.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Mensagem original
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Original message
       |
-      +-- Parte A
-      +-- Parte B
-      +-- Parte C
+      +-- Part A
+      +-- Part B
+      +-- Part C
 </code></pre></div></div>
 
 <p>If the security sensor and destination reconstruct these parts differently, there may be a discrepancy in interpretation.</p>
@@ -1089,13 +1089,13 @@ Atividade modificada
 <p>The defense involves:</p>
 
 <ul>
-  <li>Traffic normalisation</li>
-  <li>Correct reconstruction of sessions</li>
+  <li>Traffic normalization</li>
+  <li>Correct session reconstruction</li>
   <li>Consistent inspection</li>
-  <li>IDS and IPS Update</li>
-  <li>Validation of protocols</li>
-  <li>Correlation between sensors</li>
-  <li>Use of network logs and application</li>
+  <li>Update IDS and IPS</li>
+  <li>Protocol validation</li>
+  <li>Correlation across sensors</li>
+  <li>Use network and application logs</li>
 </ul>
 
 <h3 class="no_toc" id="112-exemplo-prático-discrepância-entre-camadas">11.2 Practical example: discrepancy between layers</h3>
@@ -1112,68 +1112,68 @@ WAF
    |
 Load balancer
    |
-Servidor web
+Server web
    |
-Aplicação
+Application
 </code></pre></div></div>
 
 <p>If the proxy registers a request, but the application does not have the corresponding event, this may indicate:</p>
 
 <ul>
-  <li>Intermediate lock</li>
+  <li>Intermediate blocking</li>
   <li>Routing failure</li>
   <li>WAF rule</li>
-  <li>Balance Problem</li>
+  <li>Load balancer issue</li>
   <li>Timeout</li>
   <li>Invalid request attempt</li>
-  <li>Logging failed in some layer</li>
+  <li>Logging failure at one of the layers</li>
 </ul>
 
 <hr>
 
-<h2 id="12-evasão-de-autenticação-e-autorização">12. Authentication and Authorization Evasion</h2>
+<h2 id="12-evasão-de-autenticação-e-autorização">12. Authentication and authorization evasion</h2>
 
 <p>Controls can be bypassed when there are failures of:</p>
 
 <ul>
   <li>Identity validation</li>
-  <li>Session Management</li>
-  <li>Authorisation</li>
-  <li>Token expiation</li>
-  <li>Repeal of the sitting</li>
+  <li>Session management</li>
+  <li>Authorization</li>
+  <li>Token expiration</li>
+  <li>Session revocation</li>
   <li>Integration between services</li>
   <li>Token signature validation</li>
-  <li>API Access Control</li>
+  <li>API access control</li>
   <li>Separation between user and service account</li>
 </ul>
 
 <p>Expected flow:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuário
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>User
    |
    v
-Autenticação
+Authentication
    |
    v
-Sessão ou token
+Session or token
    |
    v
-Autorização
+Authorization
    |
    v
-Recurso solicitado
+Requested resource
 </code></pre></div></div>
 
 <p>Each step needs to validate its own requirements.</p>
 
 <p>Authentication answers:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Quem é o usuário?
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Who is the user?
 </code></pre></div></div>
 
-<p>Authorization responds:</p>
+<p>Authorization answers:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>O usuário pode executar esta ação neste recurso?
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Can the user perform this action on this resource?
 </code></pre></div></div>
 
 <h3 class="no_toc" id="121-exemplo-prático-api-com-autorização-insuficiente">12.1 Practical example: API with insufficient authorization</h3>
@@ -1183,22 +1183,22 @@ Recurso solicitado
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET /api/v1/clientes/1234
 </code></pre></div></div>
 
-<p>The API should not only validate if there is a valid token. It must also validate whether the token has permission to access that specific client.</p>
+<p>The API should verify more than whether a token is valid. It must also check whether the token grants access to the specific client resource.</p>
 
-<p>An appropriate verification shall consider:</p>
+<p>An appropriate check should consider:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Token válido?
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Is the token valid?
       |
-      +-- Não --&gt; Retornar 401
+      +-- No --&gt; Return 401
       |
-      +-- Sim
+      +-- Yes
              |
              v
-Usuário possui permissão sobre o recurso?
+Does the user have permission to access the resource?
       |
-      +-- Não --&gt; Retornar 403
+      +-- No --&gt; Return 403
       |
-      +-- Sim --&gt; Retornar dados permitidos
+      +-- Yes --&gt; Return the permitted data
 </code></pre></div></div>
 
 <hr>
@@ -1217,11 +1217,11 @@ Usuário possui permissão sobre o recurso?
   <tbody>
     <tr>
       <td>Obfuscation</td>
-      <td>Difficulty interpretation or analysis</td>
+      <td>Makes interpretation or analysis more difficult</td>
     </tr>
     <tr>
       <td>Evasion</td>
-      <td>Avoid detection, blocking or application of a control</td>
+      <td>Avoids detection, blocking, or enforcement of a control</td>
     </tr>
     <tr>
       <td>Encryption</td>
@@ -1234,14 +1234,14 @@ Usuário possui permissão sobre o recurso?
   </tbody>
 </table>
 
-<p>An overshadowing technique can be used as part of an escape strategy, but isolated overshadowing is not necessarily malicious.</p>
+<p>An obfuscation technique can be part of an evasion strategy, but obfuscation alone is not necessarily malicious.</p>
 
-<p>Legitimate examples of obfuscation:</p>
+<p>Legitimate uses of obfuscation include:</p>
 
 <ul>
   <li>Protection of intellectual property</li>
   <li>Reduced readability of distributed code</li>
-  <li>Hide implementation details in client applications</li>
+  <li>Hiding implementation details in client applications</li>
 </ul>
 
 <hr>
@@ -1258,47 +1258,47 @@ Proxy
    |
 EDR
    |
-Logs de autenticação
+Authentication logs
    |
-Logs de aplicação
+Application logs
    |
 SIEM
    |
-Correlação
+Correlation
    |
-Alerta e resposta
+Alert and response
 </code></pre></div></div>
 
 <p>Correlation is important because an isolated action may seem legitimate.</p>
 
 <p>Example:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Um único login falho
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A single failed login
       |
-      +-- Pode ser erro de digitação
+      +-- May be a typing error
 
-Muitos logins falhos
+Multiple failed logins
       |
-      +-- Mesma origem
-      +-- Muitas contas
-      +-- Curto período
-      +-- Horário incomum
+      +-- Same source
+      +-- Many accounts
+      +-- Short period
+      +-- Unusual time
       |
       v
-Possível ataque de credenciais
+Possible credential attack
 </code></pre></div></div>
 
-<h3 class="no_toc" id="141-indicadores-de-possível-evasão">14.1 Indicators of possible circumvention</h3>
+<h3 class="no_toc" id="141-indicadores-de-possível-evasão">14.1 Indicators of possible evasion</h3>
 
 <ul>
   <li>Missing events between layers that should record the same action</li>
   <li>Unexpected request format change</li>
-  <li>Parsing Error Peaks</li>
+  <li>Spikes in parsing errors</li>
   <li>Sudden reduction of endpoint telemetry</li>
   <li>Security agents out of date or disconnected</li>
   <li>Audit logs disabled</li>
-  <li>Unauthorised changes in firewall rules</li>
-  <li>Unauthorised changes in proxy rules</li>
+  <li>Unauthorized changes in firewall rules</li>
+  <li>Unauthorized changes in proxy rules</li>
   <li>Recurring failure of collection in the SIEM</li>
   <li>Connections to unusual destinations</li>
 </ul>
@@ -1311,7 +1311,7 @@ Possível ataque de credenciais
 
 <p>Denial of Service, or DoS, occurs when legitimate users fail to use a service normally.</p>
 
-<p>The goal may be to exhaust or press resources such as:</p>
+<p>The goal may be to exhaust resources such as:</p>
 
 <ul>
   <li>CPU</li>
@@ -1320,28 +1320,27 @@ Possível ataque de credenciais
   <li>Bandwidth</li>
   <li>Storage</li>
   <li>Threads</li>
-  <li>Cases</li>
-  <li>File decryptors</li>
-  <li>Status tables</li>
-  <li>Database</li>
-  <li>Rows</li>
+  <li>File descriptors</li>
+  <li>State tables</li>
+  <li>Database resources</li>
+  <li>Queues</li>
   <li>DNS services</li>
   <li>Application resources</li>
 </ul>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Carga excessiva
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Excessive load
       |
       v
-Esgotamento de recurso
+Resource exhaustion
       |
       v
-Latência elevada
+High latency
       |
       v
-Erros e timeouts
+Errors and timeouts
       |
       v
-Indisponibilidade
+Service outage
 </code></pre></div></div>
 
 <h3 class="no_toc" id="152-dos-e-ddos">15.2 DoS and DDoS</h3>
@@ -1357,32 +1356,32 @@ Indisponibilidade
   <tbody>
     <tr>
       <td>DoS</td>
-      <td>A font or few fonts</td>
-      <td>It may be easier to block</td>
+      <td>One or a few sources</td>
+      <td>May be easier to block</td>
     </tr>
     <tr>
       <td>DDoS</td>
       <td>Many distributed sources</td>
-      <td>Hard IP-based blocking</td>
+      <td>Harder to block by IP address</td>
     </tr>
   </tbody>
 </table>
 
 <p>Simplified DoS representation:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[Origem]
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[Source]
     |
     v
-[Servidor]
+[Server]
 </code></pre></div></div>
 
 <p>Simplified DDoS representation:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>        [Origem A]
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>        [Source A]
              \
-[Origem B] ---&gt; [Alvo]
+[Source B] ---&gt; [Target]
              /
-        [Origem C]
+        [Source C]
 </code></pre></div></div>
 
 <hr>
@@ -1395,10 +1394,10 @@ Indisponibilidade
 
 <ul>
   <li>Bandwidth saturation</li>
-  <li>Excess of packages</li>
+  <li>Excessive packet volume</li>
   <li>Overload of edge equipment</li>
   <li>Exhausting routing resources</li>
-  <li>Firewall or applet limits</li>
+  <li>Limits on firewalls and edge devices</li>
 </ul>
 
 <h3 class="no_toc" id="162-camada-de-transporte">16.2 Transport layer</h3>
@@ -1407,10 +1406,10 @@ Indisponibilidade
 
 <ul>
   <li>Simultaneous connections</li>
-  <li>Status tables</li>
-  <li>Available doors</li>
+  <li>State tables</li>
+  <li>Available ports</li>
   <li>Session limits</li>
-  <li>Connection Timeouts</li>
+  <li>Connection timeouts</li>
 </ul>
 
 <h3 class="no_toc" id="163-camada-de-aplicação">16.3 Application layer</h3>
@@ -1418,10 +1417,10 @@ Indisponibilidade
 <p>It can generate excessive load on:</p>
 
 <ul>
-  <li>API Endpoints</li>
+  <li>API endpoints</li>
   <li>Database queries</li>
-  <li>File Processing</li>
-  <li>Reporting generation</li>
+  <li>File processing</li>
+  <li>Report generation</li>
   <li>Search engines</li>
   <li>Authentication functions</li>
   <li>External integrations</li>
@@ -1436,21 +1435,21 @@ Indisponibilidade
 
 <p>A seemingly small request can trigger expensive processing.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Requisição pequena
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Small request
       |
       v
-Consulta ou processamento pesado
+Expensive query or processing
       |
       v
-CPU, memória ou banco sobrecarregado
+Overloaded CPU, memory, or database
       |
       v
-Aplicação degradada
+Degraded application
 </code></pre></div></div>
 
 <h3 class="no_toc" id="171-exemplo-prático-endpoint-caro">17.1 Practical example: expensive endpoint</h3>
 
-<p>Consider an API of reports:</p>
+<p>Consider a reporting API:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET /api/relatorios?periodo=anos
 </code></pre></div></div>
@@ -1460,57 +1459,57 @@ Aplicação degradada
 <p>Defensive measures:</p>
 
 <ul>
-  <li>Limit maximum length of the period consulted</li>
+  <li>Limit the maximum reporting period</li>
   <li>Require mandatory filters</li>
   <li>Implement pagination</li>
-  <li>Run heavy reports in an asynchronous manner</li>
-  <li>Use parse queue</li>
-  <li>Apply cache when appropriate</li>
-  <li>Set query timeout in database</li>
+  <li>Run heavy reports asynchronously</li>
+  <li>Use processing queues</li>
+  <li>Use caching when appropriate</li>
+  <li>Set database query timeouts</li>
   <li>Monitor response time per endpoint</li>
   <li>Create specific limits for costly routes</li>
 </ul>
 
 <hr>
 
-<h2 id="18-indicadores-de-dos">18. DoS Indicators</h2>
+<h2 id="18-indicadores-de-dos">18. DoS indicators</h2>
 
 <p>Common indicators include:</p>
 
 <ul>
   <li>Abrupt increase in connections</li>
-  <li>Latent increase</li>
+  <li>Increased latency</li>
   <li>High CPU</li>
-  <li>Memory exhausted</li>
-  <li>Rows growing</li>
+  <li>Memory exhaustion</li>
+  <li>Growing queue length</li>
   <li>HTTP errors 429, 500, 502, 503 or 504</li>
   <li>Timeouts</li>
-  <li>Throughput Drop</li>
+  <li>Drop in throughput</li>
   <li>Saturation of network interfaces</li>
-  <li>Resumption of proceedings</li>
-  <li>File decryptors exhaustion</li>
+  <li>Process restarts</li>
+  <li>File descriptor exhaustion</li>
   <li>Database failures</li>
   <li>Increase in waiting processes</li>
 </ul>
 
 <p>Example:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Situação normal
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Normal status
 
 CPU:       30%
-Memória:   55%
-Latência:  80 ms
+Memory:   55%
+Latency:  80 ms
 HTTP:      120 req/s
-Erros:     0,2%
+Errors:     0,2%
 </code></pre></div></div>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Durante incidente
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>During an incident
 
 CPU:       100%
-Memória:   95%
-Latência:  5000 ms
+Memory:   95%
+Latency:  5000 ms
 HTTP:      9000 req/s
-Erros:     18%
+Errors:     18%
 </code></pre></div></div>
 
 <h3 class="no_toc" id="181-exemplo-prático-análise-em-linux">18.1 Practical example: Linux analysis</h3>
@@ -1540,7 +1539,7 @@ Erros:     18%
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-s</span>
 </code></pre></div></div>
 
-<p>Connections to a specific door:</p>
+<p>Connections to a specific port:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ss <span class="nt">-ant</span> sport <span class="o">=</span> :443
 </code></pre></div></div>
@@ -1584,19 +1583,19 @@ Erros:     18%
     </tr>
     <tr>
       <td>Timeouts</td>
-      <td>Avoid connections or processes trapped</td>
+      <td>Prevent connections or processes from getting stuck</td>
     </tr>
     <tr>
       <td>Connection limits</td>
-      <td>Limit Simultaneous Connections</td>
+      <td>Limit simultaneous connections</td>
     </tr>
     <tr>
       <td>Caching</td>
       <td>Reduce repetitive processing</td>
     </tr>
     <tr>
-      <td>Rows</td>
-      <td>Control competition and absorb peaks</td>
+      <td>Queues</td>
+      <td>Control concurrency and absorb spikes</td>
     </tr>
     <tr>
       <td>Load balancing</td>
@@ -1608,19 +1607,19 @@ Erros:     18%
     </tr>
     <tr>
       <td>WAF</td>
-      <td>Block abnormal requisition patterns</td>
+      <td>Block abnormal request patterns</td>
     </tr>
     <tr>
-      <td>DDoS Protection</td>
+      <td>DDoS protection</td>
       <td>Mitigate volumetric attacks</td>
     </tr>
     <tr>
       <td>Autoscale</td>
-      <td>Adjust capacity as required</td>
+      <td>Adjust capacity to meet demand</td>
     </tr>
     <tr>
       <td>Capacity planning</td>
-      <td>Planning resources based on growth and peaks</td>
+      <td>Plan resources for growth and peak demand</td>
     </tr>
     <tr>
       <td>Monitoring</td>
@@ -1631,7 +1630,7 @@ Erros:     18%
 
 <h3 class="no_toc" id="191-exemplo-prático-limites-em-nginx">19.1 Practical example: limits in Nginx</h3>
 
-<p>Conceptual example of connection limit:</p>
+<p>Conceptual example of a connection limit:</p>
 
 <div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">http</span> <span class="p">&#123;</span>
     <span class="kn">limit_conn_zone</span> <span class="nv">$binary_remote_addr</span> <span class="s">zone=per_ip:10m</span><span class="p">;</span>
@@ -1645,22 +1644,22 @@ Erros:     18%
 <span class="p">}</span>
 </code></pre></div></div>
 
-<p>This control limits simultaneous connections by origin.</p>
+<p>This control limits simultaneous connections per source IP address.</p>
 
 <p>The ideal setting depends on:</p>
 
 <ul>
-  <li>User Profile</li>
+  <li>User profile</li>
   <li>Use of corporate NAT</li>
   <li>Automated integrations</li>
   <li>Type of application</li>
-  <li>Backend Capability</li>
-  <li>Expected behaviour of legitimate customers</li>
+  <li>Backend capacity</li>
+  <li>Expected behavior of legitimate users</li>
 </ul>
 
 <h3 class="no_toc" id="192-exemplo-prático-timeouts">19.2 Practical example: timeouts</h3>
 
-<p>Timeouts prevent slow or locked connections from consummating resources for too long.</p>
+<p>Timeouts prevent slow or stalled connections from consuming resources for too long.</p>
 
 <p>Conceptual example in Nginx:</p>
 
@@ -1677,7 +1676,7 @@ Erros:     18%
 <span class="p">}</span>
 </code></pre></div></div>
 
-<p>The values shall be compatible with the application. Overly low timeout can harm uploads, integrations, or users with slow connections.</p>
+<p>Set values that fit the application. Timeouts that are too short can disrupt uploads, integrations, or users with slow connections.</p>
 
 <hr>
 
@@ -1688,7 +1687,7 @@ Erros:     18%
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                    Internet
                        |
                        v
-                [Proteção DDoS]
+                [DDoS protection]
                        |
                        v
                      [CDN]
@@ -1697,7 +1696,7 @@ Erros:     18%
                      [WAF]
                        |
                        v
-               [Load Balancer]
+               [Load balancer]
                   /         \
                  v           v
              [App 01]     [App 02]
@@ -1707,7 +1706,7 @@ Erros:     18%
                     [Cache]
                        |
                        v
-                 [Banco de dados]
+                 [Database]
 </code></pre></div></div>
 
 <p>Each layer has a different responsibility:</p>
@@ -1721,8 +1720,8 @@ Erros:     18%
   </thead>
   <tbody>
     <tr>
-      <td>DDoS Protection</td>
-      <td>Mitigating volumetric traffic</td>
+      <td>DDoS protection</td>
+      <td>Mitigate high-volume traffic</td>
     </tr>
     <tr>
       <td>CDN</td>
@@ -1733,8 +1732,8 @@ Erros:     18%
       <td>Filter suspicious requests</td>
     </tr>
     <tr>
-      <td>Load balance</td>
-      <td>Distribute traffic</td>
+      <td>Load balancer</td>
+      <td>Distribute traffic across servers</td>
     </tr>
     <tr>
       <td>Application</td>
@@ -1746,7 +1745,7 @@ Erros:     18%
     </tr>
     <tr>
       <td>Database</td>
-      <td>Store and consult information</td>
+      <td>Store and retrieve information</td>
     </tr>
     <tr>
       <td>SIEM</td>
@@ -1754,7 +1753,7 @@ Erros:     18%
     </tr>
     <tr>
       <td>Monitoring</td>
-      <td>Detect faults and degradation</td>
+      <td>Detect failures and degradation</td>
     </tr>
   </tbody>
 </table>
@@ -1765,58 +1764,58 @@ Erros:     18%
 
 <p>In a real scenario, different techniques can form a chain.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Reconhecimento
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Reconnaissance
       |
       v
-Identificação de serviço exposto
+Identification of an exposed service
       |
       v
-Exploração de vulnerabilidade
+Vulnerability exploitation
       |
       v
-Acesso inicial
+Initial access
       |
       v
-Tentativas de credenciais
+Credential attempts
       |
       v
-Elevação de acesso
+Privilege escalation
       |
       v
-Evasão de detecção
+Evasion of detection
       |
       v
-Persistência ou impacto
+Persistence or impact
 </code></pre></div></div>
 
 <p>Another scenario may focus only on availability:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Aumento anormal de carga
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Abnormal increase in load
       |
       v
-Saturação de recursos
+Resource saturation
       |
       v
-Latência elevada
+High latency
       |
       v
-Indisponibilidade
+Service outage
 </code></pre></div></div>
 
 <hr>
 
 <h2 id="22-mitre-attck">22. MITRE ATT&amp;CK</h2>
 
-<p>The MITRE ATT&amp;CK framework organizes behaviors observed in opposing operations and helps defensive teams relate techniques, controls and detections.</p>
+<p>The MITRE ATT&amp;CK framework organizes behaviors observed in adversary operations and helps defensive teams relate techniques, controls, and detections.</p>
 
 <p>The categories studied in this content may relate to tactics such as:</p>
 
 <ul>
   <li>Initial access</li>
-  <li>Implementation</li>
+  <li>Execution</li>
   <li>Persistence</li>
   <li>Elevation of privilege</li>
-  <li>Defensive evacuation</li>
+  <li>Defense evasion</li>
   <li>Access to credentials</li>
   <li>Discovery</li>
   <li>Lateral movement</li>
@@ -1826,21 +1825,21 @@ Indisponibilidade
   <li>Impact</li>
 </ul>
 
-<p>The practical usefulness of the framework is to organize a defensive chain:</p>
+<p>The framework is useful for organizing a defensive response:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Comportamento observado
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Observed behavior
       |
       v
-Técnica associada
+Associated technique
       |
       v
-Fonte de log
+Log source
       |
       v
-Regra de detecção
+Detection rule
       |
       v
-Controle preventivo
+Control preventivo
       |
       v
 Procedimento de resposta
@@ -1852,17 +1851,17 @@ Procedimento de resposta
 
 <p>Logs are key to detecting, investigating and responding to incidents.</p>
 
-<p>Where applicable, register:</p>
+<p>Where applicable, record:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>timestamp
-origem
-destino
-usuário
-serviço
-ação
-resultado
+source
+destination
+user
+service
+action
+result
 status
-dispositivo
+device
 correlation_id
 request_id
 </code></pre></div></div>
@@ -1901,7 +1900,7 @@ reason=authorization_denied
   <li>Set retention compatible with legal and operational requirements</li>
   <li>Avoid logging sensitive passwords, tokens and data</li>
   <li>Use correlation identifiers</li>
-  <li>Monitor log collecting faults</li>
+  <li>Monitor failures in log collection</li>
   <li>Review alerts based on real incidents</li>
 </ul>
 
@@ -1913,7 +1912,7 @@ reason=authorization_denied
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Firewall
    |
-Servidor Linux
+Linux server
    |
 Proxy
    |
@@ -1921,31 +1920,31 @@ WAF
    |
 EDR
    |
-Aplicação
+Application
    |
    v
  SIEM
    |
    v
-Correlação
+Correlation
    |
    v
-Alerta
+Alert
 </code></pre></div></div>
 
 <p>An isolated authentication failure may be irrelevant.</p>
 
-<p>Hundreds of sequence failures may indicate brute force.</p>
+<p>Hundreds of consecutive failures may indicate brute force.</p>
 
-<p>An authorization failure followed by multiple requests for different resources may indicate attempted improper access.</p>
+<p>An authorization failure followed by requests for multiple resources may indicate an attempt at unauthorized access.</p>
 
 <h3 class="no_toc" id="241-exemplo-de-correlação">24.1 Example of correlation</h3>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Evento 1: muitas falhas SSH para a conta admin
-Evento 2: origem nunca observada anteriormente
-Evento 3: tentativas fora do horário habitual
-Evento 4: tentativa posterior de login bem-sucedido
-Evento 5: execução de comandos administrativos
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Event 1: multiple SSH failures for the admin account
+Event 2: source not seen before
+Event 3: attempts outside normal hours
+Event 4: subsequent successful login attempt
+Event 5: execution of administrative commands
 </code></pre></div></div>
 
 <p>The combination of events increases alert priority.</p>
@@ -1956,59 +1955,59 @@ Evento 5: execução de comandos administrativos
 
 <h3 class="no_toc" id="251-múltiplas-falhas-de-autenticação">25.1 Multiple authentication failures</h3>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SE
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IF
     falhas_login &gt; limite
-E
+AND
     intervalo &lt; janela_temporal
-ENTÃO
-    gerar alerta
+THEN
+    generate an alert
 </code></pre></div></div>
 
-<p>Example of initial criterion:</p>
+<p>Example threshold:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Mais de 10 falhas de login
-Para o mesmo usuário
-Em menos de 5 minutos
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>More than 10 failed logins
+For the same user
+In under 5 minutes
 </code></pre></div></div>
 
 <h3 class="no_toc" id="252-password-spraying">25.2 Password spraying</h3>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SE
-    mesma origem
-E
-    muitos usuários distintos
-E
-    poucas tentativas por usuário
-E
-    intervalo curto
-ENTÃO
-    investigar possível password spraying
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IF
+    same source
+AND
+    many different users
+AND
+    few attempts per user
+AND
+    short interval
+THEN
+    investigate possible password spraying
 </code></pre></div></div>
 
-<h3 class="no_toc" id="253-possível-dos">25.3 Possible DOS</h3>
+<h3 class="no_toc" id="253-possível-dos">25.3 Possible DoS</h3>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SE
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IF
     requisicoes_por_minuto &gt; baseline
-E
+AND
     latencia &gt; baseline
-E
+AND
     erros_http &gt; baseline
-ENTÃO
-    investigar incidente de disponibilidade
+THEN
+    investigate the availability incident
 </code></pre></div></div>
 
-<h3 class="no_toc" id="254-possível-falha-de-autorização">25.4 Possible authorisation failure</h3>
+<h3 class="no_toc" id="254-possível-falha-de-autorização">25.4 Possible authorization failure</h3>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SE
-    mesmo usuário
-E
-    muitas respostas HTTP 403
-E
-    múltiplos identificadores de recurso
-E
-    curto intervalo
-ENTÃO
-    investigar possível enumeração ou tentativa de acesso indevido
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IF
+    same user
+AND
+    many HTTP 403 responses
+AND
+    multiple resource identifiers
+AND
+    short interval
+THEN
+    investigate possible enumeration or an unauthorized access attempt
 </code></pre></div></div>
 
 <hr>
@@ -2021,18 +2020,18 @@ ENTÃO
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CPU:          35%
 HTTP:         100 req/s
-DNS:          20 consultas/s
-Latência:     80 ms
-Erros HTTP:   0,5%
+DNS:          20 queries/s
+Latency:     80 ms
+HTTP errors:   0,5%
 </code></pre></div></div>
 
 <p>During an anomaly:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CPU:          98%
 HTTP:         9000 req/s
-DNS:          500 consultas/s
-Latência:     5000 ms
-Erros HTTP:   18%
+DNS:          500 queries/s
+Latency:     5000 ms
+HTTP errors:   18%
 </code></pre></div></div>
 
 <p>The difference between the expected behavior and the observed behavior can generate a useful alert.</p>
@@ -2041,33 +2040,33 @@ Erros HTTP:   18%
 
 <ul>
   <li>CPU per service</li>
-  <li>Available Memory</li>
-  <li>Endpoint Latency</li>
+  <li>Available memory</li>
+  <li>Endpoint latency</li>
   <li>Requests per second</li>
   <li>HTTP error rate</li>
   <li>Simultaneous connections</li>
   <li>Disk usage</li>
   <li>Inodes available</li>
-  <li>DNS consultations per second</li>
-  <li>Successful authentication and failures</li>
-  <li>Use of database</li>
+  <li>DNS queries per second</li>
+  <li>Successful and failed authentications</li>
+  <li>Database utilization</li>
   <li>Mean response time</li>
   <li>Volume of incoming and outgoing traffic</li>
 </ul>
 
 <hr>
 
-<h2 id="27-laboratório-de-segurança-autorizado">27. Authorised safety laboratory</h2>
+<h2 id="27-laboratório-de-segurança-autorizado">27. Authorized security lab</h2>
 
 <p>A laboratory allows you to study concepts without affecting real services.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                 LABORATÓRIO
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                 LAB
                       |
           +-----------+-----------+
           |                       |
-       Cliente                 Alvo
+       Client                 Target
           |                       |
-     Ferramentas             Serviços
+     Tools             Services
           |                       |
           +-----------+-----------+
                       |
@@ -2076,13 +2075,13 @@ Erros HTTP:   18%
                     SIEM
 </code></pre></div></div>
 
-<p>The environment shall be:</p>
+<p>The environment should be:</p>
 
 <ul>
   <li>Isolated</li>
   <li>Controlled</li>
   <li>Monitored</li>
-  <li>Playable</li>
+  <li>Reproducible</li>
   <li>Disposable</li>
   <li>Documented</li>
   <li>Authorized</li>
@@ -2100,11 +2099,11 @@ Erros HTTP:   18%
   <tbody>
     <tr>
       <td>Client host</td>
-      <td>Simulate authorized accesses and tests</td>
+      <td>Simulate authorized access and tests</td>
     </tr>
     <tr>
-      <td>Linux Server</td>
-      <td>Host SSH, Nginx, logs and test services</td>
+      <td>Linux server</td>
+      <td>Host SSH, Nginx, logs, and test services</td>
     </tr>
     <tr>
       <td>Intentionally vulnerable application</td>
@@ -2116,11 +2115,11 @@ Erros HTTP:   18%
     </tr>
     <tr>
       <td>Laboratory WAF</td>
-      <td>Validate locks and logs</td>
+      <td>Validate blocking and logging</td>
     </tr>
     <tr>
       <td>SIEM or log centralizer</td>
-      <td>Correlate Events</td>
+      <td>Correlate events</td>
     </tr>
     <tr>
       <td>Monitoring</td>
@@ -2131,86 +2130,86 @@ Erros HTTP:   18%
 
 <hr>
 
-<h2 id="28-metodologia-de-teste-autorizado">28. Authorised test methodology</h2>
+<h2 id="28-metodologia-de-teste-autorizado">28. Authorized testing methodology</h2>
 
 <h3 class="no_toc" id="281-definir-escopo">28.1 Setting scope</h3>
 
-<p>Document clearly:</p>
+<p>Document the following clearly:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Alvos autorizados:
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Authorized targets:
 IPs:
-Domínios:
-Serviços:
-Ambientes:
-Janela de teste:
-Responsáveis:
-Limitações:
-Critérios de interrupção:
-Plano de comunicação:
+Domains:
+Services:
+Environments:
+Testing window:
+Responsible people:
+Limitations:
+Stop criteria:
+Communication plan:
 </code></pre></div></div>
 
 <h3 class="no_toc" id="282-definir-impacto-aceitável">28.2 Define acceptable impact</h3>
 
 <p>Example:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Não executar testes destrutivos.
-Não alterar dados de produção.
-Não interromper serviços produtivos.
-Não realizar testes de negação de serviço em produção.
-Não acessar dados pessoais além do necessário para evidência.
-Não executar ações fora do escopo aprovado.
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Do not run destructive tests.
+Do not change production data.
+Do not interrupt production services.
+Do not run denial-of-service tests in production.
+Do not access more personal data than is needed for evidence.
+Do not perform actions outside the approved scope.
 </code></pre></div></div>
 
 <h3 class="no_toc" id="283-coletar-evidências">28.3 Collecting evidence</h3>
 
-<p>Register:</p>
+<p>Record:</p>
 
 <ul>
-  <li>Timetable</li>
-  <li>Origin</li>
+  <li>Time of day</li>
+  <li>Source</li>
   <li>Target</li>
-  <li>Validated technique</li>
+  <li>Technique tested</li>
   <li>Result</li>
   <li>Evidence</li>
   <li>Logs</li>
   <li>Screenshots</li>
-  <li>Relevant settings</li>
+  <li>Relevant configuration</li>
   <li>Observed impact</li>
   <li>Recommendation</li>
 </ul>
 
-<h3 class="no_toc" id="284-corrigir">28.4 Correct</h3>
+<h3 class="no_toc" id="284-corrigir">28.4 Remediation</h3>
 
-<p>Correction may involve:</p>
+<p>Remediation may involve:</p>
 
 <ul>
-  <li>Software Update</li>
+  <li>Software updates</li>
   <li>Configuration change</li>
-  <li>Permit restriction</li>
+  <li>Restricting permissions</li>
   <li>Network segmentation</li>
-  <li>Implementation of MFA</li>
+  <li>Implementing MFA</li>
   <li>Rate limiting</li>
-  <li>Code revision</li>
+  <li>Code changes</li>
   <li>Rotation of credentials</li>
-  <li>Enhancing logs</li>
-  <li>Creation of alerts</li>
+  <li>Improving logging</li>
+  <li>Creating alerts</li>
 </ul>
 
 <h3 class="no_toc" id="285-retestar">28.5 Retest</h3>
 
-<p>After correction:</p>
+<p>After remediation:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerabilidade identificada
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerability identified
       |
       v
-Correção aplicada
+Remediation applied
       |
       v
-Reteste realizado
+Retest completed
       |
-      +-- Corrigido --&gt; Encerrar achado
+      +-- Fixed --&gt; Close the finding
       |
-      +-- Ainda vulnerável --&gt; Reabrir ação corretiva
+      +-- Still vulnerable --&gt; Reopen the corrective action
 </code></pre></div></div>
 
 <hr>
@@ -2226,20 +2225,20 @@ Reteste realizado
   </thead>
   <tbody>
     <tr>
-      <td>Operation</td>
-      <td>Patch management, matching, input validation, lower privilege, segmentation</td>
+      <td>Exploitation</td>
+      <td>Patch management, hardening, input validation, least privilege, and segmentation</td>
     </tr>
     <tr>
-      <td>Gross force</td>
-      <td>MFA, rate limiting, temporary blocking, exclusive passwords, monitoring</td>
+      <td>Brute force</td>
+      <td>MFA, rate limiting, temporary lockout, unique passwords, and monitoring</td>
     </tr>
     <tr>
       <td>Evasion</td>
-      <td>EDR, IDS/IPS, normalization, centralized logs, correlation, behavioral detection</td>
+      <td>EDR, IDS/IPS, normalization, centralized logs, event correlation, and behavioral detection</td>
     </tr>
     <tr>
       <td>DoS</td>
-      <td>Rate limiting, WAF, CDN, cache, queues, timeouts, balancing, capacity planning</td>
+      <td>Rate limiting, WAF, CDN, caching, queues, timeouts, load balancing, and capacity planning</td>
     </tr>
     <tr>
       <td>Applications</td>
@@ -2247,11 +2246,11 @@ Reteste realizado
     </tr>
     <tr>
       <td>Linux</td>
-      <td>Updates, restricted SSH, correct permissions, audit, monitoring</td>
+      <td>Updates, restricted SSH access, correct permissions, auditing, and monitoring</td>
     </tr>
     <tr>
       <td>Networks</td>
-      <td>Segmentation, ACLs, firewall, secure DNS, inventory and visibility</td>
+      <td>Segmentation, ACLs, firewalls, secure DNS, inventory, and visibility</td>
     </tr>
     <tr>
       <td>General</td>
@@ -2264,65 +2263,65 @@ Reteste realizado
 
 <h2 id="30-checklists">30. Checklists</h2>
 
-<h3 class="no_toc" id="301-checklist-de-exploração">30.1 Operating Checklist</h3>
+<h3 class="no_toc" id="301-checklist-de-exploração">30.1 Exploitation checklist</h3>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] Escopo autorizado
-[ ] Inventário atualizado
-[ ] Serviços identificados
-[ ] Versões verificadas
-[ ] Vulnerabilidades avaliadas
-[ ] Impacto estimado
-[ ] Evidências coletadas
-[ ] Risco classificado
-[ ] Correção recomendada
-[ ] Responsável definido
-[ ] Reteste realizado
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] Scope authorized
+[ ] Inventory updated
+[ ] Services identified
+[ ] Versions checked
+[ ] Vulnerabilities assessed
+[ ] Impact estimated
+[ ] Evidence collected
+[ ] Risk classified
+[ ] Remediation recommended
+[ ] Owner assigned
+[ ] Retest completed
 </code></pre></div></div>
 
-<h3 class="no_toc" id="302-checklist-de-força-bruta">30.2 Gross force checklist</h3>
+<h3 class="no_toc" id="302-checklist-de-força-bruta">30.2 Brute-force checklist</h3>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] MFA habilitado
-[ ] Rate limiting configurado
-[ ] Bloqueio temporário avaliado
-[ ] Política de senha adequada
-[ ] Senhas reutilizadas desestimuladas
-[ ] Logs de autenticação centralizados
-[ ] Alertas de falhas configurados
-[ ] Proteção contra credential stuffing
-[ ] Monitoramento de contas privilegiadas
-[ ] Revisão de acessos administrativos
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] MFA enabled
+[ ] Rate limiting configured
+[ ] Temporary lockout evaluated
+[ ] Password policy adequate
+[ ] Password reuse discouraged
+[ ] Authentication logs centralized
+[ ] Failure alerts configured
+[ ] Credential stuffing protections
+[ ] Privileged account monitoring
+[ ] Review of administrative access
 </code></pre></div></div>
 
-<h3 class="no_toc" id="303-checklist-de-evasão">30.3 Checklist of evasion</h3>
+<h3 class="no_toc" id="303-checklist-de-evasão">30.3 Evasion checklist</h3>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] IDS/IPS atualizado
-[ ] EDR funcionando
-[ ] Logs centralizados
-[ ] Coleta de telemetria monitorada
-[ ] Normalização de tráfego aplicada
-[ ] Correlação de eventos configurada
-[ ] Alertas revisados
-[ ] Mudanças em controles auditadas
-[ ] Testes de detecção autorizados
-[ ] Baseline de comportamento definido
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] IDS/IPS updated
+[ ] EDR operational
+[ ] Logs centralized
+[ ] Telemetry collection monitored
+[ ] Traffic normalization applied
+[ ] Event correlation configured
+[ ] Alerts reviewed
+[ ] Changes to controls audited
+[ ] Authorized detection tests
+[ ] Behavior baseline defined
 </code></pre></div></div>
 
-<h3 class="no_toc" id="304-checklist-de-dos">30.4 DoS Checklist</h3>
+<h3 class="no_toc" id="304-checklist-de-dos">30.4 DoS checklist</h3>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] Baseline de tráfego definido
-[ ] Rate limiting configurado
-[ ] Timeouts revisados
-[ ] Connection limits definidos
-[ ] WAF configurado
-[ ] CDN avaliada quando aplicável
-[ ] Balanceamento disponível
-[ ] Cache utilizado quando apropriado
-[ ] Monitoramento de CPU
-[ ] Monitoramento de memória
-[ ] Monitoramento de rede
-[ ] Monitoramento de banco de dados
-[ ] Plano de resposta documentado
-[ ] Teste de capacidade realizado
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] Traffic baseline defined
+[ ] Rate limiting configured
+[ ] Timeouts reviewed
+[ ] Connection limits defined
+[ ] WAF configured
+[ ] CDN evaluated where applicable
+[ ] Load balancing available
+[ ] Cache used where appropriate
+[ ] CPU monitoring
+[ ] Memory monitoring
+[ ] Network monitoring
+[ ] Database monitoring
+[ ] Response plan documented
+[ ] Capacity test performed
 </code></pre></div></div>
 
 <hr>
@@ -2331,76 +2330,76 @@ Reteste realizado
 
 <p>When a suspicious activity is identified, a structured response helps reduce impact and preserve evidence.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Detecção
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Detection
    |
    v
-Triagem
+Triage
    |
    v
-Classificação
+Classification
    |
    v
-Contenção
+Containment
    |
    v
-Erradicação
+Eradication
    |
    v
-Recuperação
+Recovery
    |
    v
-Lições aprendidas
+Lessons learned
 </code></pre></div></div>
 
-<h3 class="no_toc" id="311-triagem">31.1 Screening</h3>
+<h3 class="no_toc" id="311-triagem">31.1 Triage</h3>
 
-<p>During triage, respond:</p>
+<p>During triage, ask:</p>
 
 <ul>
   <li>Is the alert real?</li>
   <li>What asset was affected?</li>
-  <li>What's the current impact?</li>
+  <li>What is the current impact?</li>
   <li>Are there users or data involved?</li>
-  <li>Is the incident still underway?</li>
+  <li>Is the incident still ongoing?</li>
   <li>Is there a risk of spread?</li>
   <li>Is there enough evidence for containment?</li>
   <li>Who should be notified?</li>
 </ul>
 
-<h3 class="no_toc" id="312-contenção">31.2 containment</h3>
+<h3 class="no_toc" id="312-contenção">31.2 Containment</h3>
 
 <p>Containment seeks to reduce impact without destroying evidence.</p>
 
 <p>Possible measures:</p>
 
 <ul>
-  <li>Block suspicious origin</li>
+  <li>Block traffic from a suspicious source</li>
   <li>Apply temporary rate limiting</li>
-  <li>Disable a committed account</li>
-  <li>Repeal sessions and tokens</li>
+  <li>Disable a compromised account</li>
+  <li>Revoke sessions and tokens</li>
   <li>Isolate a host</li>
-  <li>Restricting a Service</li>
-  <li>Apply temporary firewall rule</li>
+  <li>Restrict a service</li>
+  <li>Apply a temporary firewall rule</li>
   <li>Redirect traffic to protection infrastructure</li>
   <li>Place application in controlled maintenance mode</li>
 </ul>
 
 <h3 class="no_toc" id="313-evidências">31.3 Evidence</h3>
 
-<p>During an investigation, preserve where applicable:</p>
+<p>During an investigation, preserve the following where applicable:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Logs
 PCAPs
-Alertas
-Processos
-Conexões
-Eventos do sistema
-Metadados
-Horários
-Configurações
-Hashes de arquivos
-Capturas de tela
-Linhas do tempo
+Alerts
+Processes
+Connections
+System events
+Metadata
+Timestamps
+Configurations
+File hashes
+Screenshots
+Timelines
 </code></pre></div></div>
 
 <p>Time synchronization is essential to build a reliable timeline.</p>
@@ -2409,9 +2408,9 @@ Linhas do tempo
 
 <hr>
 
-<h2 id="32-erros-comuns">32. Common Errors</h2>
+<h2 id="32-erros-comuns">32. Common mistakes</h2>
 
-<h3 class="no_toc" id="confiar-apenas-em-antivírus">Trust only in antivirus</h3>
+<h3 class="no_toc" id="confiar-apenas-em-antivírus">Relying on antivirus alone</h3>
 
 <p>An endpoint solution is important, but does not replace:</p>
 
@@ -2427,11 +2426,11 @@ Linhas do tempo
   <li>Monitoring</li>
 </ul>
 
-<h3 class="no_toc" id="confiar-apenas-em-bloqueio-por-ip">Trust IP Lock Only</h3>
+<h3 class="no_toc" id="confiar-apenas-em-bloqueio-por-ip">Relying only on IP blocking</h3>
 
 <p>IP addresses can change, be shared, be behind NAT or be distributed.</p>
 
-<p>The answer should also consider:</p>
+<p>The response should also consider:</p>
 
 <ul>
   <li>User</li>
@@ -2441,108 +2440,108 @@ Linhas do tempo
   <li>Behavior</li>
   <li>Reputation</li>
   <li>Type of request</li>
-  <li>Timetable</li>
+  <li>Time of day</li>
   <li>Approximate geolocation, where applicable</li>
 </ul>
 
-<h3 class="no_toc" id="não-possuir-baseline">Do not have baseline</h3>
+<h3 class="no_toc" id="não-possuir-baseline">No baseline</h3>
 
 <p>Without knowing normal behavior, it's harder to differentiate a legitimate peak from an incident.</p>
 
-<h3 class="no_toc" id="não-monitorar-autenticação">Do not monitor authentication</h3>
+<h3 class="no_toc" id="não-monitorar-autenticação">Failure to monitor authentication</h3>
 
 <p>Password attacks may go unnoticed when logs are not centralized or alerts do not exist.</p>
 
-<h3 class="no_toc" id="testar-indisponibilidade-em-produção">Test unavailability in production</h3>
+<h3 class="no_toc" id="testar-indisponibilidade-em-produção">Testing for service outages in production</h3>
 
-<p>DoS testing or aggressive load can cause real interruptions.</p>
+<p>DoS testing or aggressive load testing can cause actual outages.</p>
 
 <p>These tests must have:</p>
 
 <ul>
   <li>Appropriate environment</li>
   <li>Formal approval</li>
-  <li>Window defined</li>
+  <li>Defined testing window</li>
   <li>Monitoring</li>
-  <li>Clear Stop Criteria</li>
-  <li>Reversion plan</li>
+  <li>Clear stop criteria</li>
+  <li>Rollback plan</li>
 </ul>
 
 <hr>
 
-<h2 id="33-segurança-em-profundidade">33. In-depth security</h2>
+<h2 id="33-segurança-em-profundidade">33. Defense in depth</h2>
 
 <p>A mature infrastructure does not depend on a single barrier.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>             Segurança
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>             Security
                  |
       +----------+----------+
       |          |          |
-  Identidade    Rede      Endpoint
+  Identity    Network      Endpoint
       |          |          |
       +----------+----------+
                  |
-             Aplicação
+             Application
                  |
-            Monitoramento
+            Monitoring
                  |
-         Resposta a incidentes
+         Incident response
 </code></pre></div></div>
 
 <p>If one layer fails, another layer must reduce the impact.</p>
 
 <p>Example:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Senha comprometida
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Compromised password
       |
-      +-- MFA pode bloquear acesso indevido
+      +-- MFA can prevent unauthorized access
       |
-      +-- Rate limiting pode reduzir tentativas automatizadas
+      +-- Rate limiting can reduce automated attempts
       |
-      +-- SIEM pode detectar login anômalo
+      +-- SIEM can detect anomalous logins
       |
-      +-- EDR pode alertar sobre comportamento suspeito
+      +-- EDR can alert on suspicious behavior
       |
-      +-- Segmentação pode limitar movimentação lateral
+      +-- Segmentation can limit lateral movement
 </code></pre></div></div>
 
 <hr>
 
 <h2 id="34-resumo">34. Summary</h2>
 
-<h3 class="no_toc" id="exploração">Operation</h3>
+<h3 class="no_toc" id="exploração">Exploitation</h3>
 
-<p>It takes advantage of a vulnerability to generate unpredicted behavior.</p>
+<p>It takes advantage of a vulnerability to cause unintended behavior.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerabilidade --&gt; Exploração --&gt; Impacto
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerability --&gt; Exploitation --&gt; Impact
 </code></pre></div></div>
 
-<h3 class="no_toc" id="força-bruta">Gross force</h3>
+<h3 class="no_toc" id="força-bruta">Brute force</h3>
 
-<p>He makes multiple attempts to discover a secret.</p>
+<p>It involves repeated attempts to discover a secret.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Tentativas --&gt; Validação --&gt; Possível descoberta
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Attempts --&gt; Validation --&gt; Possible discovery
 </code></pre></div></div>
 
 <h3 class="no_toc" id="evasão">Evasion</h3>
 
 <p>It seeks to reduce the ability of a control to detect, block or investigate an activity.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Atividade --&gt; Alteração ou contorno --&gt; Tentativa de evitar detecção
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Activity --&gt; Modification or bypass --&gt; Attempt to evade detection
 </code></pre></div></div>
 
 <h3 class="no_toc" id="negação-de-serviço">Denial of service</h3>
 
-<p>It explores capacity limitations or behavior to impair availability.</p>
+<p>It exploits capacity limits or system behavior to impair availability.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Carga excessiva --&gt; Saturação --&gt; Degradação ou indisponibilidade
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Excessive load --&gt; Saturation --&gt; Degradation or outage
 </code></pre></div></div>
 
 <hr>
 
 <h2 id="35-conclusão">35. Conclusion</h2>
 
-<p>Exploitation, brute force, evasion and denial of service represent important classes of threats and offensive security techniques.</p>
+<p>Exploitation, brute force, evasion, and denial of service are important threat categories and offensive security techniques.</p>
 
 <p>The study of these themes is useful mainly to improve:</p>
 
@@ -2552,12 +2551,12 @@ Linhas do tempo
   <li>Detection</li>
   <li>Logging</li>
   <li>Monitoring</li>
-  <li>Event Correlation</li>
-  <li>Content</li>
+  <li>Event correlation</li>
+  <li>Containment</li>
   <li>Recovery</li>
   <li>Incident response</li>
 </ul>
 
-<p>The objective of a professional safety test is not only to demonstrate that access would be possible. The objective is to identify risks in a controlled way, produce reliable evidence, reduce operational impact and allow the organization to correct the causes of the problem.</p>
+<p>The objective of a professional security test is not only to demonstrate that access is possible. It is to identify risks in a controlled way, produce reliable evidence, reduce operational impact, and help the organization address the causes of the problem.</p>
 
-<p>A mature strategy combines identity, lower privilege, system upgrade, targeting, network controls, endpoint protection, application security, continuous monitoring, centralized logs, and incident response.</p>
+<p>A mature strategy combines identity controls, least privilege, system updates, network segmentation, network controls, endpoint protection, application security, continuous monitoring, centralized logs, and incident response.</p>

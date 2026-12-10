@@ -1,7 +1,7 @@
 ---
 layout: default
-description: 'Referral of DNS consultations with BIND: configuration, validation and
-  diagnosis of the solver.'
+description: 'forwarding of DNS queries with BIND: configuration, validation and
+  diagnosis of the resolver.'
 title: BIND - Complete Guide to Conditional Forwarding
 lang: en
 translation_of: /redes/dns/bind-encaminhamentodns.html
@@ -11,13 +11,13 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
   <p><strong>Fictitious example:</strong> names under example.com and addresses reserved for documentation; adapt and validate in laboratory before use. These addresses are not Internet testing destinations.</p>
 </blockquote>
 
-<h1 class="no_toc" id="bind-guia-completo-de-encaminhamento-condicional-conditional-forwarding">BIND: Complete Guide to Conditional Forwarding (<em>Conditional Forwarding</em>)</h1>
+<h1 class="no_toc" id="bind-guia-completo-de-encaminhamento-condicional-conditional-forwarding">BIND: Complete Guide to Conditional Forwarding</h1>
 
 <blockquote>
-  <p>Study and operation material on conditional referral in BIND 9 (<code class="language-plaintext highlighter-rouge">named</code>): concept, internal functioning, configuration, validation, throubleshooting and exercises.</p>
+  <p>Study and operations material on conditional forwarding in BIND 9 (<code class="language-plaintext highlighter-rouge">named</code>), covering its concepts, how it works, configuration, validation, troubleshooting, and exercises.</p>
 </blockquote>
 
-<p><strong>How to use this guide:</strong> sections 1 to 4 explain the theory; 5 to 8 are the practice (can be followed as procedure); 9 and 10 cover problems and safety; 11 and 12 are revision (checklist, glossary and fixation questions).</p>
+<p>How to use this guide: sections 1–4 explain the theory; sections 5–8 cover the practical procedure; sections 9–10 cover troubleshooting and security; and sections 11 and 12 cover review material (the checklist, glossary, and review questions).</p>
 
 <hr>
 
@@ -25,32 +25,32 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
 <ul id="markdown-toc">
   <li><a href="#1-conceitos-b%C3%A1sicos" id="markdown-toc-1-conceitos-básicos">1. Basic concepts</a>    <ul>
       <li><a href="#11-como-o-bind-resolve-nomes-normalmente" id="markdown-toc-11-como-o-bind-resolve-nomes-normalmente">1.1 How BIND resolves names normally</a></li>
-      <li><a href="#12-o-que-%C3%A9-encaminhamento-forwarding" id="markdown-toc-12-o-que-é-encaminhamento-forwarding">1.2 What is forwarding (<em>forwarding</em>)</a></li>
-      <li><a href="#13-o-que-%C3%A9-encaminhamento-condicional" id="markdown-toc-13-o-que-é-encaminhamento-condicional">1.3 What is conditional referral</a></li>
+      <li><a href="#12-o-que-%C3%A9-encaminhamento-forwarding" id="markdown-toc-12-o-que-é-encaminhamento-forwarding">1.2 What is forwarding</a></li>
+      <li><a href="#13-o-que-%C3%A9-encaminhamento-condicional" id="markdown-toc-13-o-que-é-encaminhamento-condicional">1.3 What is conditional forwarding</a></li>
     </ul>
   </li>
   <li><a href="#2-quando-usar" id="markdown-toc-2-quando-usar">2. When to use</a></li>
-  <li><a href="#3-comparativo-tr%C3%AAs-formas-de-resolver" id="markdown-toc-3-comparativo-três-formas-de-resolver">3. Comparative: three ways to solve</a></li>
+  <li><a href="#3-comparativo-tr%C3%AAs-formas-de-resolver" id="markdown-toc-3-comparativo-três-formas-de-resolver">3. Comparison: three ways to resolve names</a></li>
   <li><a href="#4-anatomia-da-diretiva" id="markdown-toc-4-anatomia-da-diretiva">4. Anatomy of the Directive</a>    <ul>
       <li><a href="#forward-only-ou-forward-first" id="markdown-toc-forward-only-ou-forward-first"><code class="language-plaintext highlighter-rouge">forward only</code> or <code class="language-plaintext highlighter-rouge">forward first</code>?</a></li>
       <li><a href="#detalhes-importantes" id="markdown-toc-detalhes-importantes">Important details</a></li>
     </ul>
   </li>
-  <li><a href="#5-organiza%C3%A7%C3%A3o-dos-arquivos" id="markdown-toc-5-organização-dos-arquivos">5. Organisation of archives</a></li>
-  <li><a href="#6-caso-pr%C3%A1tico-servfail-em-sangforcom" id="markdown-toc-6-caso-prático-servfail-em-sangforcom">6. Practical case: <code class="language-plaintext highlighter-rouge">SERVFAIL</code> ed <code class="language-plaintext highlighter-rouge">sangfor.com</code></a>    <ul>
+  <li><a href="#5-organiza%C3%A7%C3%A3o-dos-arquivos" id="markdown-toc-5-organização-dos-arquivos">5. File organization</a></li>
+  <li><a href="#6-caso-pr%C3%A1tico-servfail-em-sangforcom" id="markdown-toc-6-caso-prático-servfail-em-sangforcom">6. Practical case: <code class="language-plaintext highlighter-rouge">SERVFAIL</code> when resolving <code class="language-plaintext highlighter-rouge">sangfor.com</code></a>    <ul>
       <li><a href="#sintoma" id="markdown-toc-sintoma">Symptoms</a></li>
-      <li><a href="#investiga%C3%A7%C3%A3o-do-mais-simples-ao-mais-detalhado" id="markdown-toc-investigação-do-mais-simples-ao-mais-detalhado">Research (from the simplest to the most detailed)</a></li>
+      <li><a href="#investiga%C3%A7%C3%A3o-do-mais-simples-ao-mais-detalhado" id="markdown-toc-investigação-do-mais-simples-ao-mais-detalhado">Investigation (from the simplest to the most detailed)</a></li>
       <li><a href="#ferramentas-de-diagn%C3%B3stico-%C3%BAteis" id="markdown-toc-ferramentas-de-diagnóstico-úteis">Useful diagnostic tools</a></li>
     </ul>
   </li>
   <li><a href="#7-procedimento-operacional-passo-a-passo" id="markdown-toc-7-procedimento-operacional-passo-a-passo">7. Step-by-step operational procedure</a>    <ul>
       <li><a href="#passo-1-confirmar-que-o-servi%C3%A7o-%C3%A9-bind-e-ver-os-arquivos-em-uso" id="markdown-toc-passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Step 1: confirm that the service is BIND and view the files in use</a></li>
-      <li><a href="#passo-2-backup-com-timestamp" id="markdown-toc-passo-2-backup-com-timestamp">Step 2: backup with timestamp</a></li>
-      <li><a href="#passo-3-adicionar-a-zona-em-etcnamedconditionalconf" id="markdown-toc-passo-3-adicionar-a-zona-em-etcnamedconditionalconf">Step 3: add the area in <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code></a></li>
-      <li><a href="#passo-4-validar-a-sintaxe-obrigat%C3%B3rio" id="markdown-toc-passo-4-validar-a-sintaxe-obrigatório">Step 4: Validate syntax (required)</a></li>
-      <li><a href="#passo-5-recarregar" id="markdown-toc-passo-5-recarregar">Step 5: Reload</a></li>
-      <li><a href="#passo-6-limpar-o-cache-do-nome-problem%C3%A1tico" id="markdown-toc-passo-6-limpar-o-cache-do-nome-problemático">Step 6: Clear the cache of the problematic name</a></li>
-      <li><a href="#passo-7-validar" id="markdown-toc-passo-7-validar">Step 7: Validate</a></li>
+      <li><a href="#passo-2-backup-com-timestamp" id="markdown-toc-passo-2-backup-com-timestamp">Step 2: create a timestamped backup</a></li>
+      <li><a href="#passo-3-adicionar-a-zona-em-etcnamedconditionalconf" id="markdown-toc-passo-3-adicionar-a-zona-em-etcnamedconditionalconf">Step 3: add the zone to <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code></a></li>
+      <li><a href="#passo-4-validar-a-sintaxe-obrigat%C3%B3rio" id="markdown-toc-passo-4-validar-a-sintaxe-obrigatório">Step 4: validate the syntax (required)</a></li>
+      <li><a href="#passo-5-recarregar" id="markdown-toc-passo-5-recarregar">Step 5: reload BIND</a></li>
+      <li><a href="#passo-6-limpar-o-cache-do-nome-problem%C3%A1tico" id="markdown-toc-passo-6-limpar-o-cache-do-nome-problemático">Step 6: clear the cache for the problematic name</a></li>
+      <li><a href="#passo-7-validar" id="markdown-toc-passo-7-validar">Step 7: verify the results</a></li>
     </ul>
   </li>
   <li><a href="#8-rollback-e-erros-comuns" id="markdown-toc-8-rollback-e-erros-comuns">8. Rollback and common errors</a>    <ul>
@@ -58,18 +58,18 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
       <li><a href="#rollback" id="markdown-toc-rollback">Rollback</a></li>
     </ul>
   </li>
-  <li><a href="#9-troubleshooting-e-se-continuar-falhando" id="markdown-toc-9-troubleshooting-e-se-continuar-falhando">9. Troubleshooting: What if it continues to fail?</a></li>
-  <li><a href="#10-boas-pr%C3%A1ticas-e-seguran%C3%A7a" id="markdown-toc-10-boas-práticas-e-segurança">10. Good practice and security</a></li>
-  <li><a href="#11-checklist-r%C3%A1pido" id="markdown-toc-11-checklist-rápido">11. Quick Checklist</a></li>
+  <li><a href="#9-troubleshooting-e-se-continuar-falhando" id="markdown-toc-9-troubleshooting-e-se-continuar-falhando">9. Troubleshooting: what if it still fails?</a></li>
+  <li><a href="#10-boas-pr%C3%A1ticas-e-seguran%C3%A7a" id="markdown-toc-10-boas-práticas-e-segurança">10. Best practices and security</a></li>
+  <li><a href="#11-checklist-r%C3%A1pido" id="markdown-toc-11-checklist-rápido">11. Quick checklist</a></li>
   <li><a href="#12-gloss%C3%A1rio" id="markdown-toc-12-glossário">12. Glossary</a></li>
-  <li><a href="#13-perguntas-de-fixa%C3%A7%C3%A3o" id="markdown-toc-13-perguntas-de-fixação">13. Attachment questions</a></li>
+  <li><a href="#13-perguntas-de-fixa%C3%A7%C3%A3o" id="markdown-toc-13-perguntas-de-fixação">13. Review questions</a></li>
 </ul>
 
 <h2 id="1-conceitos-básicos">1. Basic concepts</h2>
 
 <h3 id="11-como-o-bind-resolve-nomes-normalmente">1.1 How BIND resolves names normally</h3>
 
-<p>A DNS server <strong>recursive</strong> You get a question from the client and you do the work of finding the answer. By default, it runs through the hierarchy:</p>
+<p>A recursive DNS server receives a query from a client and finds the answer. By default, it follows the DNS hierarchy:</p>
 
 <pre><code class="language-mermaid">flowchart LR
   C[Client] --&gt; R[Recursive BIND resolver]
@@ -80,17 +80,17 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
   R --&gt; C
 </code></pre>
 
-<p>If any link of this chain fails (authoritative out of the air, firewall filter, NS without resolvable address), the client receives <code class="language-plaintext highlighter-rouge">SERVFAIL</code>.</p>
+<p>If any link in this chain fails—for example, if an authoritative server is unreachable, a firewall filters traffic, or an NS record has no resolvable address—the client receives <code class="language-plaintext highlighter-rouge">SERVFAIL</code>.</p>
 
-<h3 id="12-o-que-é-encaminhamento-forwarding">1.2 What is forwarding (<em>forwarding</em>)</h3>
+<h3 id="12-o-que-é-encaminhamento-forwarding">1.2 What is forwarding</h3>
 
-<p>Instead of going through the hierarchy, the BIND <strong>Give the question to another solver</strong> (o <em>forwarder</em>), which makes the resolution and returns the answer ready. The local BIND keeps the reply in cache and the delivery to the customer.</p>
+<p>Instead of following the hierarchy, BIND forwards the query to another resolver (the forwarder), which resolves it and returns the completed answer. The local BIND server caches the answer and returns it to the client.</p>
 
-<h3 id="13-o-que-é-encaminhamento-condicional">1.3 What is conditional referral</h3>
+<h3 id="13-o-que-é-encaminhamento-condicional">1.3 What is conditional forwarding</h3>
 
-<p>It's the forwarding. <strong>applied only to specific areas</strong>. . The decision is taken by the <strong>name consulted</strong>: if the name belongs to the configured zone (or any subdomain of it), the query goes to the forwarders defined; everything else continues with normal resolution.</p>
+<p>Conditional forwarding applies only to specific domains. The decision is based on the queried name: if it belongs to the configured zone (or one of its subdomains), the query is sent to the configured forwarders; all other queries continue through normal resolution.</p>
 
-<p><strong>Analogy:</strong> It's like an operator with a list of exceptions. For most connections she dials directly, but for links to the prefix “filial X” she always transfers to someone else’s extension.</p>
+<p>Analogy: It is like a telephone operator with a list of exceptions. Most calls are connected directly, but calls with the prefix “branch X” are always transferred to another extension.</p>
 
 <hr>
 
@@ -106,32 +106,32 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
   <tbody>
     <tr>
       <td><strong>Resolution failure in a specific domain</strong></td>
-      <td>An external domain returns <code class="language-plaintext highlighter-rouge">SERVFAIL</code> In the normal recursion, but settles in a public DNS.</td>
+      <td>An external domain returns <code class="language-plaintext highlighter-rouge">SERVFAIL</code> during normal recursion but resolves through a public DNS resolver.</td>
     </tr>
     <tr>
-      <td><strong>Hybrid/multicloud environment</strong></td>
-      <td><code class="language-plaintext highlighter-rouge">corp.local</code> must go to Active Directory DNS; <code class="language-plaintext highlighter-rouge">internal.aws</code> for the VPC solver.</td>
+      <td>Hybrid or multicloud environment</td>
+      <td><code class="language-plaintext highlighter-rouge">corp.local</code> should be forwarded to Active Directory DNS; <code class="language-plaintext highlighter-rouge">internal.aws</code> should be forwarded to the VPC resolver.</td>
     </tr>
     <tr>
-      <td><strong>Integration between undertakings or subsidiaries (VPN)</strong></td>
-      <td>The partner's domain is solved by his DNS, accessible through the tunnel.</td>
+      <td>Integration between organizations or branch offices (VPN)</td>
+      <td>The partner’s domain is resolved by its DNS server, which is reachable through the tunnel.</td>
     </tr>
     <tr>
       <td><strong>Split DNS</strong></td>
       <td>The same domain has different network views; a specific server responds to the internal version.</td>
     </tr>
     <tr>
-      <td><strong>Isolation of change</strong></td>
-      <td>Only one domain is adjusted without touching the global DNS policy.</td>
+      <td>Isolate the change</td>
+      <td>Only one domain is changed, without affecting the global DNS policy.</td>
     </tr>
   </tbody>
 </table>
 
-<p><strong>When NOT to use:</strong> if the problem affects many domains, the defect is probably in the recursion as a whole (route, firewall, MTU, DNSSEC). In that case, investigate the case rather than make exceptions.</p>
+<p>When not to use it: if the problem affects many domains, the cause is probably in recursion as a whole (routing, firewall, MTU, or DNSSEC). Investigate the root cause instead of creating exceptions.</p>
 
 <hr>
 
-<h2 id="3-comparativo-três-formas-de-resolver">3. Comparative: three ways to solve</h2>
+<h2 id="3-comparativo-três-formas-de-resolver">3. Comparison: three ways to resolve names</h2>
 
 <table>
   <thead>
@@ -145,7 +145,7 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
   <tbody>
     <tr>
       <td><strong>Where to set up</strong></td>
-      <td>BIND Standard (no forwarders)</td>
+      <td>BIND default behavior (no forwarders)</td>
       <td><code class="language-plaintext highlighter-rouge">options &#123; forwarders &#123; ... }; };</code></td>
       <td>Block <code class="language-plaintext highlighter-rouge">zone "dominio" &#123; type forward; ... };</code></td>
     </tr>
@@ -158,29 +158,29 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
     <tr>
       <td><strong>Path</strong></td>
       <td>Root → TLD → authoritative</td>
-      <td>All for the forwarders</td>
-      <td>Only the indicated area goes to the forwarders</td>
+      <td>All queries go to the forwarders</td>
+      <td>Only queries for the specified zone go to the forwarders</td>
     </tr>
     <tr>
       <td><strong>External dependence</strong></td>
       <td>Internet/root</td>
       <td>Forwarders for everything</td>
-      <td>Forwarders to that area only</td>
+      <td>Forwarders to that zone only</td>
     </tr>
     <tr>
       <td><strong>Risk of change</strong></td>
       <td>None</td>
       <td>High (affects the whole resolution)</td>
-      <td>Bass (affects a domain)</td>
+      <td>Low (affects a domain)</td>
     </tr>
   </tbody>
 </table>
 
-<p><strong>Rule of precedence:</strong> the configuration of <code class="language-plaintext highlighter-rouge">zone</code> the priority is on the <code class="language-plaintext highlighter-rouge">options</code> for the names of that area.</p>
+<p>Precedence rule: a <code class="language-plaintext highlighter-rouge">zone</code> configuration takes priority over the <code class="language-plaintext highlighter-rouge">options</code> configuration for names in that zone.</p>
 
 <hr>
 
-<h2 id="4-anatomia-da-diretiva">4. Anatomy of the Directive</h2>
+<h2 id="4-anatomia-da-diretiva">4. Anatomy of the directive</h2>
 
 <div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">zone</span> <span class="s2">"sangfor.com"</span> <span class="n">IN</span> &#123;
         <span class="n">type</span> <span class="n">forward</span>;
@@ -202,23 +202,23 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">zone "sangfor.com" IN</code></td>
-      <td>Target domain. Value for <code class="language-plaintext highlighter-rouge">sangfor.com</code> <strong>and all subdomains</strong> (<code class="language-plaintext highlighter-rouge">www.sangfor.com</code>, <code class="language-plaintext highlighter-rouge">mail.sangfor.com</code>...), no individual entries. The Class <code class="language-plaintext highlighter-rouge">IN</code> (Internet) is the default and can be omitted.</td>
+      <td>Target domain. Applies to <code class="language-plaintext highlighter-rouge">sangfor.com</code> and all its subdomains (<code class="language-plaintext highlighter-rouge">www.sangfor.com</code>, <code class="language-plaintext highlighter-rouge">mail.sangfor.com</code>, and so on) without requiring individual entries. Class <code class="language-plaintext highlighter-rouge">IN</code> (Internet) is the default and can be omitted.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">type forward;</code></td>
-      <td>Indicates server <strong>is not authoritative</strong> to the area; it just goes over the consultations. There's no zone file.</td>
+      <td>Indicates that the server is not authoritative for the zone; it only forwards queries. No zone file is needed.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">forward only;</code></td>
-      <td>Use it <strong>only</strong> The forwarders. If everyone fails, the answer is <code class="language-plaintext highlighter-rouge">SERVFAIL</code>.</td>
+      <td>Use only the configured forwarders. If they all fail, the response is <code class="language-plaintext highlighter-rouge">SERVFAIL</code>.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">forward first;</code></td>
-      <td>Try the forwarders, and if there's no answer, <strong>falls to normal recursion</strong>.</td>
+      <td>Try the forwarders, then fall back to normal recursion if they do not respond.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">forwarders &#123; ... };</code></td>
-      <td>List of IPs of destination solvers, consulted in order/rodizio. Finish each IP with <code class="language-plaintext highlighter-rouge">;</code>.</td>
+      <td>List of destination resolver IP addresses, queried in order or round-robin. End each IP address with a semicolon.</td>
     </tr>
   </tbody>
 </table>
@@ -241,7 +241,7 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
     </tr>
     <tr>
       <td>Advantage</td>
-      <td>Predictable; ensures that consultation <strong>never</strong> go the other way</td>
+      <td>Predictable; ensures that queries never take another route</td>
       <td>More resilient</td>
     </tr>
     <tr>
@@ -251,30 +251,30 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
     </tr>
     <tr>
       <td>Use it when</td>
-      <td>Private/internal areas, strict isolation</td>
-      <td>Public domains where the forwarder is just an optimization or contour</td>
+      <td>Private/internal zones, strict isolation</td>
+      <td>Public domains where the forwarder is only an optimization or workaround</td>
     </tr>
   </tbody>
 </table>
 
 <blockquote>
-  <p><strong>Tip:</strong> for domains <strong>internal</strong> that only the partner's DNS knows, use <code class="language-plaintext highlighter-rouge">forward only</code>. . Normal recursion would never solve them, so fallback doesn't help.</p>
+  <p>Tip: for internal domains known only to a partner’s DNS, use <code class="language-plaintext highlighter-rouge">forward only</code>. Normal recursion would not resolve them, so falling back to it would not help.</p>
 </blockquote>
 
 <h3 id="detalhes-importantes">Important details</h3>
 
 <ul>
-  <li><strong>Subdomains can have their own rule.</strong> BIND uses the most specific area that marries the name (<em>farest match</em>). If it exists <code class="language-plaintext highlighter-rouge">zone "sangfor.com"</code> e <code class="language-plaintext highlighter-rouge">zone "vpn.sangfor.com"</code>, the second prevails for <code class="language-plaintext highlighter-rouge">vpn.sangfor.com</code> and below.</li>
-  <li><strong>Disable forwarding in an area:</strong> within a zone <code class="language-plaintext highlighter-rouge">type forward</code>, list <code class="language-plaintext highlighter-rouge">forwarders &#123; };</code> empty makes BIND resolve that domain by normal recursion, useful to make an exception when there is a <code class="language-plaintext highlighter-rouge">forwarders</code> overall <code class="language-plaintext highlighter-rouge">options</code>.</li>
-  <li><strong>The order of the blocks doesn't matter.</strong> Marriage is always about specificity.</li>
-  <li><strong>Areas of type <code class="language-plaintext highlighter-rouge">forward</code> do not appear in <code class="language-plaintext highlighter-rouge">rndc zonestatus</code></strong>Because there's no loaded area.</li>
+  <li>Subdomains can have their own rules. BIND uses the most specific zone that matches the name (longest match). If both <code class="language-plaintext highlighter-rouge">zone "sangfor.com"</code> and <code class="language-plaintext highlighter-rouge">zone "vpn.sangfor.com"</code> are configured, the second takes precedence for <code class="language-plaintext highlighter-rouge">vpn.sangfor.com</code> and its subdomains.</li>
+  <li>To disable forwarding for a zone: within a zone of <code class="language-plaintext highlighter-rouge">type forward</code>, an empty <code class="language-plaintext highlighter-rouge">forwarders &#123; };</code> list makes BIND resolve that domain through normal recursion. This is useful for creating an exception when forwarders are configured globally in <code class="language-plaintext highlighter-rouge">options</code>.</li>
+  <li>The order of the blocks does not matter. Matching is always based on specificity.</li>
+  <li>Forward zones do not appear in <code class="language-plaintext highlighter-rouge">rndc zonestatus</code> because they do not load a zone file.</li>
 </ul>
 
 <hr>
 
-<h2 id="5-organização-dos-arquivos">5. Organisation of archives</h2>
+<h2 id="5-organização-dos-arquivos">5. File organization</h2>
 
-<p>Isolate the conditional rules in a file of your own. This facilitates revision, backup, and rollback.</p>
+<p>Keep conditional rules in a separate file. This makes them easier to review, back up, and roll back.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/etc/
 ├── named.conf
@@ -282,14 +282,14 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
     └── conditional.conf
 </code></pre></div></div>
 
-<p><strong>In <code class="language-plaintext highlighter-rouge">/etc/named.conf</code></strong>at the end of zone inclusions:</p>
+<p>At the end of the zone includes in <code class="language-plaintext highlighter-rouge">/etc/named.conf</code>:</p>
 
 <div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">include</span> <span class="s2">"/etc/named.rfc1912.zones"</span>;
 <span class="n">include</span> <span class="s2">"/etc/named.root.key"</span>;
 <span class="n">include</span> <span class="s2">"/etc/named/conditional.conf"</span>;
 </code></pre></div></div>
 
-<p><strong>In <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code>:</strong></p>
+<p>In <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code>:</p>
 
 <div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code>// <span class="n">Encaminhamento</span> <span class="n">condicional</span> <span class="n">para</span> <span class="n">hikvision</span>.<span class="n">com</span>
 <span class="n">zone</span> <span class="s2">"hikvision.com"</span> <span class="n">IN</span> &#123;
@@ -313,14 +313,14 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
 </code></pre></div></div>
 
 <blockquote>
-  <p><strong>Difference by distribution:</strong> the above paths are from RHEL/CentOS/Rocky/Alma (service <code class="language-plaintext highlighter-rouge">named</code>). In Debian/Ubuntu the service is <code class="language-plaintext highlighter-rouge">bind9</code> and the configuration is in <code class="language-plaintext highlighter-rouge">/etc/bind/</code> (<code class="language-plaintext highlighter-rouge">named.conf.local</code> is the usual place for own areas).</p>
+  <p>Paths vary by distribution: the paths above apply to RHEL/CentOS/Rocky/Alma (<code class="language-plaintext highlighter-rouge">named</code> service). On Debian/Ubuntu, the service is <code class="language-plaintext highlighter-rouge">bind9</code> and the configuration is under <code class="language-plaintext highlighter-rouge">/etc/bind/</code>; <code class="language-plaintext highlighter-rouge">named.conf.local</code> is the usual place for locally defined zones.</p>
 </blockquote>
 
-<p><strong>Permissions:</strong> the file must be readable by the BIND user. On systems with SELinux, create it in a predicted location or run <code class="language-plaintext highlighter-rouge">restorecon -v /etc/named/conditional.conf</code>.</p>
+<p>Permissions: the file must be readable by the BIND user. On systems with SELinux, create it in an appropriate location or run <code class="language-plaintext highlighter-rouge">restorecon -v /etc/named/conditional.conf</code>.</p>
 
 <hr>
 
-<h2 id="6-caso-prático-servfail-em-sangforcom">6. Practical case: <code class="language-plaintext highlighter-rouge">SERVFAIL</code> ed <code class="language-plaintext highlighter-rouge">sangfor.com</code></h2>
+<h2 id="6-caso-prático-servfail-em-sangforcom">6. Case study: <code class="language-plaintext highlighter-rouge">SERVFAIL</code> for <code class="language-plaintext highlighter-rouge">sangfor.com</code></h2>
 
 <h3 id="sintoma">Symptoms</h3>
 
@@ -330,17 +330,17 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
 <span class="c"># ;; -&gt;&gt;HEADER&lt;&lt;- ... status: SERVFAIL</span>
 </code></pre></div></div>
 
-<h3 id="investigação-do-mais-simples-ao-mais-detalhado">Research (from the simplest to the most detailed)</h3>
+<h3 id="investigação-do-mais-simples-ao-mais-detalhado">Investigation (from the simplest to the most detailed)</h3>
 
-<p><strong>Step 1: Does the domain exist and resolve in another solver?</strong></p>
+<p><strong>Step 1: Does the domain exist and resolve in another resolver?</strong></p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig www.sangfor.com @8.8.8.8
 <span class="c"># status: NOERROR  (retorna CNAME e IPs da Cloudflare)</span>
 </code></pre></div></div>
 
-<p>Conclusion: the domain is healthy on the Internet. The problem is <strong>on the path to the internal server</strong>, not in the field.</p>
+<p>Conclusion: the domain is healthy on the Internet. The problem lies somewhere along the path from the internal server, not with the domain itself.</p>
 
-<p><strong>Step 2: where does the chain break?</strong></p>
+<p>Step 2: where does the chain break?</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig www.sangfor.com +trace
 </code></pre></div></div>
@@ -350,9 +350,9 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>couldn't get address for 'ns3.dnsv2.com': not found
 </code></pre></div></div>
 
-<p>O <code class="language-plaintext highlighter-rouge">+trace</code> it goes through the hierarchy from the root. The NS of the area (<code class="language-plaintext highlighter-rouge">*.dnsv2.com</code>) belong to <strong>other domain</strong>; to follow them it is necessary to first resolve their address, and this stage failed in the environment. It's a problem of <strong>resolution of authoritative servers</strong>, not the contents of the area.</p>
+<p>The <code class="language-plaintext highlighter-rouge">+trace</code> output follows the hierarchy from the root. The zone’s NS records (.dnsv2.com) belong to another domain. To follow them, their IP addresses must first be resolved; this step failed in the environment. The issue is resolving the authoritative servers, not the zone contents.</p>
 
-<p><strong>Step 3: decision.</strong> As the public solver succeeds and the internal does not, conditional referral applies <strong>only for this domain</strong>.</p>
+<p>Step 3: decide. Since the public resolver succeeds and the internal resolver does not, configure conditional forwarding for this domain only.</p>
 
 <h3 id="ferramentas-de-diagnóstico-úteis">Useful diagnostic tools</h3>
 
@@ -360,17 +360,17 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
   <thead>
     <tr>
       <th>Command</th>
-      <th>What's it for?</th>
+      <th>Purpose</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">dig dominio @servidor</code></td>
-      <td>Consult a specific server. Look. <code class="language-plaintext highlighter-rouge">status:</code> (<code class="language-plaintext highlighter-rouge">NOERROR</code>, <code class="language-plaintext highlighter-rouge">NXDOMAIN</code>, <code class="language-plaintext highlighter-rouge">SERVFAIL</code>, <code class="language-plaintext highlighter-rouge">REFUSED</code>).</td>
+      <td>Query a specific server and check the status (<code class="language-plaintext highlighter-rouge">NOERROR</code>, <code class="language-plaintext highlighter-rouge">NXDOMAIN</code>, <code class="language-plaintext highlighter-rouge">SERVFAIL</code>, or <code class="language-plaintext highlighter-rouge">REFUSED</code>).</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">dig dominio +trace</code></td>
-      <td>Walks root → TLD → authoritative.</td>
+      <td>Follows the hierarchy from the root to the TLD and authoritative server.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">dig dominio NS +short</code></td>
@@ -378,15 +378,15 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">dig dominio @servidor +norecurse</code></td>
-      <td>Just ask what the server has in cache/authority.</td>
+      <td>Queries only what the server has in its cache or serves authoritatively.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">dig dominio @servidor +tcp</code></td>
-      <td>Test query via TCP (useful for firewall/large replies).</td>
+      <td>Tests a query over TCP (useful for firewall checks or large responses).</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">rndc querylog on</code></td>
-      <td>Connect the query log to BIND (disconnect later).</td>
+      <td>Enable query logging in BIND (turn it off afterward).</td>
     </tr>
   </tbody>
 </table>
@@ -395,20 +395,20 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
 
 <h2 id="7-procedimento-operacional-passo-a-passo">7. Step-by-step operational procedure</h2>
 
-<h3 id="passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Step 1: confirm that the service is BIND and view the files in use</h3>
+<h3 id="passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Step 1: confirm that the service is BIND and check which configuration files are in use</h3>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps <span class="nt">-ef</span> | <span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'[n]amed|[b]ind'</span>
 <span class="nb">grep</span> <span class="nt">-nE</span> <span class="s1">'^(options|zone|forward|forwarders|include)'</span> /etc/named.conf
 </code></pre></div></div>
 
-<h3 id="passo-2-backup-com-timestamp">Step 2: backup with timestamp</h3>
+<h3 id="passo-2-backup-com-timestamp">Step 2: create a timestamped backup</h3>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp</span> /etc/named/conditional.conf /etc/named/conditional.conf.<span class="si">$(</span><span class="nb">date</span> +%Y%m%d-%H%M%S<span class="si">)</span>.bak
 </code></pre></div></div>
 
-<p>Write down the exact name of the backup generated; it will be used in rollback.</p>
+<p>Write down the exact name of the backup; you will need it to roll back the change.</p>
 
-<h3 id="passo-3-adicionar-a-zona-em-etcnamedconditionalconf">Step 3: add the area in <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code></h3>
+<h3 id="passo-3-adicionar-a-zona-em-etcnamedconditionalconf">Step 3: add the zone to <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code></h3>
 
 <div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">zone</span> <span class="s2">"sangfor.com"</span> <span class="n">IN</span> &#123;
         <span class="n">type</span> <span class="n">forward</span>;
@@ -420,37 +420,37 @@ permalink: /en/redes/dns/bind-encaminhamentodns.html
 };
 </code></pre></div></div>
 
-<h3 id="passo-4-validar-a-sintaxe-obrigatório">Step 4: Validate syntax (required)</h3>
+<h3 id="passo-4-validar-a-sintaxe-obrigatório">Step 4: validate the syntax (required)</h3>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>named-checkconf
 </code></pre></div></div>
 
-<p>No output = correct syntax. Never reload without this step.</p>
+<p>No output means the syntax is valid. Never reload without completing this step.</p>
 
-<h3 id="passo-5-recarregar">Step 5: Reload</h3>
+<h3 id="passo-5-recarregar">Step 5: reload BIND</h3>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rndc reload
 <span class="c"># server reload successful</span>
 </code></pre></div></div>
 
-<p><code class="language-plaintext highlighter-rouge">reload</code> applies the configuration without dropping the service or losing the cache.</p>
+<p>Reloading applies the configuration without stopping the service or clearing its cache.</p>
 
-<h3 id="passo-6-limpar-o-cache-do-nome-problemático">Step 6: Clear the cache of the problematic name</h3>
+<h3 id="passo-6-limpar-o-cache-do-nome-problemático">Step 6: clear the cache for the problematic name</h3>
 
-<p>Fails are stored in caches for a short time. Without cleaning, you can keep seeing <code class="language-plaintext highlighter-rouge">SERVFAIL</code> even with the correct configuration.</p>
+<p>Failures are cached for a short time. Without clearing the cache, you may continue to see <code class="language-plaintext highlighter-rouge">SERVFAIL</code> even after correcting the configuration.</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rndc flushtree sangfor.com
 </code></pre></div></div>
 
 <p><code class="language-plaintext highlighter-rouge">flushtree</code> removes the name and <strong>all subdomains</strong> (<code class="language-plaintext highlighter-rouge">rndc flushname</code> removes only the exact name).</p>
 
-<h3 id="passo-7-validar">Step 7: Validate</h3>
+<h3 id="passo-7-validar">Step 7: verify the results</h3>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig www.sangfor.com @203.0.113.10
 <span class="c"># status: NOERROR</span>
 </code></pre></div></div>
 
-<p>Also validate the root of the domain and an unrelated domain:</p>
+<p>Also test the zone apex and an unrelated domain:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig sangfor.com @203.0.113.10
 dig www.google.com @203.0.113.10
@@ -466,13 +466,13 @@ dig www.google.com @203.0.113.10
 /etc/named/conditional.conf:9: unexpected token near '}'
 </code></pre></div></div>
 
-<p><strong>Action:</strong> do not execute <code class="language-plaintext highlighter-rouge">rndc reload</code>. . Open the file in the given line, remove invalid characters and rotate <code class="language-plaintext highlighter-rouge">named-checkconf</code> Again. Typical causes:</p>
+<p>Action: do not run <code class="language-plaintext highlighter-rouge">rndc reload</code>. Open the file at the indicated line, remove invalid characters, and run <code class="language-plaintext highlighter-rouge">named-checkconf</code> again. Typical causes:</p>
 
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">;</code> missing at the end of a line or block <code class="language-plaintext highlighter-rouge">};</code></li>
-  <li>Keys <code class="language-plaintext highlighter-rouge">&#123; }</code> unbalanced</li>
-  <li>Pasted characters of web pages (intellectual quotes, links in Markdown, special spaces)</li>
-  <li>Block <code class="language-plaintext highlighter-rouge">zone</code> duplicated to the same domain</li>
+  <li>Missing <code class="language-plaintext highlighter-rouge">;</code> at the end of a line or missing <code class="language-plaintext highlighter-rouge">};</code> at the end of a block</li>
+  <li>Unbalanced braces <code class="language-plaintext highlighter-rouge">&#123; }</code></li>
+  <li>Pasted characters of web pages (smart quotes, links in Markdown, special spaces)</li>
+  <li>Duplicate <code class="language-plaintext highlighter-rouge">zone</code> blocks for the same domain</li>
 </ul>
 
 <h3 id="rollback">Rollback</h3>
@@ -487,7 +487,7 @@ rndc flushtree sangfor.com
 
 <hr>
 
-<h2 id="9-troubleshooting-e-se-continuar-falhando">9. Troubleshooting: What if it continues to fail?</h2>
+<h2 id="9-troubleshooting-e-se-continuar-falhando">9. Troubleshooting: what if it still fails?</h2>
 
 <table>
   <thead>
@@ -499,49 +499,49 @@ rndc flushtree sangfor.com
   </thead>
   <tbody>
     <tr>
-      <td>Go on. <code class="language-plaintext highlighter-rouge">SERVFAIL</code></td>
-      <td>Old Cache</td>
+      <td><code class="language-plaintext highlighter-rouge">SERVFAIL</code> persists</td>
+      <td>Stale cache</td>
       <td><code class="language-plaintext highlighter-rouge">rndc flushtree dominio</code></td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">SERVFAIL</code> only with <code class="language-plaintext highlighter-rouge">forward only</code></td>
-      <td>Server does not reach forwarder</td>
-      <td>From the BIND server: <code class="language-plaintext highlighter-rouge">dig dominio @8.8.8.8</code>; check UDP/TCP 53 firewall output</td>
+      <td>The server cannot reach the forwarder</td>
+      <td>From the BIND server, run <code class="language-plaintext highlighter-rouge">dig dominio @8.8.8.8</code>; check the outbound firewall rules for UDP/TCP port 53.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">REFUSED</code></td>
       <td>Forwarder does not accept queries from your IP</td>
-      <td>Common in corporate/partner DNS: part release (ACL) from your IP</td>
+      <td>Common with corporate or partner DNS: ask for your IP address to be allowed (ACL).</td>
     </tr>
     <tr>
-      <td>Ancient or other “vision” response</td>
-      <td>Different client solver</td>
+      <td>Stale response or response from a different DNS view</td>
+      <td>Different client resolver</td>
       <td>Confirm which DNS the client uses (<code class="language-plaintext highlighter-rouge">resolvectl</code>, <code class="language-plaintext highlighter-rouge">nslookup</code>, <code class="language-plaintext highlighter-rouge">/etc/resolv.conf</code>)</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">named-checkconf</code> Okay, but no effect.</td>
+      <td><code class="language-plaintext highlighter-rouge">named-checkconf</code> succeeds, but there is no effect.</td>
       <td>File not included</td>
-      <td>Check out the <code class="language-plaintext highlighter-rouge">include</code> ed <code class="language-plaintext highlighter-rouge">named.conf</code></td>
+      <td>Check that <code class="language-plaintext highlighter-rouge">named.conf</code> <code class="language-plaintext highlighter-rouge">include</code>s the file.</td>
     </tr>
     <tr>
-      <td>Failed only with large answers</td>
-      <td>TCP/EDNS locked</td>
+      <td>Queries fail only with large responses</td>
+      <td>TCP/EDNS is blocked</td>
       <td><code class="language-plaintext highlighter-rouge">dig dominio @forwarder +tcp</code></td>
     </tr>
     <tr>
-      <td>Could not close temporary folder: %s</td>
-      <td>Forwarder or path breaks the chain</td>
-      <td>Look. <code class="language-plaintext highlighter-rouge">journalctl -u named</code> by messages <code class="language-plaintext highlighter-rouge">validating</code>/<code class="language-plaintext highlighter-rouge">DNSSEC</code></td>
+      <td>DNSSEC validation failure</td>
+      <td>The forwarder or network path breaks the DNSSEC chain</td>
+      <td>Check <code class="language-plaintext highlighter-rouge">journalctl -u named</code> for <code class="language-plaintext highlighter-rouge">DNSSEC</code> validation messages.</td>
     </tr>
     <tr>
-      <td>Error after restart</td>
-      <td>Permission/SELinux failed</td>
+      <td>Failure after restart</td>
+      <td>Permission or SELinux issue</td>
       <td><code class="language-plaintext highlighter-rouge">journalctl -u named</code>, <code class="language-plaintext highlighter-rouge">restorecon</code></td>
     </tr>
   </tbody>
 </table>
 
-<p><strong>Useful logs:</strong></p>
+<p>Useful logs:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> named <span class="nt">--since</span> <span class="s2">"10 min ago"</span>
 rndc querylog on     <span class="c"># ative, reproduza o problema, desative</span>
@@ -550,34 +550,34 @@ rndc status
 
 <hr>
 
-<h2 id="10-boas-práticas-e-segurança">10. Good practice and security</h2>
+<h2 id="10-boas-práticas-e-segurança">10. Best practices and security</h2>
 
 <ul>
-  <li><strong>Public forwarders leak appointments.</strong> Google/Cloudflare will see the names consulted. For sensitive domains, use the organization's own solvers.</li>
-  <li><strong>Never forward internal zones to public DNS.</strong> Private Names (<code class="language-plaintext highlighter-rouge">corp.local</code>, <code class="language-plaintext highlighter-rouge">intranet.empresa.com</code>) do not exist there and still expose their topology. Forward to the corresponding internal DNS.</li>
-  <li><strong>Use at least two forwarders</strong> by zone for redundancy.</li>
-  <li><strong>Document each area:</strong> motive, date, responsible, ticket. Unowned exceptions have become technical debt.</li>
-  <li><strong>Go over it periodically.</strong> If the original failure has been corrected, remove the exception.</li>
-  <li><strong>Restrict who consults the server</strong> (<code class="language-plaintext highlighter-rouge">allow-recursion</code>/<code class="language-plaintext highlighter-rouge">allow-query</code>) not to operate an open solver.</li>
-  <li><strong>Test under approval</strong> when possible and always use <code class="language-plaintext highlighter-rouge">named-checkconf</code> before <code class="language-plaintext highlighter-rouge">rndc reload</code>.</li>
+  <li>Public forwarders expose queries. Google and Cloudflare can see the names being queried. For sensitive domains, use your organization’s own resolvers.</li>
+  <li>Never forward internal zones to public DNS. Private names such as <code class="language-plaintext highlighter-rouge">corp.local</code> and <code class="language-plaintext highlighter-rouge">intranet.empresa.com</code> are not present there, and forwarding them would expose your network topology. Forward them to the corresponding internal DNS server.</li>
+  <li>Use at least two forwarders per zone for redundancy.</li>
+  <li>Document each zone with its purpose, date, owner, and ticket. Exceptions without an owner become technical debt.</li>
+  <li>Review the configuration periodically. If the original problem has been fixed, remove the exception.</li>
+  <li>Restrict who can query the server (<code class="language-plaintext highlighter-rouge">allow-recursion</code>/<code class="language-plaintext highlighter-rouge">allow-query</code>) so it does not become an open resolver.</li>
+  <li>Test in a staging environment when possible, and always run <code class="language-plaintext highlighter-rouge">named-checkconf</code> before <code class="language-plaintext highlighter-rouge">rndc reload</code>.</li>
 </ul>
 
 <hr>
 
-<h2 id="11-checklist-rápido">11. Quick Checklist</h2>
+<h2 id="11-checklist-rápido">11. Quick checklist</h2>
 
 <ul class="task-list">
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>I confirmed that the service is BIND (<code class="language-plaintext highlighter-rouge">named</code>/<code class="language-plaintext highlighter-rouge">bind9</code>).</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>I diagnosed with <code class="language-plaintext highlighter-rouge">dig</code> (internal vs. external) and <code class="language-plaintext highlighter-rouge">+trace</code>.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>File <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code> exists and is included in <code class="language-plaintext highlighter-rouge">named.conf</code>.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>I backed up with timestamp and got the name.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Block <code class="language-plaintext highlighter-rouge">zone</code> with <code class="language-plaintext highlighter-rouge">type forward;</code>, <code class="language-plaintext highlighter-rouge">forward only;</code> (or <code class="language-plaintext highlighter-rouge">first</code>) e <code class="language-plaintext highlighter-rouge">forwarders</code>.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">named-checkconf</code> No mistakes.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">rndc reload</code> Successfully.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">rndc flushtree dominio</code> Executed.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>I diagnosed the issue with <code class="language-plaintext highlighter-rouge">dig</code> (internal vs. external) and <code class="language-plaintext highlighter-rouge">+trace</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The file <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code> exists and is included in <code class="language-plaintext highlighter-rouge">named.conf</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>I created a timestamped backup and recorded its name.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The <code class="language-plaintext highlighter-rouge">zone</code> block contains <code class="language-plaintext highlighter-rouge">type forward;</code>, <code class="language-plaintext highlighter-rouge">forward only;</code> (or forward <code class="language-plaintext highlighter-rouge">first</code>;), and <code class="language-plaintext highlighter-rouge">forwarders</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">named-checkconf</code> completes without errors.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">rndc reload</code> completes successfully.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>I ran <code class="language-plaintext highlighter-rouge">rndc flushtree dominio</code>.</li>
   <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">dig dominio @IP_DNS_LOCAL</code> returns <code class="language-plaintext highlighter-rouge">NOERROR</code>.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>General internal and external domains continue to function.</li>
-  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>I've recorded the change and motive.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Other internal and external domains still resolve correctly.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>I recorded the change and its reason.</li>
 </ul>
 
 <hr>
@@ -594,11 +594,11 @@ rndc status
   <tbody>
     <tr>
       <td><strong>Recursive resolver</strong></td>
-      <td>Server that solves names on behalf of the client, running through the DNS hierarchy.</td>
+      <td>A server that resolves names on behalf of a client by following the DNS hierarchy.</td>
     </tr>
     <tr>
       <td><strong>Authoritative server</strong></td>
-      <td>Server that holds official records of a zone.</td>
+      <td>A server that holds the authoritative records for a zone.</td>
     </tr>
     <tr>
       <td><strong>Forwarder</strong></td>
@@ -606,7 +606,7 @@ rndc status
     </tr>
     <tr>
       <td><strong>Zone</strong></td>
-      <td>Part of the DNS namespace under an administration.</td>
+      <td>A portion of the DNS namespace managed by an organization.</td>
     </tr>
     <tr>
       <td><strong><code class="language-plaintext highlighter-rouge">SERVFAIL</code></strong></td>
@@ -618,7 +618,7 @@ rndc status
     </tr>
     <tr>
       <td><strong><code class="language-plaintext highlighter-rouge">NOERROR</code></strong></td>
-      <td>Successful consultation.</td>
+      <td>Successful query.</td>
     </tr>
     <tr>
       <td><strong><code class="language-plaintext highlighter-rouge">REFUSED</code></strong></td>
@@ -626,36 +626,44 @@ rndc status
     </tr>
     <tr>
       <td><strong>Cache</strong></td>
-      <td>Temporary storage of responses, valid (TTL).</td>
+      <td>Temporary storage of responses for a limited time (TTL).</td>
     </tr>
     <tr>
       <td><strong>Split DNS</strong></td>
-      <td>Respond differently according to the origin of the consultation.</td>
+      <td>Returning different answers depending on the query source.</td>
     </tr>
     <tr>
       <td><strong><code class="language-plaintext highlighter-rouge">rndc</code></strong></td>
-      <td>Control Tool <code class="language-plaintext highlighter-rouge">named</code> in execution.</td>
+      <td>A tool for controlling a running <code class="language-plaintext highlighter-rouge">named</code> process.</td>
     </tr>
   </tbody>
 </table>
 
 <hr>
 
-<h2 id="13-perguntas-de-fixação">13. Attachment questions</h2>
+<h2 id="13-perguntas-de-fixação">13. Review questions</h2>
 
 <ol>
-  <li>What's the difference between <code class="language-plaintext highlighter-rouge">options &#123; forwarders &#123;...}; }</code> e <code class="language-plaintext highlighter-rouge">zone ... &#123; type forward; }</code>?</li>
-  <li>Why? <code class="language-plaintext highlighter-rouge">zone "sangfor.com"</code> also solves <code class="language-plaintext highlighter-rouge">mail.sangfor.com</code>?</li>
-  <li>In what situation <code class="language-plaintext highlighter-rouge">forward first</code> I'd mask a problem that <code class="language-plaintext highlighter-rouge">forward only</code> Would you?</li>
-  <li>Why, even after configuring correctly, it is still possible to see <code class="language-plaintext highlighter-rouge">SERVFAIL</code>? ? Which command does it solve?</li>
-  <li>An internal domain (<code class="language-plaintext highlighter-rouge">corp.local</code>) should use <code class="language-plaintext highlighter-rouge">forward only</code> or <code class="language-plaintext highlighter-rouge">forward first</code>? ? Justify.</li>
-  <li>If any <code class="language-plaintext highlighter-rouge">zone "empresa.com"</code> e <code class="language-plaintext highlighter-rouge">zone "vpn.empresa.com"</code>, which rule is valid for <code class="language-plaintext highlighter-rouge">host.vpn.empresa.com</code>?</li>
-  <li>Which command validates syntax and why it should come before <code class="language-plaintext highlighter-rouge">rndc reload</code>?</li>
+  <li>What is the difference between <code class="language-plaintext highlighter-rouge">options &#123; forwarders &#123; ... }; }</code> and <code class="language-plaintext highlighter-rouge">zone ... &#123; type forward; }</code>?</li>
+  <li>Why does <code class="language-plaintext highlighter-rouge">zone "sangfor.com"</code> also resolve <code class="language-plaintext highlighter-rouge">mail.sangfor.com</code>?</li>
+  <li>When would <code class="language-plaintext highlighter-rouge">forward first</code> hide a problem that <code class="language-plaintext highlighter-rouge">forward only</code> would reveal?</li>
+  <li>Why might <code class="language-plaintext highlighter-rouge">SERVFAIL</code> still appear after a correct configuration? Which command clears the cached failure?</li>
+  <li>Should an internal domain (<code class="language-plaintext highlighter-rouge">corp.local</code>) use <code class="language-plaintext highlighter-rouge">forward only</code> or <code class="language-plaintext highlighter-rouge">forward first</code>? Explain why.</li>
+  <li>If both <code class="language-plaintext highlighter-rouge">zone "empresa.com"</code> and <code class="language-plaintext highlighter-rouge">zone "vpn.empresa.com"</code> exist, which rule applies to <code class="language-plaintext highlighter-rouge">host.vpn.empresa.com</code>?</li>
+  <li>Which command validates the syntax, and why must it be run before <code class="language-plaintext highlighter-rouge">rndc reload</code>?</li>
 </ol>
 
 <details>
 <summary>Answers</summary>
 
-1. The global forwards **all**; the zone forwards **only that domain**. 2. Because the area covers all the names below it. 3. When the forwarder fails: 'first' drops silently in the normal recursion (which may be broken or be the unwanted path); 'only' returns error immediately. 4. Failure cache; use `rndc flushtree domain`. 5. `forward only`: only the internal DNS knows the domain, so fallback is useless and can still leak the query. 6. The 'vpn.empresa.com' (more specific match). 7. 'named-checkconf'; avoids reloading an invalid configuration in production.
+<ol>
+  <li>The global <code>options</code> configuration forwards all domains; a <code>zone</code> block forwards only the specified domain.</li>
+  <li>A zone covers all names beneath it, including its subdomains.</li>
+  <li>When a forwarder fails, <code>forward first</code> silently falls back to normal recursion, which may be broken or may use an unwanted path. <code>forward only</code> returns an error immediately.</li>
+  <li>A failure may still be cached. Run <code>rndc flushtree domain</code> to clear it.</li>
+  <li>Use <code>forward only</code>: only the internal DNS server knows the domain, so fallback is useless and could leak the query.</li>
+  <li>The <code>vpn.empresa.com</code> zone applies because it is the more specific match.</li>
+  <li>Run <code>named-checkconf</code> before reloading; it prevents an invalid configuration from being reloaded in production.</li>
+</ol>
 
 </details>

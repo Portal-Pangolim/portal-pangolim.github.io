@@ -8,17 +8,17 @@ translation_of: /redes/dns/bindencaminhamento.html
 permalink: /en/redes/dns/bindencaminhamento.html
 ---
 <blockquote>
-  <p><strong>Fictitious example:</strong> names under example.com and addresses reserved for documentation; adapt and validate in laboratory before use. These addresses are not Internet testing destinations.</p>
+  <p>Fictitious example: names under example.com and addresses reserved for documentation. Adapt the configuration and validate it in a lab before use. These addresses are not intended as Internet test targets.</p>
 </blockquote>
 
 <h1 class="no_toc" id="bind--adicionar-domínio-ao-encaminhamento-condicional">BIND — Add Domain to Conditional Forwarding</h1>
 
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
-  <li><a href="#hosts-dns" id="markdown-toc-hosts-dns">Hosts DNS</a></li>
-  <li><a href="#passo-1-confirmar-que-o-servi%C3%A7o-%C3%A9-bind-e-ver-os-arquivos-em-uso" id="markdown-toc-passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Step 1: confirm that the service is BIND and view the files in use</a></li>
-  <li><a href="#passo-2-backup-com-timestamp" id="markdown-toc-passo-2-backup-com-timestamp">Step 2: backup with timestamp</a></li>
-  <li><a href="#passo-3-editar-o-arquivo" id="markdown-toc-passo-3-editar-o-arquivo">Step 3: Edit file</a></li>
+  <li><a href="#hosts-dns" id="markdown-toc-hosts-dns">DNS hosts</a></li>
+  <li><a href="#passo-1-confirmar-que-o-servi%C3%A7o-%C3%A9-bind-e-ver-os-arquivos-em-uso" id="markdown-toc-passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Step 1: confirm that the service is BIND and check which files are in use</a></li>
+  <li><a href="#passo-2-backup-com-timestamp" id="markdown-toc-passo-2-backup-com-timestamp">Step 2: create a timestamped backup</a></li>
+  <li><a href="#passo-3-editar-o-arquivo" id="markdown-toc-passo-3-editar-o-arquivo">Step 3: edit the file</a></li>
   <li><a href="#passo-4-validar-e-recarregar-bind" id="markdown-toc-passo-4-validar-e-recarregar-bind">Step 4: Validate and Reload BIND</a></li>
   <li><a href="#passo-5-testar" id="markdown-toc-passo-5-testar">Step 5: Test</a></li>
   <li><a href="#rollback-e-erros-comuns" id="markdown-toc-rollback-e-erros-comuns">Rollback and common errors</a>    <ul>
@@ -28,7 +28,7 @@ permalink: /en/redes/dns/bindencaminhamento.html
   </li>
 </ul>
 
-<h2 id="hosts-dns">Hosts DNS</h2>
+<h2 id="hosts-dns">DNS hosts</h2>
 
 <p><strong>DNS 01</strong></p>
 
@@ -44,20 +44,20 @@ permalink: /en/redes/dns/bindencaminhamento.html
 
 <hr>
 
-<h2 id="passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Step 1: confirm that the service is BIND and view the files in use</h2>
+<h2 id="passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Step 1: confirm the service is BIND and check which files are in use</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps <span class="nt">-ef</span> | <span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'[n]amed|[b]ind'</span>
 <span class="nb">grep</span> <span class="nt">-nE</span> <span class="s1">'^(options|zone|forward|forwarders|include)'</span> /etc/named.conf
 </code></pre></div></div>
 
-<h2 id="passo-2-backup-com-timestamp">Step 2: backup with timestamp</h2>
+<h2 id="passo-2-backup-com-timestamp">Step 2: create a timestamped backup</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp</span> /etc/named/conditional.conf /etc/named/conditional.conf.<span class="si">$(</span><span class="nb">date</span> +%Y%m%d-%H%M%S<span class="si">)</span>.bak
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="passo-3-editar-o-arquivo">Step 3: Edit file</h2>
+<h2 id="passo-3-editar-o-arquivo">Step 3: edit the file</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vim /etc/named/conditional.conf
 </code></pre></div></div>
@@ -80,7 +80,7 @@ permalink: /en/redes/dns/bindencaminhamento.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>named-checkconf
 </code></pre></div></div>
 
-<p>No return = valid configuration.</p>
+<p>No output means the configuration is valid.</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rndc reload
 </code></pre></div></div>
@@ -116,13 +116,13 @@ permalink: /en/redes/dns/bindencaminhamento.html
 /etc/named/conditional.conf:9: unexpected token near '}'
 </code></pre></div></div>
 
-<p><strong>Action:</strong> do not execute <code class="language-plaintext highlighter-rouge">rndc reload</code>. . Open the file in the given line, remove invalid characters and rotate <code class="language-plaintext highlighter-rouge">named-checkconf</code> Again. Typical causes:</p>
+<p>Action: do not run <code class="language-plaintext highlighter-rouge">rndc reload</code>. Open the file at the indicated line, remove invalid characters, and run <code class="language-plaintext highlighter-rouge">named-checkconf</code> again. Typical causes:</p>
 
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">;</code> missing at the end of a line or block <code class="language-plaintext highlighter-rouge">};</code></li>
-  <li>Keys <code class="language-plaintext highlighter-rouge">&#123; }</code> unbalanced</li>
-  <li>Pasted characters of web pages (intellectual quotes, links in Markdown, special spaces)</li>
-  <li>Block <code class="language-plaintext highlighter-rouge">zone</code> duplicated to the same domain</li>
+  <li>Missing <code class="language-plaintext highlighter-rouge">;</code> at the end of a line or <code class="language-plaintext highlighter-rouge">};</code> at the end of a block</li>
+  <li>Unbalanced braces <code class="language-plaintext highlighter-rouge">&#123; }</code></li>
+  <li>Characters copied from web pages (smart quotes, Markdown links, or nonbreaking spaces)</li>
+  <li>Duplicate <code class="language-plaintext highlighter-rouge">zone</code> block for the same domain</li>
 </ul>
 
 <h3 id="rollback">Rollback</h3>

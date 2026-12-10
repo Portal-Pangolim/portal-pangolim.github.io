@@ -65,3 +65,13 @@
 | design responsivo | responsive design | CSS; layout que se adapta a diferentes tamanhos de tela. |
 | item flex | flex item | CSS; item filho direto de um contêiner flex. |
 | item grid | grid item | CSS; item filho direto de um contêiner grid. |
+| reconhecimento ativo | active reconnaissance | Nmap e testes de segurança autorizados. |
+| reconhecimento passivo | passive reconnaissance | Nmap e testes de segurança autorizados. |
+| enumeração de serviços | service enumeration | Identificação dos serviços expostos em hosts autorizados. |
+| superfície de ataque | attack surface | Ativos e pontos de entrada que podem ser avaliados. |
+| detecção de sistema operacional | operating system (OS) detection | Nmap; use “OS detection” em tabelas de opções. |
+| mecanismo de scripts do Nmap | Nmap Scripting Engine (NSE) | Preserve NSE e os nomes de scripts nos comandos. |
+| texto alternativo | alt text | Texto que descreve uma imagem para acessibilidade. |
+| bloco de citação | blockquote | Elemento Markdown usado para citações, notas e avisos. |
+| alerta do GitHub | GitHub alert | Sintaxe `> [!NOTE]` e variantes suportadas pelo GitHub. |
+| lista de controle de acesso | access control list (ACL) | Squid; preserve ACL nos nomes e diretivas de configuração. |

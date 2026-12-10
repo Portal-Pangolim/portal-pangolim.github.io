@@ -51,3 +51,11 @@
 - `programacao/css/guia-de-estudo.md`, seção `!important`. Dizer que a declaração “força a regra” é impreciso: `!important` altera a prioridade, mas a declaração continua sujeita à cascata.
 - `programacao/css/guia-de-estudo.md`, seção `z-index`. A regra diz que ele só funciona em elementos posicionados e omite itens flex e grid.
 - `programacao/css/guia-de-estudo.md`, boas práticas. A recomendação de aplicar `box-sizing: border-box` “no body” pode sugerir que a regra vale só para `body`, embora o padrão adequado mostrado na seção 6 a aplique a todos os elementos.
+
+
+## Lote 006
+
+- `redes/nmap/pentest-e-operacoes-ofensivas.md`, seção 20, matriz de detecção. A última linha da tabela contém apenas `| Aumento` e o artigo termina logo depois, sem as demais células ou explicação. O texto-fonte está incompleto; não é possível inferir o significado pretendido.
+- `redes/portaseprotocolos.md`, linha 186. A linha `Velocidade/latência` descreve as opções como `Maior overhead` e `Menor overhead`; esses valores se referem a overhead, não a velocidade ou latência.
+- `redes/dns/bind-encaminhamentodns.md`, linha 16. O texto atribui checklist, glossário e perguntas de fixação às seções 11 e 12, mas as perguntas estão na seção 13; o checklist e o glossário estão nas seções 11 e 12.
+- `programacao/markdown/markdown.md`. O guia gera sete títulos H1 (o título e seis títulos de parte); a hierarquia pode ser revista para manter um único H1 por página. A validação confirmou o mesmo total na tradução.
