@@ -45,7 +45,7 @@ permalink: /en/squid/fundamentos/05-automacao-do-gerenciamento-de-urls.html
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>proxy_squid
 </code></pre></div></div>
 
-<p>This group shall bring together the proxies which shall receive the amendments.</p>
+<p>This group contains the proxies that should receive changes.</p>
 
 <hr>
 
@@ -73,7 +73,7 @@ permalink: /en/squid/fundamentos/05-automacao-do-gerenciamento-de-urls.html
 /squid/regras/url.bloqueadas
 </code></pre></div></div>
 
-<p>The playbook action determines which file the URL will be included in.</p>
+<p>The playbook action determines which file receives the URL.</p>
 
 <hr>
 
@@ -84,21 +84,21 @@ permalink: /en/squid/fundamentos/05-automacao-do-gerenciamento-de-urls.html
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid_url_manager.yml
 </code></pre></div></div>
 
-<p>He works with:</p>
+<p>It works with:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hosts: proxy_squid
 serial: 1
 </code></pre></div></div>
 
-<p>O <code class="language-plaintext highlighter-rouge">serial: 1</code> causes the servers to be processed one at a time.</p>
+<p>The <code class="language-plaintext highlighter-rouge">serial: 1</code> setting processes the servers one at a time.</p>
 
-<p>This allows you to change a proxy, validate the operation and then continue to the next server.</p>
+<p>This lets the playbook update one proxy, validate the change, and continue to the next server.</p>
 
 <hr>
 
 <h2 id="parâmetros">Parameters</h2>
 
-<p>Playbook receives two main parameters:</p>
+<p>The playbook receives two main parameters:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>url
 acao
@@ -114,7 +114,7 @@ bloquear
 
 <hr>
 
-<h2 id="liberando-uma-url">Releaseing a URL</h2>
+<h2 id="liberando-uma-url">Allowing a URL</h2>
 
 <p>Example:</p>
 
@@ -122,7 +122,7 @@ bloquear
   <span class="nt">-e</span> <span class="s2">"url=.exemplo.com acao=liberar"</span>
 </code></pre></div></div>
 
-<p>In this case, the URL will be added to the list of released URLs.</p>
+<p>In this case, the URL will be added to the allowlist.</p>
 
 <hr>
 
@@ -134,7 +134,7 @@ bloquear
   <span class="nt">-e</span> <span class="s2">"url=.exemplo.com acao=bloquear"</span>
 </code></pre></div></div>
 
-<p>In this case, the URL will be added to the list of blocked URLs.</p>
+<p>In this case, the URL will be added to the blocklist.</p>
 
 <hr>
 
@@ -149,7 +149,7 @@ bloquear
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> parse
 </code></pre></div></div>
 
-<p>Only after validation the new configuration is applied.</p>
+<p>Apply the new configuration only after it passes validation.</p>
 
 <hr>
 
@@ -160,7 +160,7 @@ bloquear
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> reconfigure
 </code></pre></div></div>
 
-<p>This command reloads the configuration without complete reboot.</p>
+<p>This command reloads the configuration without a full service restart.</p>
 
 <hr>
 
@@ -189,12 +189,12 @@ squid -k reconfigure
 
 <h2 id="execução-em-sequência">Sequence execution</h2>
 
-<p>How playbook uses:</p>
+<p>Because the playbook uses:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">serial</span><span class="pi">:</span> <span class="m">1</span>
 </code></pre></div></div>
 
-<p>servers are treated individually:</p>
+<p>it processes the servers individually:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Proxy 01
    |
@@ -220,18 +220,18 @@ Reconfigure
 
 <hr>
 
-<h2 id="idempotência">Impotence</h2>
+<h2 id="idempotência">Idempotency</h2>
 
 <p>The playbook was developed in an idempotent way.</p>
 
-<p>This means that performing a new operation that has already been applied should not create duplicate entries unnecessarily.</p>
+<p>This means that repeating an operation should not create unnecessary duplicate entries.</p>
 
 <p>For example, if:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.exemplo.com
 </code></pre></div></div>
 
-<p>is already on the list of releases, a new execution to release the same domain should not generate multiple occurrences of the same entry.</p>
+<p>is already on the allowlist, running the same operation again should not create duplicate entries for that domain.</p>
 
 <hr>
 
@@ -279,16 +279,15 @@ Reconfigure
 <h2 id="vantagens-da-automação">Advantages of automation</h2>
 
 <p>Automation provides:</p>
-
 <ul>
-  <li>standardization;</li>
-  <li>reduction of manual operations;</li>
-  <li>application in several proxies;</li>
-  <li>validation of the configuration;</li>
-  <li>auto-reconfigure;</li>
-  <li>controlled execution;</li>
-  <li>greater audit facility;</li>
-  <li>less possibility of divergence between servers.</li>
+<li>Standardization.</li>
+<li>Fewer manual operations.</li>
+<li>Applying changes across multiple proxies.</li>
+<li>Configuration validation.</li>
+<li>Automatic reconfiguration.</li>
+<li>Controlled execution.</li>
+<li>Easier auditing.</li>
+<li>Lower risk of configuration drift between servers.</li>
 </ul>
 
 <blockquote>

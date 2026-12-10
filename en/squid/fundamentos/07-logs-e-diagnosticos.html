@@ -1,7 +1,7 @@
 ---
 layout: default
-title: Logs and Diagnosis
-description: Log analysis and procedures for the diagnosis of Squid problems.
+title: Logs and Diagnostics
+description: Log analysis and procedures for troubleshooting Squid issues.
 lang: en
 translation_of: /squid/fundamentos/07-logs-e-diagnosticos.html
 permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
@@ -13,14 +13,14 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
     <path d="M8 12h5"></path>
     <path d="M8 16h8"></path>
   </svg>
-  Logs and Diagnosis
+  Logs and Diagnostics
 </h1>
 
 <hr>
 
 <h2 id="visão-geral">Overview</h2>
 
-<p>Logs are one of the main tools for identifying access problems through Squid.</p>
+<p>Logs are one of the main tools for diagnosing access problems with Squid.</p>
 
 <p>They allow you to check:</p>
 
@@ -31,7 +31,7 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
   <li>users;</li>
   <li>errors;</li>
   <li>connection failures;</li>
-  <li>locks;</li>
+  <li>blocks;</li>
   <li>communication problems.</li>
 </ul>
 
@@ -39,7 +39,7 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
 
 <h2 id="principais-logs">Main logs</h2>
 
-<p>Files can be located at:</p>
+<p>Log files may be located in:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/var/log/squid/
 </code></pre></div></div>
@@ -51,23 +51,23 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
 
 <hr>
 
-<h2 id="acompanhando-o-accesslog">Tracking access.log</h2>
+<h2 id="acompanhando-o-accesslog">Monitoring access.log</h2>
 
-<p>To follow new requests:</p>
+<p>To monitor new requests:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tail</span> <span class="nt">-f</span> /var/log/squid/access.log
 </code></pre></div></div>
 
-<p>To see the last lines:</p>
+<p>To view the most recent lines:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tail</span> <span class="nt">-n</span> 50 /var/log/squid/access.log
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="pesquisando-uma-url">Searching a URL</h2>
+<h2 id="pesquisando-uma-url">Search for a URL</h2>
 
-<p>To locate a certain domain:</p>
+<p>Search for a specific domain:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="s2">"exemplo.com"</span> /var/log/squid/access.log
 </code></pre></div></div>
@@ -93,7 +93,7 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
 
 <hr>
 
-<h2 id="verificando-erros-da-configuração">Checking configuration errors</h2>
+<h2 id="verificando-erros-da-configuração">Checking for configuration errors</h2>
 
 <p>Whenever there is a configuration change:</p>
 
@@ -104,18 +104,18 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
 
 <hr>
 
-<h2 id="reconfigure">Reconfigure</h2>
+<h2 id="reconfigure">Reconfigure Squid</h2>
 
 <p>When the configuration is correct:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> reconfigure
 </code></pre></div></div>
 
-<p>If the behavior remains incorrect, see the logs.</p>
+<p>If the issue persists, check the logs.</p>
 
 <hr>
 
-<h2 id="diagnóstico-por-etapas">Step diagnostics</h2>
+<h2 id="diagnóstico-por-etapas">Step-by-step diagnostics</h2>
 
 <p>A basic diagnostic sequence:</p>
 
@@ -142,16 +142,16 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
 
 <hr>
 
-<h2 id="verificando-a-porta">Checking the door</h2>
+<h2 id="verificando-a-porta">Checking the port</h2>
 
-<p>To see if Squid is listening:</p>
+<p>Check whether Squid is listening:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntp</span> | <span class="nb">grep </span>squid
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="verificando-processos">Checking processes</h2>
+<h2 id="verificando-processos">Checking running processes</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps aux | <span class="nb">grep </span>squid
 </code></pre></div></div>
@@ -160,7 +160,7 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
 
 <h2 id="verificando-conectividade">Checking connectivity</h2>
 
-<p>When network problem is suspected, test DNS resolution:</p>
+<p>If you suspect a network problem, test DNS resolution:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts exemplo.com
 </code></pre></div></div>
@@ -170,7 +170,7 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-I</span> https://exemplo.com
 </code></pre></div></div>
 
-<p>The test should consider the network architecture and existing policies.</p>
+<p>Account for the network architecture and existing policies when running this test.</p>
 
 <hr>
 
@@ -190,7 +190,7 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
 
 <hr>
 
-<h3 id="url-permitida-sendo-bloqueada">URL allowed to be blocked</h3>
+<h3 id="url-permitida-sendo-bloqueada">An allowed URL is blocked</h3>
 
 <p>Check:</p>
 
@@ -202,11 +202,11 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s2">"exemplo.com"</span> /squid/regras/url.bloqueadas
 </code></pre></div></div>
 
-<p>Also analyze the rules <code class="language-plaintext highlighter-rouge">http_access</code> and the order of the ACLs.</p>
+<p>Also check the <code class="language-plaintext highlighter-rouge">http_access</code> rules and ACL order.</p>
 
 <hr>
 
-<h3 id="url-bloqueada-sendo-liberada">Locked URL being released</h3>
+<h3 id="url-bloqueada-sendo-liberada">A blocked URL is allowed through</h3>
 
 <p>Check:</p>
 
@@ -239,16 +239,16 @@ permalink: /en/squid/fundamentos/07-logs-e-diagnosticos.html
 
 <hr>
 
-<h2 id="diagnóstico-em-ambiente-com-múltiplos-proxies">Diagnosis in multiple proxies environment</h2>
+<h2 id="diagnóstico-em-ambiente-com-múltiplos-proxies">Diagnosing an environment with multiple proxies</h2>
 
 <p>When there are multiple proxies, it is important to check if the problem occurs on only one server or on all.</p>
 
-<p>The automation of URL management reduces this type of divergence when applying group changes:</p>
+<p>Automating URL management helps reduce this kind of discrepancy by applying changes across the server group:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>proxy_squid
 </code></pre></div></div>
 
-<p>Even so, after an important change, one must confirm the status of the servers involved.</p>
+<p>After an important change, confirm the status of the servers involved.</p>
 
 <hr>
 

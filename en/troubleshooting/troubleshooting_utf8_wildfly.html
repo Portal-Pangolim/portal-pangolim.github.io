@@ -1,13 +1,12 @@
 ---
 layout: default
-description: Research of UTF-8 encoding problems in WildFly and Java configuration
-  checks.
+description: Troubleshooting UTF-8 encoding issues in WildFly and Java configuration.
 title: Troubleshooting Example Application
 lang: en
 translation_of: /troubleshooting/troubleshooting_utf8_wildfly.html
 permalink: /en/troubleshooting/troubleshooting_utf8_wildfly.html
 ---
-<h1 class="no_toc" id="troubleshooting--correção-de-caracteres-especiais-utf-8-em-aplicação-wildfly-no-kubernetes">Troubleshooting – Special Character Correction (UTF-8) in WildFly Application in Kubernetes</h1>
+<h1 class="no_toc" id="troubleshooting--correção-de-caracteres-especiais-utf-8-em-aplicação-wildfly-no-kubernetes">Troubleshooting – Fixing Special Characters (UTF-8) in a WildFly Application on Kubernetes</h1>
 
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
@@ -22,7 +21,7 @@ permalink: /en/troubleshooting/troubleshooting_utf8_wildfly.html
 <hr>
 <h2 id="problema">Problem</h2>
 
-<p>The example application presented problems with special characters (stitching and cedel) in the web interface.</p>
+<p>The example application displayed special-character problems (accented characters and cedilla) in the web interface.</p>
 
 <p>Examples:</p>
 
@@ -45,9 +44,9 @@ permalink: /en/troubleshooting/troubleshooting_utf8_wildfly.html
 
 <h2 id="diagnóstico">Diagnosis</h2>
 
-<h3 class="no_toc" id="verificação-do-locale-dentro-do-container">Locale Checking Inside Container</h3>
+<h3 class="no_toc" id="verificação-do-locale-dentro-do-container">Check the Locale Inside the Container</h3>
 
-<p>Accessed application pod:</p>
+<p>Connect to the application pod:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> <span class="nt">-n</span> aplicacao-exemplo &lt;pod&gt; <span class="nt">--</span> sh
 </code></pre></div></div>
@@ -64,7 +63,7 @@ LC_CTYPE="POSIX"
 LC_ALL=
 </code></pre></div></div>
 
-<p>Indicating that the container was using POSIX standard locale and not UTF-8.</p>
+<p>Indicating that the container was using POSIX default locale and not UTF-8.</p>
 
 <hr>
 
@@ -82,13 +81,13 @@ native.encoding = UTF-8
 sun.jnu.encoding = UTF-8
 </code></pre></div></div>
 
-<p>Confirming Java was operating on UTF-8.</p>
+<p>This confirmed that Java was using UTF-8.</p>
 
 <hr>
 
 <h2 id="solução">Solution</h2>
 
-<p>UTF-8 environment variables were added directly in the Deployment Kubernetes.</p>
+<p>UTF-8 environment variables were added directly to the Kubernetes Deployment.</p>
 
 <h3 class="no_toc" id="comando-aplicado">Command applied</h3>
 
@@ -98,7 +97,7 @@ sun.jnu.encoding = UTF-8
 <span class="nv">LC_CTYPE</span><span class="o">=</span>en_US.UTF-8
 </code></pre></div></div>
 
-<p>Kubernetes automatically made a rollout of Deployment, creating a new pod.</p>
+<p>Kubernetes automatically rolled out the Deployment, creating a new pod.</p>
 
 <hr>
 
@@ -116,7 +115,7 @@ LC_ALL=en_US.UTF-8
 LC_CTYPE=en_US.UTF-8
 </code></pre></div></div>
 
-<h3 class="no_toc" id="verificar-encoding-da-jvm">Check Encoding of JVM</h3>
+<h3 class="no_toc" id="verificar-encoding-da-jvm">Check JVM encoding</h3>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> <span class="nt">-n</span> aplicacao-exemplo &lt;pod&gt; <span class="nt">--</span> <span class="se">\</span>
 java <span class="nt">-XshowSettings</span>:properties <span class="nt">-version</span> 2&gt;&amp;1 | <span class="nb">grep</span> <span class="nt">-i</span> encoding
@@ -133,7 +132,7 @@ sun.jnu.encoding = UTF-8
 
 <h2 id="conclusão">Conclusion</h2>
 
-<p>The problem was related to the absence of explicit locale configuration UTF-8 in the application container.</p>
+<p>The problem was caused by the absence of an explicit UTF-8 locale configuration in the application container.</p>
 
 <p>The correction consisted of defining the variables:</p>
 
@@ -142,17 +141,17 @@ LC_ALL=en_US.UTF-8
 LC_CTYPE=en_US.UTF-8
 </code></pre></div></div>
 
-<p>at Deployment Kubernetes.</p>
+<p>in the Kubernetes Deployment.</p>
 
 <p>After rollout:</p>
 
 <ul>
   <li>Container started using UTF-8.</li>
-  <li>JVM started operating with UTF-8.</li>
+  <li>The JVM began using UTF-8.</li>
   <li>Environment was able to process and display special characters correctly.</li>
 </ul>
 
-<p>If the application continues to present incorrect characters after this correction, the analysis should follow for:</p>
+<p>If the application continues to present incorrect characters after this correction, investigate the following areas:</p>
 
 <ul>
   <li>Database configuration.</li>

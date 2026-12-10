@@ -75,3 +75,8 @@
 | bloco de citação | blockquote | Elemento Markdown usado para citações, notas e avisos. |
 | alerta do GitHub | GitHub alert | Sintaxe `> [!NOTE]` e variantes suportadas pelo GitHub. |
 | lista de controle de acesso | access control list (ACL) | Squid; preserve ACL nos nomes e diretivas de configuração. |
+| URL liberada | allowed URL | Squid ACL; use “allowed URLs” para URLs autorizadas pelas regras. |
+| conta bloqueada | locked account | Active Directory; estado da conta após falhas ou política. |
+| captura de pacotes | packet capture | Diagnóstico de rede e WatchGuard NDR. |
+| agente de coleta | collection agent | WatchGuard NDR; processo que coleta tráfego ou dados de diagnóstico. |
+| sinal de heartbeat | heartbeat signal | WatchGuard NDR; sinal periódico de estado do agente. |

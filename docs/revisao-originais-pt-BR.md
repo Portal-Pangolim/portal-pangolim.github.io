@@ -59,3 +59,11 @@
 - `redes/portaseprotocolos.md`, linha 186. A linha `Velocidade/latência` descreve as opções como `Maior overhead` e `Menor overhead`; esses valores se referem a overhead, não a velocidade ou latência.
 - `redes/dns/bind-encaminhamentodns.md`, linha 16. O texto atribui checklist, glossário e perguntas de fixação às seções 11 e 12, mas as perguntas estão na seção 13; o checklist e o glossário estão nas seções 11 e 12.
 - `programacao/markdown/markdown.md`. O guia gera sete títulos H1 (o título e seis títulos de parte); a hierarquia pode ser revista para manter um único H1 por página. A validação confirmou o mesmo total na tradução.
+
+## Lote 007
+
+- `squid/fundamentos/04-gerenciamento-de-urls.md`, linhas 120, 150 e 156. Os comandos `grep -n` usam padrões de domínio com pontos sem escape; `.` é curinga de expressão regular e pode gerar falsos positivos.
+- `watchguard/watchguardndrcollectionagent.md`, linha 11. O placeholder `<ARQUIVO-DIAGNOSTICO>` está sem escape e pode ser interpretado como uma tag HTML, deixando de aparecer como texto.
+- `watchguard/watchguardndrcollectionagent.md`, linha 38. A numeração salta da seção 1 para a 3, inclusive no sumário; confirmar se a seção 2 foi removida intencionalmente.
+- `windows/windowsproxyparalinux.md`, linha 16. A nota começa com `#>` em vez de `>`; a tradução mantém a nota e remove o prefixo inválido.
+- `windows/windowsproxyparalinux.md`, linhas 71, 77, 83, 214 e 220, em conflito com a orientação da linha 157. Os passos usam `C:\Temp` para instalar e criar o serviço, enquanto a orientação pede que `cntlm.ini` e credenciais fiquem fora de `\Temp`, em diretório protegido.

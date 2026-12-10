@@ -1,34 +1,34 @@
 ---
 layout: default
 validation: pending-lab
-description: Limited use of CNtlm on Windows for authorized Linux clients, with ACLs,
-  hashes protection and delimited firewall.
+description: Restricted use of Cntlm on Windows for authorized Linux clients, with ACLs,
+  hash protection, and firewall rules scoped to authorized clients.
 title: Windows as a restricted proxy for Linux with Cntlm
 lang: en
 translation_of: /windows/windowsproxyparalinux.html
 permalink: /en/windows/windowsproxyparalinux.html
 ---
-<h1 class="no_toc" id="windows-como-proxy-para-vms-linux-usando-cntlm">Windows as Proxy for Linux VMs using CNtlm</h1>
+<h1 class="no_toc" id="windows-como-proxy-para-vms-linux-usando-cntlm">Using Windows as a proxy for Linux VMs with Cntlm</h1>
 
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
   <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a></li>
   <li><a href="#1-pr%C3%A9-requisitos" id="markdown-toc-1-pré-requisitos">1. Prerequisites</a></li>
-  <li><a href="#2-instala%C3%A7%C3%A3o-do-cntlm-no-windows" id="markdown-toc-2-instalação-do-cntlm-no-windows">2. Installation of CNtlm on Windows</a></li>
-  <li><a href="#3-configura%C3%A7%C3%A3o-do-cntlm" id="markdown-toc-3-configuração-do-cntlm">3. CNtlm Settings</a></li>
+  <li><a href="#2-instala%C3%A7%C3%A3o-do-cntlm-no-windows" id="markdown-toc-2-instalação-do-cntlm-no-windows">2. Installation of Cntlm on Windows</a></li>
+  <li><a href="#3-configura%C3%A7%C3%A3o-do-cntlm" id="markdown-toc-3-configuração-do-cntlm">3. Configure Cntlm</a></li>
   <li><a href="#4-gerar-o-hash-da-senha" id="markdown-toc-4-gerar-o-hash-da-senha">4. Generate password hash</a></li>
-  <li><a href="#5-testar-o-cntlm-manualmente" id="markdown-toc-5-testar-o-cntlm-manualmente">5. Test CNtlm manually</a></li>
+  <li><a href="#5-testar-o-cntlm-manualmente" id="markdown-toc-5-testar-o-cntlm-manualmente">5. Test Cntlm manually</a></li>
   <li><a href="#6-testar-o-proxy-no-pr%C3%B3prio-windows" id="markdown-toc-6-testar-o-proxy-no-próprio-windows">6. Test proxy on Windows itself</a></li>
-  <li><a href="#7-instalar-o-cntlm-como-servi%C3%A7o-do-windows" id="markdown-toc-7-instalar-o-cntlm-como-serviço-do-windows">7. Install CNtlm as Windows service</a></li>
-  <li><a href="#8-configurar-o-servi%C3%A7o-para-iniciar-automaticamente" id="markdown-toc-8-configurar-o-serviço-para-iniciar-automaticamente">8. Configure service to start automatically</a></li>
-  <li><a href="#9-verificar-se-a-porta-3128-est%C3%A1-aberta" id="markdown-toc-9-verificar-se-a-porta-3128-está-aberta">9. Check that door 3128 is open</a></li>
-  <li><a href="#10-liberar-a-porta-no-firewall-do-windows" id="markdown-toc-10-liberar-a-porta-no-firewall-do-windows">10. Release port in Windows Firewall</a></li>
-  <li><a href="#11-descobrir-o-ip-do-windows" id="markdown-toc-11-descobrir-o-ip-do-windows">11. Discover Windows IP</a></li>
-  <li><a href="#12-configurar-a-vm-linux" id="markdown-toc-12-configurar-a-vm-linux">12. Configure Linux VM</a></li>
+  <li><a href="#7-instalar-o-cntlm-como-servi%C3%A7o-do-windows" id="markdown-toc-7-instalar-o-cntlm-como-serviço-do-windows">7. Install Cntlm as a Windows service</a></li>
+  <li><a href="#8-configurar-o-servi%C3%A7o-para-iniciar-automaticamente" id="markdown-toc-8-configurar-o-serviço-para-iniciar-automaticamente">8. Configure the service to start automatically</a></li>
+  <li><a href="#9-verificar-se-a-porta-3128-est%C3%A1-aberta" id="markdown-toc-9-verificar-se-a-porta-3128-está-aberta">9. Check that port 3128 is open</a></li>
+  <li><a href="#10-liberar-a-porta-no-firewall-do-windows" id="markdown-toc-10-liberar-a-porta-no-firewall-do-windows">10. Allow the port through Windows Firewall</a></li>
+  <li><a href="#11-descobrir-o-ip-do-windows" id="markdown-toc-11-descobrir-o-ip-do-windows">11. Find the Windows IP address</a></li>
+  <li><a href="#12-configurar-a-vm-linux" id="markdown-toc-12-configurar-a-vm-linux">12. Configure the Linux VM</a></li>
   <li><a href="#13-configurar-vari%C3%A1veis-de-ambiente" id="markdown-toc-13-configurar-variáveis-de-ambiente">13. Configure Environment Variables</a></li>
-  <li><a href="#14-tornar-o-proxy-permanente" id="markdown-toc-14-tornar-o-proxy-permanente">14. Make Proxy Permanent</a></li>
+  <li><a href="#14-tornar-o-proxy-permanente" id="markdown-toc-14-tornar-o-proxy-permanente">14. Make the proxy configuration permanent</a></li>
   <li><a href="#15-testar-a-comunica%C3%A7%C3%A3o-entre-linux-e-windows" id="markdown-toc-15-testar-a-comunicação-entre-linux-e-windows">15. Test communication between Linux and Windows</a></li>
-  <li><a href="#16-testar-acesso-%C3%A0-internet-atrav%C3%A9s-do-proxy" id="markdown-toc-16-testar-acesso-à-internet-através-do-proxy">16. Test Internet access through proxy</a></li>
+  <li><a href="#16-testar-acesso-%C3%A0-internet-atrav%C3%A9s-do-proxy" id="markdown-toc-16-testar-acesso-à-internet-através-do-proxy">16. Test Internet access through the proxy</a></li>
   <li><a href="#17-configurar-dnfyum" id="markdown-toc-17-configurar-dnfyum">17. Configure DNF/YUM</a></li>
   <li><a href="#18-configurar-docker" id="markdown-toc-18-configurar-docker">18. Configure Docker</a></li>
   <li><a href="#19-configurar-git" id="markdown-toc-19-configurar-git">19. Configure Git</a></li>
@@ -39,13 +39,13 @@ permalink: /en/windows/windowsproxyparalinux.html
       <li><a href="#linux" id="markdown-toc-linux">Linux</a></li>
     </ul>
   </li>
-  <li><a href="#23-utiliza%C3%A7%C3%A3o-com-clones-da-vm" id="markdown-toc-23-utilização-com-clones-da-vm">23. Use with VM clones</a></li>
-  <li><a href="#24-aten%C3%A7%C3%A3o-ao-ip-da-vm" id="markdown-toc-24-atenção-ao-ip-da-vm">24. Watch out for VM IP</a></li>
+  <li><a href="#23-utiliza%C3%A7%C3%A3o-com-clones-da-vm" id="markdown-toc-23-utilização-com-clones-da-vm">23. Using VM clones</a></li>
+  <li><a href="#24-aten%C3%A7%C3%A3o-ao-ip-da-vm" id="markdown-toc-24-atenção-ao-ip-da-vm">24. The VM’s IP address</a></li>
   <li><a href="#25-solu%C3%A7%C3%A3o-de-problemas" id="markdown-toc-25-solução-de-problemas">25. Troubleshooting</a>    <ul>
-      <li><a href="#cntlm-n%C3%A3o-inicia" id="markdown-toc-cntlm-não-inicia">CNtlm does not start</a></li>
-      <li><a href="#porta-3128-n%C3%A3o-est%C3%A1-aberta" id="markdown-toc-porta-3128-não-está-aberta">Door 3128 is not open</a></li>
+      <li><a href="#cntlm-n%C3%A3o-inicia" id="markdown-toc-cntlm-não-inicia">Cntlm does not start</a></li>
+      <li><a href="#porta-3128-n%C3%A3o-est%C3%A1-aberta" id="markdown-toc-porta-3128-não-está-aberta">Port 3128 is not open</a></li>
       <li><a href="#linux-n%C3%A3o-consegue-conectar-ao-windows" id="markdown-toc-linux-não-consegue-conectar-ao-windows">Linux cannot connect to Windows</a></li>
-      <li><a href="#cntlm-funciona-no-windows-mas-n%C3%A3o-na-vm" id="markdown-toc-cntlm-funciona-no-windows-mas-não-na-vm">CNtlm works on Windows but not on VM</a></li>
+      <li><a href="#cntlm-funciona-no-windows-mas-n%C3%A3o-na-vm" id="markdown-toc-cntlm-funciona-no-windows-mas-não-na-vm">Cntlm works on Windows but not on VM</a></li>
     </ul>
   </li>
   <li><a href="#26-comandos-r%C3%A1pidos" id="markdown-toc-26-comandos-rápidos">26. Quick commands</a>    <ul>
@@ -61,11 +61,11 @@ permalink: /en/windows/windowsproxyparalinux.html
 </ul>
 
 <hr>
-<p>#&gt; <strong>Scope and validation:</strong> only clients explicitly authorized by the organization. Host-only network IPs in this example are fictional. Documentally reviewed configuration; acceptance and denial tests below still need to be performed in the laboratory. An authorized client uses the corporate identity configured in CNtlm. Do not expose the listener to LAN, Wi-Fi or Internet.</p>
+<p><strong>Scope and validation:</strong> only clients explicitly authorized by the organization may use this proxy. The host-only network IP addresses in this example are fictional. The configuration has been reviewed on paper, but the allow and deny tests below still need to be run in a lab. An authorized client uses the corporate identity configured in Cntlm. Do not expose the listener to the LAN, Wi-Fi, or the Internet.</p>
 
 <h2 id="objetivo">Objective</h2>
 
-<p>Using a Windows computer as <strong>HTTP/HTTPS proxy</strong> for Linux virtual machines that do not have direct access to the Internet.</p>
+<p>Use a Windows computer as an <strong>HTTP/HTTPS proxy</strong> for Linux virtual machines that do not have direct Internet access.</p>
 
 <p>In this scenario:</p>
 
@@ -89,7 +89,7 @@ permalink: /en/windows/windowsproxyparalinux.html
               └─────────────────┘
 </code></pre></div></div>
 
-<p>Windows receives requests from VM Linux and uses CNtlm to access the Internet through the corporate proxy.</p>
+<p>Windows receives requests from the Linux VM and uses Cntlm to reach the Internet through the corporate proxy.</p>
 
 <hr>
 
@@ -99,43 +99,43 @@ permalink: /en/windows/windowsproxyparalinux.html
 
 <ul>
   <li>Windows 10/11</li>
-  <li>CNtlm installed</li>
-  <li>Access to corporate proxy</li>
-  <li>Firewall allowing the port of the CNtlm</li>
-  <li>Windows IP accessible by VM</li>
+  <li>Cntlm installed</li>
+  <li>Access to the corporate proxy</li>
+  <li>Firewall permits inbound connections to Cntlm’s listening port</li>
+  <li>Windows IP address reachable from the VM</li>
 </ul>
 
-<p>On VM Linux:</p>
+<p>On the Linux VM:</p>
 
 <ul>
   <li>Rocky Linux, RHEL, CentOS, Debian or equivalent distribution</li>
-  <li>Network configured to reach Windows</li>
+  <li>Network configured to reach the Windows host</li>
 </ul>
 
 <hr>
 
-<h2 id="2-instalação-do-cntlm-no-windows">2. Installation of CNtlm on Windows</h2>
+<h2 id="2-instalação-do-cntlm-no-windows">2. Installation of Cntlm on Windows</h2>
 
-<p>Extract CNtlm, for example:</p>
+<p>Extract Cntlm to a directory such as:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>C:\Temp\cntlm-0.92.3-win32\cntlm-0.92.3
 </code></pre></div></div>
 
-<p>Check if there are any files:</p>
+<p>Check that the expected files are present:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dir</span><span class="w"> </span><span class="nx">C:\Temp\cntlm-0.92.3-win32\cntlm-0.92.3</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Enter directory:</p>
+<p>Change to the installation directory:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="nx">C:\Temp\cntlm-0.92.3-win32\cntlm-0.92.3</span><span class="w">
 </span></code></pre></div></div>
 
 <hr>
 
-<h2 id="3-configuração-do-cntlm">3. CNtlm Settings</h2>
+<h2 id="3-configuração-do-cntlm">3. Configure Cntlm</h2>
 
-<p>Edit file:</p>
+<p>Edit the configuration file:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cntlm.ini
 </code></pre></div></div>
@@ -161,7 +161,7 @@ permalink: /en/windows/windowsproxyparalinux.html
 <span class="err">NoProxy</span>     <span class="err">localhost,</span> <span class="err">127.0.0.*,</span> <span class="err">10.*,</span> <span class="err">172.16.*,</span> <span class="err">192.168.*</span>
 </code></pre></div></div>
 
-<p>Replace:</p>
+<p>The configuration should include these fields:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SEU_USUARIO
 SEU_DOMINIO
@@ -169,7 +169,7 @@ IP_DO_PROXY_CORPORATIVO
 PORTA
 </code></pre></div></div>
 
-<p>the values used in the environment.</p>
+<p>Set the fields to values for your environment.</p>
 
 <blockquote>
   <p><strong>Important:</strong> do not place the password in plain text in the file.</p>
@@ -184,7 +184,7 @@ PORTA
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">.</span><span class="n">\cntlm.exe</span><span class="w"> </span><span class="nt">-H</span><span class="w"> </span><span class="nt">-u</span><span class="w"> </span><span class="nx">SEU_USUARIO</span><span class="w"> </span><span class="nt">-d</span><span class="w"> </span><span class="nx">SEU_DOMINIO</span><span class="w">
 </span></code></pre></div></div>
 
-<p>The CNtlm will request the password.</p>
+<p>Cntlm will prompt you for the password.</p>
 
 <p>Something similar to:</p>
 
@@ -193,29 +193,29 @@ PassNT      XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 PassNTLMv2  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 </code></pre></div></div>
 
-<p>Use only the <code class="language-plaintext highlighter-rouge">PassNTLMv2</code> no <code class="language-plaintext highlighter-rouge">cntlm.ini</code>, <code class="language-plaintext highlighter-rouge">Auth NTLMv2</code>. . Don't copy <code class="language-plaintext highlighter-rouge">PassLM</code> or <code class="language-plaintext highlighter-rouge">PassNT</code> to enable old protocols:</p>
+<p>Use only <code class="language-plaintext highlighter-rouge">PassNTLMv2</code> in <code class="language-plaintext highlighter-rouge">cntlm.ini</code>, with <code class="language-plaintext highlighter-rouge">Auth NTLMv2</code>. Do not copy <code class="language-plaintext highlighter-rouge">PassLM</code> or <code class="language-plaintext highlighter-rouge">PassNT</code> to enable older protocols:</p>
 
 <div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">PassNTLMv2</span>  <span class="err">XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</span>
 </code></pre></div></div>
 
-<p>The hash remains an authentication secret: do not publish, do not send in logs and do not view. Restrict the NTFS ACL from the installation file and directory to the administrators and the actual service account, granting read-only to the account running the CNtlm. Check the service account before adjusting the ACL; do not copy permission rules without identifying that account. Use a protected installation directory instead of maintaining credentials in \Temp. If there's exposure, change the password and generate another hash. The verbose mode can record sensitive information; use it only in controlled diagnosis.</p>
+<p>The hash remains an authentication secret: do not publish it, include it in logs, or commit it to version control. Restrict the NTFS ACLs on the installation directory and configuration file to administrators and the service account; grant the service account read access only. Identify the service account before adjusting permissions, and do not copy ACLs without confirming which account the service uses. Store the configuration in a protected directory rather than keeping credentials in <code class="language-plaintext highlighter-rouge">\Temp</code>. If the hash is exposed, change the password and generate a new hash. Verbose mode can reveal sensitive information; use it only for controlled troubleshooting.</p>
 
 <hr>
 
-<h2 id="5-testar-o-cntlm-manualmente">5. Test CNtlm manually</h2>
+<h2 id="5-testar-o-cntlm-manualmente">5. Test Cntlm manually</h2>
 
-<p>Before installing as a service, test CNtlm manually.</p>
+<p>Before installing as a service, test Cntlm manually.</p>
 
 <p>Run:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">.</span><span class="n">\cntlm.exe</span><span class="w"> </span><span class="nt">-f</span><span class="w"> </span><span class="nt">-v</span><span class="w">
 </span></code></pre></div></div>
 
-<p>The parameter <code class="language-plaintext highlighter-rouge">-f</code> Keeps the process in the foreground.</p>
+<p>The <code class="language-plaintext highlighter-rouge">-f</code> option keeps the process in the foreground.</p>
 
-<p>O <code class="language-plaintext highlighter-rouge">-v</code> enables detailed messages.</p>
+<p>The <code class="language-plaintext highlighter-rouge">-v</code> option enables verbose output.</p>
 
-<p>If it's working, something should appear indicating that the CNtlm is listening to the configured port.</p>
+<p>If Cntlm is running, the output should show that it is listening on the configured port.</p>
 
 <p>Example:</p>
 
@@ -224,9 +224,9 @@ PassNTLMv2  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 <hr>
 
-<h2 id="6-testar-o-proxy-no-próprio-windows">6. Test proxy on Windows itself</h2>
+<h2 id="6-testar-o-proxy-no-próprio-windows">6. Test the proxy on Windows</h2>
 
-<p>On PowerShell:</p>
+<p>In PowerShell:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">curl.exe</span><span class="w"> </span><span class="nt">-x</span><span class="w"> </span><span class="nx">http://127.0.0.1:3128</span><span class="w"> </span><span class="nt">-I</span><span class="w"> </span><span class="nx">https://www.google.com</span><span class="w">
 </span></code></pre></div></div>
@@ -236,18 +236,18 @@ PassNTLMv2  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">curl.exe</span><span class="w"> </span><span class="nt">-x</span><span class="w"> </span><span class="nx">http://127.0.0.1:3128</span><span class="w"> </span><span class="nt">-I</span><span class="w"> </span><span class="nx">https://registry-1.docker.io</span><span class="w">
 </span></code></pre></div></div>
 
-<p>If you return HTTP <code class="language-plaintext highlighter-rouge">200</code>, <code class="language-plaintext highlighter-rouge">301</code>, <code class="language-plaintext highlighter-rouge">302</code> or another valid destination code, the proxy is responding.</p>
+<p>If the response is HTTP <code class="language-plaintext highlighter-rouge">200</code>, <code class="language-plaintext highlighter-rouge">301</code>, <code class="language-plaintext highlighter-rouge">302</code> or another valid response code, the proxy is responding.</p>
 
 <hr>
 
-<h2 id="7-instalar-o-cntlm-como-serviço-do-windows">7. Install CNtlm as Windows service</h2>
+<h2 id="7-instalar-o-cntlm-como-serviço-do-windows">7. Install Cntlm as a Windows service</h2>
 
-<p>The package used has:</p>
+<p>The package used includes:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cygrunsrv.exe
 </code></pre></div></div>
 
-<p>Enter directory:</p>
+<p>Change to the installation directory:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="nx">C:\Temp\cntlm-0.92.3-win32\cntlm-0.92.3</span><span class="w">
 </span></code></pre></div></div>
@@ -281,7 +281,7 @@ Running  Cntlm  Cntlm Proxy
 
 <hr>
 
-<h2 id="8-configurar-o-serviço-para-iniciar-automaticamente">8. Configure service to start automatically</h2>
+<h2 id="8-configurar-o-serviço-para-iniciar-automaticamente">8. Configure the service to start automatically</h2>
 
 <p>Run:</p>
 
@@ -293,7 +293,7 @@ Running  Cntlm  Cntlm Proxy
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Service</span><span class="w"> </span><span class="nx">Cntlm</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Select-Object</span><span class="w"> </span><span class="nx">Name</span><span class="p">,</span><span class="nx">Status</span><span class="p">,</span><span class="nx">StartType</span><span class="w">
 </span></code></pre></div></div>
 
-<p>The result shall indicate:</p>
+<p>The output should show:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Name    : Cntlm
 Status  : Running
@@ -302,7 +302,7 @@ StartType : Automatic
 
 <hr>
 
-<h2 id="9-verificar-se-a-porta-3128-está-aberta">9. Check that door 3128 is open</h2>
+<h2 id="9-verificar-se-a-porta-3128-está-aberta">9. Check that port 3128 is open</h2>
 
 <p>On Windows:</p>
 
@@ -314,18 +314,18 @@ StartType : Automatic
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-NetTCPConnection</span><span class="w"> </span><span class="nt">-LocalPort</span><span class="w"> </span><span class="nx">3128</span><span class="w">
 </span></code></pre></div></div>
 
-<p>What is expected is something similar to:</p>
+<p>Expected output looks similar to:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.56.1:3128
 </code></pre></div></div>
 
-<p>Confirm only the expected listeners: loopback and IP of the host-only interface. There should be no wildlistener (<code class="language-plaintext highlighter-rouge">0.0.0.0</code> or <code class="language-plaintext highlighter-rouge">::</code>).</p>
+<p>Confirm that the only listeners are on loopback and the host-only interface IP. Cntlm must not listen on all interfaces (<code class="language-plaintext highlighter-rouge">0.0.0.0</code> or <code class="language-plaintext highlighter-rouge">::</code>).</p>
 
 <hr>
 
-<h2 id="10-liberar-a-porta-no-firewall-do-windows">10. Release port in Windows Firewall</h2>
+<h2 id="10-liberar-a-porta-no-firewall-do-windows">10. Allow the port through Windows Firewall</h2>
 
-<p>The example below presupposes host-only interface called <code class="language-plaintext highlighter-rouge">VirtualBox Host-Only Network</code>, Windows IP <code class="language-plaintext highlighter-rouge">192.168.56.1</code>, fixed customer <code class="language-plaintext highlighter-rouge">192.168.56.10</code> and profile <code class="language-plaintext highlighter-rouge">Private</code>. . Identify real values with <code class="language-plaintext highlighter-rouge">Get-NetAdapter</code> e <code class="language-plaintext highlighter-rouge">Get-NetConnectionProfile</code>; do not expand the profile or origin to circumvent a failure. Confirm default entry lock and no wider rules before creating the exception:</p>
+<p>The example assumes a host-only interface named <code class="language-plaintext highlighter-rouge">VirtualBox Host-Only Network</code>, Windows IP address <code class="language-plaintext highlighter-rouge">192.168.56.1</code>, fixed client IP address <code class="language-plaintext highlighter-rouge">192.168.56.10</code>, and the <code class="language-plaintext highlighter-rouge">Private</code> profile. Identify your actual values with <code class="language-plaintext highlighter-rouge">Get-NetAdapter</code> and <code class="language-plaintext highlighter-rouge">Get-NetConnectionProfile</code>. Do not broaden the network profile or source address to work around a failed connection. Before adding the exception, confirm that the default inbound policy blocks traffic and that no broader allow rules exist:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">New-NetFirewallRule</span><span class="w"> </span><span class="se">`
 </span><span class="w">    </span><span class="nt">-DisplayName</span><span class="w"> </span><span class="s2">"Cntlm Proxy 3128"</span><span class="w"> </span><span class="se">`
@@ -346,7 +346,7 @@ StartType : Automatic
 
 <hr>
 
-<h2 id="11-descobrir-o-ip-do-windows">11. Discover Windows IP</h2>
+<h2 id="11-descobrir-o-ip-do-windows">11. Find the Windows IP address</h2>
 
 <p>On Windows:</p>
 
@@ -367,13 +367,13 @@ IPv4 Address. . . . . . : 192.168.56.1
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP DO WINDOWS = 192.168.56.1
 </code></pre></div></div>
 
-<p>This will be the address used by VM Linux.</p>
+<p>This is the address the Linux VM will use.</p>
 
 <hr>
 
-<h2 id="12-configurar-a-vm-linux">12. Configure Linux VM</h2>
+<h2 id="12-configurar-a-vm-linux">12. Configure the Linux VM</h2>
 
-<p>On VM Linux, configure the proxy by pointing to the Windows IP.</p>
+<p>On the Linux VM, configure the proxy to use the Windows IP address.</p>
 
 <p>Example:</p>
 
@@ -381,14 +381,14 @@ IPv4 Address. . . . . . : 192.168.56.1
 Cntlm:   3128
 </code></pre></div></div>
 
-<p>The proxy will be:</p>
+<p>The proxy address is:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://192.168.56.1:3128
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="13-configurar-variáveis-de-ambiente">13. Configure Environment Variables</h2>
+<h2 id="13-configurar-variáveis-de-ambiente">13. Configure environment variables</h2>
 
 <p>For temporary testing:</p>
 
@@ -406,7 +406,7 @@ Cntlm:   3128
 
 <hr>
 
-<h2 id="14-tornar-o-proxy-permanente">14. Make Proxy Permanent</h2>
+<h2 id="14-tornar-o-proxy-permanente">14. Make the proxy configuration permanent</h2>
 
 <p>On Rocky Linux/RHEL/CentOS:</p>
 
@@ -439,12 +439,12 @@ Cntlm:   3128
 
 <h2 id="15-testar-a-comunicação-entre-linux-e-windows">15. Test communication between Linux and Windows</h2>
 
-<p>On MV:</p>
+<p>On the Linux VM:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 192.168.56.1
 </code></pre></div></div>
 
-<p>Then test the door:</p>
+<p>Then test the port:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 192.168.56.1 3128
 </code></pre></div></div>
@@ -461,7 +461,7 @@ Cntlm:   3128
 
 <hr>
 
-<h2 id="16-testar-acesso-à-internet-através-do-proxy">16. Test Internet access through proxy</h2>
+<h2 id="16-testar-acesso-à-internet-através-do-proxy">16. Test Internet access through the proxy</h2>
 
 <p>Run:</p>
 
@@ -482,7 +482,7 @@ Cntlm:   3128
 
 <h2 id="17-configurar-dnfyum">17. Configure DNF/YUM</h2>
 
-<p>For DNF use proxy:</p>
+<p>To configure the proxy for DNF:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi /etc/dnf/dnf.conf
 </code></pre></div></div>
@@ -540,7 +540,7 @@ systemctl restart docker
 
 <h2 id="19-configurar-git">19. Configure Git</h2>
 
-<p>To use proxy:</p>
+<p>To configure the proxy:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git config <span class="nt">--global</span> http.proxy http://192.168.56.1:3128
 git config <span class="nt">--global</span> https.proxy http://192.168.56.1:3128
@@ -556,7 +556,7 @@ git config <span class="nt">--global</span> <span class="nt">--get</span> https.
 
 <h2 id="20-configurar-wget">20. Configure wget</h2>
 
-<p>O <code class="language-plaintext highlighter-rouge">wget</code> you will normally use the variables:</p>
+<p><code class="language-plaintext highlighter-rouge">wget</code> normally uses the proxy environment variables:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTTP_PROXY
 HTTPS_PROXY
@@ -588,7 +588,7 @@ HTTPS Proxy = http://192.168.56.1:3128
 
 <h4 id="windows">Windows</h4>
 
-<p>Check service:</p>
+<p>Check the service:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Service</span><span class="w"> </span><span class="nx">Cntlm</span><span class="w">
 </span></code></pre></div></div>
@@ -598,7 +598,7 @@ HTTPS Proxy = http://192.168.56.1:3128
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">netstat</span><span class="w"> </span><span class="nt">-ano</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">findstr</span><span class="w"> </span><span class="p">:</span><span class="nx">3128</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Locally test:</p>
+<p>Test it locally:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">curl.exe</span><span class="w"> </span><span class="nt">-x</span><span class="w"> </span><span class="nx">http://127.0.0.1:3128</span><span class="w"> </span><span class="nt">-I</span><span class="w"> </span><span class="nx">https://www.google.com</span><span class="w">
 </span></code></pre></div></div>
@@ -620,19 +620,19 @@ HTTPS Proxy = http://192.168.56.1:3128
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">env</span> | <span class="nb">grep</span> <span class="nt">-i</span> proxy
 </code></pre></div></div>
 
-<p>Internet Test:</p>
+<p>Test Internet access:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-I</span> https://www.google.com
 </code></pre></div></div>
 
-<p>Docker Test:</p>
+<p>Test Docker access:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker pull hello-world
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="23-utilização-com-clones-da-vm">23. Use with VM clones</h2>
+<h2 id="23-utilização-com-clones-da-vm">23. Using VM clones</h2>
 
 <p>The Linux VM can be cloned while maintaining the proxy configuration.</p>
 
@@ -646,37 +646,37 @@ HTTPS Proxy = http://192.168.56.1:3128
      └── Clone 04
 </code></pre></div></div>
 
-<p>All may use:</p>
+<p>All of the clones can use:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://192.168.56.1:3128
 </code></pre></div></div>
 
-<p>Like the <strong>Windows IP is fixed</strong>, it is not necessary to change the proxy configuration in each clone.</p>
+<p>Because the <strong>Windows IP address is fixed</strong>, you do not need to change the proxy configuration in each clone.</p>
 
 <p>The important point is to ensure that:</p>
 
 <ol>
   <li>Windows continues using the same IP.</li>
-  <li>The CNtlm keep listening at the door <code class="language-plaintext highlighter-rouge">3128</code>.</li>
-  <li>Firewall keeps allowing the door <code class="language-plaintext highlighter-rouge">3128</code>.</li>
+  <li>Cntlm continues listening on port <code class="language-plaintext highlighter-rouge">3128</code>.</li>
+  <li>The firewall continues allowing traffic on port <code class="language-plaintext highlighter-rouge">3128</code>.</li>
   <li>VMs can reach the Windows IP.</li>
   <li>There's no IP conflict between clones.</li>
 </ol>
 
 <hr>
 
-<h2 id="24-atenção-ao-ip-da-vm">24. Watch out for VM IP</h2>
+<h2 id="24-atenção-ao-ip-da-vm">24. The VM’s IP address</h2>
 
-<p>The IP of the VM itself <strong>can change</strong> when creating clones, especially if using DHCP.</p>
+<p>The VM’s own IP address <strong>can change</strong> when you create clones, especially if the VM uses DHCP.</p>
 
-<p>That's usually <strong>does not require modification of the proxy</strong>.</p>
+<p>This usually <strong>does not require changing the proxy configuration</strong>.</p>
 
-<p>The configuration points to:</p>
+<p>The proxy configuration points to the Windows IP address and port:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP DO WINDOWS:3128
 </code></pre></div></div>
 
-<p>and not for the IP of the VM.</p>
+<p>not to the VM’s IP address.</p>
 
 <p>Therefore:</p>
 
@@ -690,7 +690,7 @@ VM 04 → Windows:3128
 
 <h2 id="25-solução-de-problemas">25. Troubleshooting</h2>
 
-<h3 id="cntlm-não-inicia">CNtlm does not start</h3>
+<h3 id="cntlm-não-inicia">Cntlm does not start</h3>
 
 <p>Check:</p>
 
@@ -704,7 +704,7 @@ VM 04 → Windows:3128
 
 <hr>
 
-<h3 id="porta-3128-não-está-aberta">Door 3128 is not open</h3>
+<h3 id="porta-3128-não-está-aberta">Port 3128 is not open</h3>
 
 <p>Check:</p>
 
@@ -720,7 +720,7 @@ VM 04 → Windows:3128
 
 <h3 id="linux-não-consegue-conectar-ao-windows">Linux cannot connect to Windows</h3>
 
-<p>On MV:</p>
+<p>On the Linux VM:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 IP_DO_WINDOWS
 </code></pre></div></div>
@@ -730,20 +730,20 @@ VM 04 → Windows:3128
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> IP_DO_WINDOWS 3128
 </code></pre></div></div>
 
-<p>If the <code class="language-plaintext highlighter-rouge">ping</code> It works, but the door doesn't:</p>
+<p>If <code class="language-plaintext highlighter-rouge">ping</code> works but the port does not:</p>
 
 <ul>
-  <li>check the CNtlm;</li>
+  <li>check Cntlm;</li>
   <li>check Windows Firewall;</li>
-  <li>check the configuration <code class="language-plaintext highlighter-rouge">Listen</code>;</li>
+  <li>check the <code class="language-plaintext highlighter-rouge">Listen</code> directive;</li>
   <li>check the VM network.</li>
 </ul>
 
 <hr>
 
-<h3 id="cntlm-funciona-no-windows-mas-não-na-vm">CNtlm works on Windows but not on VM</h3>
+<h3 id="cntlm-funciona-no-windows-mas-não-na-vm">Cntlm works on Windows but not on VM</h3>
 
-<p>Test one:</p>
+<p>Test the service locally:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">curl.exe</span><span class="w"> </span><span class="nt">-x</span><span class="w"> </span><span class="nx">http://127.0.0.1:3128</span><span class="w"> </span><span class="nt">-I</span><span class="w"> </span><span class="nx">https://www.google.com</span><span class="w">
 </span></code></pre></div></div>
@@ -753,7 +753,7 @@ VM 04 → Windows:3128
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">curl.exe</span><span class="w"> </span><span class="nt">-x</span><span class="w"> </span><span class="nx">http://IP_DO_WINDOWS:3128</span><span class="w"> </span><span class="nt">-I</span><span class="w"> </span><span class="nx">https://www.google.com</span><span class="w">
 </span></code></pre></div></div>
 
-<p>If it works on <code class="language-plaintext highlighter-rouge">127.0.0.1</code>, but not on Windows IP, probably the problem is in <code class="language-plaintext highlighter-rouge">Listen</code> or Firewall.</p>
+<p>If it works on <code class="language-plaintext highlighter-rouge">127.0.0.1</code> but not on the Windows IP address, the problem is probably with the <code class="language-plaintext highlighter-rouge">Listen</code> directive or the firewall.</p>
 
 <hr>
 
@@ -828,14 +828,14 @@ Linux
   HTTPS_PROXY=http://IP_DO_WINDOWS:3128
 </code></pre></div></div>
 
-<p><strong>This setting allows you to use Windows as a proxy gateway for Linux VMs, keeping CNtlm as an intermediary for the corporate proxy.</strong></p>
+<p><strong>This setup lets Windows act as a proxy gateway for Linux VMs, with Cntlm forwarding requests to the corporate proxy.</strong></p>
 
 <h2 id="wsl-validação-e-recuperação">WSL, validation and recovery</h2>
 
-<p>In WSL with mirrored network, check first whether Windows loopback is reachable; in this case keep only the local listener. In WSL2 with NAT, the host address and client origin can change: identify both and allow only the required client in ACL and firewall. Do not replace a variable source throughout the network. Review after reboot or change of profile.</p>
+<p>With WSL mirrored networking, first check whether Windows loopback is reachable; if it is, keep only the local listener. With WSL2 NAT, the host address and client source address can change: identify both, then allow only the required client in the ACL and firewall. Do not replace a changing client address with an allow rule for the entire network. Review the configuration after a reboot or network-profile change.</p>
 
-<p>In the laboratory, confirm: local and authorized VM access; refusal of a second unauthorized VM; absence of listener in the corporate interface; service and ACL NTFS after restart; application of restrictions on the network profiles used. Make the attempts against an organization-approved fate. Open door doesn't confirm correct authorization.</p>
+<p>In a lab, confirm that local access and access from the authorized VM work; a second, unauthorized VM is denied; no listener is exposed on the corporate interface; the service starts and the NTFS ACL remains correct after a restart; and the restrictions apply to the network profiles in use. Run these tests against a target approved by the organization. An open port does not prove that authorization is configured correctly.</p>
 
-<p>To disable access, stop the service, remove only the rule created by this procedure and review the clients proxy settings. Preserve a protected copy of the previous configuration for recovery. Don't remove corporate rules. These tests were not performed in this review.</p>
+<p>To disable access, stop the service, remove only the rule created by this procedure, and review the clients’ proxy settings. Keep a protected copy of the previous configuration for recovery. Do not remove corporate rules. These tests were not performed during this review.</p>
 
-<p>Reference: <a href="https://cntlm.sourceforge.net/cntlm_manual.pdf">CNtlm manual: Listen, Allow, Deny, Auth and hashes</a>. . The ACLs are evaluated in order; the first correspondence decides. ACL options in the command line can replace those in the file: also check the arguments of the service.</p>
+<p>Reference: <a href="https://cntlm.sourceforge.net/cntlm_manual.pdf">Cntlm manual: Listen, Allow, Deny, Auth, and hashes</a>. ACLs are evaluated in order; the first matching rule determines the result. Command-line ACL options can override the settings in the file, so also check the service arguments.</p>

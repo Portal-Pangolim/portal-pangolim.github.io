@@ -57,7 +57,7 @@ permalink: /en/squid/fundamentos/03-acls-e-regras-de-acesso.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">dstdomain</code></td>
-      <td>Target area</td>
+      <td>Destination domain</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">url_regex</code></td>
@@ -65,18 +65,18 @@ permalink: /en/squid/fundamentos/03-acls-e-regras-de-acesso.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">time</code></td>
-      <td>Time control</td>
+      <td>Time restriction</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">proxy_auth</code></td>
-      <td>Authenticated User</td>
+      <td>Authenticated user</td>
     </tr>
   </tbody>
 </table>
 
 <hr>
 
-<h2 id="acl-por-rede">Network ACL</h2>
+<h2 id="acl-por-rede">ACL by source network</h2>
 
 <p>Example:</p>
 
@@ -97,14 +97,14 @@ permalink: /en/squid/fundamentos/03-acls-e-regras-de-acesso.html
 <div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">acl</span> <span class="n">sites_permitidos</span> <span class="n">dstdomain</span> .<span class="n">infraero</span>.<span class="n">gov</span>.<span class="n">br</span>
 </code></pre></div></div>
 
-<p>And allow access:</p>
+<p>To allow access:</p>
 
 <div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">http_access</span> <span class="n">allow</span> <span class="n">sites_permitidos</span>
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="acl-utilizando-arquivo">ACL using file</h2>
+<h2 id="acl-utilizando-arquivo">ACL using a file</h2>
 
 <p>A useful approach for large lists is to use an external file.</p>
 
@@ -118,13 +118,13 @@ permalink: /en/squid/fundamentos/03-acls-e-regras-de-acesso.html
 <div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">acl</span> <span class="n">urls_bloqueadas</span> <span class="n">dstdomain</span> <span class="s2">"/squid/regras/url.bloqueadas"</span>
 </code></pre></div></div>
 
-<p>Thus, the domain list can be changed without needing to focus all entries directly on <code class="language-plaintext highlighter-rouge">squid.conf</code>.</p>
+<p>This lets you update the domain list without keeping every entry directly in <code class="language-plaintext highlighter-rouge">squid.conf</code>.</p>
 
 <hr>
 
-<h2 id="ordem-das-regras">Order of rules</h2>
+<h2 id="ordem-das-regras">Rule order</h2>
 
-<p>The order of rules <code class="language-plaintext highlighter-rouge">http_access</code> It's important.</p>
+<p>The order of <code class="language-plaintext highlighter-rouge">http_access</code> rules is important.</p>
 
 <p>Example:</p>
 
@@ -139,14 +139,14 @@ permalink: /en/squid/fundamentos/03-acls-e-regras-de-acesso.html
 
 <hr>
 
-<h2 id="negação-padrão">Default Denial</h2>
+<h2 id="negação-padrão">Default denial</h2>
 
 <p>A common configuration ends with:</p>
 
 <div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">http_access</span> <span class="n">deny</span> <span class="n">all</span>
 </code></pre></div></div>
 
-<p>This prevents a request not covered by the previous rules from being released accidentally.</p>
+<p>This prevents a request that is not covered by the preceding rules from being allowed accidentally.</p>
 
 <hr>
 
@@ -164,17 +164,17 @@ permalink: /en/squid/fundamentos/03-acls-e-regras-de-acesso.html
 
 <hr>
 
-<h2 id="cuidados">Care</h2>
+<h2 id="cuidados">Considerations</h2>
 
 <p>Working with ACLs:</p>
 
 <ul>
-  <li>verify the order of the rules;</li>
-  <li>validates the configuration before applying;</li>
-  <li>keep lists organised;</li>
-  <li>avoid duplicate rules;</li>
-  <li>record important changes;</li>
-  <li>analyze the logs when the behavior is not expected.</li>
+  <li>Verify the order of the rules.</li>
+  <li>Validate the configuration before applying changes.</li>
+  <li>Keep the lists organized.</li>
+  <li>Avoid duplicate rules.</li>
+  <li>Record important changes.</li>
+  <li>Review the logs when behavior differs from what you expect.</li>
 </ul>
 
 <blockquote>

@@ -1,7 +1,6 @@
 ---
 layout: default
-description: CITSmart diagnostic reference, with information collection and service
-  verifications.
+description: CITSmart troubleshooting reference, including information gathering and service checks.
 title: Troubleshooting Example ITSM Application
 lang: en
 translation_of: /troubleshooting/troubleshootingcitsmart.html
@@ -11,13 +10,13 @@ permalink: /en/troubleshooting/troubleshootingcitsmart.html
 
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
-  <li><a href="#solu%C3%A7%C3%A3o-de-contorno" id="markdown-toc-solução-de-contorno">Contortion Solution</a></li>
+  <li><a href="#solu%C3%A7%C3%A3o-de-contorno" id="markdown-toc-solução-de-contorno">Workaround</a></li>
   <li><a href="#sintoma" id="markdown-toc-sintoma">Symptoms</a></li>
   <li><a href="#verificar-status-dos-containers" id="markdown-toc-verificar-status-dos-containers">Check container status</a></li>
   <li><a href="#verificar-consumo-de-recursos" id="markdown-toc-verificar-consumo-de-recursos">Check resource consumption</a></li>
-  <li><a href="#verificar-erros-de-mem%C3%B3ria" id="markdown-toc-verificar-erros-de-memória">Check memory errors</a></li>
-  <li><a href="#identificar-processo-java" id="markdown-toc-identificar-processo-java">Identify Java Process</a></li>
-  <li><a href="#verificar-utiliza%C3%A7%C3%A3o-da-heap" id="markdown-toc-verificar-utilização-da-heap">Check use of Heap</a></li>
+  <li><a href="#verificar-erros-de-mem%C3%B3ria" id="markdown-toc-verificar-erros-de-memória">Check for memory errors</a></li>
+  <li><a href="#identificar-processo-java" id="markdown-toc-identificar-processo-java">Identify the Java process</a></li>
+  <li><a href="#verificar-utiliza%C3%A7%C3%A3o-da-heap" id="markdown-toc-verificar-utilização-da-heap">Check heap usage</a></li>
   <li><a href="#verificar-par%C3%A2metros-da-jvm" id="markdown-toc-verificar-parâmetros-da-jvm">Check JVM parameters</a></li>
   <li><a href="#coletar-logs-da-aplica%C3%A7%C3%A3o" id="markdown-toc-coletar-logs-da-aplicação">Collect application logs</a></li>
   <li><a href="#verificar-trilha-de-auditoria" id="markdown-toc-verificar-trilha-de-auditoria">Check audit trail</a></li>
@@ -26,17 +25,17 @@ permalink: /en/troubleshooting/troubleshootingcitsmart.html
 </ul>
 
 <hr>
-<h2 id="solução-de-contorno">Contortion Solution</h2>
+<h2 id="solução-de-contorno">Workaround</h2>
 
-<p>Restart ITSM application services for example.</p>
+<p>Restart the sample ITSM application services.</p>
 
-<p>Note: Reboot restores application functioning, but does not correct the root cause of the problem.</p>
+<p>Note: Restarting restores the application, but does not correct the root cause.</p>
 
 <hr>
 
 <h2 id="sintoma">Symptoms</h2>
 
-<p>Users report unavailability or slow access to the ITSM application as an example.</p>
+<p>Users report that the sample ITSM application is unavailable or slow.</p>
 
 <hr>
 
@@ -54,25 +53,25 @@ permalink: /en/troubleshooting/troubleshootingcitsmart.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stats <span class="nt">--no-stream</span> itsm-exemplo
 </code></pre></div></div>
 
-<p>Validate CPU consumption and main container memory of the application.</p>
+<p>Check CPU and memory usage in the main application container.</p>
 
 <hr>
 
-<h2 id="verificar-erros-de-memória">Check memory errors</h2>
+<h2 id="verificar-erros-de-memória">Check for memory errors</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker logs itsm-exemplo 2&gt;&amp;1 | <span class="nb">grep</span> <span class="nt">-i</span> <span class="s2">"OutOfMemoryError"</span>
 </code></pre></div></div>
 
-<p>If there is a return similar to the following:</p>
+<p>If the output is similar to the following:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>java.lang.OutOfMemoryError: Java heap space
 </code></pre></div></div>
 
-<p>The application showed exhaustion of Java memory (Heap).</p>
+<p>The application ran out of Java heap memory.</p>
 
 <hr>
 
-<h2 id="identificar-processo-java">Identify Java Process</h2>
+<h2 id="identificar-processo-java">Identify the Java process</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> itsm-exemplo ps <span class="nt">-ef</span> | <span class="nb">grep </span>java
 </code></pre></div></div>
@@ -86,7 +85,7 @@ permalink: /en/troubleshooting/troubleshootingcitsmart.html
 
 <hr>
 
-<h2 id="verificar-utilização-da-heap">Check use of Heap</h2>
+<h2 id="verificar-utilização-da-heap">Check heap usage</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> itsm-exemplo jcmd &lt;PID_JAVA&gt; GC.heap_info
 </code></pre></div></div>
@@ -104,7 +103,7 @@ used 1048576K
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> itsm-exemplo jcmd &lt;PID_JAVA&gt; VM.flags
 </code></pre></div></div>
 
-<p>Mainly check parameters:</p>
+<p>Pay particular attention to these parameters:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-XX:InitialHeapSize
 -XX:MaxHeapSize
@@ -142,7 +141,7 @@ Data Final:   DD/MM/AAAA 11:50
 
 <h2 id="evidências-encontradas-no-incidente-de-ddmmaaaa">Evidence found in the DD/MM/YYYY incident</h2>
 
-<p>It's been identified:</p>
+<p>The following was found:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>java.lang.OutOfMemoryError: Java heap space
 </code></pre></div></div>

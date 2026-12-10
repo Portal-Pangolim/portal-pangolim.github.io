@@ -18,7 +18,7 @@ permalink: /en/squid/fundamentos/04-gerenciamento-de-urls.html
 
 <hr>
 
-<h2 id="organização">Organisation</h2>
+<h2 id="organização">Organization</h2>
 
 <p>In a corporate environment, keeping URLs in separate files facilitates the administration of rules.</p>
 
@@ -33,7 +33,7 @@ permalink: /en/squid/fundamentos/04-gerenciamento-de-urls.html
 
 <hr>
 
-<h2 id="urls-liberadas">Released URLs</h2>
+<h2 id="urls-liberadas">Allowed URLs</h2>
 
 <p>The file:</p>
 
@@ -68,7 +68,7 @@ permalink: /en/squid/fundamentos/04-gerenciamento-de-urls.html
 
 <hr>
 
-<h2 id="configuração-no-squid">Squid Settings</h2>
+<h2 id="configuração-no-squid">Squid configuration</h2>
 
 <p>Lists can be associated with ACLs:</p>
 
@@ -82,12 +82,12 @@ permalink: /en/squid/fundamentos/04-gerenciamento-de-urls.html
 
 <h2 id="adicionando-uma-url-manualmente">Adding a URL manually</h2>
 
-<p>To add a URL to the drop-down list:</p>
+<p>To add a URL to the allowlist:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">".exemplo.com"</span> <span class="o">&gt;&gt;</span> /squid/regras/url.liberadas
 </code></pre></div></div>
 
-<p>To add a URL to the blocked list:</p>
+<p>To add a URL to the blocklist:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">".exemplo.com"</span> <span class="o">&gt;&gt;</span> /squid/regras/url.bloqueadas
 </code></pre></div></div>
@@ -97,7 +97,7 @@ permalink: /en/squid/fundamentos/04-gerenciamento-de-urls.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> parse
 </code></pre></div></div>
 
-<p>And apply:</p>
+<p>Then apply:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> reconfigure
 </code></pre></div></div>
@@ -111,20 +111,20 @@ permalink: /en/squid/fundamentos/04-gerenciamento-de-urls.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s2">".exemplo.com"</span> /squid/regras/url.liberadas
 </code></pre></div></div>
 
-<p>Then remove or edit the entry as needed.</p>
+<p>Then remove or edit the entry as needed. Also check that the domain does not appear in both the allowlist and the blocklist.</p>
 
-<p>It is also important to check whether the domain is not present simultaneously in the lists of released and blocked.</p>
+
 
 <hr>
 
-<h2 id="verificando-duplicidades">Checking duplicities</h2>
+<h2 id="verificando-duplicidades">Checking for duplicates</h2>
 
 <p>To identify repeated entries:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sort</span> /squid/regras/url.liberadas | <span class="nb">uniq</span> <span class="nt">-d</span>
 </code></pre></div></div>
 
-<p>E:</p>
+<p>Check the blocked list as well:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sort</span> /squid/regras/url.bloqueadas | <span class="nb">uniq</span> <span class="nt">-d</span>
 </code></pre></div></div>
@@ -147,17 +147,17 @@ permalink: /en/squid/fundamentos/04-gerenciamento-de-urls.html
 
 <h2 id="por-que-automatizar">Why automate?</h2>
 
-<p>In an infrastructure with multiple proxies, manually perform these changes on each server increases the risk of:</p>
+<p>In an infrastructure with multiple proxies, making these changes manually on each server increases the risk of:</p>
 
 <ul>
-  <li>forget some server;</li>
-  <li>apply different configurations;</li>
-  <li>make typing errors;</li>
-  <li>forget the <code class="language-plaintext highlighter-rouge">reconfigure</code>;</li>
-  <li>generate inconsistencies between proxies.</li>
+  <li>Missing a server.</li>
+  <li>Applying inconsistent configurations.</li>
+  <li>Making typos.</li>
+  <li>Forgetting to run <code class="language-plaintext highlighter-rouge">reconfigure</code>.</li>
+  <li>Creating inconsistencies between proxies.</li>
 </ul>
 
-<p>Automation solves this problem by centralizing the change and applying it to the servers defined in the inventory.</p>
+<p>Automation addresses this by centralizing changes and applying them to the servers listed in the inventory.</p>
 
 <blockquote>
   <p><strong>Next:</strong> <a href="{{ "/en/squid/fundamentos/05-automacao-do-gerenciamento-de-urls.html" | relative_url }}">URL Management Automation</a></p>
