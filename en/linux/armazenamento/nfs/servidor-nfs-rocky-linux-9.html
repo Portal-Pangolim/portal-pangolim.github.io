@@ -9,7 +9,7 @@ translation_of: /linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html
 permalink: /en/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html
 ---
 <blockquote>
-  <p><strong>Fictitious example:</strong> names under example.com and addresses reserved for documentation; adapt and validate in laboratory before use. These addresses are not Internet testing destinations.</p>
+  <p><strong>Fictitious example:</strong> names under example.com and addresses reserved for documentation. Adapt and validate the example in a lab before use. These addresses are not Internet test destinations.</p>
 </blockquote>
 
 <h1 class="no_toc" id="servidor-nfs-no-rocky-linux-9">NFS server on Rocky Linux 9</h1>
@@ -23,22 +23,22 @@ permalink: /en/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
   <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a></li>
-  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Scene</a></li>
+  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Scenario</a></li>
   <li><a href="#instalar-o-servidor-nfs" id="markdown-toc-instalar-o-servidor-nfs">Install NFS server</a></li>
   <li><a href="#habilitar-os-servi%C3%A7os" id="markdown-toc-habilitar-os-serviços">Enable services</a></li>
   <li><a href="#criar-o-diret%C3%B3rio-compartilhado" id="markdown-toc-criar-o-diretório-compartilhado">Create shared directory</a>    <ul>
-      <li><a href="#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita" id="markdown-toc-identidades-e-autorização-de-escrita">Identities and written authorization</a></li>
+      <li><a href="#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita" id="markdown-toc-identidades-e-autorização-de-escrita">Identities and write authorization</a></li>
     </ul>
   </li>
   <li><a href="#criar-arquivos-de-teste" id="markdown-toc-criar-arquivos-de-teste">Create test files</a></li>
-  <li><a href="#configurar-o-compartilhamento" id="markdown-toc-configurar-o-compartilhamento">Configure Sharing</a></li>
-  <li><a href="#exportar-o-compartilhamento" id="markdown-toc-exportar-o-compartilhamento">Export Share</a></li>
+  <li><a href="#configurar-o-compartilhamento" id="markdown-toc-configurar-o-compartilhamento">Configure the share</a></li>
+  <li><a href="#exportar-o-compartilhamento" id="markdown-toc-exportar-o-compartilhamento">Export the share</a></li>
   <li><a href="#verificar-os-compartilhamentos" id="markdown-toc-verificar-os-compartilhamentos">Verify shares</a></li>
-  <li><a href="#configurar-o-firewall" id="markdown-toc-configurar-o-firewall">Configure Firewall</a></li>
+  <li><a href="#configurar-o-firewall" id="markdown-toc-configurar-o-firewall">Configure the firewall</a></li>
   <li><a href="#configurar-selinux" id="markdown-toc-configurar-selinux">Configure SELinux</a></li>
   <li><a href="#verificar-os-servi%C3%A7os" id="markdown-toc-verificar-os-serviços">Check services</a></li>
-  <li><a href="#verificar-portas-abertas" id="markdown-toc-verificar-portas-abertas">Check Open Doors</a></li>
-  <li><a href="#testar-localmente" id="markdown-toc-testar-localmente">Locally Test</a></li>
+  <li><a href="#verificar-portas-abertas" id="markdown-toc-verificar-portas-abertas">Check listening ports</a></li>
+  <li><a href="#testar-localmente" id="markdown-toc-testar-localmente">Test locally</a></li>
   <li><a href="#estrutura-criada" id="markdown-toc-estrutura-criada">Structure created</a></li>
   <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Useful commands</a></li>
   <li><a href="#arquivos-importantes" id="markdown-toc-arquivos-importantes">Important files</a></li>
@@ -50,22 +50,22 @@ permalink: /en/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html
 
 <p>At the end of this tutorial the server will be able to share a directory via NFS for Linux and Windows clients.</p>
 
-<p>In this tab you will configure:</p>
+<p>In this guide, you will configure:</p>
 
 <ul>
   <li>Rocky Linux Server</li>
-  <li>Sharing <code class="language-plaintext highlighter-rouge">/dados</code></li>
+  <li>Share at <code class="language-plaintext highlighter-rouge">/dados</code></li>
   <li>Network <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code></li>
-  <li>Permission to read and write to customers</li>
+  <li>Read and write permissions for clients</li>
 </ul>
 
 <blockquote>
-  <p>Customer configuration will be presented in separate tutorials.</p>
+  <p>Client configuration is covered in separate tutorials.</p>
 </blockquote>
 
 <hr>
 
-<h2 id="cenário">Scene</h2>
+<h2 id="cenário">Scenario</h2>
 
 <table>
   <thead>
@@ -80,7 +80,7 @@ permalink: /en/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html
       <td><code class="language-plaintext highlighter-rouge">192.0.2.16</code></td>
     </tr>
     <tr>
-      <td>Network allowed</td>
+      <td>Allowed network</td>
       <td><code class="language-plaintext highlighter-rouge">192.0.2.0/24</code></td>
     </tr>
     <tr>
@@ -133,22 +133,22 @@ systemctl <span class="nb">enable</span> <span class="nt">--now</span> nfs-serve
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /dados
 </code></pre></div></div>
 
-<h3 id="identidades-e-autorização-de-escrita">Identities and written authorization</h3>
+<h3 id="identidades-e-autorização-de-escrita">Identities and write authorization</h3>
 
-<p><code class="language-plaintext highlighter-rouge">rw</code> export allows you to try writing; file system permissions still need to authorize remote identity. With <code class="language-plaintext highlighter-rouge">sec=sys</code>, check the numerical UID/GID on both hosts using <code class="language-plaintext highlighter-rouge">id USUARIO</code> e <code class="language-plaintext highlighter-rouge">ls -ldn /dados</code>. . Equal names don't guarantee equal identities. Restrict export customers; on unreliable networks, evaluate Kerberos and transport protection.</p>
+<p><code class="language-plaintext highlighter-rouge">rw</code> on the export permits write requests. The remote identity still needs write permission on the filesystem. With <code class="language-plaintext highlighter-rouge">sec=sys</code>, check the numeric UID and GID on both hosts using <code class="language-plaintext highlighter-rouge">id USUARIO</code> and <code class="language-plaintext highlighter-rouge">ls -ldn /dados</code>. Matching names do not guarantee matching identities. Restrict which clients can access the export. On untrusted networks, evaluate Kerberos and transport protection.</p>
 
-<p>Keep <code class="language-plaintext highlighter-rouge">root_squash</code>: Remote root is remapped and should not get writing privileges. For one <strong>new laboratory directory</strong>, choose a dedicated group with free and consistent GID in both hosts. Create the group, associate the authorized user and renew your session before testing. Replacing the group with the chosen name on the server:</p>
+<p>Keep <code class="language-plaintext highlighter-rouge">root_squash</code>: The server remaps remote root so it does not receive root privileges on the export. For a <strong>new lab directory</strong>, choose a dedicated group with an available GID and use the same GID on both hosts. Create the group, add the authorized user to the group and start a new login session before testing. Replacing the group with the chosen name on the server:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chgrp </span>equipe_nfs /dados
 <span class="nb">chmod </span>2770 /dados
 <span class="nb">ls</span> <span class="nt">-ldn</span> /dados
 </code></pre></div></div>
 
-<p>The setgid bit preserves the group in new files. Usask and ACLs still determine shared writing: set the policy and check the created files. If you need ACLs, use access permissions and default for the specific group and validate with <code class="language-plaintext highlighter-rouge">getfacl</code>. . Existing files maintain their permissions; review them individually. Do not apply recursive changes to production data.</p>
+<p>The setgid bit makes new files inherit the directory's group. The umask and ACLs still determine who can write. Set the policy and verify the permissions of new files. If you need ACLs, set access and default ACLs for the specific group and validate with <code class="language-plaintext highlighter-rouge">getfacl</code>. Existing files maintain their permissions; review them individually. Do not apply recursive changes to production data.</p>
 
-<p>Run the writing tests on the client as the authorized user, not as root. Confirm creation, reading and removal according to policy; also test denial for a user without the group and for remote root. Investigate SELinux and its logs if the identities and permissions are correct. Do not use <code class="language-plaintext highlighter-rouge">chmod 777</code> do not disable <code class="language-plaintext highlighter-rouge">root_squash</code> to circumvent a denial.</p>
+<p>Run the write tests on the client as the authorized user, not as root. Verify that users can create, read, and remove files as allowed by the policy. Verify that access is denied to a user outside the group and to remote root. Investigate SELinux and its logs if the identities and permissions are correct. Do not use <code class="language-plaintext highlighter-rouge">chmod 777</code> or disable <code class="language-plaintext highlighter-rouge">root_squash</code> to circumvent a denial.</p>
 
-<p><strong>Laboratory pending:</strong> no actual permission was changed in this review. The example files below are created by root on the server; they do not demonstrate writing by customers and may need their own permissions for collaboration.</p>
+<p><strong>Lab testing pending:</strong> This review changed no actual permissions. The example files below are created by root on the server; they do not demonstrate writes from clients and may need their own permissions for collaboration.</p>
 
 <hr>
 
@@ -171,7 +171,7 @@ arquivo2.txt
 
 <hr>
 
-<h2 id="configurar-o-compartilhamento">Configure Sharing</h2>
+<h2 id="configurar-o-compartilhamento">Configure the share</h2>
 
 <p>Edit file:</p>
 
@@ -202,15 +202,15 @@ arquivo2.txt
       <td>Synchronous writing</td>
     </tr>
     <tr>
-      <td>_subtree_check</td>
-      <td>Disable subtree check</td>
+      <td>no_subtree_check</td>
+      <td>Disable subtree checking</td>
     </tr>
   </tbody>
 </table>
 
 <hr>
 
-<h2 id="exportar-o-compartilhamento">Export Share</h2>
+<h2 id="exportar-o-compartilhamento">Export the share</h2>
 
 <p>Run:</p>
 
@@ -236,7 +236,7 @@ arquivo2.txt
 
 <hr>
 
-<h2 id="configurar-o-firewall">Configure Firewall</h2>
+<h2 id="configurar-o-firewall">Configure the firewall</h2>
 
 <p>Allow the NFS service:</p>
 
@@ -270,7 +270,7 @@ rpc-bind
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getenforce
 </code></pre></div></div>
 
-<p>In case you are in <strong>Hanging</strong>, execute:</p>
+<p>If SELinux is in <strong>Enforcing</strong> mode, run:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>setsebool <span class="nt">-P</span> nfs_export_all_rw on
 </code></pre></div></div>
@@ -283,14 +283,14 @@ rpc-bind
 systemctl status nfs-server
 </code></pre></div></div>
 
-<p>Everyone must be:</p>
+<p>All services should show:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>active (running)
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="verificar-portas-abertas">Check Open Doors</h2>
+<h2 id="verificar-portas-abertas">Check listening ports</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tulpn</span> | <span class="nb">grep </span>rpc
 </code></pre></div></div>
@@ -308,9 +308,9 @@ systemctl status nfs-server
 
 <hr>
 
-<h2 id="testar-localmente">Locally Test</h2>
+<h2 id="testar-localmente">Test locally</h2>
 
-<p>List the shares of the server itself:</p>
+<p>List the shares from the server itself:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> localhost
 </code></pre></div></div>
@@ -321,7 +321,7 @@ systemctl status nfs-server
 /dados 192.0.2.0/24
 </code></pre></div></div>
 
-<p>You can also consult using the server IP:</p>
+<p>You can also list the shares using the server's IP address:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> 192.0.2.16
 </code></pre></div></div>
@@ -350,7 +350,7 @@ systemctl status nfs-server
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exportfs <span class="nt">-v</span>
 </code></pre></div></div>
 
-<p>Re-export settings:</p>
+<p>Reexport the shares:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exportfs <span class="nt">-rav</span>
 </code></pre></div></div>
@@ -365,7 +365,7 @@ systemctl status nfs-server
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl start nfs-server
 </code></pre></div></div>
 
-<p>Reset:</p>
+<p>Restart the service:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart nfs-server
 </code></pre></div></div>
@@ -375,7 +375,7 @@ systemctl status nfs-server
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> localhost
 </code></pre></div></div>
 
-<p>Check PRC ports:</p>
+<p>Check RPC ports:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpcinfo <span class="nt">-p</span>
 </code></pre></div></div>
@@ -412,6 +412,6 @@ systemctl status nfs-server
 <ol>
   <li>NFS client configuration on Rocky Linux</li>
   <li>NFS client configuration on Windows</li>
-  <li>Reading, writing and permission tests</li>
+  <li>Read, write, and permission tests</li>
   <li>UID/GID study, <code class="language-plaintext highlighter-rouge">root_squash</code>, <code class="language-plaintext highlighter-rouge">anonuid</code>, <code class="language-plaintext highlighter-rouge">anongid</code> and Identity Mapping</li>
 </ol>

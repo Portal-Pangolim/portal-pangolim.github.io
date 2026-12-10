@@ -27,3 +27,14 @@
 | implantação contínua | continuous deployment | Implanta automaticamente em produção as mudanças que passam nas verificações do pipeline. |
 | referência de acompanhamento remoto | remote-tracking reference | Exemplo: `origin/main`. |
 | enviar alterações | push changes | Use “push a branch” quando o objeto for uma branch. |
+| plano de controle | control plane | Kubernetes. |
+| drenar um nó | drain a node | Kubernetes. Preserve `kubectl drain` nos exemplos. |
+| ponto de montagem | mount point | Linux, LVM e NFS. Use “mount” para o verbo. |
+| compartilhamento NFS | NFS share | Use “export” para o diretório disponibilizado pelo servidor. |
+| unidade de rede | network drive | Windows. |
+| mapeamento de identidade | identity mapping | NFS e serviços de diretório. |
+| conta delegada de ingresso no domínio | delegated domain join account | Active Directory. |
+| janela de mudança | change window | Operações e governança. |
+| ensaio de reversão | rollback rehearsal | Teste prévio do procedimento de reversão. |
+| encaminhador DNS | DNS forwarder | Servidor que recebe as consultas encaminhadas. |
+| zona autoritativa | authoritative zone | DNS. |

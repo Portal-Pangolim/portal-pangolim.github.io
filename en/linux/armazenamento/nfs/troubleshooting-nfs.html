@@ -1,7 +1,7 @@
 ---
 layout: default
 validation: pending-lab
-description: 'NFS diagnosis: connectivity, exports, assembly, identities and access
+description: 'NFS troubleshooting: connectivity, exports, mounts, identity mapping, and access
   permissions.'
 title: Troubleshooting NFS (Rocky Linux and Windows)
 lang: en
@@ -9,13 +9,13 @@ translation_of: /linux/armazenamento/nfs/troubleshooting-nfs.html
 permalink: /en/linux/armazenamento/nfs/troubleshooting-nfs.html
 ---
 <blockquote>
-  <p><strong>Fictitious example:</strong> names under example.com and addresses reserved for documentation; adapt and validate in laboratory before use. These addresses are not Internet testing destinations.</p>
+  <p><strong>Fictitious example:</strong> The hostnames under example.com and the IP addresses are reserved for documentation. Adapt and validate them in a lab before use. These addresses are not targets for Internet testing.</p>
 </blockquote>
 
 <h1 class="no_toc" id="troubleshooting-nfs-rocky-linux-e-windows">Troubleshooting NFS (Rocky Linux and Windows)</h1>
 
 <blockquote>
-  <p>Diagnostic guide to solving the most common problems encountered in NFS environments.</p>
+  <p>Use this guide to diagnose common problems in NFS environments.</p>
 </blockquote>
 
 <hr>
@@ -23,7 +23,7 @@ permalink: /en/linux/armazenamento/nfs/troubleshooting-nfs.html
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
   <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a></li>
-  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Scene</a></li>
+  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Scenario</a></li>
   <li><a href="#1-verificar-conectividade" id="markdown-toc-1-verificar-conectividade">1. Check Connectivity</a>    <ul>
       <li><a href="#linux" id="markdown-toc-linux">Linux</a></li>
       <li><a href="#windows" id="markdown-toc-windows">Windows</a></li>
@@ -37,22 +37,22 @@ permalink: /en/linux/armazenamento/nfs/troubleshooting-nfs.html
   <li><a href="#3-verificar-servi%C3%A7os-no-servidor" id="markdown-toc-3-verificar-serviços-no-servidor">3. Check server services</a></li>
   <li><a href="#4-reiniciar-servi%C3%A7os" id="markdown-toc-4-reiniciar-serviços">4. Restart Services</a></li>
   <li><a href="#5-conferir-compartilhamentos-exportados" id="markdown-toc-5-conferir-compartilhamentos-exportados">5. Check Export Shares</a></li>
-  <li><a href="#6-recarregar-exporta%C3%A7%C3%B5es" id="markdown-toc-6-recarregar-exportações">6. Reloading exports</a></li>
-  <li><a href="#7-consultar-compartilhamentos-dispon%C3%ADveis" id="markdown-toc-7-consultar-compartilhamentos-disponíveis">7. See available shares</a>    <ul>
+  <li><a href="#6-recarregar-exporta%C3%A7%C3%B5es" id="markdown-toc-6-recarregar-exportações">6. Reload exports</a></li>
+  <li><a href="#7-consultar-compartilhamentos-dispon%C3%ADveis" id="markdown-toc-7-consultar-compartilhamentos-disponíveis">7. List available shares</a>    <ul>
       <li><a href="#linux-2" id="markdown-toc-linux-2">Linux</a></li>
     </ul>
   </li>
   <li><a href="#erro" id="markdown-toc-erro">Error</a></li>
   <li><a href="#8-verificar-firewall" id="markdown-toc-8-verificar-firewall">8. Firewall Check</a></li>
   <li><a href="#9-verificar-selinux" id="markdown-toc-9-verificar-selinux">9. Verify SELinux</a></li>
-  <li><a href="#10-verificar-portas-rpc" id="markdown-toc-10-verificar-portas-rpc">10. Checking PRC ports</a></li>
+  <li><a href="#10-verificar-portas-rpc" id="markdown-toc-10-verificar-portas-rpc">10. Check RPC ports</a></li>
   <li><a href="#11-confirmar-montagem-no-cliente-linux" id="markdown-toc-11-confirmar-montagem-no-cliente-linux">11. Confirm mount on Linux client</a></li>
   <li><a href="#12-confirmar-montagem-no-windows" id="markdown-toc-12-confirmar-montagem-no-windows">12. Confirm mount on Windows</a></li>
   <li><a href="#13-erro-permission-denied" id="markdown-toc-13-erro-permission-denied">13. Error: Permission denied</a></li>
-  <li><a href="#14-verificar-acl" id="markdown-toc-14-verificar-acl">14. Check ACL</a></li>
+  <li><a href="#14-verificar-acl" id="markdown-toc-14-verificar-acl">14. Check ACLs</a></li>
   <li><a href="#15-verificar-propriet%C3%A1rio" id="markdown-toc-15-verificar-proprietário">15. Check owner</a></li>
   <li><a href="#16-verificar-usu%C3%A1rios" id="markdown-toc-16-verificar-usuários">16. Check Users</a></li>
-  <li><a href="#17-testar-escrita" id="markdown-toc-17-testar-escrita">17. Written Test</a></li>
+  <li><a href="#17-testar-escrita" id="markdown-toc-17-testar-escrita">17. Test write access</a></li>
   <li><a href="#18-verificar-montagem" id="markdown-toc-18-verificar-montagem">18. Check Mount</a></li>
   <li><a href="#19-confirmar-arquivo-criado" id="markdown-toc-19-confirmar-arquivo-criado">19. Confirm file created</a></li>
   <li><a href="#20-verificar-etcexports" id="markdown-toc-20-verificar-etcexports">20. Check <code class="language-plaintext highlighter-rouge">/etc/exports</code></a></li>
@@ -61,10 +61,10 @@ permalink: /en/linux/armazenamento/nfs/troubleshooting-nfs.html
   <li><a href="#23-montar-novamente" id="markdown-toc-23-montar-novamente">23. Mount again</a></li>
   <li><a href="#24-verificar-servi%C3%A7o-nfs-no-windows" id="markdown-toc-24-verificar-serviço-nfs-no-windows">24. Check NFS service on Windows</a></li>
   <li><a href="#25-confirmar-instala%C3%A7%C3%A3o-do-cliente-nfs" id="markdown-toc-25-confirmar-instalação-do-cliente-nfs">25. Confirm NFS client installation</a></li>
-  <li><a href="#26-consultar-eventos-do-windows" id="markdown-toc-26-consultar-eventos-do-windows">26. Consult Windows events</a></li>
+  <li><a href="#26-consultar-eventos-do-windows" id="markdown-toc-26-consultar-eventos-do-windows">26. Review Windows events</a></li>
   <li><a href="#27-verificar-identity-mapping" id="markdown-toc-27-verificar-identity-mapping">27. Check Identity Mapping</a></li>
   <li><a href="#28-verificar-configura%C3%A7%C3%A3o-do-cliente" id="markdown-toc-28-verificar-configuração-do-cliente">28. Check client configuration</a></li>
-  <li><a href="#29-verificar-o-registro-uidgid-an%C3%B4nimo" id="markdown-toc-29-verificar-o-registro-uidgid-anônimo">29. Check log (UID/GID anonymous)</a></li>
+  <li><a href="#29-verificar-o-registro-uidgid-an%C3%B4nimo" id="markdown-toc-29-verificar-o-registro-uidgid-anônimo">29. Check the registry (anonymous UID/GID)</a></li>
   <li><a href="#30-fluxo-recomendado-de-diagn%C3%B3stico" id="markdown-toc-30-fluxo-recomendado-de-diagnóstico">30. Recommended diagnostic flow</a></li>
   <li><a href="#comandos-mais-utilizados" id="markdown-toc-comandos-mais-utilizados">Most commonly used commands</a>    <ul>
       <li><a href="#servidor" id="markdown-toc-servidor">Server</a></li>
@@ -72,26 +72,26 @@ permalink: /en/linux/armazenamento/nfs/troubleshooting-nfs.html
       <li><a href="#cliente-windows" id="markdown-toc-cliente-windows">Windows client</a></li>
     </ul>
   </li>
-  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Good practice</a></li>
-  <li><a href="#escrita-e-mapeamento-de-identidade" id="markdown-toc-escrita-e-mapeamento-de-identidade">Writing and identity mapping</a></li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Best practices</a></li>
+  <li><a href="#escrita-e-mapeamento-de-identidade" id="markdown-toc-escrita-e-mapeamento-de-identidade">Write access and identity mapping</a></li>
 </ul>
 
 <hr>
 <h2 id="objetivo">Objective</h2>
 
-<p>This guide presents the main commands to diagnose problems between:</p>
+<p>This guide covers the main commands for diagnosing problems involving:</p>
 
 <ul>
   <li>NFS Server (Rocky Linux)</li>
-  <li>Rocky Linux Client</li>
+  <li>Rocky Linux client</li>
   <li>Windows client</li>
 </ul>
 
-<p>The idea is to follow the checks in order, eliminating one possible cause at a time.</p>
+<p>Follow the checks in order to eliminate one possible cause at a time.</p>
 
 <hr>
 
-<h2 id="cenário">Scene</h2>
+<h2 id="cenário">Scenario</h2>
 
 <table>
   <thead>
@@ -116,7 +116,7 @@ permalink: /en/linux/armazenamento/nfs/troubleshooting-nfs.html
   </tbody>
 </table>
 
-<p>Sharing:</p>
+<p>Share:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/dados
 </code></pre></div></div>
@@ -144,7 +144,7 @@ permalink: /en/linux/armazenamento/nfs/troubleshooting-nfs.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-zv</span> 192.0.2.16 2049
 </code></pre></div></div>
 
-<p>If there is no command:</p>
+<p>If the command is unavailable:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> nmap-ncat
 </code></pre></div></div>
@@ -169,7 +169,7 @@ permalink: /en/linux/armazenamento/nfs/troubleshooting-nfs.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status nfs-server
 </code></pre></div></div>
 
-<p>Both must return:</p>
+<p>Both should report:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>active (running)
 </code></pre></div></div>
@@ -196,9 +196,9 @@ systemctl restart nfs-server
 
 <hr>
 
-<h2 id="6-recarregar-exportações">6. Reloading exports</h2>
+<h2 id="6-recarregar-exportações">6. Reload exports</h2>
 
-<p>After change <code class="language-plaintext highlighter-rouge">/etc/exports</code>:</p>
+<p>After editing <code class="language-plaintext highlighter-rouge">/etc/exports</code>:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exportfs <span class="nt">-rav</span>
 </code></pre></div></div>
@@ -210,7 +210,7 @@ systemctl restart nfs-server
 
 <hr>
 
-<h2 id="7-consultar-compartilhamentos-disponíveis">7. See available shares</h2>
+<h2 id="7-consultar-compartilhamentos-disponíveis">7. List available shares</h2>
 
 <h3 id="linux-2">Linux</h3>
 
@@ -247,14 +247,14 @@ systemctl restart nfs-server
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-services</span>
 </code></pre></div></div>
 
-<p>It shall contain:</p>
+<p>The output should include:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nfs
 mountd
 rpc-bind
 </code></pre></div></div>
 
-<p>Add Services:</p>
+<p>Add the services:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-service</span><span class="o">=</span>nfs
 firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-service</span><span class="o">=</span>mountd
@@ -270,19 +270,19 @@ firewall-cmd <span class="nt">--reload</span>
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getenforce
 </code></pre></div></div>
 
-<p>In case you are at:</p>
+<p>If SELinux is in this mode:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Enforcing
 </code></pre></div></div>
 
-<p>Export Enable:</p>
+<p>Allow NFS exports:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>setsebool <span class="nt">-P</span> nfs_export_all_rw on
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="10-verificar-portas-rpc">10. Checking PRC ports</h2>
+<h2 id="10-verificar-portas-rpc">10. Check RPC ports</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpcinfo <span class="nt">-p</span>
 </code></pre></div></div>
@@ -343,12 +343,12 @@ firewall-cmd <span class="nt">--reload</span>
 
 <hr>
 
-<h2 id="14-verificar-acl">14. Check ACL</h2>
+<h2 id="14-verificar-acl">14. Check ACLs</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getfacl /dados
 </code></pre></div></div>
 
-<p>In case there is no:</p>
+<p>If the command is unavailable:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> acl
 </code></pre></div></div>
@@ -379,7 +379,7 @@ firewall-cmd <span class="nt">--reload</span>
 
 <hr>
 
-<h2 id="17-testar-escrita">17. Written Test</h2>
+<h2 id="17-testar-escrita">17. Test write access</h2>
 
 <p>Linux client:</p>
 
@@ -458,7 +458,7 @@ firewall-cmd <span class="nt">--reload</span>
 
 <p>Windows:</p>
 
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
 </span></code></pre></div></div>
 
 <hr>
@@ -492,7 +492,7 @@ firewall-cmd <span class="nt">--reload</span>
 
 <hr>
 
-<h2 id="26-consultar-eventos-do-windows">26. Consult Windows events</h2>
+<h2 id="26-consultar-eventos-do-windows">26. Review Windows events</h2>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-WinEvent</span><span class="w"> </span><span class="se">`
 </span><span class="nt">-LogName</span><span class="w"> </span><span class="s2">"Microsoft-Windows-ServicesForNFS-Client/Operational"</span><span class="w"> </span><span class="se">`
@@ -515,7 +515,7 @@ firewall-cmd <span class="nt">--reload</span>
 
 <hr>
 
-<h2 id="29-verificar-o-registro-uidgid-anônimo">29. Check log (UID/GID anonymous)</h2>
+<h2 id="29-verificar-o-registro-uidgid-anônimo">29. Check the registry (anonymous UID/GID)</h2>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ItemProperty</span><span class="w"> </span><span class="se">`
 </span><span class="nt">-Path</span><span class="w"> </span><span class="s2">"HKLM:\SOFTWARE\Microsoft\ClientForNFS\CurrentVersion\Default"</span><span class="w">
@@ -598,20 +598,20 @@ nfsstat <span class="nt">-m</span>
 
 <hr>
 
-<h2 id="boas-práticas">Good practice</h2>
+<h2 id="boas-práticas">Best practices</h2>
 
 <ul>
   <li>Use fixed IPs for the NFS server.</li>
-  <li>Restrict authorized customers on <code class="language-plaintext highlighter-rouge">/etc/exports</code>.</li>
-  <li>Avoid permissions <code class="language-plaintext highlighter-rouge">777</code> in production environments.</li>
-  <li>Use <code class="language-plaintext highlighter-rouge">exportfs -rav</code> after changing the file <code class="language-plaintext highlighter-rouge">/etc/exports</code>.</li>
-  <li>Test first the reading and then the writing.</li>
+  <li>Restrict which clients are authorized in <code class="language-plaintext highlighter-rouge">/etc/exports</code>.</li>
+  <li>Avoid <code class="language-plaintext highlighter-rouge">777</code> permissions in production.</li>
+  <li>Run <code class="language-plaintext highlighter-rouge">exportfs -rav</code> after editing <code class="language-plaintext highlighter-rouge">/etc/exports</code>.</li>
+  <li>Test read access first, then write access.</li>
   <li>Check UID/GID and permissions before changing the server configuration.</li>
   <li>See Windows and Linux logs before modifying NFS parameters.</li>
 </ul>
 
-<h2 id="escrita-e-mapeamento-de-identidade">Writing and identity mapping</h2>
+<h2 id="escrita-e-mapeamento-de-identidade">Write access and identity mapping</h2>
 
-<p><code class="language-plaintext highlighter-rouge">rw</code> does not replace server permissions. Check out numerical UID/GIDs, group association, umask and ACLs before promising writing. Execute file creation examples like authorized identity; remote root remains subject to <code class="language-plaintext highlighter-rouge">root_squash</code>. . On Windows, confirm the features available in the installed edition and the NFS client identity mapping; anonymous identity does not automatically match the authorized user. Do not enable <code class="language-plaintext highlighter-rouge">no_root_squash</code> as a generic solution.</p>
+<p>The <code class="language-plaintext highlighter-rouge">rw</code> export option does not override server permissions. Check numeric UIDs and GIDs, group membership, umask, and ACLs before assuming clients can write. Run file creation examples as the authorized identity. Remote root remains subject to <code class="language-plaintext highlighter-rouge">root_squash</code>. On Windows, verify the features available in your edition and the NFS client's identity mapping. Anonymous access does not automatically use the authorized identity. Avoid using <code class="language-plaintext highlighter-rouge">no_root_squash</code> as a general fix.</p>
 
-<p>See <a href="{{ "/en/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html" | relative_url }}#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita">identities and authorization on the server</a>. . Acceptance and denial tests on Linux and Windows customers remain pending laboratory.</p>
+<p>See <a href="{{ "/en/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html" | relative_url }}#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita">identities and authorization on the server</a>. Acceptance and denial tests on Linux and Windows clients still need to be run in a lab.</p>

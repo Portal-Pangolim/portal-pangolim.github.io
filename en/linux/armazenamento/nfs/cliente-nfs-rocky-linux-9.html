@@ -1,15 +1,14 @@
 ---
 layout: default
 validation: pending-lab
-description: NFS client configuration on Rocky Linux 9, persistent assembly and identity
-  access verification.
+description: NFS client configuration on Rocky Linux 9, persistent mounts, and verification of identity-based access.
 title: NFS client on Rocky Linux 9
 lang: en
 translation_of: /linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
 permalink: /en/linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
 ---
 <blockquote>
-  <p><strong>Fictitious example:</strong> names under example.com and addresses reserved for documentation; adapt and validate in laboratory before use. These addresses are not Internet testing destinations.</p>
+  <p><strong>Fictitious example:</strong> The example names use example.com and the IP addresses are reserved for documentation. Adapt and validate the configuration in a lab before use. These addresses are unsuitable for testing over the Internet.</p>
 </blockquote>
 
 <h1 class="no_toc" id="cliente-nfs-no-rocky-linux-9">NFS client on Rocky Linux 9</h1>
@@ -23,24 +22,24 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
   <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a></li>
-  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Scene</a></li>
+  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Example environment</a></li>
   <li><a href="#verificar-conectividade" id="markdown-toc-verificar-conectividade">Check Connectivity</a></li>
   <li><a href="#instalar-o-cliente-nfs" id="markdown-toc-instalar-o-cliente-nfs">Install NFS client</a></li>
   <li><a href="#verificar-os-compartilhamentos-dispon%C3%ADveis" id="markdown-toc-verificar-os-compartilhamentos-disponíveis">Check available shares</a></li>
   <li><a href="#criar-o-ponto-de-montagem" id="markdown-toc-criar-o-ponto-de-montagem">Create mount point</a></li>
-  <li><a href="#montar-o-compartilhamento" id="markdown-toc-montar-o-compartilhamento">Mount Share</a></li>
-  <li><a href="#confirmar-a-montagem" id="markdown-toc-confirmar-a-montagem">Confirm mount</a></li>
+  <li><a href="#montar-o-compartilhamento" id="markdown-toc-montar-o-compartilhamento">Mount the share</a></li>
+  <li><a href="#confirmar-a-montagem" id="markdown-toc-confirmar-a-montagem">Confirm the mount</a></li>
   <li><a href="#verificar-o-conte%C3%BAdo" id="markdown-toc-verificar-o-conteúdo">Verify content</a></li>
-  <li><a href="#testar-leitura" id="markdown-toc-testar-leitura">Test reading</a></li>
-  <li><a href="#testar-escrita" id="markdown-toc-testar-escrita">Written Test</a></li>
+  <li><a href="#testar-leitura" id="markdown-toc-testar-leitura">Test read access</a></li>
+  <li><a href="#testar-escrita" id="markdown-toc-testar-escrita">Test write access</a></li>
   <li><a href="#verificar-informa%C3%A7%C3%B5es-da-montagem" id="markdown-toc-verificar-informações-da-montagem">Check mount information</a></li>
-  <li><a href="#desmontar-o-compartilhamento" id="markdown-toc-desmontar-o-compartilhamento">Unmount Share</a></li>
+  <li><a href="#desmontar-o-compartilhamento" id="markdown-toc-desmontar-o-compartilhamento">Unmount the share</a></li>
   <li><a href="#configurar-montagem-autom%C3%A1tica" id="markdown-toc-configurar-montagem-automática">Configure Automatic Mounting</a></li>
   <li><a href="#testar-o-arquivo-fstab" id="markdown-toc-testar-o-arquivo-fstab">Test fstab file</a></li>
-  <li><a href="#reiniciar-o-cliente" id="markdown-toc-reiniciar-o-cliente">Reset client</a></li>
+  <li><a href="#reiniciar-o-cliente" id="markdown-toc-reiniciar-o-cliente">Restart the client</a></li>
   <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Useful commands</a></li>
   <li><a href="#solu%C3%A7%C3%A3o-de-problemas" id="markdown-toc-solução-de-problemas">Troubleshooting</a>    <ul>
-      <li><a href="#compartilhamento-n%C3%A3o-aparece" id="markdown-toc-compartilhamento-não-aparece">Sharing does not appear</a></li>
+      <li><a href="#compartilhamento-n%C3%A3o-aparece" id="markdown-toc-compartilhamento-não-aparece">The share does not appear</a></li>
       <li><a href="#erro" id="markdown-toc-erro">Error:</a></li>
       <li><a href="#erro-1" id="markdown-toc-erro-1">Error:</a></li>
       <li><a href="#confirmar-exporta%C3%A7%C3%B5es-do-servidor" id="markdown-toc-confirmar-exportações-do-servidor">Confirm server exports</a></li>
@@ -48,21 +47,21 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
   </li>
   <li><a href="#estrutura-final" id="markdown-toc-estrutura-final">Final structure</a></li>
   <li><a href="#pr%C3%B3ximos-passos" id="markdown-toc-próximos-passos">Next steps</a></li>
-  <li><a href="#escrita-e-mapeamento-de-identidade" id="markdown-toc-escrita-e-mapeamento-de-identidade">Writing and identity mapping</a></li>
+  <li><a href="#escrita-e-mapeamento-de-identidade" id="markdown-toc-escrita-e-mapeamento-de-identidade">Write access and identity mapping</a></li>
 </ul>
 
 <hr>
 <h2 id="objetivo">Objective</h2>
 
-<p>At the end of this tutorial, Rocky Linux client will be able to access an NFS share exported by a Rocky Linux server.</p>
+<p>At the end of this tutorial, the Rocky Linux client will be able to access an NFS share exported by a Rocky Linux server.</p>
 
-<p>In this tab you will configure:</p>
+<p>This guide covers:</p>
 
 <ul>
   <li>Rocky Linux Client</li>
-  <li>Manual assembly of sharing</li>
-  <li>Automatic assembly using <code class="language-plaintext highlighter-rouge">/etc/fstab</code></li>
-  <li>Reading and writing tests</li>
+  <li>Manually mounting the share</li>
+  <li>Automatic mounting using <code class="language-plaintext highlighter-rouge">/etc/fstab</code></li>
+  <li>Testing read and write access</li>
 </ul>
 
 <blockquote>
@@ -71,7 +70,7 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
 
 <hr>
 
-<h2 id="cenário">Scene</h2>
+<h2 id="cenário">Example environment</h2>
 
 <table>
   <thead>
@@ -90,11 +89,11 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
       <td><code class="language-plaintext highlighter-rouge">192.0.2.24</code></td>
     </tr>
     <tr>
-      <td>Sharing</td>
+      <td>Share</td>
       <td><code class="language-plaintext highlighter-rouge">/dados</code></td>
     </tr>
     <tr>
-      <td>Mounting point</td>
+      <td>Mount point</td>
       <td><code class="language-plaintext highlighter-rouge">/mnt/dados</code></td>
     </tr>
   </tbody>
@@ -114,7 +113,7 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-zv</span> 192.0.2.16 2049
 </code></pre></div></div>
 
-<p>Case <code class="language-plaintext highlighter-rouge">nc</code> is not installed:</p>
+<p>If <code class="language-plaintext highlighter-rouge">nc</code> is not installed:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> nmap-ncat
 </code></pre></div></div>
@@ -143,7 +142,7 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
 /dados 192.0.2.0/24
 </code></pre></div></div>
 
-<p>If it appears:</p>
+<p>If you see this error:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>clnt_create: RPC: Unable to receive
 </code></pre></div></div>
@@ -152,8 +151,8 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
 
 <ul>
   <li>Firewall</li>
-  <li>Service <code class="language-plaintext highlighter-rouge">nfs-server</code></li>
-  <li>Service <code class="language-plaintext highlighter-rouge">rpcbind</code></li>
+  <li>The <code class="language-plaintext highlighter-rouge">nfs-server</code> service</li>
+  <li>The <code class="language-plaintext highlighter-rouge">rpcbind</code> service</li>
   <li>Network connectivity</li>
 </ul>
 
@@ -166,19 +165,19 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
 
 <hr>
 
-<h2 id="montar-o-compartilhamento">Mount Share</h2>
+<h2 id="montar-o-compartilhamento">Mount the share</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-t</span> nfs 192.0.2.16:/dados /mnt/dados
 </code></pre></div></div>
 
-<p>It is also possible to mount by explaining the version:</p>
+<p>You can also specify the NFS version when mounting:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-t</span> nfs <span class="nt">-o</span> <span class="nv">vers</span><span class="o">=</span>4.2 192.0.2.16:/dados /mnt/dados
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="confirmar-a-montagem">Confirm mount</h2>
+<h2 id="confirmar-a-montagem">Confirm the mount</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount | <span class="nb">grep </span>dados
 </code></pre></div></div>
@@ -224,7 +223,7 @@ arquivo2.txt
 
 <hr>
 
-<h2 id="testar-leitura">Test reading</h2>
+<h2 id="testar-leitura">Test read access</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /mnt/dados/arquivo2.txt
 </code></pre></div></div>
@@ -236,7 +235,7 @@ arquivo2.txt
 
 <hr>
 
-<h2 id="testar-escrita">Written Test</h2>
+<h2 id="testar-escrita">Test write access</h2>
 
 <p>Create a file:</p>
 
@@ -268,7 +267,7 @@ arquivo2.txt
 
 <hr>
 
-<h2 id="desmontar-o-compartilhamento">Unmount Share</h2>
+<h2 id="desmontar-o-compartilhamento">Unmount the share</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>umount /mnt/dados
 </code></pre></div></div>
@@ -278,7 +277,7 @@ arquivo2.txt
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount | <span class="nb">grep </span>dados
 </code></pre></div></div>
 
-<p>You must not return any results.</p>
+<p>The command should return no results.</p>
 
 <hr>
 
@@ -310,7 +309,7 @@ arquivo2.txt
     </tr>
     <tr>
       <td>_netdev</td>
-      <td>Waits for the net before mounting</td>
+      <td>Waits for the network before mounting</td>
     </tr>
   </tbody>
 </table>
@@ -319,7 +318,7 @@ arquivo2.txt
 
 <h2 id="testar-o-arquivo-fstab">Test fstab file</h2>
 
-<p>No restart:</p>
+<p>Test without restarting:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-a</span>
 </code></pre></div></div>
@@ -331,7 +330,7 @@ arquivo2.txt
 
 <hr>
 
-<h2 id="reiniciar-o-cliente">Reset client</h2>
+<h2 id="reiniciar-o-cliente">Restart the client</h2>
 
 <p>After restarting:</p>
 
@@ -343,7 +342,7 @@ arquivo2.txt
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-h</span>
 </code></pre></div></div>
 
-<p>Sharing must be automatically mounted.</p>
+<p>The share should mount automatically.</p>
 
 <hr>
 
@@ -378,7 +377,7 @@ arquivo2.txt
 
 <h2 id="solução-de-problemas">Troubleshooting</h2>
 
-<h3 id="compartilhamento-não-aparece">Sharing does not appear</h3>
+<h3 id="compartilhamento-não-aparece">The share does not appear</h3>
 
 <p>Check:</p>
 
@@ -415,8 +414,8 @@ systemctl status rpcbind
 <p>Check:</p>
 
 <ul>
-  <li>Permissions of exported directory</li>
-  <li>Settings of <code class="language-plaintext highlighter-rouge">/etc/exports</code></li>
+  <li>Permissions on the exported directory</li>
+  <li>Configuration in <code class="language-plaintext highlighter-rouge">/etc/exports</code></li>
   <li>User UID/GID</li>
   <li><code class="language-plaintext highlighter-rouge">root_squash</code></li>
   <li><code class="language-plaintext highlighter-rouge">anonuid</code></li>
@@ -434,15 +433,15 @@ systemctl status rpcbind
 
 <h2 id="estrutura-final">Final structure</h2>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidor Rocky
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Rocky Linux server
 192.0.2.16
         │
         │
         ▼
-Compartilhamento NFS
+NFS share
         │
         ▼
-Cliente Rocky
+Rocky Linux client
 192.0.2.24
         │
         ▼
@@ -462,11 +461,11 @@ Cliente Rocky
   <li>root_squash</li>
   <li>anonuid and anongid</li>
   <li>Identity Mapping</li>
-  <li>NFSv3 x NFSv4</li>
+  <li>NFSv3 vs. NFSv4</li>
 </ol>
 
-<h2 id="escrita-e-mapeamento-de-identidade">Writing and identity mapping</h2>
+<h2 id="escrita-e-mapeamento-de-identidade">Write access and identity mapping</h2>
 
-<p><code class="language-plaintext highlighter-rouge">rw</code> does not replace server permissions. Check out numerical UID/GIDs, group association, umask and ACLs before promising writing. Execute file creation examples like authorized identity; remote root remains subject to <code class="language-plaintext highlighter-rouge">root_squash</code>. . On Windows, confirm the features available in the installed edition and the NFS client identity mapping; anonymous identity does not automatically match the authorized user. Do not enable <code class="language-plaintext highlighter-rouge">no_root_squash</code> as a generic solution.</p>
+<p><code class="language-plaintext highlighter-rouge">rw</code> does not override server permissions. Check numeric UIDs and GIDs, group membership, umask, and ACLs before assuming write access. Run file creation examples as the authorized user. Remote root is still subject to <code class="language-plaintext highlighter-rouge">root_squash</code>. On Windows, confirm which features are available in the installed edition and how the NFS client maps identities. Anonymous access does not automatically use the authorized user's identity. Do not enable <code class="language-plaintext highlighter-rouge">no_root_squash</code> as a generic solution.</p>
 
-<p>See <a href="{{ "/en/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html" | relative_url }}#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita">identities and authorization on the server</a>. . Acceptance and denial tests on Linux and Windows customers remain pending laboratory.</p>
+<p>See <a href="{{ "/en/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html" | relative_url }}#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita">identities and authorization on the server</a>. Lab tests for permitted and denied access on Linux and Windows clients are still pending.</p>

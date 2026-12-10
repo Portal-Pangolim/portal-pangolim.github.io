@@ -1,7 +1,7 @@
 ---
 layout: default
 validation: pending-lab
-description: NFS client configuration and diagnosis on Windows 10 and 11, with attention
+description: NFS client configuration and troubleshooting on Windows 10 and 11, with attention
   to identity mapping.
 title: NFS client on Windows 10/11
 lang: en
@@ -9,7 +9,7 @@ translation_of: /linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
 permalink: /en/linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
 ---
 <blockquote>
-  <p><strong>Fictitious example:</strong> names under example.com and addresses reserved for documentation; adapt and validate in laboratory before use. These addresses are not Internet testing destinations.</p>
+  <p><strong>Fictitious example:</strong> The example names use example.com and the IP addresses are reserved for documentation. Adapt and validate the configuration in a lab before use. These addresses are unsuitable for testing over the Internet.</p>
 </blockquote>
 
 <h1 class="no_toc" id="cliente-nfs-no-windows-1011">NFS client on Windows 10/11</h1>
@@ -23,32 +23,32 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
   <li><a href="#objetivo" id="markdown-toc-objetivo">Objective</a></li>
-  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Scene</a></li>
+  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Example environment</a></li>
   <li><a href="#pr%C3%A9-requisitos" id="markdown-toc-pré-requisitos">Prerequisites</a></li>
   <li><a href="#verificar-conectividade" id="markdown-toc-verificar-conectividade">Check Connectivity</a></li>
   <li><a href="#instalar-o-cliente-nfs" id="markdown-toc-instalar-o-cliente-nfs">Install NFS Client</a></li>
   <li><a href="#reiniciar-o-windows" id="markdown-toc-reiniciar-o-windows">Restart Windows</a></li>
   <li><a href="#confirmar-a-instala%C3%A7%C3%A3o" id="markdown-toc-confirmar-a-instalação">Confirm installation</a></li>
   <li><a href="#verificar-o-servi%C3%A7o" id="markdown-toc-verificar-o-serviço">Check service</a></li>
-  <li><a href="#montar-o-compartilhamento" id="markdown-toc-montar-o-compartilhamento">Mount Share</a></li>
-  <li><a href="#confirmar-a-montagem" id="markdown-toc-confirmar-a-montagem">Confirm mount</a></li>
+  <li><a href="#montar-o-compartilhamento" id="markdown-toc-montar-o-compartilhamento">Mount the share</a></li>
+  <li><a href="#confirmar-a-montagem" id="markdown-toc-confirmar-a-montagem">Confirm the mount</a></li>
   <li><a href="#ler-arquivos" id="markdown-toc-ler-arquivos">Read Files</a></li>
   <li><a href="#criar-um-arquivo" id="markdown-toc-criar-um-arquivo">Create file</a></li>
   <li><a href="#criar-um-diret%C3%B3rio" id="markdown-toc-criar-um-diretório">Create directory</a></li>
   <li><a href="#remover-um-arquivo" id="markdown-toc-remover-um-arquivo">Remove a file</a></li>
-  <li><a href="#desmontar-o-compartilhamento" id="markdown-toc-desmontar-o-compartilhamento">Unmount Share</a></li>
+  <li><a href="#desmontar-o-compartilhamento" id="markdown-toc-desmontar-o-compartilhamento">Unmount the share</a></li>
   <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Useful commands</a></li>
   <li><a href="#solu%C3%A7%C3%A3o-de-problemas" id="markdown-toc-solução-de-problemas">Troubleshooting</a>    <ul>
       <li><a href="#a-porta-do-nfs-n%C3%A3o-responde" id="markdown-toc-a-porta-do-nfs-não-responde">The NFS port does not respond</a></li>
       <li><a href="#erro" id="markdown-toc-erro">Error:</a></li>
       <li><a href="#erro-1" id="markdown-toc-erro-1">Error:</a></li>
       <li><a href="#erro-2" id="markdown-toc-erro-2">Error:</a></li>
-      <li><a href="#unidade-z-n%C3%A3o-existe" id="markdown-toc-unidade-z-não-existe">Unit Z: does not exist</a></li>
+      <li><a href="#unidade-z-n%C3%A3o-existe" id="markdown-toc-unidade-z-não-existe">Drive Z: does not exist</a></li>
     </ul>
   </li>
   <li><a href="#estrutura-final" id="markdown-toc-estrutura-final">Final structure</a></li>
   <li><a href="#pr%C3%B3ximos-passos" id="markdown-toc-próximos-passos">Next steps</a></li>
-  <li><a href="#escrita-e-mapeamento-de-identidade" id="markdown-toc-escrita-e-mapeamento-de-identidade">Writing and identity mapping</a></li>
+  <li><a href="#escrita-e-mapeamento-de-identidade" id="markdown-toc-escrita-e-mapeamento-de-identidade">Write access and identity mapping</a></li>
 </ul>
 
 <hr>
@@ -56,13 +56,13 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
 
 <p>At the end of this tutorial, Windows will be able to access an NFS share exported by a Rocky Linux server.</p>
 
-<p>In this tab you will configure:</p>
+<p>This guide covers:</p>
 
 <ul>
   <li>Windows NFS Client</li>
-  <li>Manual assembly of sharing</li>
-  <li>Reading and writing tests</li>
-  <li>Share disassembly</li>
+  <li>Manually mounting the share</li>
+  <li>Testing read and write access</li>
+  <li>Unmounting the share</li>
 </ul>
 
 <blockquote>
@@ -71,7 +71,7 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
 
 <hr>
 
-<h2 id="cenário">Scene</h2>
+<h2 id="cenário">Example environment</h2>
 
 <table>
   <thead>
@@ -90,11 +90,11 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
       <td><code class="language-plaintext highlighter-rouge">192.0.2.57</code></td>
     </tr>
     <tr>
-      <td>Sharing</td>
+      <td>Share</td>
       <td><code class="language-plaintext highlighter-rouge">/dados</code></td>
     </tr>
     <tr>
-      <td>Network unit</td>
+      <td>Network drive</td>
       <td><code class="language-plaintext highlighter-rouge">Z:</code></td>
     </tr>
   </tbody>
@@ -129,21 +129,21 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
 
 <h2 id="instalar-o-cliente-nfs">Install NFS Client</h2>
 
-<p>Open the <strong>PowerShell as Administrator</strong>.</p>
+<p>Open <strong>PowerShell as an administrator</strong>.</p>
 
-<p>Install resource:</p>
+<p>Install the feature:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Enable-WindowsOptionalFeature</span><span class="w"> </span><span class="nt">-Online</span><span class="w"> </span><span class="nt">-FeatureName</span><span class="w"> </span><span class="nx">ServicesForNFS-ClientOnly</span><span class="w"> </span><span class="nt">-All</span><span class="w">
 </span></code></pre></div></div>
 
-<p>It is also possible to install by the graphical interface:</p>
+<p>You can also install it through the graphical interface:</p>
 
 <ol>
   <li>Control Panel</li>
-  <li>Programmes and Resources</li>
-  <li>Enable or disable Windows resources</li>
-  <li>Bookmark <strong>Services for NFS</strong></li>
-  <li>Click on <strong>OK</strong></li>
+  <li>Programs and Features</li>
+  <li>Turn Windows features on or off</li>
+  <li>Select <strong>Services for NFS</strong></li>
+  <li>Click <strong>OK</strong></li>
 </ol>
 
 <hr>
@@ -156,7 +156,7 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
 
 <h2 id="confirmar-a-instalação">Confirm installation</h2>
 
-<p>On PowerShell:</p>
+<p>In PowerShell:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-WindowsOptionalFeature</span><span class="w"> </span><span class="nt">-Online</span><span class="w"> </span><span class="nt">-FeatureName</span><span class="w"> </span><span class="nx">ServicesForNFS-ClientOnly</span><span class="w">
 </span></code></pre></div></div>
@@ -178,32 +178,32 @@ permalink: /en/linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Status : Running
 </code></pre></div></div>
 
-<p>In case you are stationary:</p>
+<p>If the service is stopped:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Start-Service</span><span class="w"> </span><span class="nx">NfsClnt</span><span class="w">
 </span></code></pre></div></div>
 
 <hr>
 
-<h2 id="montar-o-compartilhamento">Mount Share</h2>
+<h2 id="montar-o-compartilhamento">Mount the share</h2>
 
-<p>Open a PowerShell (does not need to be an administrator).</p>
+<p>Open a PowerShell session. Administrator privileges are unnecessary.</p>
 
-<p>Set up the share:</p>
+<p>Mount the share:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
 </span></code></pre></div></div>
 
 <p>Expected result:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Z: agora está conectado a \\\192.0.2.16\dados
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Z: agora está conectado a \\192.0.2.16\dados
 
 O comando foi concluído com êxito.
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="confirmar-a-montagem">Confirm mount</h2>
+<h2 id="confirmar-a-montagem">Confirm the mount</h2>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-PSDrive</span><span class="w"> </span><span class="nx">Z</span><span class="w">
 </span></code></pre></div></div>
@@ -247,13 +247,13 @@ arquivo2.txt
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s2">"Arquivo criado pelo Windows"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Out-File</span><span class="w"> </span><span class="nx">Z:\windows.txt</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Then check it out:</p>
+<p>Then verify the file:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Content</span><span class="w"> </span><span class="nx">Z:\windows.txt</span><span class="w">
 </span></code></pre></div></div>
 
 <blockquote>
-  <p>If it occurs <strong>Access Denied</strong>, check the permissions configured on the NFS server.</p>
+  <p>If you receive <strong>Access Denied</strong>, check the permissions configured on the NFS server.</p>
 </blockquote>
 
 <hr>
@@ -272,7 +272,7 @@ arquivo2.txt
 
 <hr>
 
-<h2 id="desmontar-o-compartilhamento">Unmount Share</h2>
+<h2 id="desmontar-o-compartilhamento">Unmount the share</h2>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">umount.exe</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
 </span></code></pre></div></div>
@@ -287,7 +287,7 @@ arquivo2.txt
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-PSDrive</span><span class="w"> </span><span class="nx">Z</span><span class="w">
 </span></code></pre></div></div>
 
-<p>You must not return any units.</p>
+<p>The command should report that the drive does not exist.</p>
 
 <hr>
 
@@ -295,7 +295,7 @@ arquivo2.txt
 
 <p>Mount:</p>
 
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
 </span></code></pre></div></div>
 
 <p>Unmount:</p>
@@ -303,7 +303,7 @@ arquivo2.txt
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">umount.exe</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Check unit:</p>
+<p>Check the drive:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-PSDrive</span><span class="w"> </span><span class="nx">Z</span><span class="w">
 </span></code></pre></div></div>
@@ -327,7 +327,7 @@ arquivo2.txt
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Test-NetConnection</span><span class="w"> </span><span class="nx">192.0.2.16</span><span class="w"> </span><span class="nt">-Port</span><span class="w"> </span><span class="nx">2049</span><span class="w">
 </span></code></pre></div></div>
 
-<p>If you return:</p>
+<p>If the command returns:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>TcpTestSucceeded : False
 </code></pre></div></div>
@@ -336,7 +336,7 @@ arquivo2.txt
 
 <ul>
   <li>Server firewall</li>
-  <li>Service <code class="language-plaintext highlighter-rouge">nfs-server</code></li>
+  <li>The <code class="language-plaintext highlighter-rouge">nfs-server</code> service</li>
   <li>Network connectivity</li>
 </ul>
 
@@ -347,7 +347,7 @@ arquivo2.txt
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount.exe não é reconhecido
 </code></pre></div></div>
 
-<p>Check if the resource <strong>Services for NFS</strong> is installed:</p>
+<p>Check whether <strong>Services for NFS</strong> is installed:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-WindowsOptionalFeature</span><span class="w"> </span><span class="nt">-Online</span><span class="w"> </span><span class="nt">-FeatureName</span><span class="w"> </span><span class="nx">ServicesForNFS-ClientOnly</span><span class="w">
 </span></code></pre></div></div>
@@ -359,7 +359,7 @@ arquivo2.txt
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Client for NFS não inicia
 </code></pre></div></div>
 
-<p>Check it out:</p>
+<p>Check the service:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Service</span><span class="w"> </span><span class="nx">NfsClnt</span><span class="w">
 </span></code></pre></div></div>
@@ -369,7 +369,7 @@ arquivo2.txt
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Start-Service</span><span class="w"> </span><span class="nx">NfsClnt</span><span class="w">
 </span></code></pre></div></div>
 
-<p>If you continue to fail, restart Windows.</p>
+<p>If the service still fails to start, restart Windows.</p>
 
 <hr>
 
@@ -381,7 +381,7 @@ arquivo2.txt
 <p>Check the server:</p>
 
 <ul>
-  <li>Permissions of exported directory</li>
+  <li>Permissions on the exported directory</li>
   <li>UID/GID</li>
   <li><code class="language-plaintext highlighter-rouge">root_squash</code></li>
   <li><code class="language-plaintext highlighter-rouge">anonuid</code></li>
@@ -390,18 +390,18 @@ arquivo2.txt
 
 <hr>
 
-<h3 id="unidade-z-não-existe">Unit Z: does not exist</h3>
+<h3 id="unidade-z-não-existe">Drive Z: does not exist</h3>
 
 <p>Mount again:</p>
 
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
 </span></code></pre></div></div>
 
 <hr>
 
 <h2 id="estrutura-final">Final structure</h2>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidor Rocky Linux
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Rocky Linux server
 192.0.2.16
         │
         │ NFS
@@ -409,7 +409,7 @@ arquivo2.txt
 Windows 10/11
         │
         ▼
-Unidade Z:
+Drive Z:
 </code></pre></div></div>
 
 <hr>
@@ -426,12 +426,12 @@ Unidade Z:
   <li><code class="language-plaintext highlighter-rouge">anonuid</code></li>
   <li><code class="language-plaintext highlighter-rouge">anongid</code></li>
   <li>Identity Mapping</li>
-  <li>NFSv3 x NFSv4</li>
+  <li>NFSv3 vs. NFSv4</li>
   <li>Security in NFS environments</li>
 </ol>
 
-<h2 id="escrita-e-mapeamento-de-identidade">Writing and identity mapping</h2>
+<h2 id="escrita-e-mapeamento-de-identidade">Write access and identity mapping</h2>
 
-<p><code class="language-plaintext highlighter-rouge">rw</code> does not replace server permissions. Check out numerical UID/GIDs, group association, umask and ACLs before promising writing. Execute file creation examples like authorized identity; remote root remains subject to <code class="language-plaintext highlighter-rouge">root_squash</code>. . On Windows, confirm the features available in the installed edition and the NFS client identity mapping; anonymous identity does not automatically match the authorized user. Do not enable <code class="language-plaintext highlighter-rouge">no_root_squash</code> as a generic solution.</p>
+<p><code class="language-plaintext highlighter-rouge">rw</code> does not override server permissions. Check numeric UIDs and GIDs, group membership, umask, and ACLs before assuming write access. Run file creation examples as the authorized user. Remote root is still subject to <code class="language-plaintext highlighter-rouge">root_squash</code>. On Windows, confirm which features are available in the installed edition and how the NFS client maps identities. Anonymous access does not automatically use the authorized user's identity. Do not enable <code class="language-plaintext highlighter-rouge">no_root_squash</code> as a generic solution.</p>
 
-<p>See <a href="{{ "/en/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html" | relative_url }}#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita">identities and authorization on the server</a>. . Acceptance and denial tests on Linux and Windows customers remain pending laboratory.</p>
+<p>See <a href="{{ "/en/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html" | relative_url }}#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita">identities and authorization on the server</a>. Lab tests for permitted and denied access on Linux and Windows clients are still pending.</p>

@@ -1,19 +1,19 @@
 ---
 layout: default
-description: 'Services in Kubernetes: discovery and exposure of Pods and differences
-  between types of service.'
+description: 'Kubernetes Services: discovering and exposing Pods, and choosing a
+  Service type.'
 title: Services
 lang: en
 translation_of: /devops/kubernetes/services.html
 permalink: /en/devops/kubernetes/services.html
 ---
-<h1 class="no_toc" id="services-no-kubernetes">Services on Kubernetes</h1>
+<h1 class="no_toc" id="services-no-kubernetes">Services in Kubernetes</h1>
 
-<p>One <strong>Service</strong> in Kubernetes is the resource used to expose Pods in a stable way inside or outside the cluster.</p>
+<p>A Kubernetes <strong>Service</strong> provides stable access to Pods from inside or outside the cluster.</p>
 
-<p>Pods are ephemeral: they can be recreated, changed IP or changed from Node. The Service solves this problem by creating a fixed access point for the application.</p>
+<p>Pods are ephemeral. They can be replaced, get new IP addresses, or be scheduled on different nodes. A Service provides a stable access point for the application.</p>
 
-<p>In practice, Service finds Pods using <strong>labels</strong> and forwards the traffic to them.</p>
+<p>A Service typically selects Pods by their <strong>labels</strong> and forwards traffic to them.</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente
    |
@@ -30,16 +30,16 @@ Service
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
   <li><a href="#por-que-usar-um-service" id="markdown-toc-por-que-usar-um-service">Why use a Service?</a></li>
-  <li><a href="#rela%C3%A7%C3%A3o-entre-deployment-pod-e-service" id="markdown-toc-relação-entre-deployment-pod-e-service">Relationship between Deployment, Pod and Service</a></li>
+  <li><a href="#rela%C3%A7%C3%A3o-entre-deployment-pod-e-service" id="markdown-toc-relação-entre-deployment-pod-e-service">Relationship between Deployments, Pods, and Services</a></li>
   <li><a href="#tipos-de-service" id="markdown-toc-tipos-de-service">Types of Service</a></li>
   <li><a href="#clusterip" id="markdown-toc-clusterip">ClusterIP</a></li>
   <li><a href="#nodeport" id="markdown-toc-nodeport">NodePort</a></li>
   <li><a href="#loadbalancer" id="markdown-toc-loadbalancer">LoadBalancer</a></li>
   <li><a href="#externalname" id="markdown-toc-externalname">ExternalName</a></li>
-  <li><a href="#exemplo-completo-com-deployment-e-service" id="markdown-toc-exemplo-completo-com-deployment-e-service">Full example with Deployment and Service</a></li>
-  <li><a href="#entendendo-portas-do-service" id="markdown-toc-entendendo-portas-do-service">Understanding Service Doors</a></li>
+  <li><a href="#exemplo-completo-com-deployment-e-service" id="markdown-toc-exemplo-completo-com-deployment-e-service">Complete example with a Deployment and Service</a></li>
+  <li><a href="#entendendo-portas-do-service" id="markdown-toc-entendendo-portas-do-service">Understanding Service ports</a></li>
   <li><a href="#service-com-m%C3%BAltiplas-portas" id="markdown-toc-service-com-múltiplas-portas">Service with multiple ports</a></li>
-  <li><a href="#dns-interno-do-service" id="markdown-toc-dns-interno-do-service">DNS Internal Service</a></li>
+  <li><a href="#dns-interno-do-service" id="markdown-toc-dns-interno-do-service">Internal DNS for Services</a></li>
   <li><a href="#verificando-endpoints" id="markdown-toc-verificando-endpoints">Checking Endpoints</a></li>
   <li><a href="#descrevendo-um-service" id="markdown-toc-descrevendo-um-service">Describing a Service</a></li>
   <li><a href="#testando-acesso-interno" id="markdown-toc-testando-acesso-interno">Testing internal access</a></li>
@@ -47,13 +47,13 @@ Service
   <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Useful commands</a></li>
   <li><a href="#problemas-comuns" id="markdown-toc-problemas-comuns">Common problems</a>    <ul>
       <li><a href="#service-sem-endpoints" id="markdown-toc-service-sem-endpoints">Service without Endpoints</a></li>
-      <li><a href="#porta-errada" id="markdown-toc-porta-errada">Wrong door</a></li>
-      <li><a href="#nodeport-n%C3%A3o-acessa-externamente" id="markdown-toc-nodeport-não-acessa-externamente">NodePort does not access externally</a></li>
-      <li><a href="#loadbalancer-fica-pending" id="markdown-toc-loadbalancer-fica-pending">LoadBalancer hangs</a></li>
-      <li><a href="#dns-interno-n%C3%A3o-resolve" id="markdown-toc-dns-interno-não-resolve">Internal DNS does not solve</a></li>
+      <li><a href="#porta-errada" id="markdown-toc-porta-errada">Incorrect port</a></li>
+      <li><a href="#nodeport-n%C3%A3o-acessa-externamente" id="markdown-toc-nodeport-não-acessa-externamente">NodePort is unreachable from outside the cluster</a></li>
+      <li><a href="#loadbalancer-fica-pending" id="markdown-toc-loadbalancer-fica-pending">LoadBalancer remains pending</a></li>
+      <li><a href="#dns-interno-n%C3%A3o-resolve" id="markdown-toc-dns-interno-não-resolve">Internal DNS cannot resolve the Service</a></li>
     </ul>
   </li>
-  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Good practice</a></li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Best practices</a></li>
   <li><a href="#checklist-antes-de-aplicar" id="markdown-toc-checklist-antes-de-aplicar">Checklist before applying</a></li>
   <li><a href="#fluxo-recomendado" id="markdown-toc-fluxo-recomendado">Recommended flow</a></li>
   <li><a href="#resumo" id="markdown-toc-resumo">Summary</a></li>
@@ -65,19 +65,19 @@ Service
 <p>Use a Service when you need:</p>
 
 <ul>
-  <li>access Pods in a stable way</li>
+  <li>access Pods through a stable endpoint</li>
   <li>balance traffic between replicas</li>
   <li>expose an application within the cluster</li>
-  <li>expose an application out of the cluster</li>
+  <li>expose an application outside the cluster</li>
   <li>allow other Deployments to access your application</li>
-  <li>connect Ingress to an application</li>
+  <li>connect an Ingress resource to an application</li>
 </ul>
 
-<p>Without Service, it would be necessary to directly access Pod IP, which is not recommended because this IP can change.</p>
+<p>Without a Service, clients would have to use a Pod's IP address directly, and that IP address can change.</p>
 
 <hr>
 
-<h2 id="relação-entre-deployment-pod-e-service">Relationship between Deployment, Pod and Service</h2>
+<h2 id="relação-entre-deployment-pod-e-service">Relationship between Deployments, Pods, and Services</h2>
 
 <p>Usually the flow is:</p>
 
@@ -102,20 +102,20 @@ Service
 <p>The most important point is:</p>
 
 <blockquote>
-  <p>O <code class="language-plaintext highlighter-rouge">selector</code> Service needs to hit with <code class="language-plaintext highlighter-rouge">label</code> of the Pods.</p>
+  <p>The Service's <code class="language-plaintext highlighter-rouge">selector</code> must match the Pods' <code class="language-plaintext highlighter-rouge">label</code>.</p>
 </blockquote>
 
 <hr>
 
 <h2 id="tipos-de-service">Types of Service</h2>
 
-<p>Kubernetes has some main types of Service.</p>
+<p>Kubernetes provides four main Service types.</p>
 
 <table>
   <thead>
     <tr>
       <th>Type</th>
-      <th>Main Use</th>
+      <th>Primary use</th>
     </tr>
   </thead>
   <tbody>
@@ -125,15 +125,15 @@ Service
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">NodePort</code></td>
-      <td>External access using Node IP and a fixed port</td>
+      <td>External access through a node's IP address and a fixed port</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">LoadBalancer</code></td>
-      <td>External access using cloud load balancer</td>
+      <td>External access through a cloud load balancer</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">ExternalName</code></td>
-      <td>Internal nickname for an external DNS</td>
+      <td>An internal DNS alias for an external hostname</td>
     </tr>
   </tbody>
 </table>
@@ -142,7 +142,7 @@ Service
 
 <h2 id="clusterip">ClusterIP</h2>
 
-<p>O <code class="language-plaintext highlighter-rouge">ClusterIP</code> It's the standard type of Service.</p>
+<p><code class="language-plaintext highlighter-rouge">ClusterIP</code> is the default Service type.</p>
 
 <p>It exposes the application only within the cluster.</p>
 
@@ -150,8 +150,8 @@ Service
 
 <ul>
   <li>an API needs to be accessed by another internal service</li>
-  <li>the external access will be done by Ingress</li>
-  <li>the application does not need to be public directly</li>
+  <li>external access goes through an Ingress resource</li>
+  <li>the application does not need to be exposed directly to the public</li>
 </ul>
 
 <p>Example:</p>
@@ -191,13 +191,13 @@ nginx-service   ClusterIP   10.96.123.10    80/TCP
 
 <h2 id="nodeport">NodePort</h2>
 
-<p>O <code class="language-plaintext highlighter-rouge">NodePort</code> exposes the Service in a fixed port in the cluster Nodes.</p>
+<p><code class="language-plaintext highlighter-rouge">NodePort</code> exposes the Service through the same port on each node in the cluster.</p>
 
 <p>Use when:</p>
 
 <ul>
-  <li>You're in the lab.</li>
-  <li>no LoadBalancer available</li>
+  <li>you are working in a lab</li>
+  <li>no LoadBalancer is available</li>
   <li>you need to test external access quickly</li>
 </ul>
 
@@ -222,9 +222,9 @@ nginx-service   ClusterIP   10.96.123.10    80/TCP
 <p>In this example:</p>
 
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">port: 80</code> is the door to the Service</li>
-  <li><code class="language-plaintext highlighter-rouge">targetPort: 80</code> is the container door</li>
-  <li><code class="language-plaintext highlighter-rouge">nodePort: 30080</code> It's the exposed door on the Node</li>
+  <li><code class="language-plaintext highlighter-rouge">port: 80</code> is the Service port</li>
+  <li><code class="language-plaintext highlighter-rouge">targetPort: 80</code> is the container port</li>
+  <li><code class="language-plaintext highlighter-rouge">nodePort: 30080</code> is the port exposed on the node</li>
 </ul>
 
 <p>Access:</p>
@@ -232,15 +232,15 @@ nginx-service   ClusterIP   10.96.123.10    80/TCP
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://IP_DO_NODE:30080
 </code></pre></div></div>
 
-<p>If the <code class="language-plaintext highlighter-rouge">nodePort</code> not informed, Kubernetes chooses a port automatically within the track configured in the cluster, usually between <code class="language-plaintext highlighter-rouge">30000</code> e <code class="language-plaintext highlighter-rouge">32767</code>.</p>
+<p>If you omit <code class="language-plaintext highlighter-rouge">nodePort</code>, Kubernetes automatically selects an available port within the cluster's configured range, typically <code class="language-plaintext highlighter-rouge">30000</code> to <code class="language-plaintext highlighter-rouge">32767</code>.</p>
 
 <hr>
 
 <h2 id="loadbalancer">LoadBalancer</h2>
 
-<p>O <code class="language-plaintext highlighter-rouge">LoadBalancer</code> exposes the application using an external balancer.</p>
+<p>A <code class="language-plaintext highlighter-rouge">LoadBalancer</code> Service exposes the application through an external load balancer.</p>
 
-<p>It's very common in cloud clusters, like:</p>
+<p>This type is common on cloud platforms such as:</p>
 
 <ul>
   <li>AWS</li>
@@ -278,13 +278,13 @@ nginx-service   ClusterIP   10.96.123.10    80/TCP
 nginx-loadbalancer   LoadBalancer   203.0.113.10     80:31500/TCP
 </code></pre></div></div>
 
-<p>If the field <code class="language-plaintext highlighter-rouge">EXTERNAL-IP</code> stay like <code class="language-plaintext highlighter-rouge">pending</code>, may indicate that the cluster does not have integration with a LoadBalancer provider.</p>
+<p>If <code class="language-plaintext highlighter-rouge">EXTERNAL-IP</code> stays at <code class="language-plaintext highlighter-rouge">pending</code>, the cluster may lack a load balancer integration.</p>
 
 <hr>
 
 <h2 id="externalname">ExternalName</h2>
 
-<p>O <code class="language-plaintext highlighter-rouge">ExternalName</code> creates an internal name in Kubernetes pointing to an external DNS.</p>
+<p>An <code class="language-plaintext highlighter-rouge">ExternalName</code> Service creates an internal DNS alias for an external hostname.</p>
 
 <p>Use when an application within the cluster needs to access an external service by a standardized name.</p>
 
@@ -300,19 +300,19 @@ nginx-loadbalancer   LoadBalancer   203.0.113.10     80:31500/TCP
   <span class="na">externalName</span><span class="pi">:</span> <span class="s">banco.exemplo.com.br</span>
 </code></pre></div></div>
 
-<p>With this, applications within the cluster can access:</p>
+<p>Applications in the cluster can then resolve this name:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>banco-externo.default.svc.cluster.local
 </code></pre></div></div>
 
-<p>And Kubernetes forwards the resolution to:</p>
+<p>The cluster DNS returns an alias for:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>banco.exemplo.com.br
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="exemplo-completo-com-deployment-e-service">Full example with Deployment and Service</h2>
+<h2 id="exemplo-completo-com-deployment-e-service">Complete example with a Deployment and Service</h2>
 
 <p>File:</p>
 
@@ -373,9 +373,9 @@ kubectl get svc
 
 <hr>
 
-<h2 id="entendendo-portas-do-service">Understanding Service Doors</h2>
+<h2 id="entendendo-portas-do-service">Understanding Service ports</h2>
 
-<p>A Service may have multiple doors, but the most common case has:</p>
+<p>A Service can define multiple ports. A typical port definition includes:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ports</span><span class="pi">:</span>
   <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
@@ -385,8 +385,8 @@ kubectl get svc
 <p>In this example:</p>
 
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">port</code> is the door exposed by the Service</li>
-  <li><code class="language-plaintext highlighter-rouge">targetPort</code> is the door where the container receives traffic</li>
+  <li><code class="language-plaintext highlighter-rouge">port</code> is the port exposed by the Service</li>
+  <li><code class="language-plaintext highlighter-rouge">targetPort</code> is the port where the container receives traffic</li>
 </ul>
 
 <p>Flow:</p>
@@ -413,7 +413,7 @@ kubectl get svc
 
 <h2 id="service-com-múltiplas-portas">Service with multiple ports</h2>
 
-<p>Some applications expose more than one door.</p>
+<p>Some applications expose more than one port.</p>
 
 <p>Example:</p>
 
@@ -433,11 +433,11 @@ kubectl get svc
       <span class="na">targetPort</span><span class="pi">:</span> <span class="m">9090</span>
 </code></pre></div></div>
 
-<p>It is always recommended to name the doors when there is more than one.</p>
+<p>Name each port when a Service defines more than one.</p>
 
 <hr>
 
-<h2 id="dns-interno-do-service">DNS Internal Service</h2>
+<h2 id="dns-interno-do-service">Internal DNS for Services</h2>
 
 <p>Every Service gets an internal DNS name.</p>
 
@@ -451,7 +451,7 @@ kubectl get svc
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx-service.default.svc.cluster.local
 </code></pre></div></div>
 
-<p>Within the same namespace, usually just use:</p>
+<p>Within the same namespace, the Service name is usually sufficient:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx-service
 </code></pre></div></div>
@@ -465,7 +465,7 @@ kubectl get svc
 
 <h2 id="verificando-endpoints">Checking Endpoints</h2>
 
-<p>The Service forwards traffic to Endpoints, which represent the Pods found by the selector.</p>
+<p>The Service forwards traffic to endpoints that represent Pods matching its selector.</p>
 
 <p>Check Endpoints:</p>
 
@@ -483,7 +483,7 @@ kubectl get svc
 nginx-service   10.244.1.10:80,10.244.2.15:80
 </code></pre></div></div>
 
-<p>If the field <code class="language-plaintext highlighter-rouge">ENDPOINTS</code> It's empty, Service hasn't found any Pod.</p>
+<p>If <code class="language-plaintext highlighter-rouge">ENDPOINTS</code> is empty, the Service has no eligible Pod endpoints.</p>
 
 <hr>
 
@@ -514,12 +514,12 @@ nginx-service   10.244.1.10:80,10.244.2.15:80
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl run teste-curl <span class="nt">--image</span><span class="o">=</span>curlimages/curl <span class="nt">-it</span> <span class="nt">--rm</span> <span class="nt">--</span> sh
 </code></pre></div></div>
 
-<p>Inside Pod:</p>
+<p>Inside the Pod:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://nginx-service
 </code></pre></div></div>
 
-<p>Or using the full DNS:</p>
+<p>Or use the fully qualified DNS name:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://nginx-service.default.svc.cluster.local
 </code></pre></div></div>
@@ -528,7 +528,7 @@ nginx-service   10.244.1.10:80,10.244.2.15:80
 
 <h2 id="service-e-ingress">Service and Ingress</h2>
 
-<p>In real environments, usually Service of the type <code class="language-plaintext highlighter-rouge">ClusterIP</code> It's used along with Ingress.</p>
+<p>In production environments, a <code class="language-plaintext highlighter-rouge">ClusterIP</code> Service is commonly used with an Ingress resource.</p>
 
 <p>Flow:</p>
 
@@ -625,11 +625,11 @@ kubectl describe svc nginx-service
 <p>Common causes:</p>
 
 <ul>
-  <li>different selector from Pods label</li>
-  <li>Pods aren't rolling.</li>
+  <li>the selector does not match the Pods' labels</li>
+  <li>the Pods are not running</li>
   <li>Pods are in another namespace</li>
-  <li>Deployment hasn't created replicas yet</li>
-  <li>label has been changed in Deployment</li>
+  <li>the Deployment has not created replicas yet</li>
+  <li>a label was changed in the Deployment</li>
 </ul>
 
 <p>Example of error:</p>
@@ -638,19 +638,19 @@ kubectl describe svc nginx-service
   <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
 </code></pre></div></div>
 
-<p>But Pod is with:</p>
+<p>But the Pod has this label:</p>
 
 <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">labels</span><span class="pi">:</span>
   <span class="na">app</span><span class="pi">:</span> <span class="s">nginx-app</span>
 </code></pre></div></div>
 
-<p>In that case, Service can't find Pod.</p>
+<p>In this case, the Service selector does not match the Pod.</p>
 
 <hr>
 
-<h3 id="porta-errada">Wrong door</h3>
+<h3 id="porta-errada">Incorrect port</h3>
 
-<p>Check if <code class="language-plaintext highlighter-rouge">targetPort</code> points to the correct container door.</p>
+<p>Check that <code class="language-plaintext highlighter-rouge">targetPort</code> points to the port where the application listens.</p>
 
 <p>Service:</p>
 
@@ -665,11 +665,11 @@ kubectl describe svc nginx-service
   <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">8080</span>
 </code></pre></div></div>
 
-<p>If the application listens to the door <code class="language-plaintext highlighter-rouge">8080</code>, o <code class="language-plaintext highlighter-rouge">targetPort</code> It should also point to <code class="language-plaintext highlighter-rouge">8080</code>.</p>
+<p>If the application listens on port <code class="language-plaintext highlighter-rouge">8080</code>, set <code class="language-plaintext highlighter-rouge">targetPort</code> to <code class="language-plaintext highlighter-rouge">8080</code>.</p>
 
 <hr>
 
-<h3 id="nodeport-não-acessa-externamente">NodePort does not access externally</h3>
+<h3 id="nodeport-não-acessa-externamente">NodePort is unreachable from outside the cluster</h3>
 
 <p>Check:</p>
 
@@ -680,8 +680,8 @@ kubectl get nodes <span class="nt">-o</span> wide
 <p>Common causes:</p>
 
 <ul>
-  <li>firewall blocking door</li>
-  <li>incorrect NodePort port</li>
+  <li>the firewall blocks the port</li>
+  <li>incorrect NodePort number</li>
   <li>Wrong Node IP</li>
   <li>Service without Endpoints</li>
   <li>local cluster without external route</li>
@@ -689,7 +689,7 @@ kubectl get nodes <span class="nt">-o</span> wide
 
 <hr>
 
-<h3 id="loadbalancer-fica-pending">LoadBalancer hangs</h3>
+<h3 id="loadbalancer-fica-pending">LoadBalancer remains pending</h3>
 
 <p>Check:</p>
 
@@ -702,13 +702,13 @@ kubectl describe svc nginx-loadbalancer
 <ul>
   <li>cluster without integration with cloud provider</li>
   <li>local environment without MetalLB or equivalent solution</li>
-  <li>LoadBalancers limit hit in cloud account</li>
-  <li>insufficient permission to create balancer</li>
+  <li>the cloud account has reached its load balancer quota</li>
+  <li>insufficient permissions to create a load balancer</li>
 </ul>
 
 <hr>
 
-<h3 id="dns-interno-não-resolve">Internal DNS does not solve</h3>
+<h3 id="dns-interno-não-resolve">Internal DNS cannot resolve the Service</h3>
 
 <p>Check that CoreDNS is running:</p>
 
@@ -723,7 +723,7 @@ kubectl describe svc nginx-loadbalancer
 <p>Common causes:</p>
 
 <ul>
-  <li>CoreDNS with problem</li>
+  <li>CoreDNS is unhealthy</li>
   <li>Service in another namespace</li>
   <li>Wrong Service name</li>
   <li>NetworkPolicy blocking traffic</li>
@@ -731,17 +731,17 @@ kubectl describe svc nginx-loadbalancer
 
 <hr>
 
-<h2 id="boas-práticas">Good practice</h2>
+<h2 id="boas-práticas">Best practices</h2>
 
 <ul>
   <li>Use <code class="language-plaintext highlighter-rouge">ClusterIP</code> for internal applications.</li>
-  <li>Use Ingress to display HTTP/HTTPS applications.</li>
-  <li>Avoid <code class="language-plaintext highlighter-rouge">NodePort</code> in production, except when it makes sense to architecture.</li>
-  <li>Make sure that <code class="language-plaintext highlighter-rouge">selector</code> e <code class="language-plaintext highlighter-rouge">labels</code> I want you to be standardized.</li>
-  <li>Name doors when there's more than one door in the Service.</li>
+  <li>Use Ingress to expose HTTP and HTTPS applications.</li>
+  <li>Avoid <code class="language-plaintext highlighter-rouge">NodePort</code> in production unless the architecture requires it.</li>
+  <li>Standardize <code class="language-plaintext highlighter-rouge">selector</code> and <code class="language-plaintext highlighter-rouge">labels</code>.</li>
+  <li>Name the ports when a Service defines more than one.</li>
   <li>Use clear names like <code class="language-plaintext highlighter-rouge">api-service</code>, <code class="language-plaintext highlighter-rouge">frontend-service</code> or <code class="language-plaintext highlighter-rouge">nginx-service</code>.</li>
-  <li>Valid Endpoints after creating Service.</li>
-  <li>Document ports, namesspaces and type of exhibition.</li>
+  <li>Verify the endpoints after creating the Service.</li>
+  <li>Document ports, namespaces, and how the Service is exposed.</li>
   <li>Avoid exposing sensitive services directly to the internet.</li>
   <li>Use NetworkPolicy when you need to control internal communication.</li>
 </ul>
@@ -750,19 +750,19 @@ kubectl describe svc nginx-loadbalancer
 
 <h2 id="checklist-antes-de-aplicar">Checklist before applying</h2>
 
-<p>Before applying a Service, check out:</p>
+<p>Before applying a Service, check the following:</p>
 
 <ul>
   <li>Is the namespace correct?</li>
-  <li>Is Service's name standardized?</li>
+  <li>Does the Service name follow your naming convention?</li>
   <li>Is the type of Service suitable?</li>
-  <li>Does the selector match the Pods labels?</li>
-  <li>Is the Service door correct?</li>
-  <li>Does TargetPort point to the correct container door?</li>
-  <li>Is Deployment creating healthy Pods?</li>
+  <li>Does the selector match the Pods' labels?</li>
+  <li>Is the Service port correct?</li>
+  <li>Does targetPort point to the correct container port?</li>
+  <li>Is the Deployment creating healthy Pods?</li>
   <li>Does the Service need to be accessed internally or externally?</li>
   <li>Is there an Ingress pointing to the Service?</li>
-  <li>Are there firewall or Network Policy rules impacting access?</li>
+  <li>Do any firewall or NetworkPolicy rules affect access?</li>
 </ul>
 
 <hr>
@@ -802,12 +802,12 @@ kubectl run teste-curl <span class="nt">--image</span><span class="o">=</span>cu
 <p>It allows:</p>
 
 <ul>
-  <li>access applications by fixed name</li>
+  <li>access applications by a stable name</li>
   <li>balance traffic between replicas</li>
   <li>connect Deployments to each other</li>
   <li>expose applications internally</li>
   <li>integrate applications with Ingress</li>
-  <li>display services externally when necessary</li>
+  <li>expose services externally when necessary</li>
 </ul>
 
 <p>In corporate environments, the most common use is:</p>
@@ -816,5 +816,5 @@ kubectl run teste-curl <span class="nt">--image</span><span class="o">=</span>cu
 </code></pre></div></div>
 
 <blockquote>
-  <p>Remember: if a Service doesn't work, the first thing to check is if it has Endpoints. Without Endpoints, there is usually a problem between <code class="language-plaintext highlighter-rouge">selector</code> e <code class="language-plaintext highlighter-rouge">labels</code>.</p>
+  <p>If a Service does not work, first verify that it has endpoints. If they are missing, check whether the <code class="language-plaintext highlighter-rouge">selector</code> matches the Pod <code class="language-plaintext highlighter-rouge">labels</code>.</p>
 </blockquote>

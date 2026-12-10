@@ -11,3 +11,16 @@
 - `devops/git/git-clone-branch-pull-request.md`, seção 4. `git branch` sem opções lista as branches locais.
 - `devops/git/git-clone-branch-pull-request.md`, seção 5. `git pull origin main` integra as mudanças na branch atual. O comando atualiza a branch local `main` quando ela é a branch atual.
 - `devops/git/git-clone-branch-pull-request.md`, seção 8. Sem opções, `git diff` compara a árvore de trabalho com o índice. A comparação direta com o último commit requer uma referência explícita.
+
+## Lote 002
+
+- `devops/kubernetes/instalacao-cluster-rocky-containerd-calico.md`, seção 27. O flush global de iptables pode remover regras alheias ao cluster.
+- `devops/kubernetes/kubeconfig.md`, exemplo simplificado. O contexto referencia um usuário que não está declarado em `users`.
+- `devops/kubernetes/pods.md`, fases. `Running` não garante funcionamento normal e `Unknown` não se limita à perda de comunicação com o nó. A coluna STATUS pode exibir valores diferentes da fase.
+- `devops/kubernetes/services.md`, endpoints e múltiplas portas. Endpoints vazios também podem estar relacionados à prontidão, e a API exige nomear portas quando há mais de uma.
+- `devops/kubernetes/troubleshooting.md`, liveness e portas. A sonda precisa atingir `failureThreshold` antes do reinício. A aplicação pode escutar na porta de destino mesmo sem declará-la no contêiner.
+- `devops/kubernetes/tutorial-kubernetes-rocky-linux.md`. A área Swap de `free -h` é uma linha. A lista de portas também depende do modo de encapsulamento da CNI.
+- `linux/armazenamento/expandir-lvm.md`. A descrição sugere expandir um volume existente, mas o artigo cria um volume novo. `mount -a` pode pular sistemas de arquivos já montados.
+- `linux/armazenamento/nfs/cliente-nfs-windows-10-11.md` e `linux/armazenamento/nfs/troubleshooting-nfs.md`. Alguns caminhos UNC têm três barras invertidas no início. A sintaxe usada nos demais exemplos tem duas.
+- `linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.md`. A tabela mostra um diretório na coluna IP. O procedimento não explica o alcance global de `nfs_export_all_rw`.
+- `linux/redes/configuracaodns.md`. O exemplo desativa a validação DNSSEC sem explicar a escolha e mostra um `resolv.conf` gerenciado sem procedimento persistente correspondente.

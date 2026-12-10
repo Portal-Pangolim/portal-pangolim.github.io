@@ -1,7 +1,6 @@
 ---
 layout: default
-description: Kubectl commands to consult resources, examine workloads and administer
-  Kubernetes objects.
+description: kubectl commands to query resources, inspect workloads, and manage Kubernetes objects.
 title: kubectl
 lang: en
 translation_of: /devops/kubernetes/kubectl.html
@@ -16,7 +15,7 @@ permalink: /en/devops/kubernetes/kubectl.html
   <li><a href="#informa%C3%A7%C3%B5es-do-cluster" id="markdown-toc-informações-do-cluster">Cluster Information</a></li>
   <li><a href="#trabalhando-com-pods" id="markdown-toc-trabalhando-com-pods">Working with Pods</a></li>
   <li><a href="#logs" id="markdown-toc-logs">Logs</a></li>
-  <li><a href="#acesso-ao-container" id="markdown-toc-acesso-ao-container">Access to Container</a></li>
+  <li><a href="#acesso-ao-container" id="markdown-toc-acesso-ao-container">Access a container</a></li>
   <li><a href="#deployments" id="markdown-toc-deployments">Deployments</a></li>
   <li><a href="#services" id="markdown-toc-services">Services</a></li>
   <li><a href="#ingress" id="markdown-toc-ingress">Ingress</a></li>
@@ -29,31 +28,31 @@ permalink: /en/devops/kubernetes/kubectl.html
       <li><a href="#pending" id="markdown-toc-pending">Pending</a></li>
     </ul>
   </li>
-  <li><a href="#comandos-mais-utilizados" id="markdown-toc-comandos-mais-utilizados">Most Used Commands</a></li>
+  <li><a href="#comandos-mais-utilizados" id="markdown-toc-comandos-mais-utilizados">Common commands</a></li>
   <li><a href="#refer%C3%AAncias" id="markdown-toc-referências">References</a></li>
 </ul>
 
 <hr>
 <h2 id="introdução">Introduction</h2>
 
-<p>O <code class="language-plaintext highlighter-rouge">kubectl</code> is the main command line tool for managing Kubernetes clusters.</p>
+<p><code class="language-plaintext highlighter-rouge">kubectl</code> is the main command-line tool for managing Kubernetes clusters.</p>
 
-<p>With him it's possible:</p>
+<p>You can use it to:</p>
 
 <ul>
-  <li>Consult Resources</li>
-  <li>Create Objects</li>
-  <li>Apply Settings</li>
+  <li>Query resources</li>
+  <li>Create objects</li>
+  <li>Apply configurations</li>
   <li>Check logs</li>
   <li>Run commands in containers</li>
-  <li>Perform throubleshooting</li>
+  <li>Troubleshoot issues</li>
 </ul>
 
 <hr>
 
 <h2 id="pré-requisitos">Prerequisites</h2>
 
-<p>Check that KUBECONFIG is loaded:</p>
+<p>Check the KUBECONFIG environment variable:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="nv">$KUBECONFIG</span>
 </code></pre></div></div>
@@ -101,12 +100,12 @@ permalink: /en/devops/kubernetes/kubectl.html
 
 <h2 id="trabalhando-com-pods">Working with Pods</h2>
 
-<p>List pods from the current namespace:</p>
+<p>List Pods in the current namespace:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods
 </code></pre></div></div>
 
-<p>List pods from all namesspaces:</p>
+<p>List Pods from all namespaces:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-A</span>
 </code></pre></div></div>
@@ -152,9 +151,9 @@ permalink: /en/devops/kubernetes/kubectl.html
 
 <hr>
 
-<h2 id="acesso-ao-container">Access to Container</h2>
+<h2 id="acesso-ao-container">Access a container</h2>
 
-<p>Open shell:</p>
+<p>Open a shell:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> &lt;pod&gt; <span class="nt">--</span> bash
 </code></pre></div></div>
@@ -178,7 +177,7 @@ permalink: /en/devops/kubernetes/kubectl.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployments
 </code></pre></div></div>
 
-<p>Deployment:</p>
+<p>Describe a Deployment:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe deployment &lt;deployment&gt;
 </code></pre></div></div>
@@ -207,7 +206,7 @@ permalink: /en/devops/kubernetes/kubectl.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc
 </code></pre></div></div>
 
-<p>Detail service:</p>
+<p>Describe a Service:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe svc &lt;service&gt;
 </code></pre></div></div>
@@ -216,12 +215,12 @@ permalink: /en/devops/kubernetes/kubectl.html
 
 <h2 id="ingress">Ingress</h2>
 
-<p>List entry:</p>
+<p>List Ingress resources:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingress
 </code></pre></div></div>
 
-<p>Detail entry:</p>
+<p>Describe an Ingress:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe ingress &lt;ingress&gt;
 </code></pre></div></div>
@@ -268,7 +267,7 @@ permalink: /en/devops/kubernetes/kubectl.html
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods
 </code></pre></div></div>
 
-<p>Detail pod:</p>
+<p>Describe a Pod:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod &lt;pod&gt;
 </code></pre></div></div>
@@ -303,7 +302,7 @@ permalink: /en/devops/kubernetes/kubectl.html
 <p>Possible causes:</p>
 
 <ul>
-  <li>Application failing startup</li>
+  <li>Application fails during startup</li>
   <li>Incorrect environment variables</li>
   <li>Database unavailable</li>
   <li>Invalid ConfigMap or Secret</li>
@@ -323,7 +322,7 @@ permalink: /en/devops/kubernetes/kubectl.html
 <ul>
   <li>Lack of resources</li>
   <li>Node unavailable</li>
-  <li>Scheduling Problems</li>
+  <li>Scheduling problems</li>
 </ul>
 
 <p>Check:</p>
@@ -333,7 +332,7 @@ permalink: /en/devops/kubernetes/kubectl.html
 
 <hr>
 
-<h2 id="comandos-mais-utilizados">Most Used Commands</h2>
+<h2 id="comandos-mais-utilizados">Common commands</h2>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-A</span>
 kubectl get nodes
@@ -358,5 +357,5 @@ kubectl get events <span class="nt">--sort-by</span><span class="o">=</span>.met
 <hr>
 
 <blockquote>
-  <p>In throubleshooting activities, usually the most efficient sequence is: get → describe → logs → exec.</p>
+  <p>When troubleshooting, an efficient sequence is usually: get → describe → logs → exec.</p>
 </blockquote>
