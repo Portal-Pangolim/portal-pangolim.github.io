@@ -26,17 +26,17 @@ permalink: /en/programacao/cobol/jcl.html
 
 <ul>
   <li>Explain the role of JCL in batch processing.</li>
-  <li>Write commands <code class="language-plaintext highlighter-rouge">JOB</code>, <code class="language-plaintext highlighter-rouge">EXEC</code> e <code class="language-plaintext highlighter-rouge">DD</code>.</li>
-  <li>Run a COBOL program and associate your files to datasets.</li>
-  <li>Use <code class="language-plaintext highlighter-rouge">PARM</code>, <code class="language-plaintext highlighter-rouge">COND</code>, <code class="language-plaintext highlighter-rouge">IF/THEN/ELSE</code> and proceed.</li>
-  <li>Play return codes and ABENDs.</li>
+  <li>Write <code class="language-plaintext highlighter-rouge">JOB</code>, <code class="language-plaintext highlighter-rouge">EXEC</code>, and <code class="language-plaintext highlighter-rouge">DD</code> statements.</li>
+  <li>Run a COBOL program and associate its files with datasets.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">PARM</code>, <code class="language-plaintext highlighter-rouge">COND</code>, <code class="language-plaintext highlighter-rouge">IF/THEN/ELSE</code>, and procedures.</li>
+  <li>Interpret return codes and ABENDs.</li>
 </ul>
 
 <hr>
 
 <h2 id="o-que-é-jcl">What is JCL</h2>
 
-<p><strong>JCL</strong> (<em>Job Control Language</em>) is the language that tells z/OS <strong>what to execute</strong> e <strong>with which files</strong>. . The COBOL program contains logic; JCL informs which physical datasets correspond to the logical files of the program.</p>
+<p><strong>JCL</strong> (<em>Job Control Language</em>) tells z/OS <strong>what to execute</strong> and <strong>which files to use</strong>. The COBOL program contains the logic; JCL specifies which physical datasets correspond to the program's logical files.</p>
 
 <pre><code class="language-mermaid">flowchart LR
     A["JCL"] --&gt; B["JES"]
@@ -60,15 +60,15 @@ permalink: /en/programacao/cobol/jcl.html
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">JOB</code></td>
-      <td>Set the start and identify the job (one per job)</td>
+      <td>Marks the beginning of a job and identifies it (one per job)</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">EXEC</code></td>
-      <td>Set one <strong>step</strong> (<em>step</em>): programme or proceed to execute</td>
+      <td>Defines a <strong>step</strong>: a program or procedure to run</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">DD</code></td>
-      <td><em>Data Definition</em>: describes a dataset used by step</td>
+      <td><em>Data Definition</em>: describes a dataset used by the step</td>
     </tr>
   </tbody>
 </table>
@@ -90,14 +90,14 @@ permalink: /en/programacao/cobol/jcl.html
 <h2 id="regras-de-sintaxe">Syntax Rules</h2>
 
 <ul>
-  <li>Each line has <strong>80 columns</strong> And it starts with <code class="language-plaintext highlighter-rouge">//</code> in columns 1 and 2.</li>
+  <li>Each line has <strong>80 columns</strong> and begins with <code class="language-plaintext highlighter-rouge">//</code> in columns 1 and 2.</li>
   <li>General structure: <code class="language-plaintext highlighter-rouge">//NOME  OPERAÇÃO  PARÂMETROS</code>, separated by spaces.</li>
-  <li>O <strong>name</strong> it starts in column 3, it has 1 to 8 characters, and the first cannot be digit.</li>
-  <li>Parameters are separated by comma, <strong>no spaces</strong> between them.</li>
-  <li>To continue a command, finish the comma line and start the next with <code class="language-plaintext highlighter-rouge">//</code> followed by spaces (the continuation begins until column 16).</li>
-  <li><code class="language-plaintext highlighter-rouge">//*</code> in column 1 to 3 marks one <strong>comment</strong>.</li>
-  <li><code class="language-plaintext highlighter-rouge">//</code> alone, in a line, marks the end of the job (optional).</li>
-  <li>Online data: <code class="language-plaintext highlighter-rouge">DD *</code> followed by data lines and completed by <code class="language-plaintext highlighter-rouge">/*</code>.</li>
+  <li>The <strong>name</strong> starts in column 3, is 1 to 8 characters long, and cannot begin with a digit.</li>
+  <li>Parameters are separated by commas, with <strong>no spaces</strong> between them.</li>
+  <li>To continue a statement, end the line with a comma and start the next line with <code class="language-plaintext highlighter-rouge">//</code> followed by spaces (the continuation begins by column 16).</li>
+  <li><code class="language-plaintext highlighter-rouge">//*</code> in columns 1 through 3 marks a <strong>comment</strong>.</li>
+  <li>A line containing only <code class="language-plaintext highlighter-rouge">//</code> marks the end of the job (optional).</li>
+  <li>In-stream data: <code class="language-plaintext highlighter-rouge">DD *</code> followed by data lines and terminated by <code class="language-plaintext highlighter-rouge">/*</code>.</li>
 </ul>
 
 <pre><code class="language-jcl">//* ESTE E UM COMENTARIO
@@ -149,13 +149,13 @@ permalink: /en/programacao/cobol/jcl.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">REGION</code></td>
-      <td>Maximum Job Memory</td>
+      <td>Maximum memory for the job</td>
     </tr>
   </tbody>
 </table>
 
 <blockquote>
-  <p>Classes, accounting and patterns vary between facilities. Follow the model of your company or the environment in which you practice.</p>
+  <p>Job classes, accounting values, and defaults vary by installation. Follow the conventions of your organization or practice environment.</p>
 </blockquote>
 
 <hr>
@@ -182,24 +182,24 @@ permalink: /en/programacao/cobol/jcl.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">PARM</code></td>
-      <td>Text passed to the program in execution</td>
+      <td>Text passed to the program at execution</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">COND</code></td>
-      <td>Condition for <strong>no</strong> run step (old form)</td>
+      <td>Condition for skipping a step (legacy form)</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">TIME</code></td>
-      <td>CPU Maximum Time</td>
+      <td>Maximum CPU time</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">REGION</code></td>
-      <td>Step memory</td>
+      <td>Memory limit for the step</td>
     </tr>
   </tbody>
 </table>
 
-<h3 id="recebendo-parm-no-cobol">Receiving PARM at COBOL</h3>
+<h3 id="recebendo-parm-no-cobol">Receiving PARM in COBOL</h3>
 
 <pre><code class="language-cobol">       LINKAGE SECTION.
        01 LK-PARM.
@@ -216,7 +216,7 @@ permalink: /en/programacao/cobol/jcl.html
 
 <h2 id="dd">DD</h2>
 
-<p>The command <code class="language-plaintext highlighter-rouge">DD</code> Turn on one <strong>DD name</strong> to physical dataset. The DD name is the same as in the clause <code class="language-plaintext highlighter-rouge">ASSIGN TO</code> COBOL.</p>
+<p>The <code class="language-plaintext highlighter-rouge">DD</code> statement associates a <strong>DD name</strong> with a physical dataset. The DD name must match the name used in the COBOL <code class="language-plaintext highlighter-rouge">ASSIGN TO</code> clause.</p>
 
 <pre><code class="language-cobol">           SELECT ARQ-ENTRADA ASSIGN TO ENTRADA.
 </code></pre>
@@ -260,14 +260,14 @@ permalink: /en/programacao/cobol/jcl.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">*</code> or <code class="language-plaintext highlighter-rouge">DATA</code></td>
-      <td>Online data</td>
+      <td>In-stream data</td>
     </tr>
   </tbody>
 </table>
 
 <h3 id="disp">DISP</h3>
 
-<p>It's shaped. <code class="language-plaintext highlighter-rouge">DISP=(situação,término normal,término anormal)</code>.</p>
+<p>It has the form <code class="language-plaintext highlighter-rouge">DISP=(situação,término normal,término anormal)</code>.</p>
 
 <table>
   <thead>
@@ -299,7 +299,7 @@ permalink: /en/programacao/cobol/jcl.html
 <table>
   <thead>
     <tr>
-      <th>Layout</th>
+      <th>Disposition</th>
       <th>Meaning</th>
     </tr>
   </thead>
@@ -322,12 +322,12 @@ permalink: /en/programacao/cobol/jcl.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">PASS</code></td>
-      <td>Moves to a next step of the same job</td>
+      <td>Passes the dataset to a later step in the same job</td>
     </tr>
   </tbody>
 </table>
 
-<p>Most common pattern for creating an output: <code class="language-plaintext highlighter-rouge">DISP=(NEW,CATLG,DELETE)</code>. . That is, it creates; if the step ends well, it catalogs; if it fails, it erases.</p>
+<p>The most common pattern for creating an output is <code class="language-plaintext highlighter-rouge">DISP=(NEW,CATLG,DELETE)</code>. It creates the dataset, catalogs it if the step completes successfully, and deletes it if the step fails.</p>
 
 <h3 id="space">SPACE</h3>
 
@@ -336,7 +336,7 @@ permalink: /en/programacao/cobol/jcl.html
 //         RECFM=FB,LRECL=80
 </code></pre>
 
-<p><code class="language-plaintext highlighter-rouge">SPACE=(TRK,(10,5),RLSE)</code> asks for 10 trails, with extension of 5 tracks when necessary, releasing the excess at the end. The unit can also be <code class="language-plaintext highlighter-rouge">CYL</code> (cylinders)</p>
+<p><code class="language-plaintext highlighter-rouge">SPACE=(TRK,(10,5),RLSE)</code> requests 10 tracks, with secondary extents of 5 tracks as needed, and releases unused space at the end. The unit can also be <code class="language-plaintext highlighter-rouge">CYL</code> (cylinders).</p>
 
 <hr>
 
@@ -352,11 +352,11 @@ permalink: /en/programacao/cobol/jcl.html
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">STEPLIB</code></td>
-      <td>Library where the executable module is (<code class="language-plaintext highlighter-rouge">PGM=</code>) of step</td>
+      <td>Library containing the step's executable module (<code class="language-plaintext highlighter-rouge">PGM=</code>)</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">JOBLIB</code></td>
-      <td>Same paper, but valid for all job steps</td>
+      <td>Same role, but applies to all steps in the job</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">SYSOUT</code></td>
@@ -368,7 +368,7 @@ permalink: /en/programacao/cobol/jcl.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">SYSIN</code></td>
-      <td>Control input, online data</td>
+      <td>Control input and in-stream data</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">SYSUDUMP</code>, <code class="language-plaintext highlighter-rouge">SYSABEND</code></td>
@@ -381,7 +381,7 @@ permalink: /en/programacao/cobol/jcl.html
 
 <h2 id="datasets-temporários">Temporary datasets</h2>
 
-<p>A dataset whose name begins with <code class="language-plaintext highlighter-rouge">&amp;&amp;</code> It's temporary and disappear at the end of the job. It's for passing data between steps.</p>
+<p>A dataset whose name begins with <code class="language-plaintext highlighter-rouge">&amp;&amp;</code> is temporary and is deleted at the end of the job. It can be used to pass data between steps.</p>
 
 <pre><code class="language-jcl">//PASSO01  EXEC PGM=GERADADO
 //SAIDA    DD DSN=&amp;&amp;TEMP,DISP=(NEW,PASS),
@@ -394,7 +394,7 @@ permalink: /en/programacao/cobol/jcl.html
 
 <h2 id="compilar-e-executar-cobol">Build and execute COBOL</h2>
 
-<p>A common compilation and execution job has at least three steps: compile, link-edit and run. Many facilities offer a <strong>proceed</strong> ready for this, whose name varies from environment to environment.</p>
+<p>A typical COBOL compile-and-run job has at least three steps: compile, link-edit, and run. Many installations provide a ready-made procedure for this; its name varies by environment.</p>
 
 <pre><code class="language-jcl">//COMPILA  JOB (ACCT),'COMPILA COBOL',CLASS=A,MSGCLASS=X
 //PASSO1   EXEC PROC=COBPROC,PROGRAMA=CLIENTES
@@ -403,7 +403,7 @@ permalink: /en/programacao/cobol/jcl.html
 </code></pre>
 
 <blockquote>
-  <p>The name of the procedure (<code class="language-plaintext highlighter-rouge">COBPROC</code> Here) and her parameters are <strong>fictitious</strong>. . See the build process of your installation.</p>
+  <p>The procedure name (<code class="language-plaintext highlighter-rouge">COBPROC</code> here) and its parameters are <strong>fictional</strong>. Consult your installation's compile procedure.</p>
 </blockquote>
 
 <hr>
@@ -412,16 +412,16 @@ permalink: /en/programacao/cobol/jcl.html
 
 <h3 id="cond">COND</h3>
 
-<p>Sets when <strong>jump</strong> one step, compared with the return codes of the previous steps.</p>
+<p>Controls whether to skip a step by comparing its condition with the return codes from previous steps.</p>
 
 <pre><code class="language-jcl">//PASSO02  EXEC PGM=RELATORIO,COND=(4,LT)
 </code></pre>
 
-<p><code class="language-plaintext highlighter-rouge">COND=(4,LT)</code> jumps the step if <strong>4 is less than</strong> the return code of any previous step. The logic of <code class="language-plaintext highlighter-rouge">COND</code> is considered counterintuitive, for indicating when <strong>no</strong> Execution.</p>
+<p><code class="language-plaintext highlighter-rouge">COND=(4,LT)</code> skips the step if <strong>4 is less than</strong> the return code of any previous step. The logic of <code class="language-plaintext highlighter-rouge">COND</code> is often considered counterintuitive because it specifies when <strong>not</strong> to execute the step.</p>
 
 <h3 id="if--then--else">IF / THEN / ELSE</h3>
 
-<p>More legible form, in which the condition indicates when <strong>execute</strong>.</p>
+<p>This form is easier to read because the condition specifies when to <strong>execute</strong> a step.</p>
 
 <pre><code class="language-jcl">//TESTA    IF (PASSO01.RC = 0) THEN
 //PASSO02    EXEC PGM=RELATORIO
@@ -436,7 +436,7 @@ permalink: /en/programacao/cobol/jcl.html
 
 <h2 id="procedures">Procedures</h2>
 
-<p>One <strong>proceed</strong> (PROC) is a reusable JCL segment with symbolic parameters.</p>
+<p>A <strong>procedure</strong> (<code class="language-plaintext highlighter-rouge">PROC</code>) is a reusable JCL segment with symbolic parameters.</p>
 
 <pre><code class="language-jcl">//MINHAPROC PROC PROG=,ENTRADA=
 //PASSO1    EXEC PGM=&amp;PROG
@@ -445,12 +445,12 @@ permalink: /en/programacao/cobol/jcl.html
 //          PEND
 </code></pre>
 
-<p>Calling the procedure, informing the values of the parameters:</p>
+<p>Call the procedure and provide values for its parameters:</p>
 
 <pre><code class="language-jcl">//PASSO01  EXEC MINHAPROC,PROG=CLIENTES,ENTRADA=USUARIO.CLIENTES.DADOS
 </code></pre>
 
-<p>When calling, it is also possible to overwrite a DD from the process: <code class="language-plaintext highlighter-rouge">//PASSO1.ARQIN DD DSN=OUTRO.DATASET,DISP=SHR</code>.</p>
+<p>When calling the procedure, you can also override one of its DD statements: <code class="language-plaintext highlighter-rouge">//PASSO1.ARQIN DD DSN=OUTRO.DATASET,DISP=SHR</code>.</p>
 
 <hr>
 
@@ -466,7 +466,7 @@ permalink: /en/programacao/cobol/jcl.html
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">IEFBR14</code></td>
-      <td>Empty script; serves to create or delete datasets by <code class="language-plaintext highlighter-rouge">DISP</code></td>
+      <td>Empty program; used with <code class="language-plaintext highlighter-rouge">DISP</code> to create or delete datasets</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">IEBGENER</code></td>
@@ -572,16 +572,16 @@ permalink: /en/programacao/cobol/jcl.html
   </tbody>
 </table>
 
-<p>To debug, start with the job output in SDSF by reading <code class="language-plaintext highlighter-rouge">JESMSGLG</code>, <code class="language-plaintext highlighter-rouge">JESJCL</code> e <code class="language-plaintext highlighter-rouge">SYSOUT</code>.</p>
+<p>To debug a job, start with its output in SDSF and review <code class="language-plaintext highlighter-rouge">JESMSGLG</code>, <code class="language-plaintext highlighter-rouge">JESJCL</code>, and <code class="language-plaintext highlighter-rouge">SYSOUT</code>.</p>
 
 <hr>
 
 <h2 id="boas-práticas">Good practice</h2>
 
 <ul>
-  <li>Give significant names to jobs, steps and DDs.</li>
+  <li>Use meaningful names for jobs, steps, and DD statements.</li>
   <li>Use <code class="language-plaintext highlighter-rouge">DISP=(NEW,CATLG,DELETE)</code> when creating outputs, avoiding incomplete datasets after failure.</li>
-  <li>Use <code class="language-plaintext highlighter-rouge">SHR</code> for entries, avoiding blocking other users.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">SHR</code> for input datasets to avoid blocking other users.</li>
   <li>Test the return code between critical steps.</li>
   <li>Place parameters that change in symbolic variables (<code class="language-plaintext highlighter-rouge">SET</code>) or procedures.</li>
 </ul>
@@ -595,11 +595,11 @@ permalink: /en/programacao/cobol/jcl.html
 <h2 id="erros-comuns-de-iniciantes">Common Beginner Errors</h2>
 
 <ul>
-  <li>DD name in JCL other than that used in <code class="language-plaintext highlighter-rouge">ASSIGN TO</code> COBOL.</li>
-  <li>Space between parameters, breaking syntax.</li>
-  <li>Forget <code class="language-plaintext highlighter-rouge">STEPLIB</code> and receive <code class="language-plaintext highlighter-rouge">S806</code>.</li>
-  <li>Create a dataset that already exists (<code class="language-plaintext highlighter-rouge">NEW</code> in catalogued dataset).</li>
-  <li>Write beyond column 71 and lose part of the command.</li>
+  <li>Using a DD name in JCL that differs from the name in the COBOL <code class="language-plaintext highlighter-rouge">ASSIGN TO</code> clause.</li>
+  <li>Adding spaces between parameters and breaking the syntax.</li>
+  <li>Forgetting <code class="language-plaintext highlighter-rouge">STEPLIB</code> and getting <code class="language-plaintext highlighter-rouge">S806</code>.</li>
+  <li>Trying to create a dataset that already exists (using <code class="language-plaintext highlighter-rouge">NEW</code> for a cataloged dataset).</li>
+  <li>Writing past column 71 and losing part of the statement.</li>
 </ul>
 
 <hr>
@@ -607,12 +607,12 @@ permalink: /en/programacao/cobol/jcl.html
 <h2 id="resumo">Summary</h2>
 
 <ul>
-  <li>JCL describes <strong>What is it?</strong> execute (<code class="language-plaintext highlighter-rouge">EXEC</code>) e <strong>with which datasets</strong> (<code class="language-plaintext highlighter-rouge">DD</code>), inside a job (<code class="language-plaintext highlighter-rouge">JOB</code>).</li>
-  <li>DD name in JCL must match the name given on <code class="language-plaintext highlighter-rouge">ASSIGN TO</code> at COBOL.</li>
+  <li>JCL describes <strong>what to execute</strong> (<code class="language-plaintext highlighter-rouge">EXEC</code>) and <strong>which datasets to use</strong> (<code class="language-plaintext highlighter-rouge">DD</code>) within a job (<code class="language-plaintext highlighter-rouge">JOB</code>).</li>
+  <li>The DD name in JCL must match the name specified in the COBOL <code class="language-plaintext highlighter-rouge">ASSIGN TO</code> clause.</li>
   <li><code class="language-plaintext highlighter-rouge">DISP</code>, <code class="language-plaintext highlighter-rouge">SPACE</code> and record attributes control the creation and destination of datasets.</li>
-  <li><code class="language-plaintext highlighter-rouge">IF/THEN/ELSE</code> e <code class="language-plaintext highlighter-rouge">COND</code> control the flow between steps, and procedures reuse JCL snippets.</li>
-  <li>The utilities <code class="language-plaintext highlighter-rouge">IEFBR14</code>, <code class="language-plaintext highlighter-rouge">IEBGENER</code>, <code class="language-plaintext highlighter-rouge">IDCAMS</code> e <code class="language-plaintext highlighter-rouge">SORT</code> They solve frequent tasks without programming.</li>
-  <li>In case of error, the job output in the SDSF brings the necessary messages for the diagnosis.</li>
+  <li><code class="language-plaintext highlighter-rouge">IF/THEN/ELSE</code> and <code class="language-plaintext highlighter-rouge">COND</code> control the flow between steps, while procedures let you reuse JCL.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">IEFBR14</code>, <code class="language-plaintext highlighter-rouge">IEBGENER</code>, <code class="language-plaintext highlighter-rouge">IDCAMS</code>, and <code class="language-plaintext highlighter-rouge">SORT</code> utilities handle common tasks without requiring a program.</li>
+  <li>If an error occurs, the job output in SDSF contains the messages needed to diagnose it.</li>
 </ul>
 
 <hr>

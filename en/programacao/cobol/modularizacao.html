@@ -18,7 +18,7 @@ permalink: /en/programacao/cobol/modularizacao.html
 </h1>
 
 <blockquote>
-  <p>Sections, paragraphs, subprograms, CALL, parameter passage and COPYBOOKs.</p>
+<p>Sections, paragraphs, subprograms, <code class="language-plaintext highlighter-rouge">CALL</code>, parameter passing, and copybooks.</p>
 </blockquote>
 
 <hr>
@@ -28,23 +28,23 @@ permalink: /en/programacao/cobol/modularizacao.html
 <p>At the end of this section, you should be able to:</p>
 
 <ul>
-  <li>Split <code class="language-plaintext highlighter-rouge">PROCEDURE DIVISION</code> in paragraphs and sections.</li>
+  <li>Divide the <code class="language-plaintext highlighter-rouge">PROCEDURE DIVISION</code> into paragraphs and sections.</li>
   <li>Call subprograms with <code class="language-plaintext highlighter-rouge">CALL</code> and receive parameters in <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>.</li>
-  <li>Differentiate passage by reference, content and value.</li>
+  <li>Distinguish passing arguments by reference, content, and value.</li>
   <li>Reuse data layouts with <code class="language-plaintext highlighter-rouge">COPY</code> and copybooks.</li>
 </ul>
 
 <hr>
 
-<h2 id="por-que-modularizar">Why Modulate</h2>
+<h2 id="por-que-modularizar">Why Modularize</h2>
 
-<p>Large programs in a single block of code are hard to read, test and maintain. Dividing the code into parts with unique responsibility reduces repetition and facilitates error correction.</p>
+<p>Large programs written as one block of code are hard to read, test, and maintain. Dividing the code into parts with a single responsibility reduces repetition and makes errors easier to fix.</p>
 
 <table>
   <thead>
     <tr>
       <th>Level</th>
-      <th>Appeal</th>
+      <th>Mechanism</th>
       <th>Scope</th>
     </tr>
   </thead>
@@ -55,14 +55,14 @@ permalink: /en/programacao/cobol/modularizacao.html
       <td>Same program, same data</td>
     </tr>
     <tr>
-      <td>Between Programs</td>
-      <td>Sub-programmes with <code class="language-plaintext highlighter-rouge">CALL</code></td>
+      <td>Between programs</td>
+      <td>Subprograms called with <code class="language-plaintext highlighter-rouge">CALL</code></td>
       <td>Separate programs, data exchanged by parameters</td>
     </tr>
     <tr>
       <td>Between source files</td>
       <td><code class="language-plaintext highlighter-rouge">COPY</code> (copybooks)</td>
-      <td>Reuse text as log layouts</td>
+      <td>Reuse source text, such as record layouts</td>
     </tr>
   </tbody>
 </table>
@@ -71,7 +71,7 @@ permalink: /en/programacao/cobol/modularizacao.html
 
 <h2 id="parágrafos">Paragraphs</h2>
 
-<p>One <strong>paragraph</strong> is a name followed by dot, in Area A, which groups commands. He's executed with <code class="language-plaintext highlighter-rouge">PERFORM</code>.</p>
+<p>A <strong>paragraph</strong> is a name followed by a period in Area A that groups statements. Run it with <code class="language-plaintext highlighter-rouge">PERFORM</code>.</p>
 
 <pre><code class="language-cobol">       PROCEDURE DIVISION.
        PRINCIPAL.
@@ -91,12 +91,12 @@ permalink: /en/programacao/cobol/modularizacao.html
 </code></pre>
 
 <blockquote>
-  <p><strong>Warning:</strong> o <code class="language-plaintext highlighter-rouge">STOP RUN</code> at the end of the main paragraph is essential. Without it, execution continues in the following paragraphs in sequence.</p>
+<p><strong>Warning:</strong> <code class="language-plaintext highlighter-rouge">STOP RUN</code> at the end of the main paragraph is essential. Without it, execution continues sequentially into the following paragraphs.</p>
 </blockquote>
 
 <h3 id="perform-thru">PERFORM THRU</h3>
 
-<p><code class="language-plaintext highlighter-rouge">PERFORM A THRU B</code> execution of the paragraph <code class="language-plaintext highlighter-rouge">A</code> until the paragraph <code class="language-plaintext highlighter-rouge">B</code>, including all intermediaries. You usually use an output paragraph with <code class="language-plaintext highlighter-rouge">EXIT</code>:</p>
+<p><code class="language-plaintext highlighter-rouge">PERFORM A THRU B</code> runs from paragraph <code class="language-plaintext highlighter-rouge">A</code> through paragraph <code class="language-plaintext highlighter-rouge">B</code>, including every paragraph in between. The usual pattern is to end the range with an exit paragraph containing only <code class="language-plaintext highlighter-rouge">EXIT</code>:</p>
 
 <pre><code class="language-cobol">           PERFORM CALCULA THRU CALCULA-EXIT.
 
@@ -110,7 +110,7 @@ permalink: /en/programacao/cobol/modularizacao.html
 
 <h2 id="sections">Sections</h2>
 
-<p>One <strong>section</strong> groups paragraphs and ends where the next section begins.</p>
+<p>A <strong>section</strong> groups paragraphs and ends where the next section begins.</p>
 
 <pre><code class="language-cobol">       PROCEDURE DIVISION.
        ABERTURA SECTION.
@@ -124,20 +124,20 @@ permalink: /en/programacao/cobol/modularizacao.html
            END-READ.
 </code></pre>
 
-<p><code class="language-plaintext highlighter-rouge">PERFORM ABERTURA</code> executes the entire section. In new code, it is common to use only paragraphs; sections appear very much in legacy code and installation patterns.</p>
+<p><code class="language-plaintext highlighter-rouge">PERFORM ABERTURA</code> runs the entire section. New code often uses paragraphs only; sections are common in legacy code and installation conventions.</p>
 
 <hr>
 
-<h2 id="subprogramas-e-call">Sub-programmes and CALL</h2>
+<h2 id="subprogramas-e-call">Subprograms and CALL</h2>
 
-<p>One <strong>subprogramme</strong> is an independent COBOL program, called by another with <code class="language-plaintext highlighter-rouge">CALL</code>.</p>
+<p>A <strong>subprogram</strong> is an independent COBOL program called by another program with <code class="language-plaintext highlighter-rouge">CALL</code>.</p>
 
 <pre><code class="language-mermaid">flowchart LR
     A["Calling program"] --&gt;|CALL with parameters| B["Subprogram"]
     B --&gt;|GOBACK| A
 </code></pre>
 
-<h3 id="subprograma">Sub-programme</h3>
+<h3 id="subprograma">Subprogram</h3>
 
 <pre><code class="language-cobol">       IDENTIFICATION DIVISION.
        PROGRAM-ID. CALCIMP.
@@ -153,7 +153,7 @@ permalink: /en/programacao/cobol/modularizacao.html
            GOBACK.
 </code></pre>
 
-<h3 id="programa-chamador">Caller Program</h3>
+<h3 id="programa-chamador">Calling program</h3>
 
 <pre><code class="language-cobol">       IDENTIFICATION DIVISION.
        PROGRAM-ID. PRINCIPAL.
@@ -174,12 +174,12 @@ permalink: /en/programacao/cobol/modularizacao.html
 
 <ul>
   <li><code class="language-plaintext highlighter-rouge">PROCEDURE DIVISION USING</code> lists the parameters received.</li>
-  <li>A <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code> describes the fields received, without allocating own memory to them.</li>
-  <li><code class="language-plaintext highlighter-rouge">GOBACK</code> Give the caller the remote. <code class="language-plaintext highlighter-rouge">STOP RUN</code> It would shut down the entire application.</li>
-  <li>The parameters are positional: the order in <code class="language-plaintext highlighter-rouge">CALL</code> and <code class="language-plaintext highlighter-rouge">USING</code> It must match.</li>
+  <li>A <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code> describes the fields received without allocating storage for them in the subprogram.</li>
+  <li><code class="language-plaintext highlighter-rouge">GOBACK</code> returns control to the caller. <code class="language-plaintext highlighter-rouge">STOP RUN</code> would terminate the entire run unit.</li>
+  <li>Parameters are positional: the order in <code class="language-plaintext highlighter-rouge">CALL</code> and <code class="language-plaintext highlighter-rouge">USING</code> must match.</li>
 </ul>
 
-<h3 id="chamada-estática-e-dinâmica">Static and dynamic call</h3>
+<h3 id="chamada-estática-e-dinâmica">Static and dynamic calls</h3>
 
 <table>
   <thead>
@@ -193,7 +193,7 @@ permalink: /en/programacao/cobol/modularizacao.html
     <tr>
       <td>Static</td>
       <td><code class="language-plaintext highlighter-rouge">CALL "NOME"</code> (literal)</td>
-      <td>The subprogram can be linked to the executable in the link-edit, depending on the environment</td>
+      <td>The subprogram can be linked into the executable during link-editing, depending on the environment</td>
     </tr>
     <tr>
       <td>Dynamic</td>
@@ -212,7 +212,7 @@ cobc <span class="nt">-x</span> principal.cob
 
 <hr>
 
-<h2 id="passagem-de-parâmetros">Parameter Pass</h2>
+<h2 id="passagem-de-parâmetros">Parameter passing</h2>
 
 <table>
   <thead>
@@ -226,12 +226,12 @@ cobc <span class="nt">-x</span> principal.cob
     <tr>
       <td>By reference (default)</td>
       <td><code class="language-plaintext highlighter-rouge">BY REFERENCE</code></td>
-      <td>Subprogram receives address; changes return to caller</td>
+      <td>The subprogram receives the address; changes are visible to the caller</td>
     </tr>
     <tr>
       <td>By content</td>
       <td><code class="language-plaintext highlighter-rouge">BY CONTENT</code></td>
-      <td>Receives a copy; changes do not return</td>
+      <td>The subprogram receives a copy; changes are not visible to the caller</td>
     </tr>
     <tr>
       <td>By value</td>
@@ -247,7 +247,7 @@ cobc <span class="nt">-x</span> principal.cob
 
 <h3 id="código-de-retorno">Return code</h3>
 
-<p>The special field <code class="language-plaintext highlighter-rouge">RETURN-CODE</code> allows to signal success or error to the caller.</p>
+<p>The special field <code class="language-plaintext highlighter-rouge">RETURN-CODE</code> lets a subprogram report success or an error to its caller.</p>
 
 <pre><code class="language-cobol">      * NO SUBPROGRAMA
            MOVE 8 TO RETURN-CODE
@@ -260,7 +260,7 @@ cobc <span class="nt">-x</span> principal.cob
            END-IF
 </code></pre>
 
-<h3 id="tratando-falha-de-call">Treating CALL Failure</h3>
+<h3 id="tratando-falha-de-call">Handling a failed CALL</h3>
 
 <pre><code class="language-cobol">           CALL "MODULO-INEXISTENTE"
                ON EXCEPTION
@@ -272,9 +272,9 @@ cobc <span class="nt">-x</span> principal.cob
 
 <h2 id="copybooks">COPYBOOKS</h2>
 
-<p>One <strong>copybook</strong> is a text file with excerpts of COBOL code, usually registration layouts, included in programs with <code class="language-plaintext highlighter-rouge">COPY</code>. . Thus, the layout is kept in a single place.</p>
+<p>A <strong>copybook</strong> is a text file containing reusable COBOL code, usually record layouts, that programs include with <code class="language-plaintext highlighter-rouge">COPY</code>. This keeps the layout in one place.</p>
 
-<h3 id="arquivo-clientecpy">CLIENT.cpy File</h3>
+<h3 id="arquivo-clientecpy">CLIENTE.cpy file</h3>
 
 <pre><code class="language-cobol">       01 REG-CLIENTE.
           05 CLI-CODIGO   PIC 9(05).
@@ -282,7 +282,7 @@ cobc <span class="nt">-x</span> principal.cob
           05 CLI-SALDO    PIC 9(07)V99.
 </code></pre>
 
-<h3 id="uso-no-programa">Program Use</h3>
+<h3 id="uso-no-programa">Using it in a program</h3>
 
 <pre><code class="language-cobol">       FD ARQ-CLIENTES.
            COPY CLIENTE.
@@ -290,42 +290,42 @@ cobc <span class="nt">-x</span> principal.cob
 
 <h3 id="replacing">REPLACING</h3>
 
-<p>Allows you to adapt the copybook to include it, for example to create two records with different prefixes:</p>
+<p><code class="language-plaintext highlighter-rouge">REPLACING</code> lets you adapt a copybook as it is included, for example, to create two records with different prefixes:</p>
 
 <pre><code class="language-cobol">       COPY CLIENTE REPLACING ==CLI== BY ==ENT==.
 </code></pre>
 
 <blockquote>
-  <p><strong>Tip:</strong> a copybook with the registration layout, used by the programs that record and by those that read the file, prevents each program from having a different version of the structure.</p>
+<p><strong>Tip:</strong> Keep a record layout in one copybook and use it in both programs that write the file and programs that read it. This prevents each program from using a different version of the structure.</p>
 </blockquote>
 
-<p>In GnuCOBOL, the copybooks folder can be reported in the compilation:</p>
+<p>In GnuCOBOL, you can specify the copybook directory when compiling:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">-x</span> <span class="nt">-I</span> copybooks programa.cob
 </code></pre></div></div>
 
 <hr>
 
-<h2 id="boas-práticas">Good practice</h2>
+<h2 id="boas-práticas">Best practices</h2>
 
 <ul>
-  <li>Give each paragraph a single responsibility and a name that describes the action (<code class="language-plaintext highlighter-rouge">LE-REGISTRO</code>, <code class="language-plaintext highlighter-rouge">GRAVA-SAIDA</code>).</li>
-  <li>Keep a short main paragraph, which only orchestrates calls.</li>
-  <li>Use <code class="language-plaintext highlighter-rouge">GOBACK</code> in sub-programmes and <code class="language-plaintext highlighter-rouge">STOP RUN</code> only in the main program.</li>
+  <li>Give each paragraph one responsibility and a name that describes its action (<code class="language-plaintext highlighter-rouge">LE-REGISTRO</code>, <code class="language-plaintext highlighter-rouge">GRAVA-SAIDA</code>).</li>
+  <li>Keep the main paragraph short and use it only to orchestrate calls.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">GOBACK</code> in subprograms and <code class="language-plaintext highlighter-rouge">STOP RUN</code> only in the main program.</li>
   <li>Document the parameters of each subprogram, with type and size.</li>
   <li>Keep file and table layouts in copybooks.</li>
 </ul>
 
 <hr>
 
-<h2 id="erros-comuns-de-iniciantes">Common Beginner Errors</h2>
+<h2 id="erros-comuns-de-iniciantes">Common beginner mistakes</h2>
 
 <ul>
-  <li>Forget <code class="language-plaintext highlighter-rouge">STOP RUN</code> and let the execution “fall” in the following paragraphs.</li>
-  <li>Pass parameters in order or with size different from that expected by the subprogram.</li>
-  <li>Use <code class="language-plaintext highlighter-rouge">STOP RUN</code> in sub-programme, closing the entire application.</li>
-  <li>Do not find the module called dynamically (name or incorrect path).</li>
-  <li>Change a copybook without recompiling the programs using it.</li>
+  <li>Forgetting <code class="language-plaintext highlighter-rouge">STOP RUN</code> and letting execution fall through into the following paragraphs.</li>
+  <li>Passing parameters in the wrong order or with a different size than the subprogram expects.</li>
+  <li>Using <code class="language-plaintext highlighter-rouge">STOP RUN</code> in a subprogram, which terminates the entire run unit.</li>
+  <li>Failing to find a dynamically called module because its name or path is incorrect.</li>
+  <li>Changing a copybook without recompiling the programs that use it.</li>
 </ul>
 
 <hr>
@@ -333,10 +333,10 @@ cobc <span class="nt">-x</span> principal.cob
 <h2 id="resumo">Summary</h2>
 
 <ul>
-  <li>Paragraphs and sections organize logic within the same program, and <code class="language-plaintext highlighter-rouge">PERFORM</code> Execute them.</li>
-  <li>Subprogrammes are separate programs called with <code class="language-plaintext highlighter-rouge">CALL ... USING</code>, and receive the data from <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>.</li>
-  <li>Parameters can be passed by reference, content or value.</li>
-  <li>Copybooks, included with <code class="language-plaintext highlighter-rouge">COPY</code>, reuse layouts and statements between programs.</li>
+  <li>Paragraphs and sections organize logic within one program; <code class="language-plaintext highlighter-rouge">PERFORM</code> runs them.</li>
+  <li>Subprograms are separate programs called with <code class="language-plaintext highlighter-rouge">CALL ... USING</code>; they receive data through the <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>.</li>
+  <li>Parameters can be passed by reference, by content, or by value.</li>
+  <li>Copybooks included with <code class="language-plaintext highlighter-rouge">COPY</code> let programs reuse layouts and declarations.</li>
 </ul>
 
 <hr>
@@ -352,12 +352,12 @@ cobc <span class="nt">-x</span> principal.cob
 
   <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
     <span class="wiki-topic-title">Exercises</span>
-    <span class="wiki-topic-description">Practice what you saw in this section.</span>
+<span class="wiki-topic-description">Practice the concepts from this section.</span>
   </a>
 
   <a class="wiki-topic" href="{{ "/en/programacao/cobol/" | relative_url }}">
     <span class="wiki-topic-title">Back to COBOL</span>
-    <span class="wiki-topic-description">Return to the overview and study trail.</span>
+<span class="wiki-topic-description">Return to the COBOL overview and learning path.</span>
   </a>
 
 </div>

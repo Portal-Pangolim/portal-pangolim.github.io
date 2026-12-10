@@ -17,7 +17,7 @@ permalink: /en/programacao/cobol/cics.html
 </h1>
 
 <blockquote>
-  <p>Transactional processing, COBOL programs, transactions, COMMAREA, EXEC CICS commands, BMS maps and data access.</p>
+  <p>Transaction processing, COBOL programs, transactions, COMMAREA, EXEC CICS commands, BMS maps, and data access.</p>
 </blockquote>
 
 <hr>
@@ -27,16 +27,16 @@ permalink: /en/programacao/cobol/cics.html
 <p>At the end of this section, you should be able to:</p>
 
 <ul>
-  <li>Explain what the CICS is and what problem it solves.</li>
-  <li>Differentiate transaction, program and task.</li>
-  <li>Write commands <code class="language-plaintext highlighter-rouge">EXEC CICS</code> on a COBOL program.</li>
-  <li>Understanding the template <strong>pseudoconversational</strong> and the use of COMMAREA.</li>
+  <li>Explain what CICS is and what problem it solves.</li>
+  <li>Distinguish among a transaction, a program, and a task.</li>
+  <li>Write <code class="language-plaintext highlighter-rouge">EXEC CICS</code> commands in a COBOL program.</li>
+  <li>Understand the <strong>pseudoconversational</strong> model and the use of COMMAREA.</li>
   <li>Recognize the role of BMS maps and the main file commands.</li>
 </ul>
 
 <hr>
 
-<h2 id="o-que-é-o-cics">What is CICS</h2>
+<h2 id="o-que-é-o-cics">What is CICS?</h2>
 
 <p><strong>CICS</strong> (<em>Customer Information Control System</em>) is IBM's transaction processing monitor. It receives user requests (from terminals, web applications or other systems), runs the corresponding program and returns the response in a short time, serving thousands of users at the same time.</p>
 
@@ -49,7 +49,7 @@ permalink: /en/programacao/cobol/cics.html
     B --&gt; A
 </code></pre>
 
-<p>CICS takes care of functions that the program does not need to reimplement: simultaneous user control, memory management, terminal communication, security and transaction integrity.</p>
+<p>CICS handles functions that programs do not need to implement themselves: concurrent user management, memory management, terminal communication, security, and transaction integrity.</p>
 
 <hr>
 
@@ -73,7 +73,7 @@ permalink: /en/programacao/cobol/cics.html
     </tr>
     <tr>
       <td><strong>Task</strong> (<em>Task</em>)</td>
-      <td>An execution of a transaction for a specific user</td>
+      <td>One execution of a transaction for a specific user</td>
     </tr>
     <tr>
       <td><strong>Terminal</strong></td>
@@ -90,25 +90,25 @@ permalink: /en/programacao/cobol/cics.html
   </tbody>
 </table>
 
-<p>User type <strong>TRANSID</strong> at the terminal, the CICS locates the associated program and creates a task to execute it.</p>
+<p>The user enters the <strong>TRANSID</strong> at the terminal. CICS finds the associated program and creates a task to run it.</p>
 
 <hr>
 
 <h2 id="definições-de-recursos">Definitions of resources</h2>
 
-<p>For a program to run under CICS, it needs to be set to the system. The main definitions are:</p>
+<p>For a program to run under CICS, it must be defined to the system. The main resource definitions are:</p>
 
 <table>
   <thead>
     <tr>
-      <th>Appeal</th>
+      <th>Resource</th>
       <th>Function</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><strong>PROGRAM</strong></td>
-      <td>Register program (load module)</td>
+      <td>Registers the program (load module)</td>
     </tr>
     <tr>
       <td><strong>TRANSACTION</strong></td>
@@ -116,7 +116,7 @@ permalink: /en/programacao/cobol/cics.html
     </tr>
     <tr>
       <td><strong>FILE</strong></td>
-      <td>Registers the used VSAM file</td>
+      <td>Registers the VSAM file used by the program</td>
     </tr>
     <tr>
       <td><strong>MAPSET</strong></td>
@@ -129,15 +129,15 @@ permalink: /en/programacao/cobol/cics.html
 
 <hr>
 
-<h2 id="estrutura-de-um-programa-cics">Structure of a CICS programme</h2>
+<h2 id="estrutura-de-um-programa-cics">Structure of a CICS program</h2>
 
-<p>A COBOL programme under CICS is a common COBOL programme, with some differences:</p>
+<p>A COBOL program running under CICS is a standard COBOL program with a few differences:</p>
 
 <ul>
-  <li>Use commands <code class="language-plaintext highlighter-rouge">EXEC CICS ... END-EXEC</code> instead of <code class="language-plaintext highlighter-rouge">OPEN</code>, <code class="language-plaintext highlighter-rouge">READ</code> e <code class="language-plaintext highlighter-rouge">WRITE</code> for files, and instead of <code class="language-plaintext highlighter-rouge">ACCEPT</code> e <code class="language-plaintext highlighter-rouge">DISPLAY</code> for screens.</li>
-  <li>Ends with <code class="language-plaintext highlighter-rouge">EXEC CICS RETURN</code>Instead of <code class="language-plaintext highlighter-rouge">STOP RUN</code>.</li>
-  <li>Receives COMMAREA from <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>.</li>
-  <li>Go through one <strong>CICS translator</strong> before the compilation, which converts the commands into calls.</li>
+  <li>Uses <code class="language-plaintext highlighter-rouge">EXEC CICS ... END-EXEC</code> commands instead of <code class="language-plaintext highlighter-rouge">OPEN</code>, <code class="language-plaintext highlighter-rouge">READ</code>, and <code class="language-plaintext highlighter-rouge">WRITE</code> for files, and instead of <code class="language-plaintext highlighter-rouge">ACCEPT</code> and <code class="language-plaintext highlighter-rouge">DISPLAY</code> for screens.</li>
+  <li>Ends with <code class="language-plaintext highlighter-rouge">EXEC CICS RETURN</code> instead of <code class="language-plaintext highlighter-rouge">STOP RUN</code>.</li>
+  <li>Receives the COMMAREA through the <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>.</li>
+  <li>Passes through a <strong>CICS translator</strong> before compilation; the translator converts CICS commands into calls.</li>
 </ul>
 
 <pre><code class="language-cobol">       IDENTIFICATION DIVISION.
@@ -185,23 +185,23 @@ permalink: /en/programacao/cobol/cics.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">READ</code></td>
-      <td>Read a file log</td>
+      <td>Reads a file record</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">WRITE</code></td>
-      <td>Save a new record</td>
+      <td>Writes a new record</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">REWRITE</code></td>
-      <td>Refresh a record read with <code class="language-plaintext highlighter-rouge">UPDATE</code></td>
+      <td>Updates a record read with the <code class="language-plaintext highlighter-rouge">UPDATE</code> option</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">DELETE</code></td>
-      <td>Removes a log</td>
+      <td>Deletes a record</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">STARTBR</code>, <code class="language-plaintext highlighter-rouge">READNEXT</code>, <code class="language-plaintext highlighter-rouge">ENDBR</code></td>
-      <td>Sequence navigation (<em>browse</em>) in a file</td>
+      <td>Sequential browsing of a file</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">LINK</code></td>
@@ -209,7 +209,7 @@ permalink: /en/programacao/cobol/cics.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">XCTL</code></td>
-      <td>Transfer control to another program, no return</td>
+      <td>Transfers control to another program without returning</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">RETURN</code></td>
@@ -217,7 +217,7 @@ permalink: /en/programacao/cobol/cics.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">SYNCPOINT</code></td>
-      <td>Confirm (or undo, with <code class="language-plaintext highlighter-rouge">ROLLBACK</code>) amendments</td>
+      <td>Commits changes (or rolls them back with <code class="language-plaintext highlighter-rouge">ROLLBACK</code>)</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">ASSIGN</code>, <code class="language-plaintext highlighter-rouge">ASKTIME</code>, <code class="language-plaintext highlighter-rouge">FORMATTIME</code></td>
@@ -228,9 +228,9 @@ permalink: /en/programacao/cobol/cics.html
 
 <hr>
 
-<h2 id="modelo-pseudoconversacional">pseudo-conversational model</h2>
+<h2 id="modelo-pseudoconversacional">Pseudoconversational model</h2>
 
-<p>In a program <strong>conversational</strong>, the task remains in memory waiting for the user to type, which wastes resources, because the user is slow compared to the system. In CICS, the pattern is the model <strong>pseudoconversational</strong>.</p>
+<p>In a <strong>conversational</strong> program, the task remains in memory while it waits for the user to enter data. This wastes resources because users respond more slowly than the system. CICS programs therefore commonly use the <strong>pseudoconversational</strong> model.</p>
 
 <pre><code class="language-mermaid">sequenceDiagram
     participant U as User
@@ -252,9 +252,9 @@ permalink: /en/programacao/cobol/cics.html
 
 <h2 id="commarea">COMMAREA</h2>
 
-<p>A <strong>COMMAREA</strong> (<em>Communication Area</em>) is a data block that CICS keeps between one task and the following. In the program, she is received at <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>In a special field called <code class="language-plaintext highlighter-rouge">DFHCOMMAREA</code>.</p>
+<p>A <strong>COMMAREA</strong> (<em>Communication Area</em>) is a data block that CICS passes from one task to the next. The program receives it in the <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code>, in a special field named <code class="language-plaintext highlighter-rouge">DFHCOMMAREA</code>.</p>
 
-<p>The size received remains in the variable <code class="language-plaintext highlighter-rouge">EIBCALEN</code> (<em>EXEC Interface Block</em>). If it's zero, it's the first execution.</p>
+<p>The length of the received COMMAREA is stored in <code class="language-plaintext highlighter-rouge">EIBCALEN</code> (<em>EXEC Interface Block</em>). A value of zero indicates the first execution.</p>
 
 <pre><code class="language-cobol">       WORKING-STORAGE SECTION.
        01 WS-COMMAREA.
@@ -285,7 +285,7 @@ permalink: /en/programacao/cobol/cics.html
 
 <h2 id="eib-e-campos-importantes">EIB and important fields</h2>
 
-<p>O <strong>EIB</strong> (<em>EXEC Interface Block</em>) is completed by the CICS at each task without having to be declared. Some fields:</p>
+<p>The <strong>EIB</strong> (<em>EXEC Interface Block</em>) is populated by CICS for each task and does not need to be declared. Some of its fields are:</p>
 
 <table>
   <thead>
@@ -318,7 +318,7 @@ permalink: /en/programacao/cobol/cics.html
   </tbody>
 </table>
 
-<p>Key values are stored in a copybook provided by IBM:</p>
+<p>Attention-key values are stored in a copybook provided by IBM:</p>
 
 <pre><code class="language-cobol">           COPY DFHAID.
            ...
@@ -329,9 +329,9 @@ permalink: /en/programacao/cobol/cics.html
 
 <hr>
 
-<h2 id="mapas-bms">BMS Maps</h2>
+<h2 id="mapas-bms">BMS maps</h2>
 
-<p>The maps describe the user's screens and are written in <strong>BMS</strong> (<em>Basic Mapping Support</em>). The map assembly generates two products: <strong>mapset</strong> (loaded in CICS) and a <strong>symbolic copybook</strong>, with the structure for COBOL to fill in and read the fields.</p>
+<p>Maps describe the screens users see and are written in <strong>BMS</strong> (<em>Basic Mapping Support</em>). Assembling a map generates two products: a <strong>mapset</strong> (loaded into CICS) and a <strong>symbolic copybook</strong> that provides COBOL with the structure used to populate and read the fields.</p>
 
 <h3 id="exemplo-de-definição-bms">Example of BMS definition</h3>
 
@@ -349,7 +349,7 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
          END
 </code></pre></div></div>
 
-<p>O <code class="language-plaintext highlighter-rouge">X</code> in column 72 indicates line continuation in Assembler, which is the format of the BMS.</p>
+<p>The <code class="language-plaintext highlighter-rouge">X</code> in column 72 indicates a line continuation in Assembler, the format used by BMS.</p>
 
 <h3 id="enviando-e-recebendo-o-mapa">Sending and receiving the map</h3>
 
@@ -370,13 +370,13 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
            END-EXEC
 </code></pre>
 
-<p>In the symbolic copybook, each field generates variants with suffixes: <code class="language-plaintext highlighter-rouge">I</code> (entry), <code class="language-plaintext highlighter-rouge">O</code> (exit), <code class="language-plaintext highlighter-rouge">L</code> (size) <code class="language-plaintext highlighter-rouge">A</code> (attribute) and <code class="language-plaintext highlighter-rouge">F</code> (flag)</p>
+<p>In the symbolic copybook, each field has variants with these suffixes: <code class="language-plaintext highlighter-rouge">I</code> (input), <code class="language-plaintext highlighter-rouge">O</code> (output), <code class="language-plaintext highlighter-rouge">L</code> (length), <code class="language-plaintext highlighter-rouge">A</code> (attribute), and <code class="language-plaintext highlighter-rouge">F</code> (flag).</p>
 
 <hr>
 
 <h2 id="acesso-a-arquivos">Access to files</h2>
 
-<p>The VSAM files used in CICS are accessed by commands <code class="language-plaintext highlighter-rouge">EXEC CICS</code>, using <strong>file name set in CICS</strong> (FCT/CSD), not the dataset name.</p>
+<p>CICS accesses VSAM files with <code class="language-plaintext highlighter-rouge">EXEC CICS</code> commands. Use the <strong>file name defined to CICS</strong> (in the FCT/CSD), not the dataset name.</p>
 
 <pre><code class="language-cobol">           EXEC CICS READ
                FILE('CLIENTES')
@@ -396,8 +396,8 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
 </code></pre>
 
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">FILE</code> informs the file name in CICS.</li>
-  <li><code class="language-plaintext highlighter-rouge">RIDFLD</code> Let me know the search key.</li>
+  <li><code class="language-plaintext highlighter-rouge">FILE</code> specifies the file name defined to CICS.</li>
+  <li><code class="language-plaintext highlighter-rouge">RIDFLD</code> specifies the key to search for.</li>
   <li><code class="language-plaintext highlighter-rouge">RESP</code> receives the return code, which is tested with <code class="language-plaintext highlighter-rouge">DFHRESP(...)</code>.</li>
 </ul>
 
@@ -434,11 +434,11 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">NOTFND</code></td>
-      <td>Log not found</td>
+      <td>Record not found</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">DUPREC</code></td>
-      <td>Duplicate Log</td>
+      <td>Duplicate record</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">DUPKEY</code></td>
@@ -450,11 +450,11 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">NOTOPEN</code></td>
-      <td>Closed file in CICS</td>
+      <td>File is closed in CICS</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">MAPFAIL</code></td>
-      <td>User sent the screen without entering data</td>
+      <td>The user submitted the screen without entering data</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">PGMIDERR</code></td>
@@ -477,11 +477,11 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">LINK</code></td>
-      <td>The program called runs and <strong>Returns</strong> the caller control</td>
+      <td>The called program runs and <strong>returns control</strong> to the caller</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">XCTL</code></td>
-      <td>The control is <strong>transferred</strong> and the original program ends</td>
+      <td><strong>Transfers control</strong> to another program, and the original program ends</td>
     </tr>
   </tbody>
 </table>
@@ -497,11 +497,11 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
 
 <h2 id="db2-no-cics">DB2 in CICS</h2>
 
-<p>CICS programs can also use built-in SQL, as described in the section <a href="{{ "/en/programacao/cobol/bancos-de-dados.html" | relative_url }}">Databases</a>. . The preparation includes the CICS translator and the DB2 pre-compiler. O <code class="language-plaintext highlighter-rouge">COMMIT</code> explicit SQL must be exchanged for <code class="language-plaintext highlighter-rouge">EXEC CICS SYNCPOINT</code>.</p>
+<p>CICS programs can also use embedded SQL, as described in the <a href="{{ "/en/programacao/cobol/bancos-de-dados.html" | relative_url }}">Databases</a> section. Preparation includes the CICS translator and the DB2 precompiler. Replace an explicit SQL <code class="language-plaintext highlighter-rouge">COMMIT</code> with <code class="language-plaintext highlighter-rouge">EXEC CICS SYNCPOINT</code>.</p>
 
 <hr>
 
-<h2 id="transações-de-uso-comum">Transactions of common use</h2>
+<h2 id="transações-de-uso-comum">Common transactions</h2>
 
 <table>
   <thead>
@@ -513,7 +513,7 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">CEDA</code></td>
-      <td>Set and install online resources</td>
+      <td>Define and install online resources</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">CEMT</code></td>
@@ -521,7 +521,7 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">CESN</code></td>
-      <td>Authenticate in CICS</td>
+      <td>Sign on to CICS</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">CEDF</code></td>
@@ -535,20 +535,20 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
 </table>
 
 <blockquote>
-  <p>Transactions and authorization to use them depend on the installation and security set up.</p>
+  <p>The available transactions and authorization to use them depend on the installation and its security configuration.</p>
 </blockquote>
 
 <hr>
 
-<h2 id="boas-práticas">Good practice</h2>
+<h2 id="boas-práticas">Best practices</h2>
 
 <ul>
-  <li>Always use the pseudo-conversational model to release resources while the user does not respond.</li>
-  <li>Treat <code class="language-plaintext highlighter-rouge">RESP</code> ed <strong>all</strong> the commands, instead of letting the task finish in ABEND.</li>
-  <li>Keep COMMAREA as small as possible.</li>
-  <li>Avoid <code class="language-plaintext highlighter-rouge">STOP RUN</code> e <code class="language-plaintext highlighter-rouge">GOBACK</code> in CICS programs; use <code class="language-plaintext highlighter-rouge">EXEC CICS RETURN</code>.</li>
-  <li>Do not use <code class="language-plaintext highlighter-rouge">DISPLAY</code>, <code class="language-plaintext highlighter-rouge">ACCEPT</code> or <code class="language-plaintext highlighter-rouge">OPEN</code> for archives managed by CICS.</li>
-  <li>Validate map data before saving.</li>
+  <li>Use the pseudoconversational model to release resources while waiting for the user.</li>
+  <li>Handle <code class="language-plaintext highlighter-rouge">RESP</code> on <strong>every</strong> command instead of letting the task end with an ABEND.</li>
+  <li>Keep the COMMAREA as small as possible.</li>
+  <li>Avoid <code class="language-plaintext highlighter-rouge">STOP RUN</code> and <code class="language-plaintext highlighter-rouge">GOBACK</code> in CICS programs; use <code class="language-plaintext highlighter-rouge">EXEC CICS RETURN</code>.</li>
+  <li>Do not use <code class="language-plaintext highlighter-rouge">DISPLAY</code>, <code class="language-plaintext highlighter-rouge">ACCEPT</code>, or <code class="language-plaintext highlighter-rouge">OPEN</code> for files managed by CICS.</li>
+  <li>Validate map data before writing it.</li>
 </ul>
 
 <hr>
@@ -556,13 +556,13 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
 <h2 id="erros-comuns-de-iniciantes">Common Beginner Errors</h2>
 
 <ul>
-  <li>Forget <code class="language-plaintext highlighter-rouge">RETURN</code> and let the task end abnormally.</li>
-  <li>Confused file name in CICS with dataset name.</li>
-  <li>Do not treat <code class="language-plaintext highlighter-rouge">MAPFAIL</code> when the user only presses <code class="language-plaintext highlighter-rouge">ENTER</code>.</li>
-  <li>Use <code class="language-plaintext highlighter-rouge">STOP RUN</code> in a CICS program.</li>
-  <li>Forget to test <code class="language-plaintext highlighter-rouge">EIBCALEN = 0</code> to identify the first execution.</li>
-  <li>Do <code class="language-plaintext highlighter-rouge">REWRITE</code> without having read the log with <code class="language-plaintext highlighter-rouge">UPDATE</code>.</li>
-  <li>Try to use the program without being set (<code class="language-plaintext highlighter-rouge">PGMIDERR</code>) or with the file closed (<code class="language-plaintext highlighter-rouge">NOTOPEN</code>).</li>
+  <li>Forgetting <code class="language-plaintext highlighter-rouge">RETURN</code> and allowing the task to end abnormally.</li>
+  <li>Confusing the file name defined to CICS with the dataset name.</li>
+  <li>Failing to handle <code class="language-plaintext highlighter-rouge">MAPFAIL</code> when the user only presses <code class="language-plaintext highlighter-rouge">ENTER</code>.</li>
+  <li>Using <code class="language-plaintext highlighter-rouge">STOP RUN</code> in a CICS program.</li>
+  <li>Forgetting to check whether <code class="language-plaintext highlighter-rouge">EIBCALEN = 0</code> to identify the first execution.</li>
+  <li>Using <code class="language-plaintext highlighter-rouge">REWRITE</code> without first reading the record with <code class="language-plaintext highlighter-rouge">UPDATE</code>.</li>
+  <li>Trying to use an undefined program (<code class="language-plaintext highlighter-rouge">PGMIDERR</code>) or a closed file (<code class="language-plaintext highlighter-rouge">NOTOPEN</code>).</li>
 </ul>
 
 <hr>
@@ -571,10 +571,10 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
 
 <ul>
   <li>CICS is IBM's transaction monitor, which runs COBOL programs online for many users at the same time.</li>
-  <li>One <strong>transaction</strong> is identified by a TRANSID, and each execution of it is a <strong>task</strong>.</li>
-  <li>Program uses <code class="language-plaintext highlighter-rouge">EXEC CICS</code> for screens, files and flow control, and ends with <code class="language-plaintext highlighter-rouge">RETURN</code>.</li>
-  <li>In the model <strong>pseudoconversational</strong>, the program releases resources between interactions, and the <strong>COMMAREA</strong> It carries the state.</li>
-  <li>The BMS maps describe the screens, and <code class="language-plaintext highlighter-rouge">RESP</code> with <code class="language-plaintext highlighter-rouge">DFHRESP</code> Treats the result of the commands.</li>
+  <li>A <strong>transaction</strong> is identified by a TRANSID, and each execution of the transaction is a <strong>task</strong>.</li>
+  <li>The program uses <code class="language-plaintext highlighter-rouge">EXEC CICS</code> for screens, files, and flow control, and ends with <code class="language-plaintext highlighter-rouge">RETURN</code>.</li>
+  <li>In the <strong>pseudoconversational</strong> model, the program releases resources between interactions, and the <strong>COMMAREA</strong> carries the state.</li>
+  <li>BMS maps describe screens, and <code class="language-plaintext highlighter-rouge">RESP</code> with <code class="language-plaintext highlighter-rouge">DFHRESP</code> is used to handle command results.</li>
 </ul>
 
 <hr>
@@ -585,7 +585,7 @@ MSG      DFHMDF POS=(23,5),LENGTH=60,ATTRB=(ASKIP,BRT)
 
   <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
     <span class="wiki-topic-title">Exercises</span>
-    <span class="wiki-topic-description">Practice what you've seen in this section and the previous.</span>
+    <span class="wiki-topic-description">Practice what you learned in this and previous sections.</span>
   </a>
 
   <a class="wiki-topic" href="{{ "/en/programacao/cobol/mainframe.html" | relative_url }}">

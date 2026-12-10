@@ -39,3 +39,15 @@
 - `programacao/cobol/exercicios.md`, exercício 10.5. `DISPLAY-MENSAGEM-NAO-ENCONTRADO` aparece como instrução; provavelmente falta `PERFORM` antes do nome do parágrafo.
 - `programacao/cobol/exercicios.md`. O conteúdo Markdown dos gabaritos dentro de `<details>` não é renderizado pelo Jekyll como blocos formatados; na saída original, apenas três dos 30 blocos esperados aparecem como `<pre><code>`.
 - `programacao/html/guia-de-estudo.md`, seção Formulários. O texto afirma que todo campo exige `<label>` ligado por `for`/`id`, mas o próprio exemplo associa os rótulos de rádio/checkbox envolvendo os campos sem esses atributos. O padrão descrito é mais estrito do que o requisito de nome acessível.
+
+## Lote 005
+
+- `monitoramento/index.md`. O cartão de instalação descreve a configuração do “servidor Zabbix Agent” no Linux; Zabbix Agent é o agente instalado no host monitorado, não um servidor.
+- `monitoramento/instalacao-zabbix-agent-windows.md`. A regra `New-NetFirewallRule` abre TCP/10050 sem restringir `RemoteAddress`, permitindo conexões de qualquer origem. A tradução sinaliza essa abrangência no texto, sem alterar o exemplo.
+- `monitoramento/grafana.md`. A regra de firewall abre TCP/3000 sem limitar as origens; o acesso à interface deveria considerar a rede de administração.
+- `programacao/cobol/arquivos.md`. O exemplo de gravação declara `SELECT ARQ-SAIDA`, mas usa `WRITE REG-SAIDA` sem mostrar o `FD` ou o registro correspondente.
+- `programacao/cobol/gnucobol.md`, tabela de erros. A recomendação `which cobc` não é portável para Windows, embora o artigo também cubra esse sistema; indique `where cobc` como alternativa ou qualifique o comando.
+- `programacao/css/guia-de-estudo.md`, seção Cascata. Especificidade, ordem e `!important` são apresentados como uma sequência geral, sem mencionar os demais critérios de prioridade da cascata.
+- `programacao/css/guia-de-estudo.md`, seção `!important`. Dizer que a declaração “força a regra” é impreciso: `!important` altera a prioridade, mas a declaração continua sujeita à cascata.
+- `programacao/css/guia-de-estudo.md`, seção `z-index`. A regra diz que ele só funciona em elementos posicionados e omite itens flex e grid.
+- `programacao/css/guia-de-estudo.md`, boas práticas. A recomendação de aplicar `box-sizing: border-box` “no body” pode sugerir que a regra vale só para `body`, embora o padrão adequado mostrado na seção 6 a aplique a todos os elementos.

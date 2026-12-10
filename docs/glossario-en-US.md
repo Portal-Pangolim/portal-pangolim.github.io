@@ -59,3 +59,9 @@
 | realce de sintaxe | syntax highlighting | Colorização de código em documentação. |
 | processamento em lote | batch processing | COBOL e mainframe; processamento sem interação direta do usuário. |
 | processamento online | online processing | COBOL e mainframe; interação do usuário com resposta em poucos segundos. |
+| cascata | cascade | CSS; resolve declarações concorrentes conforme suas prioridades. |
+| especificidade | specificity | CSS; peso relativo de um seletor. |
+| herança | inheritance | CSS; valores de propriedades transmitidos de elementos pais para filhos. |
+| design responsivo | responsive design | CSS; layout que se adapta a diferentes tamanhos de tela. |
+| item flex | flex item | CSS; item filho direto de um contêiner flex. |
+| item grid | grid item | CSS; item filho direto de um contêiner grid. |

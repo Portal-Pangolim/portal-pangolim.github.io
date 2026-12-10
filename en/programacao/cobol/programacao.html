@@ -17,7 +17,7 @@ permalink: /en/programacao/cobol/programacao.html
 </h1>
 
 <blockquote>
-  <p>Variables, arithmetic operations, conditions, ties, <code class="language-plaintext highlighter-rouge">PERFORM</code>, paragraphs and flow control: the logic of a COBOL program.</p>
+<p>Variables, arithmetic operations, conditions, loops, <code class="language-plaintext highlighter-rouge">PERFORM</code>, paragraphs, and flow control: the logic of a COBOL program.</p>
 </blockquote>
 
 <hr>
@@ -28,19 +28,19 @@ permalink: /en/programacao/cobol/programacao.html
 
 <ul>
   <li>Declare variables and move values with <code class="language-plaintext highlighter-rouge">MOVE</code>.</li>
-  <li>Receive and display data with <code class="language-plaintext highlighter-rouge">ACCEPT</code> e <code class="language-plaintext highlighter-rouge">DISPLAY</code>.</li>
-  <li>Perform calculations with <code class="language-plaintext highlighter-rouge">ADD</code>, <code class="language-plaintext highlighter-rouge">SUBTRACT</code>, <code class="language-plaintext highlighter-rouge">MULTIPLY</code>, <code class="language-plaintext highlighter-rouge">DIVIDE</code> e <code class="language-plaintext highlighter-rouge">COMPUTE</code>.</li>
-  <li>Make decisions with <code class="language-plaintext highlighter-rouge">IF</code> e <code class="language-plaintext highlighter-rouge">EVALUATE</code>.</li>
+  <li>Receive and display data with <code class="language-plaintext highlighter-rouge">ACCEPT</code> and <code class="language-plaintext highlighter-rouge">DISPLAY</code>.</li>
+  <li>Perform calculations with <code class="language-plaintext highlighter-rouge">ADD</code>, <code class="language-plaintext highlighter-rouge">SUBTRACT</code>, <code class="language-plaintext highlighter-rouge">MULTIPLY</code>, <code class="language-plaintext highlighter-rouge">DIVIDE</code>, and <code class="language-plaintext highlighter-rouge">COMPUTE</code>.</li>
+  <li>Make decisions with <code class="language-plaintext highlighter-rouge">IF</code> and <code class="language-plaintext highlighter-rouge">EVALUATE</code>.</li>
   <li>Repeat code blocks with the various forms of <code class="language-plaintext highlighter-rouge">PERFORM</code>.</li>
   <li>Organize logic in paragraphs and control program flow.</li>
-  <li>Manipulate text with <code class="language-plaintext highlighter-rouge">STRING</code>, <code class="language-plaintext highlighter-rouge">UNSTRING</code> e <code class="language-plaintext highlighter-rouge">INSPECT</code>.</li>
+  <li>Manipulate text with <code class="language-plaintext highlighter-rouge">STRING</code>, <code class="language-plaintext highlighter-rouge">UNSTRING</code>, and <code class="language-plaintext highlighter-rouge">INSPECT</code>.</li>
 </ul>
 
 <hr>
 
 <h2 id="variáveis-e-move">Variables and MOVE</h2>
 
-<p>Variables stay in the <code class="language-plaintext highlighter-rouge">WORKING-STORAGE SECTION</code> and are described with <code class="language-plaintext highlighter-rouge">PIC</code>. . The command <code class="language-plaintext highlighter-rouge">MOVE</code> copy one value from one field or literal to another.</p>
+<p>Variables are stored in the <code class="language-plaintext highlighter-rouge">WORKING-STORAGE SECTION</code> and described with <code class="language-plaintext highlighter-rouge">PIC</code>. The <code class="language-plaintext highlighter-rouge">MOVE</code> statement copies a value from one field or literal to another.</p>
 
 <pre><code class="language-cobol">       WORKING-STORAGE SECTION.
        01 WS-NOME     PIC X(10) VALUE SPACES.
@@ -56,7 +56,7 @@ permalink: /en/programacao/cobol/programacao.html
 
 <h3 id="regras-de-movimentação">Movement rules</h3>
 
-<p>O <code class="language-plaintext highlighter-rouge">MOVE</code> adjusts the value to the target field size, without issuing error:</p>
+<p><code class="language-plaintext highlighter-rouge">MOVE</code> adjusts the value to fit the destination field without issuing an error:</p>
 
 <table>
   <thead>
@@ -72,7 +72,7 @@ permalink: /en/programacao/cobol/programacao.html
       <td><code class="language-plaintext highlighter-rouge">"ABCDEFG"</code></td>
       <td><code class="language-plaintext highlighter-rouge">PIC X(5)</code></td>
       <td><code class="language-plaintext highlighter-rouge">ABCDE</code></td>
-      <td>Text is cut right</td>
+      <td>Text is truncated on the right</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">"ABC"</code></td>
@@ -84,7 +84,7 @@ permalink: /en/programacao/cobol/programacao.html
       <td><code class="language-plaintext highlighter-rouge">123.456</code></td>
       <td><code class="language-plaintext highlighter-rouge">PIC 9(3)V99</code></td>
       <td><code class="language-plaintext highlighter-rouge">123.45</code></td>
-      <td>Decimal surplus houses are truncated</td>
+      <td>Excess decimal places are truncated</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">12345</code></td>
@@ -96,13 +96,13 @@ permalink: /en/programacao/cobol/programacao.html
       <td><code class="language-plaintext highlighter-rouge">7</code></td>
       <td><code class="language-plaintext highlighter-rouge">PIC 9(3)</code></td>
       <td><code class="language-plaintext highlighter-rouge">007</code></td>
-      <td>Numerics are completed with zeros on the left</td>
+      <td>Numeric values are padded with leading zeros</td>
     </tr>
   </tbody>
 </table>
 
 <blockquote>
-  <p><strong>Warning:</strong> the truncation of a <code class="language-plaintext highlighter-rouge">MOVE</code> It's quiet. Scale the fields with clearance for the expected values.</p>
+<p><strong>Warning:</strong> Truncation by <code class="language-plaintext highlighter-rouge">MOVE</code> happens silently. Allow enough room in fields for the values you expect.</p>
 </blockquote>
 
 <p>To initialize several fields at once, use <code class="language-plaintext highlighter-rouge">INITIALIZE</code>, which puts zeros in the numbers and spaces in the alphanumerics:</p>
@@ -114,14 +114,14 @@ permalink: /en/programacao/cobol/programacao.html
 
 <h2 id="display-e-accept">DISPLAY and ACCEPT</h2>
 
-<p><code class="language-plaintext highlighter-rouge">DISPLAY</code> write on screen and <code class="language-plaintext highlighter-rouge">ACCEPT</code> Read it from the keyboard.</p>
+<p><code class="language-plaintext highlighter-rouge">DISPLAY</code> writes to the screen, and <code class="language-plaintext highlighter-rouge">ACCEPT</code> reads input from the keyboard.</p>
 
 <pre><code class="language-cobol">           DISPLAY "Digite seu nome: " WITH NO ADVANCING.
            ACCEPT WS-NOME.
            DISPLAY "Ola, " WS-NOME.
 </code></pre>
 
-<p><code class="language-plaintext highlighter-rouge">ACCEPT</code> also recovers data from system:</p>
+<p><code class="language-plaintext highlighter-rouge">ACCEPT</code> can also read information from the system:</p>
 
 <pre><code class="language-cobol">       01 WS-DATA   PIC 9(8).
        01 WS-HORA   PIC 9(8).
@@ -130,12 +130,12 @@ permalink: /en/programacao/cobol/programacao.html
 </code></pre>
 
 <blockquote>
-  <p><strong>Warning:</strong> <code class="language-plaintext highlighter-rouge">DISPLAY</code> of an implicit decimal comma field (<code class="language-plaintext highlighter-rouge">V</code>) shows only the digits, without separator. The field <code class="language-plaintext highlighter-rouge">PIC 9(5)V99</code> with value <code class="language-plaintext highlighter-rouge">1250.50</code> appears as <code class="language-plaintext highlighter-rouge">0125050</code>. . To display the formatted value, use an edited field, seen in <a href="{{ "/en/programacao/cobol/estruturas-dados.html" | relative_url }}">Data Structures</a>.</p>
+<p><strong>Warning:</strong> <code class="language-plaintext highlighter-rouge">DISPLAY</code> shows only the digits of a field with an implied decimal point (<code class="language-plaintext highlighter-rouge">V</code>), without a separator. A <code class="language-plaintext highlighter-rouge">PIC 9(5)V99</code> field containing <code class="language-plaintext highlighter-rouge">1250.50</code> appears as <code class="language-plaintext highlighter-rouge">0125050</code>. To display a formatted value, use an edited field, as explained in <a href="{{ "/en/programacao/cobol/estruturas-dados.html" | relative_url }}">Data Structures</a>.</p>
 </blockquote>
 
 <hr>
 
-<h2 id="aritmética">Arithmetics</h2>
+<h2 id="aritmética">Arithmetic</h2>
 
 <h3 id="comandos-básicos">Basic commands</h3>
 
@@ -153,21 +153,21 @@ permalink: /en/programacao/cobol/programacao.html
                REMAINDER WS-RESTO.
 </code></pre>
 
-<p>No <code class="language-plaintext highlighter-rouge">GIVING</code>, the result is recorded in <strong>last operating</strong>: in <code class="language-plaintext highlighter-rouge">ADD WS-A TO WS-B</code>, the result goes to <code class="language-plaintext highlighter-rouge">WS-B</code>. . With <code class="language-plaintext highlighter-rouge">GIVING</code>, the result goes to the indicated field and the operands do not change.</p>
+<p>Without <code class="language-plaintext highlighter-rouge">GIVING</code>, the result is stored in the last operand: in <code class="language-plaintext highlighter-rouge">ADD WS-A TO WS-B</code>, the result goes into <code class="language-plaintext highlighter-rouge">WS-B</code>. With <code class="language-plaintext highlighter-rouge">GIVING</code>, the result goes into the specified field, and the operands remain unchanged.</p>
 
 <h3 id="compute">COMPUTE</h3>
 
-<p>O <code class="language-plaintext highlighter-rouge">COMPUTE</code> accepts full expressions, with <code class="language-plaintext highlighter-rouge">+</code>, <code class="language-plaintext highlighter-rouge">-</code>, <code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">/</code>, <code class="language-plaintext highlighter-rouge">**</code> (power) and brackets:</p>
+<p><code class="language-plaintext highlighter-rouge">COMPUTE</code> accepts full expressions with <code class="language-plaintext highlighter-rouge">+</code>, <code class="language-plaintext highlighter-rouge">-</code>, <code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">/</code>, <code class="language-plaintext highlighter-rouge">**</code> (exponentiation), and parentheses:</p>
 
 <pre><code class="language-cobol">           COMPUTE WS-FINAL ROUNDED =
                WS-PRECO - (WS-PRECO * WS-DESCONTO / 100).
 </code></pre>
 
-<p>The word <code class="language-plaintext highlighter-rouge">ROUNDED</code> round the result instead of truncate.</p>
+<p>The <code class="language-plaintext highlighter-rouge">ROUNDED</code> keyword rounds the result instead of truncating it.</p>
 
-<h3 id="tratamento-de-estouro-on-size-error">Blow treatment: ON SIZE ERROR</h3>
+<h3 id="tratamento-de-estouro-on-size-error">Handling overflow: ON SIZE ERROR</h3>
 
-<p>When the result does not fit in the destination field, or there is a zero split, use <code class="language-plaintext highlighter-rouge">ON SIZE ERROR</code>:</p>
+<p>Use <code class="language-plaintext highlighter-rouge">ON SIZE ERROR</code> when the result does not fit in the destination field or when a division by zero occurs:</p>
 
 <pre><code class="language-cobol">           DIVIDE WS-TOTAL BY WS-QTD GIVING WS-MEDIA
                ON SIZE ERROR
@@ -254,7 +254,7 @@ permalink: /en/programacao/cobol/programacao.html
   </tbody>
 </table>
 
-<p>To combine conditions, use <code class="language-plaintext highlighter-rouge">AND</code>, <code class="language-plaintext highlighter-rouge">OR</code> e <code class="language-plaintext highlighter-rouge">NOT</code>. . Use parentheses whenever you mix <code class="language-plaintext highlighter-rouge">AND</code> e <code class="language-plaintext highlighter-rouge">OR</code>, because <code class="language-plaintext highlighter-rouge">AND</code> has precedence over <code class="language-plaintext highlighter-rouge">OR</code>:</p>
+<p>Combine conditions with <code class="language-plaintext highlighter-rouge">AND</code>, <code class="language-plaintext highlighter-rouge">OR</code>, and <code class="language-plaintext highlighter-rouge">NOT</code>. Use parentheses when mixing <code class="language-plaintext highlighter-rouge">AND</code> and <code class="language-plaintext highlighter-rouge">OR</code>, because <code class="language-plaintext highlighter-rouge">AND</code> has precedence over <code class="language-plaintext highlighter-rouge">OR</code>:</p>
 
 <pre><code class="language-cobol">           IF (WS-IDADE &gt;= 18 AND WS-IDADE &lt;= 65) OR WS-VIP = "S"
                PERFORM LIBERA-ACESSO
@@ -272,7 +272,7 @@ permalink: /en/programacao/cobol/programacao.html
 </code></pre>
 
 <blockquote>
-  <p><strong>Tip:</strong> valide with <code class="language-plaintext highlighter-rouge">IS NUMERIC</code> data coming from files or keyboard <strong>before</strong> to use them in calculations. Non-numerical data in numerical fields are a classic cause of mainframe abend (<code class="language-plaintext highlighter-rouge">S0C7</code>).</p>
+<p><strong>Tip:</strong> Validate data read from files or the keyboard with <code class="language-plaintext highlighter-rouge">IS NUMERIC</code> <strong>before</strong> using it in calculations. Non-numeric data in numeric fields are a common cause of mainframe abends such as <code class="language-plaintext highlighter-rouge">S0C7</code>.</p>
 </blockquote>
 
 <h3 id="nomes-de-condição-nível-88">Condition names (level 88)</h3>
@@ -292,13 +292,13 @@ permalink: /en/programacao/cobol/programacao.html
            SET FIM-DADOS TO TRUE.
 </code></pre>
 
-<p><code class="language-plaintext highlighter-rouge">SET nome-88 TO TRUE</code> record in the field the value associated with the condition name.</p>
+<p><code class="language-plaintext highlighter-rouge">SET nome-88 TO TRUE</code> stores the value associated with the condition name in the field.</p>
 
 <hr>
 
 <h2 id="evaluate">EVALUATE</h2>
 
-<p>O <code class="language-plaintext highlighter-rouge">EVALUATE</code> replaces long sequences of <code class="language-plaintext highlighter-rouge">IF</code> nestled. Equivalue to <code class="language-plaintext highlighter-rouge">switch/case</code> of other languages:</p>
+<p><code class="language-plaintext highlighter-rouge">EVALUATE</code> replaces long sequences of nested <code class="language-plaintext highlighter-rouge">IF</code> statements. It is similar to <code class="language-plaintext highlighter-rouge">switch/case</code> in other languages:</p>
 
 <pre><code class="language-cobol">           EVALUATE TRUE
                WHEN WS-NOTA &gt;= 7
@@ -319,13 +319,13 @@ permalink: /en/programacao/cobol/programacao.html
            END-EVALUATE.
 </code></pre>
 
-<p>Different from <code class="language-plaintext highlighter-rouge">switch</code> of other languages, <code class="language-plaintext highlighter-rouge">EVALUATE</code> executes <strong>only the first</strong> <code class="language-plaintext highlighter-rouge">WHEN</code> true and does not need <code class="language-plaintext highlighter-rouge">break</code>.</p>
+<p>Unlike <code class="language-plaintext highlighter-rouge">switch</code> in some other languages, <code class="language-plaintext highlighter-rouge">EVALUATE</code> executes <strong>only the first</strong> matching <code class="language-plaintext highlighter-rouge">WHEN</code> clause and does not require <code class="language-plaintext highlighter-rouge">break</code>.</p>
 
 <hr>
 
-<h2 id="laços-com-perform">Lassoes with PERFORM</h2>
+<h2 id="laços-com-perform">Loops with PERFORM</h2>
 
-<p>O <code class="language-plaintext highlighter-rouge">PERFORM</code> is the command of repetition and call of blocks of language.</p>
+<p><code class="language-plaintext highlighter-rouge">PERFORM</code> is used to repeat code and call blocks of code.</p>
 
 <h3 id="repetir-um-número-fixo-de-vezes">Repeat a fixed number of times</h3>
 
@@ -334,14 +334,14 @@ permalink: /en/programacao/cobol/programacao.html
            END-PERFORM.
 </code></pre>
 
-<h3 id="repetir-até-uma-condição">Repeat to a condition</h3>
+<h3 id="repetir-até-uma-condição">Repeat until a condition is met</h3>
 
 <pre><code class="language-cobol">           PERFORM UNTIL WS-CONTADOR &gt; 10
                ADD 1 TO WS-CONTADOR
            END-PERFORM.
 </code></pre>
 
-<p>By default, the condition is tested <strong>before</strong> of each repetition (<code class="language-plaintext highlighter-rouge">WITH TEST BEFORE</code>). To test later, so that the block runs at least once:</p>
+<p>By default, the condition is tested <strong>before</strong> each repetition (<code class="language-plaintext highlighter-rouge">WITH TEST BEFORE</code>). To test it afterward so the block runs at least once:</p>
 
 <pre><code class="language-cobol">           PERFORM WITH TEST AFTER UNTIL WS-OPCAO = 0
                PERFORM MOSTRA-MENU
@@ -355,7 +355,7 @@ permalink: /en/programacao/cobol/programacao.html
            END-PERFORM.
 </code></pre>
 
-<p>Equivalue to <code class="language-plaintext highlighter-rouge">for (i = 1; i &lt;= 10; i++)</code>.</p>
+<p>This is equivalent to <code class="language-plaintext highlighter-rouge">for (i = 1; i &lt;= 10; i++)</code>.</p>
 
 <h3 id="executar-um-parágrafo">Execute paragraph</h3>
 
@@ -368,7 +368,7 @@ permalink: /en/programacao/cobol/programacao.html
 
 <h2 id="parágrafos-e-controle-de-fluxo">Paragraphs and flow control</h2>
 
-<p>One <strong>paragraph</strong> It's a code block with a name, which starts in Area A. It is the basic unit of organization of the <code class="language-plaintext highlighter-rouge">PROCEDURE DIVISION</code>:</p>
+<p>A <strong>paragraph</strong> is a named block of code that begins in Area A. It is the basic unit of organization in the <code class="language-plaintext highlighter-rouge">PROCEDURE DIVISION</code>:</p>
 
 <pre><code class="language-cobol">       PROCEDURE DIVISION.
        PRINCIPAL.
@@ -389,12 +389,12 @@ permalink: /en/programacao/cobol/programacao.html
 </code></pre>
 
 <blockquote>
-  <p><strong>Warning:</strong> the flow “slips” from one paragraph to the following when there is no deviation. That's why <code class="language-plaintext highlighter-rouge">STOP RUN</code> must be at the end of the main paragraph, before the other paragraphs.</p>
+<p><strong>Warning:</strong> Execution falls through from one paragraph to the next when no branch changes the flow. For that reason, <code class="language-plaintext highlighter-rouge">STOP RUN</code> must appear at the end of the main paragraph, before the other paragraphs.</p>
 </blockquote>
 
 <h3 id="perform-thru">PERFORM THRU</h3>
 
-<p><code class="language-plaintext highlighter-rouge">PERFORM A THRU B</code> execution of the paragraph <code class="language-plaintext highlighter-rouge">A</code> until the paragraph <code class="language-plaintext highlighter-rouge">B</code>- Yeah, even. By convention, the last paragraph of the range contains only <code class="language-plaintext highlighter-rouge">EXIT</code>:</p>
+<p><code class="language-plaintext highlighter-rouge">PERFORM A THRU B</code> runs from paragraph <code class="language-plaintext highlighter-rouge">A</code> through paragraph <code class="language-plaintext highlighter-rouge">B</code>, inclusive. By convention, the last paragraph in the range contains only <code class="language-plaintext highlighter-rouge">EXIT</code>:</p>
 
 <pre><code class="language-cobol">           PERFORM 100-PROCESSA THRU 100-PROCESSA-EXIT.
 
@@ -406,9 +406,9 @@ permalink: /en/programacao/cobol/programacao.html
 
 <h3 id="go-to">GO TO</h3>
 
-<p>O <code class="language-plaintext highlighter-rouge">GO TO</code> It diverts the flow without return. It exists in many ancient programs, but modern style avoids it, because it makes reading difficult. Prefer <code class="language-plaintext highlighter-rouge">PERFORM</code>, <code class="language-plaintext highlighter-rouge">EVALUATE</code> and structured bonds.</p>
+<p><code class="language-plaintext highlighter-rouge">GO TO</code> transfers control without returning. It appears in many older programs, but modern code tends to avoid it because it makes programs harder to read. Prefer <code class="language-plaintext highlighter-rouge">PERFORM</code>, <code class="language-plaintext highlighter-rouge">EVALUATE</code>, and structured loops.</p>
 
-<h3 id="encerramento">Closure</h3>
+<h3 id="encerramento">Program termination and return</h3>
 
 <table>
   <thead>
@@ -420,15 +420,15 @@ permalink: /en/programacao/cobol/programacao.html
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">STOP RUN</code></td>
-      <td>Closes the program (and the entire execution unit)</td>
+      <td>Terminates the program and the entire run unit</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">GOBACK</code></td>
-      <td>Returns to the caller; in main program, closes</td>
+      <td>Returns to the caller; in the main program, terminates the run unit</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">EXIT PROGRAM</code></td>
-      <td>Returns to a subprogram caller</td>
+      <td>Returns control to the caller from a subprogram</td>
     </tr>
   </tbody>
 </table>
@@ -446,7 +446,7 @@ permalink: /en/programacao/cobol/programacao.html
            END-STRING.
 </code></pre>
 
-<p><code class="language-plaintext highlighter-rouge">DELIMITED BY SPACE</code> copies to the first space; <code class="language-plaintext highlighter-rouge">DELIMITED BY SIZE</code> Copy the whole field. Clear the destination before (<code class="language-plaintext highlighter-rouge">MOVE SPACES TO WS-COMPLETO</code>), for the <code class="language-plaintext highlighter-rouge">STRING</code> It doesn't fill the rest.</p>
+<p><code class="language-plaintext highlighter-rouge">DELIMITED BY SPACE</code> copies up to the first space; <code class="language-plaintext highlighter-rouge">DELIMITED BY SIZE</code> copies the entire field. Clear the destination first (<code class="language-plaintext highlighter-rouge">MOVE SPACES TO WS-COMPLETO</code>), because <code class="language-plaintext highlighter-rouge">STRING</code> does not fill the remaining space.</p>
 
 <h3 id="unstring-separar">UNSTRING: separate</h3>
 
@@ -461,9 +461,9 @@ permalink: /en/programacao/cobol/programacao.html
            INSPECT WS-TEXTO REPLACING ALL "-" BY "/".
 </code></pre>
 
-<h3 id="referência-de-modificação">Modification reference</h3>
+<h3 id="referência-de-modificação">Reference modification</h3>
 
-<p>Access a part of a field indicating the initial position and size:</p>
+<p>Reference modification accesses part of a field by specifying the starting position and length:</p>
 
 <pre><code class="language-cobol">           MOVE WS-DATA(1:4) TO WS-ANO.
            MOVE WS-DATA(5:2) TO WS-MES.
@@ -476,11 +476,11 @@ permalink: /en/programacao/cobol/programacao.html
            MOVE FUNCTION CURRENT-DATE TO WS-DATA-HORA.
 </code></pre>
 
-<p><code class="language-plaintext highlighter-rouge">CURRENT-DATE</code> returns 21 characters: date and time in format <code class="language-plaintext highlighter-rouge">AAAAMMDDHHMMSScc</code> followed by the time zone shift.</p>
+<p><code class="language-plaintext highlighter-rouge">CURRENT-DATE</code> returns 21 characters: the date and time in <code class="language-plaintext highlighter-rouge">AAAAMMDDHHMMSScc</code> format, followed by the time-zone offset.</p>
 
 <hr>
 
-<h2 id="estrutura-recomendada-de-programa">Recommended programme structure</h2>
+<h2 id="estrutura-recomendada-de-programa">Recommended program structure</h2>
 
 <p>A simple model that serves for most programs:</p>
 
@@ -499,20 +499,20 @@ permalink: /en/programacao/cobol/programacao.html
            ...
 </code></pre>
 
-<p>Numbering by hundreds or thousands reflects the hierarchy of routines and facilitates locating each paragraph.</p>
+<p>Numbering paragraphs in increments of hundreds or thousands reflects the routine hierarchy and makes each paragraph easier to locate.</p>
 
 <hr>
 
 <h2 id="erros-comuns">Common Errors</h2>
 
 <ul>
-  <li>Forget <code class="language-plaintext highlighter-rouge">END-IF</code> or <code class="language-plaintext highlighter-rouge">END-PERFORM</code> and leave the scope ill-defined.</li>
-  <li>Use end point within a <code class="language-plaintext highlighter-rouge">IF</code>, which closes the command ahead of time.</li>
-  <li>Compare numerical field with text, or otherwise.</li>
-  <li>Forget <code class="language-plaintext highlighter-rouge">STOP RUN</code> and drop the flow into the next paragraph.</li>
-  <li>Tie a bow <code class="language-plaintext highlighter-rouge">PERFORM UNTIL</code> whose condition never remains true (infinite loop).</li>
-  <li>Use <code class="language-plaintext highlighter-rouge">ADD A TO B</code> Waiting for that <code class="language-plaintext highlighter-rouge">A</code> change, when the result goes to <code class="language-plaintext highlighter-rouge">B</code>.</li>
-  <li>Do not treat division by zero with <code class="language-plaintext highlighter-rouge">ON SIZE ERROR</code>.</li>
+  <li>Forgetting <code class="language-plaintext highlighter-rouge">END-IF</code> or <code class="language-plaintext highlighter-rouge">END-PERFORM</code>, leaving the scope unclear.</li>
+  <li>Using a period inside an <code class="language-plaintext highlighter-rouge">IF</code>, which can end the scope earlier than intended.</li>
+  <li>Comparing a numeric field with text, or vice versa.</li>
+  <li>Forgetting <code class="language-plaintext highlighter-rouge">STOP RUN</code> and letting execution fall through into the next paragraph.</li>
+  <li>Writing a <code class="language-plaintext highlighter-rouge">PERFORM UNTIL</code> loop whose condition never becomes true, creating an infinite loop.</li>
+  <li>Using <code class="language-plaintext highlighter-rouge">ADD A TO B</code> and expecting <code class="language-plaintext highlighter-rouge">A</code> to change, when the result is stored in <code class="language-plaintext highlighter-rouge">B</code>.</li>
+  <li>Failing to handle division by zero with <code class="language-plaintext highlighter-rouge">ON SIZE ERROR</code>.</li>
 </ul>
 
 <hr>
@@ -520,12 +520,12 @@ permalink: /en/programacao/cobol/programacao.html
 <h2 id="resumo">Summary</h2>
 
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">MOVE</code> copies values and adjusts size in silence; <code class="language-plaintext highlighter-rouge">INITIALIZE</code> clears fields.</li>
-  <li><code class="language-plaintext highlighter-rouge">ADD</code>, <code class="language-plaintext highlighter-rouge">SUBTRACT</code>, <code class="language-plaintext highlighter-rouge">MULTIPLY</code>, <code class="language-plaintext highlighter-rouge">DIVIDE</code> e <code class="language-plaintext highlighter-rouge">COMPUTE</code> do arithmetic; <code class="language-plaintext highlighter-rouge">ROUNDED</code> e <code class="language-plaintext highlighter-rouge">ON SIZE ERROR</code> They control rounding and bursting.</li>
-  <li><code class="language-plaintext highlighter-rouge">IF</code> e <code class="language-plaintext highlighter-rouge">EVALUATE</code> take decisions; level <code class="language-plaintext highlighter-rouge">88</code> It gives names readable to the conditions.</li>
-  <li><code class="language-plaintext highlighter-rouge">PERFORM</code> covers ties and calls of paragraphs, in forms <code class="language-plaintext highlighter-rouge">TIMES</code>, <code class="language-plaintext highlighter-rouge">UNTIL</code> e <code class="language-plaintext highlighter-rouge">VARYING</code>.</li>
-  <li>Paragraphs organize the program; <code class="language-plaintext highlighter-rouge">STOP RUN</code> It should shut down the main flow.</li>
-  <li><code class="language-plaintext highlighter-rouge">STRING</code>, <code class="language-plaintext highlighter-rouge">UNSTRING</code>, <code class="language-plaintext highlighter-rouge">INSPECT</code> and intrinsic functions deal with texts.</li>
+  <li><code class="language-plaintext highlighter-rouge">MOVE</code> copies values and silently adjusts them to fit; <code class="language-plaintext highlighter-rouge">INITIALIZE</code> clears fields.</li>
+  <li><code class="language-plaintext highlighter-rouge">ADD</code>, <code class="language-plaintext highlighter-rouge">SUBTRACT</code>, <code class="language-plaintext highlighter-rouge">MULTIPLY</code>, <code class="language-plaintext highlighter-rouge">DIVIDE</code>, and <code class="language-plaintext highlighter-rouge">COMPUTE</code> perform arithmetic; <code class="language-plaintext highlighter-rouge">ROUNDED</code> and <code class="language-plaintext highlighter-rouge">ON SIZE ERROR</code> handle rounding and overflow.</li>
+  <li><code class="language-plaintext highlighter-rouge">IF</code> and <code class="language-plaintext highlighter-rouge">EVALUATE</code> make decisions; level <code class="language-plaintext highlighter-rouge">88</code> gives condition names that make the code easier to read.</li>
+  <li><code class="language-plaintext highlighter-rouge">PERFORM</code> handles loops and paragraph calls with <code class="language-plaintext highlighter-rouge">TIMES</code>, <code class="language-plaintext highlighter-rouge">UNTIL</code>, and <code class="language-plaintext highlighter-rouge">VARYING</code>.</li>
+  <li>Paragraphs organize the program; <code class="language-plaintext highlighter-rouge">STOP RUN</code> terminates the main flow.</li>
+  <li><code class="language-plaintext highlighter-rouge">STRING</code>, <code class="language-plaintext highlighter-rouge">UNSTRING</code>, <code class="language-plaintext highlighter-rouge">INSPECT</code>, and intrinsic functions manipulate text.</li>
 </ul>
 
 <hr>
@@ -541,7 +541,7 @@ permalink: /en/programacao/cobol/programacao.html
 
   <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
     <span class="wiki-topic-title">Exercises</span>
-    <span class="wiki-topic-description">Practice conditions, ties and calculations with progressive exercises.</span>
+    <span class="wiki-topic-description">Practice conditions, loops, and calculations with progressive exercises.</span>
   </a>
 
   <a class="wiki-topic" href="{{ "/en/programacao/cobol/gnucobol.html" | relative_url }}">
