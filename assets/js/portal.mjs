@@ -2,6 +2,7 @@ import { filterMenu } from './search.mjs';
 import { initializeTheme } from './theme.mjs';
 
 const strings = JSON.parse(document.getElementById('portalStrings').textContent);
+const home = document.querySelector('.sidebar-home');
 initializeTheme(document, window, strings);
 initializeLanguage();
 
@@ -30,6 +31,10 @@ function initializeLanguage() {
   if (message) {
     notice.hidden = false;
     message.hidden = false;
+    home.href = message.querySelector('a').href;
+    home.lang = message.lang;
+    home.dataset.label = message.dataset.homeLabel;
+    home.setAttribute('aria-label', home.dataset.label);
   }
 }
 
@@ -93,16 +98,25 @@ function hideTooltip() {
 function delayHide() { clearTimeout(tooltipTimer); tooltipTimer = setTimeout(hideTooltip, 200); }
 for (const item of document.querySelectorAll('.dock-item')) {
   const url = new URL(item.href);
-  if (url.origin === location.origin && currentPath.startsWith(url.pathname.replace(/index\.html$/, ''))) item.classList.add('active');
+  const itemPath = url.pathname.replace(/index\.html$/, '');
+  if (item === home) {
+    if (currentPath === itemPath) {
+      home.classList.add('active');
+      home.setAttribute('aria-current', 'page');
+    }
+  } else if (url.origin === location.origin && currentPath.startsWith(itemPath)) item.classList.add('active');
   const show = () => {
     hideTooltip();
     tooltipOwner = item;
     tooltip.textContent = item.dataset.label;
+    tooltip.lang = item.lang || document.documentElement.lang;
     tooltip.hidden = false;
     tooltip.classList.add('visible');
     item.setAttribute('aria-describedby', tooltip.id);
     const rect = item.getBoundingClientRect();
-    tooltip.style.left = `${rect.right + 6}px`;
+    const left = rect.right + 6;
+    const tooltipWidth = tooltip.offsetWidth;
+    tooltip.style.left = `${item === home && left + tooltipWidth > innerWidth ? rect.left - tooltipWidth - 6 : left}px`;
     tooltip.style.top = `${Math.max(24, Math.min(innerHeight - 24, rect.top + rect.height / 2))}px`;
   };
   item.addEventListener('mouseenter', show);
