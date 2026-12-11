@@ -1,0 +1,196 @@
+---
+layout: default
+description: "Flujos de almacenamiento y acceso a archivos y verificaciones iniciales para diagnosticar problemas en Nutanix."
+title: "Flujos y diagnóstico inicial"
+lang: es
+translation_of: /nutanix/fundamentos/09-fluxos-e-diagnostico-inicial.html
+permalink: /es/nutanix/fundamentos/09-fluxos-e-diagnostico-inicial.html
+---
+<h1 class="no_toc" id="fluxos-e-diagnóstico-inicial">Flujos y diagnóstico inicial</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#fluxo-de-grava%C3%A7%C3%A3o-de-uma-vm" id="markdown-toc-fluxo-de-gravação-de-uma-vm">Flujo de escritura de una VM</a></li>
+  <li><a href="#fluxo-de-leitura" id="markdown-toc-fluxo-de-leitura">Flujo de lectura</a></li>
+  <li><a href="#fluxo-de-acesso-ao-files" id="markdown-toc-fluxo-de-acesso-ao-files">Flujo de acceso a Nutanix Files</a></li>
+  <li><a href="#diagn%C3%B3stico-de-lentid%C3%A3o" id="markdown-toc-diagnóstico-de-lentidão">Diagnóstico de lentitud en el acceso al disco</a></li>
+  <li><a href="#diagn%C3%B3stico-de-acesso-smb" id="markdown-toc-diagnóstico-de-acesso-smb">Diagnóstico del acceso SMB</a></li>
+  <li><a href="#diagn%C3%B3stico-de-nfs" id="markdown-toc-diagnóstico-de-nfs">Diagnóstico de NFS</a></li>
+  <li><a href="#diagn%C3%B3stico-orientado-por-camadas" id="markdown-toc-diagnóstico-orientado-por-camadas">Diagnóstico por capas</a></li>
+  <li><a href="#registro-da-investiga%C3%A7%C3%A3o" id="markdown-toc-registro-da-investigação">Registro de la investigación</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+</ul>
+
+<hr>
+<h2 id="fluxo-de-gravação-de-uma-vm">Flujo de escritura de una VM</h2>
+
+<p>Una operación de escritura atraviesa varias capas.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Aplicación
+    ↓
+Sistema operativo
+    ↓
+vDisk
+    ↓
+AHV
+    ↓
+CVM y AOS
+    ↓
+Discos del clúster
+</code></pre></div></div>
+
+<p>Flujo conceptual:</p>
+
+<ol>
+  <li>La aplicación solicita una escritura.</li>
+  <li>El sistema operativo envía la operación al disco virtual.</li>
+  <li>AHV remite la operación a la capa de almacenamiento.</li>
+  <li>La CVM procesa la solicitud.</li>
+  <li>AOS escribe y protege los datos.</li>
+  <li>Los metadatos registran la ubicación de los datos.</li>
+  <li>La VM recibe la confirmación de finalización.</li>
+</ol>
+
+<h2 id="fluxo-de-leitura">Flujo de lectura</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>La VM solicita un bloque
+        ↓
+La CVM consulta los metadatos
+        ↓
+Localiza la mejor copia
+        ↓
+Lee el dato
+        ↓
+Lo entrega a la VM
+</code></pre></div></div>
+
+<p>La lectura puede atenderse de forma local o remota.</p>
+
+<h2 id="fluxo-de-acesso-ao-files">Flujo de acceso a Nutanix Files</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuario
+   ↓ SMB/NFS
+FSVM
+   ↓
+CVM y AOS
+   ↓
+Discos del clúster
+</code></pre></div></div>
+
+<p>En SMB con Active Directory:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuario
+   ↓ autenticación
+Active Directory
+   ↓ identidad y grupos
+Nutanix Files
+   ↓ autorización
+Recurso compartido
+</code></pre></div></div>
+
+<h2 id="diagnóstico-de-lentidão">Diagnóstico de lentitud en el acceso al disco</h2>
+
+<p>La lentitud en el acceso al disco de una VM puede originarse en varias áreas:</p>
+
+<ul>
+  <li>aplicación;</li>
+  <li>sistema operativo;</li>
+  <li>vDisk;</li>
+  <li>AHV;</li>
+  <li>CVM;</li>
+  <li>red entre nodos;</li>
+  <li>discos;</li>
+  <li>capacidad;</li>
+  <li>actividad de reconstrucción;</li>
+  <li>otras cargas de trabajo simultáneas.</li>
+</ul>
+
+<p>Verificaciones iniciales:</p>
+
+<ol>
+  <li>latencia observada por la VM;</li>
+  <li>latencia del clúster;</li>
+  <li>uso de CPU y memoria de la VM;</li>
+  <li>uso de CPU y memoria de la CVM;</li>
+  <li>uso de los discos;</li>
+  <li>uso de la red;</li>
+  <li>alertas de hardware;</li>
+  <li>operaciones de mantenimiento;</li>
+  <li>capacidad disponible;</li>
+  <li>picos de carga.</li>
+</ol>
+
+<h2 id="diagnóstico-de-acesso-smb">Diagnóstico del acceso SMB</h2>
+
+<p>Cuando un usuario recibe el mensaje «Acceso denegado»:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Confirma el usuario y el dominio.
+2. Prueba la resolución DNS.
+3. Comprueba la conectividad.
+4. Confirma la pertenencia a los grupos.
+5. Comprueba los permisos del recurso compartido.
+6. Comprueba las ACL.
+7. Busca denegaciones explícitas.
+8. Comprueba los eventos de auditoría.
+</code></pre></div></div>
+
+<h2 id="diagnóstico-de-nfs">Diagnóstico de NFS</h2>
+
+<p>Cuando falla un montaje NFS:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Resuelve el nombre del servidor.
+2. Prueba la conectividad.
+3. Confirma la ruta de exportación.
+4. Comprueba los clientes o las redes autorizados.
+5. Comprueba las opciones de montaje.
+6. Valida UID/GID o Kerberos.
+7. Consulta los registros del cliente y del servicio.
+</code></pre></div></div>
+
+<h2 id="diagnóstico-orientado-por-camadas">Diagnóstico por capas</h2>
+
+<p>Comprueba cada capa antes de atribuir el problema al almacenamiento.</p>
+
+<p>Analiza de arriba abajo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Aplicación
+    ↓
+Sistema operativo
+    ↓
+Protocolo o vDisk
+    ↓
+Red
+    ↓
+FSVM o CVM
+    ↓
+AOS
+    ↓
+Hardware
+</code></pre></div></div>
+
+<h2 id="registro-da-investigação">Registro de la investigación</h2>
+
+<p>Registra lo siguiente:</p>
+
+<ul>
+  <li>fecha y hora;</li>
+  <li>usuario o sistema afectado;</li>
+  <li>síntoma;</li>
+  <li>alcance;</li>
+  <li>cambios recientes;</li>
+  <li>alertas observadas;</li>
+  <li>pruebas realizadas;</li>
+  <li>evidencias;</li>
+  <li>acción realizada;</li>
+  <li>resultado.</li>
+</ul>
+
+<h2 id="resumo">Resumen</h2>
+
+<ul>
+  <li>Investiga una capa a la vez.</li>
+  <li>Distingue la autenticación de la autorización.</li>
+  <li>Distingue las FSVM de las CVM.</li>
+  <li>Revisa las alertas, las tareas y las métricas.</li>
+  <li>Registra las evidencias antes de modificar el entorno.</li>
+</ul>

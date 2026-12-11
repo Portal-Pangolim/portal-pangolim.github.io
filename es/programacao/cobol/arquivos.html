@@ -1,0 +1,1112 @@
+---
+layout: default
+description: 'Archivos COBOL: organización secuencial e indexada, lectura, escritura, FILE STATUS y conceptos de VSAM.'
+title: Archivos COBOL
+lang: es
+translation_of: /programacao/cobol/arquivos.html
+permalink: /es/programacao/cobol/arquivos.html
+---
+<h1 class="page-title">
+
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+
+    <path d="M14 3v5h5"></path>
+
+    <path d="M9 13h6M9 17h6"></path>
+
+  </svg>
+  Archivos
+</h1>
+
+
+
+<blockquote>
+
+  <p>Archivos secuenciales, indexados y relativos, operaciones de lectura y escritura, <code class="language-plaintext highlighter-rouge">FILE STATUS</code>, y la relación de los archivos COBOL con VSAM.</p>
+
+</blockquote>
+
+
+
+<hr>
+
+
+
+<h2 id="objetivos">Objetivos</h2>
+
+
+
+<p>Al terminar esta sección, podrás:</p>
+
+
+
+<ul>
+
+  <li>Declarar archivos con <code class="language-plaintext highlighter-rouge">SELECT</code>, <code class="language-plaintext highlighter-rouge">ASSIGN</code>, y <code class="language-plaintext highlighter-rouge">FD</code>.</li>
+
+  <li>Elegir la organización adecuada: secuencial, indexada o relativa.</li>
+
+  <li>Leer, escribir, actualizar y eliminar registros.</li>
+
+  <li>Usar <code class="language-plaintext highlighter-rouge">FILE STATUS</code> para gestionar errores de entrada y salida.</li>
+
+  <li>Relacionar los tipos de archivo COBOL con los tipos de datasets VSAM.</li>
+
+  <li>Ordenar archivos con <code class="language-plaintext highlighter-rouge">SORT</code>.</li>
+
+</ul>
+
+
+
+<hr>
+
+
+
+<h2 id="visão-geral">Visión general</h2>
+
+
+
+<p>Un programa COBOL no accede directamente a un archivo físico. Trabaja con un <strong>archivo lógico</strong>, asociado al archivo físico fuera de la lógica del programa. Esto permite cambiar el archivo real sin recompilar.</p>
+
+
+
+<pre><code class="language-mermaid">flowchart LR
+    A["Programa COBOL&lt;br/&gt;SELECT ARQ-ENTRADA"] --&gt; B["Asociación&lt;br/&gt;ASSIGN TO"]
+    B --&gt; C["Archivo físico&lt;br/&gt;clientes.txt (GnuCOBOL)&lt;br/&gt;o DD en JCL (mainframe)"]
+</code></pre>
+
+
+
+<p>En dos lugares del programa se describe un archivo:</p>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Dónde</th>
+
+      <th>División y sección</th>
+
+      <th>Contenido</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">SELECT</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">ENVIRONMENT DIVISION</code>, <code class="language-plaintext highlighter-rouge">INPUT-OUTPUT SECTION</code>, <code class="language-plaintext highlighter-rouge">FILE-CONTROL</code></td>
+
+      <td>Nombre lógico, asociación, organización y modo de acceso</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">FD</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">DATA DIVISION</code>, <code class="language-plaintext highlighter-rouge">FILE SECTION</code></td>
+
+      <td>Diseño del registro</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<hr>
+
+
+
+<h2 id="organizações-de-arquivo">Organizaciones de archivos</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Organización</th>
+
+      <th>Acceso a los registros</th>
+
+      <th>Equivalente en VSAM</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">SEQUENTIAL</code></td>
+
+      <td>Uno tras otro, en el orden en que se escribieron</td>
+
+      <td>ESDS</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">LINE SEQUENTIAL</code></td>
+
+      <td>Archivo de texto con un registro por línea (compatible con GnuCOBOL y otros compiladores; no forma parte de la organización tradicional de archivos de mainframe)</td>
+
+      <td>(archivo de texto)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">INDEXED</code></td>
+
+      <td>Por clave y también en secuencia</td>
+
+      <td>KSDS</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">RELATIVE</code></td>
+
+      <td>Por número relativo de registro</td>
+
+      <td>RRDS</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<hr>
+
+
+
+<h2 id="arquivo-sequencial">Archivo secuencial</h2>
+
+
+
+<h3 id="declaração">Declaración</h3>
+
+
+
+<pre><code class="language-cobol">       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ARQ-CLIENTES ASSIGN TO "clientes.txt"
+               ORGANIZATION IS LINE SEQUENTIAL
+               FILE STATUS IS WS-FS.
+
+       DATA DIVISION.
+       FILE SECTION.
+       FD ARQ-CLIENTES.
+       01 REG-CLIENTE.
+          05 REG-CODIGO     PIC 9(4).
+          05 REG-NOME       PIC X(20).
+          05 REG-SALDO      PIC 9(5)V99.
+
+       WORKING-STORAGE SECTION.
+       01 WS-FS             PIC XX VALUE SPACES.
+       01 WS-FIM            PIC X  VALUE "N".
+          88 FIM-ARQUIVO    VALUE "S".
+</code></pre>
+
+
+
+<p>En un mainframe, la forma habitual es <code class="language-plaintext highlighter-rouge">ASSIGN TO ENTRADA</code>, donde <code class="language-plaintext highlighter-rouge">ENTRADA</code> es el nombre de la instrucción <code class="language-plaintext highlighter-rouge">DD</code> de JCL. Consulta <a href="{{ "/en/programacao/cobol/jcl.html" | relative_url }}">JCL</a>.</p>
+
+
+
+<h3 id="arquivo-de-dados-de-exemplo">Archivo de datos de ejemplo</h3>
+
+
+
+<p>El <code class="language-plaintext highlighter-rouge">clientes.txt</code> archivo tiene 31 caracteres por línea: 4 para el código, 20 para el nombre y 7 para el saldo, con 2 decimales implícitos:</p>
+
+
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0001MARIA SOUZA         0150000
+0002JOAO PEREIRA        0032050
+0003ANA LIMA            0000000
+</code></pre></div></div>
+
+
+
+<h3 id="leitura-completa">Leer el archivo completo</h3>
+
+
+
+<pre><code class="language-cobol">       PROCEDURE DIVISION.
+       PRINCIPAL.
+           OPEN INPUT ARQ-CLIENTES.
+           IF WS-FS NOT = "00"
+               DISPLAY "ERRO AO ABRIR: " WS-FS
+               STOP RUN
+           END-IF.
+
+           PERFORM UNTIL FIM-ARQUIVO
+               READ ARQ-CLIENTES
+                   AT END
+                       SET FIM-ARQUIVO TO TRUE
+                   NOT AT END
+                       PERFORM PROCESSA-REGISTRO
+               END-READ
+           END-PERFORM.
+
+           CLOSE ARQ-CLIENTES.
+           STOP RUN.
+
+       PROCESSA-REGISTRO.
+           DISPLAY REG-CODIGO " - " REG-NOME.
+</code></pre>
+
+
+
+<h3 id="gravação">Escritura</h3>
+
+
+
+<pre><code class="language-cobol">           SELECT ARQ-SAIDA ASSIGN TO "saida.txt"
+               ORGANIZATION IS LINE SEQUENTIAL
+               FILE STATUS IS WS-FS-SAIDA.
+
+           OPEN OUTPUT ARQ-SAIDA.
+           MOVE 1 TO REG-CODIGO.
+           MOVE "CARLOS" TO REG-NOME.
+           MOVE 100.50 TO REG-SALDO.
+           WRITE REG-SAIDA.
+           CLOSE ARQ-SAIDA.
+</code></pre>
+
+
+
+<p><code class="language-plaintext highlighter-rouge">WRITE</code> usa el <strong>nombre del registro</strong> (nivel<code class="language-plaintext highlighter-rouge">01</code> , subordinado a la <code class="language-plaintext highlighter-rouge">FD</code>), no el nombre del archivo. <code class="language-plaintext highlighter-rouge">READ</code> usa el nombre del archivo.</p>
+
+
+
+<h3 id="modos-de-abertura">Modos de apertura</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Modo</th>
+
+      <th>Efecto</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">OPEN INPUT</code></td>
+
+      <td>Solo lectura; el archivo debe existir</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">OPEN OUTPUT</code></td>
+
+      <td>Crea el archivo y <strong>elimina el contenido anterior</strong></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">OPEN EXTEND</code></td>
+
+      <td>Escribe al final del archivo y conserva el contenido existente</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">OPEN I-O</code></td>
+
+      <td>Lectura y actualización (<code class="language-plaintext highlighter-rouge">REWRITE</code>, <code class="language-plaintext highlighter-rouge">DELETE</code>)</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<blockquote>
+
+  <p><strong>Advertencia:</strong>  <code class="language-plaintext highlighter-rouge">OPEN OUTPUT</code> sobre un archivo existente destruye el contenido anterior sin avisar. Para añadir registros, usa <code class="language-plaintext highlighter-rouge">OPEN EXTEND</code>.</p>
+
+</blockquote>
+
+
+
+<h3 id="read-into-e-write-from">READ INTO y WRITE FROM</h3>
+
+
+
+<p>Para trabajar con una copia del registro en el área <code class="language-plaintext highlighter-rouge">WORKING-STORAGE</code> :</p>
+
+
+
+<pre><code class="language-cobol">           READ ARQ-CLIENTES INTO WS-CLIENTE.
+           WRITE REG-SAIDA FROM WS-CLIENTE.
+</code></pre>
+
+
+
+<hr>
+
+
+
+<h2 id="file-status">FILE STATUS</h2>
+
+
+
+<p>La cláusula <code class="language-plaintext highlighter-rouge">FILE STATUS</code> asocia un archivo con un campo de dos caracteres que se actualiza después de <strong>cada</strong> operación. Es la forma recomendada de detectar errores, ya que sin este campo un error de archivo suele terminar el programa.</p>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Estado</th>
+
+      <th>Significado</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">00</code></td>
+
+      <td>Operación completada correctamente</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">02</code></td>
+
+      <td>Operación correcta con una clave alterna duplicada (archivo indexado)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">10</code></td>
+
+      <td>Fin de archivo</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">21</code></td>
+
+      <td>Error de secuencia de clave</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">22</code></td>
+
+      <td>Clave duplicada en <code class="language-plaintext highlighter-rouge">WRITE</code> o <code class="language-plaintext highlighter-rouge">REWRITE</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">23</code></td>
+
+      <td>Registro no encontrado</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">30</code></td>
+
+      <td>Error permanente de entrada o salida</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">35</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">OPEN</code> en un archivo inexistente</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">37</code></td>
+
+      <td>Permiso denegado o modo de apertura incompatible</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">39</code></td>
+
+      <td>Los atributos del archivo no coinciden con el <code class="language-plaintext highlighter-rouge">SELECT</code> o <code class="language-plaintext highlighter-rouge">FD</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">41</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">OPEN</code> en un archivo que ya está abierto</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">42</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">CLOSE</code> en un archivo que no está abierto</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">43</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">DELETE</code> o <code class="language-plaintext highlighter-rouge">REWRITE</code> sin un <code class="language-plaintext highlighter-rouge">READ</code> (acceso secuencial)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">46</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">READ</code> después del final del archivo o sin una posición válida</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">47</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">READ</code> en un archivo que no se abrió para lectura</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">48</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">WRITE</code> en un archivo que no está abierto para escritura</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">49</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">DELETE</code> o <code class="language-plaintext highlighter-rouge">REWRITE</code> en un archivo que no está abierto en <code class="language-plaintext highlighter-rouge">I-O</code> modo</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<blockquote>
+
+  <p><strong>Consejo:</strong> Crea una rutina genérica de manejo de errores que muestre el nombre del archivo, la operación y el <code class="language-plaintext highlighter-rouge">FILE STATUS</code>. Esto reduce mucho el tiempo de diagnóstico.</p>
+
+</blockquote>
+
+
+
+<hr>
+
+
+
+<h2 id="arquivo-indexado">Archivo indexado</h2>
+
+
+
+<p>En un archivo con organización <code class="language-plaintext highlighter-rouge">INDEXED</code>, cada registro tiene una <strong>clave primaria</strong> única que permite el acceso directo.</p>
+
+
+
+<pre><code class="language-cobol">           SELECT ARQ-CLI ASSIGN TO "clientes.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS CLI-CODIGO
+               ALTERNATE RECORD KEY IS CLI-NOME WITH DUPLICATES
+               FILE STATUS IS WS-FS.
+
+       FD ARQ-CLI.
+       01 REG-CLI.
+          05 CLI-CODIGO     PIC 9(4).
+          05 CLI-NOME       PIC X(20).
+          05 CLI-SALDO      PIC 9(5)V99.
+</code></pre>
+
+
+
+<h3 id="modos-de-acesso">Modos de acceso</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th><code class="language-plaintext highlighter-rouge">ACCESS MODE</code></th>
+
+      <th>Uso</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">SEQUENTIAL</code></td>
+
+      <td>Lectura en orden de clave</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">RANDOM</code></td>
+
+      <td>Acceso directo por clave</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">DYNAMIC</code></td>
+
+      <td>Combina ambos modos y permite alternar entre ellos</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<h3 id="operações">Operaciones</h3>
+
+
+
+<pre><code class="language-cobol">      * INCLUSAO
+           MOVE 10 TO CLI-CODIGO.
+           MOVE "PEDRO" TO CLI-NOME.
+           MOVE 500 TO CLI-SALDO.
+           WRITE REG-CLI
+               INVALID KEY DISPLAY "CHAVE DUPLICADA"
+           END-WRITE.
+
+      * CONSULTA POR CHAVE
+           MOVE 10 TO CLI-CODIGO.
+           READ ARQ-CLI
+               INVALID KEY DISPLAY "NAO ENCONTRADO"
+               NOT INVALID KEY DISPLAY CLI-NOME
+           END-READ.
+
+      * ATUALIZACAO
+           MOVE 750 TO CLI-SALDO.
+           REWRITE REG-CLI
+               INVALID KEY DISPLAY "ERRO NA ATUALIZACAO"
+           END-REWRITE.
+
+      * EXCLUSAO
+           DELETE ARQ-CLI
+               INVALID KEY DISPLAY "ERRO NA EXCLUSAO"
+           END-DELETE.
+</code></pre>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Comando</th>
+
+      <th>Función</th>
+
+      <th>Modo de apertura</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">WRITE</code></td>
+
+      <td>Añade un registro</td>
+
+      <td><code class="language-plaintext highlighter-rouge">OUTPUT</code>, <code class="language-plaintext highlighter-rouge">I-O</code> o <code class="language-plaintext highlighter-rouge">EXTEND</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">READ</code></td>
+
+      <td>Lee un registro</td>
+
+      <td><code class="language-plaintext highlighter-rouge">INPUT</code> o <code class="language-plaintext highlighter-rouge">I-O</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">REWRITE</code></td>
+
+      <td>Actualiza el último registro leído</td>
+
+      <td><code class="language-plaintext highlighter-rouge">I-O</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">DELETE</code></td>
+
+      <td>Elimina un registro</td>
+
+      <td><code class="language-plaintext highlighter-rouge">I-O</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">START</code></td>
+
+      <td>Posiciona el archivo en una clave sin leer un registro</td>
+
+      <td><code class="language-plaintext highlighter-rouge">INPUT</code> o <code class="language-plaintext highlighter-rouge">I-O</code></td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<h3 id="start-e-leitura-sequencial-por-chave">START y lectura secuencial por clave</h3>
+
+
+
+<pre><code class="language-cobol">           MOVE 100 TO CLI-CODIGO.
+           START ARQ-CLI KEY IS &gt;= CLI-CODIGO
+               INVALID KEY DISPLAY "NENHUM REGISTRO"
+           END-START.
+
+           PERFORM UNTIL FIM-ARQUIVO
+               READ ARQ-CLI NEXT RECORD
+                   AT END SET FIM-ARQUIVO TO TRUE
+                   NOT AT END DISPLAY CLI-CODIGO " " CLI-NOME
+               END-READ
+           END-PERFORM.
+</code></pre>
+
+
+
+<p><code class="language-plaintext highlighter-rouge">START</code> posiciona el archivo en el primer registro cuya clave cumple la condición. Las operaciones <code class="language-plaintext highlighter-rouge">READ NEXT</code> posteriores leen los registros en orden de clave.</p>
+
+
+
+<hr>
+
+
+
+<h2 id="arquivo-relativo">Archivo relativo</h2>
+
+
+
+<p>En un archivo con organización <code class="language-plaintext highlighter-rouge">RELATIVE</code>, cada registro se localiza mediante su <strong>número relativo de registro</strong> (1, 2, 3…):</p>
+
+
+
+<pre><code class="language-cobol">           SELECT ARQ-REL ASSIGN TO "rel.dat"
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS RANDOM
+               RELATIVE KEY IS WS-POSICAO
+               FILE STATUS IS WS-FS.
+
+           MOVE 5 TO WS-POSICAO.
+           READ ARQ-REL
+               INVALID KEY DISPLAY "VAZIO"
+           END-READ.
+</code></pre>
+
+
+
+<p><code class="language-plaintext highlighter-rouge">WS-POSICAO</code> es un campo numérico declarado en la <code class="language-plaintext highlighter-rouge">WORKING-STORAGE SECTION</code>, fuera del registro.</p>
+
+
+
+<hr>
+
+
+
+<h2 id="vsam-e-cobol">VSAM y COBOL</h2>
+
+
+
+<p>En mainframes, los archivos indexados y relativos suelen ser <strong>datasets VSAM</strong> (<em>Virtual Storage Access Method</em>). COBOL los accede con la misma sintaxis que se mostró antes. El dataset se crea fuera del programa con la utilidad <code class="language-plaintext highlighter-rouge">IDCAMS</code> .</p>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Tipo VSAM</th>
+
+      <th>Nombre completo</th>
+
+      <th>Acceso</th>
+
+      <th>Organización COBOL</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><strong>KSDS</strong></td>
+
+      <td><em>Key-Sequenced Data Set</em></td>
+
+      <td>Por clave</td>
+
+      <td><code class="language-plaintext highlighter-rouge">INDEXED</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><strong>ESDS</strong></td>
+
+      <td><em>Entry-Sequenced Data Set</em></td>
+
+      <td>Orden de escritura</td>
+
+      <td><code class="language-plaintext highlighter-rouge">SEQUENTIAL</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><strong>RRDS</strong></td>
+
+      <td><em>Relative Record Data Set</em></td>
+
+      <td>Número relativo de registro</td>
+
+      <td><code class="language-plaintext highlighter-rouge">RELATIVE</code></td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<p>KSDS es el tipo más utilizado. En mainframes, <code class="language-plaintext highlighter-rouge">FILE STATUS</code> puede ampliarse con el código de retorno específico de VSAM; los códigos de dos caracteres anteriores siguen siendo válidos.</p>
+
+
+
+<p>Consulta cómo crear un KSDS con <code class="language-plaintext highlighter-rouge">IDCAMS</code> en <a href="{{ "/en/programacao/cobol/jcl.html" | relative_url }}">JCL</a>.</p>
+
+
+
+<hr>
+
+
+
+<h2 id="associação-com-o-arquivo-físico">Asociación con el archivo físico</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Entorno</th>
+
+      <th>Cómo <code class="language-plaintext highlighter-rouge">ASSIGN</code> se resuelve</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><strong>GnuCOBOL</strong></td>
+
+      <td>Un nombre entre comillas se interpreta como una ruta de archivo. Si el nombre no está entre comillas, el compilador busca una variable de entorno llamada <code class="language-plaintext highlighter-rouge">DD_name</code>, <code class="language-plaintext highlighter-rouge">dd_name</code>, o <code class="language-plaintext highlighter-rouge">name</code>, y usa <code class="language-plaintext highlighter-rouge">COB_FILE_PATH</code> como prefijo del directorio.</td>
+
+    </tr>
+
+    <tr>
+
+      <td><strong>Mainframe</strong></td>
+
+      <td>El nombre identifica una instrucción <code class="language-plaintext highlighter-rouge">DD</code> de JCL que señala el dataset.</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<p>Ejemplo en GnuCOBOL con un nombre lógico:</p>
+
+
+
+<pre><code class="language-cobol">           SELECT ARQ-ENTRADA ASSIGN TO ENTRADA.
+</code></pre>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">export </span><span class="nv">DD_ENTRADA</span><span class="o">=</span>clientes.txt
+./programa
+</code></pre></div></div>
+
+
+
+<p>Esta técnica acerca el comportamiento de GnuCOBOL al de JCL y facilita trasladar programas entre ambos entornos.</p>
+
+
+
+<hr>
+
+
+
+<h2 id="ordenação-com-sort">Ordenar con SORT</h2>
+
+
+
+<p>El comando <code class="language-plaintext highlighter-rouge">SORT</code> ordena un archivo por una o más claves. Usa un archivo de trabajo declarado con <code class="language-plaintext highlighter-rouge">SD</code> (<em>descripción de ordenación</em>) en lugar de <code class="language-plaintext highlighter-rouge">FD</code>.</p>
+
+
+
+<pre><code class="language-cobol">           SELECT ARQ-ENT  ASSIGN TO "entrada.txt"
+               ORGANIZATION IS LINE SEQUENTIAL.
+           SELECT ARQ-SAI  ASSIGN TO "saida.txt"
+               ORGANIZATION IS LINE SEQUENTIAL.
+           SELECT ARQ-SORT ASSIGN TO "sortwork".
+
+       FD ARQ-ENT.
+       01 REG-ENT.
+          05 ENT-CODIGO   PIC 9(4).
+          05 ENT-NOME     PIC X(20).
+       FD ARQ-SAI.
+       01 REG-SAI         PIC X(24).
+       SD ARQ-SORT.
+       01 REG-SORT.
+          05 SD-CODIGO    PIC 9(4).
+          05 SD-NOME      PIC X(20).
+
+           SORT ARQ-SORT
+               ON ASCENDING KEY SD-NOME
+               USING ARQ-ENT
+               GIVING ARQ-SAI.
+</code></pre>
+
+
+
+<p><code class="language-plaintext highlighter-rouge">USING</code> y <code class="language-plaintext highlighter-rouge">GIVING</code> abren, leen, escriben y cierran automáticamente los archivos. Para filtrar o transformar registros durante la ordenación, usa las variantes <code class="language-plaintext highlighter-rouge">INPUT PROCEDURE</code> y <code class="language-plaintext highlighter-rouge">OUTPUT PROCEDURE</code> que utilizan <code class="language-plaintext highlighter-rouge">RELEASE</code> y <code class="language-plaintext highlighter-rouge">RETURN</code>.</p>
+
+
+
+<hr>
+
+
+
+<h2 id="boas-práticas">Buenas prácticas</h2>
+
+
+
+<ul>
+
+  <li>Declara siempre <code class="language-plaintext highlighter-rouge">FILE STATUS</code> y comprueba el resultado de <code class="language-plaintext highlighter-rouge">OPEN</code>, <code class="language-plaintext highlighter-rouge">READ</code>, <code class="language-plaintext highlighter-rouge">WRITE</code>, y <code class="language-plaintext highlighter-rouge">CLOSE</code>.</li>
+
+  <li>Cierra todos los archivos antes de <code class="language-plaintext highlighter-rouge">STOP RUN</code>.</li>
+
+  <li>Usa nombres de condición de nivel<code class="language-plaintext highlighter-rouge">88</code> para señalar el fin de archivo.</li>
+
+  <li>Mantén el diseño del registro en un <strong>copybook</strong> compartido por todos los programas que acceden al archivo.</li>
+
+  <li>Valida los datos leídos antes de utilizarlos en cálculos.</li>
+
+  <li>Prefiere <code class="language-plaintext highlighter-rouge">OPEN EXTEND</code> a <code class="language-plaintext highlighter-rouge">OPEN OUTPUT</code> cuando añadas registros.</li>
+
+</ul>
+
+
+
+<hr>
+
+
+
+<h2 id="erros-comuns">Errores comunes</h2>
+
+
+
+<ul>
+
+  <li>Usar <code class="language-plaintext highlighter-rouge">READ</code> sin <code class="language-plaintext highlighter-rouge">OPEN</code>, o después de <code class="language-plaintext highlighter-rouge">CLOSE</code>.</li>
+
+  <li>Usar el nombre del archivo en <code class="language-plaintext highlighter-rouge">WRITE</code> en lugar del nombre del registro.</li>
+
+  <li>Olvidar comprobar <code class="language-plaintext highlighter-rouge">FILE STATUS</code> y continuar después de un error al abrirlo.</li>
+
+  <li>Definir un <code class="language-plaintext highlighter-rouge">FD</code> registro con un tamaño distinto al de los registros reales del archivo.</li>
+
+  <li>Procesar el último registro dos veces al comprobar el fin de archivo en el lugar equivocado. Usa <code class="language-plaintext highlighter-rouge">AT END</code> / <code class="language-plaintext highlighter-rouge">NOT AT END</code>.</li>
+
+  <li>Usar <code class="language-plaintext highlighter-rouge">REWRITE</code> sin leer primero el registro.</li>
+
+  <li>Usar <code class="language-plaintext highlighter-rouge">OPEN OUTPUT</code> y perder los datos existentes.</li>
+
+</ul>
+
+
+
+<hr>
+
+
+
+<h2 id="resumo">Resumen</h2>
+
+
+
+<ul>
+
+  <li><code class="language-plaintext highlighter-rouge">SELECT</code> asocia el archivo lógico con el archivo físico; <code class="language-plaintext highlighter-rouge">FD</code> describe el registro.</li>
+
+  <li>Las organizaciones secuencial, indexada y relativa corresponden a ESDS, KSDS y RRDS en VSAM.</li>
+
+  <li><code class="language-plaintext highlighter-rouge">OPEN</code>, <code class="language-plaintext highlighter-rouge">READ</code>, <code class="language-plaintext highlighter-rouge">WRITE</code>, <code class="language-plaintext highlighter-rouge">REWRITE</code>, <code class="language-plaintext highlighter-rouge">DELETE</code>, <code class="language-plaintext highlighter-rouge">START</code>, y <code class="language-plaintext highlighter-rouge">CLOSE</code> forman el conjunto básico de operaciones.</li>
+
+  <li><code class="language-plaintext highlighter-rouge">FILE STATUS</code> informa del resultado de cada operación y siempre debe comprobarse.</li>
+
+  <li><code class="language-plaintext highlighter-rouge">SORT</code> ordena archivos mediante <code class="language-plaintext highlighter-rouge">USING</code>/<code class="language-plaintext highlighter-rouge">GIVING</code> o procedimientos de entrada y salida.</li>
+
+</ul>
+
+
+
+<hr>
+
+
+
+<h2 id="próximos-passos">Próximos pasos</h2>
+
+
+
+<div class="wiki-topic-list">
+
+
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/modularizacao.html" | relative_url }}">
+
+    <span class="wiki-topic-title">Siguiente: Modularización</span>
+
+    <span class="wiki-topic-description">Secciones, subprogramas, CALL, parámetros y copybooks.</span>
+
+  </a>
+
+
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
+
+    <span class="wiki-topic-title">Ejercicios</span>
+
+    <span class="wiki-topic-description">Practica la lectura, escritura y actualización de archivos.</span>
+
+  </a>
+
+
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/estruturas-dados.html" | relative_url }}">
+
+    <span class="wiki-topic-title">Volver a Estructuras de datos</span>
+
+    <span class="wiki-topic-description">Repasa PIC, OCCURS y REDEFINES.</span>
+
+  </a>
+
+
+
+</div>

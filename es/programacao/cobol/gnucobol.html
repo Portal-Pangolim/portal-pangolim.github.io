@@ -1,0 +1,584 @@
+---
+layout: default
+description: Instalación y uso de GnuCOBOL para compilar, ejecutar y estudiar programas COBOL en un entorno local.
+title: GnuCOBOL
+lang: es
+translation_of: /programacao/cobol/gnucobol.html
+permalink: /es/programacao/cobol/gnucobol.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 17l6-6-6-6"></path>
+    <path d="M12 19h8"></path>
+  </svg>
+  GnuCOBOL
+</h1>
+
+<blockquote>
+  <p>Instala GnuCOBOL para compilar, ejecutar y desarrollar programas COBOL en entornos modernos. Úsalo como laboratorio local para practicar.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="objetivos">Objetivos</h2>
+
+<p>Al terminar esta sección, podrás:</p>
+
+<ul>
+  <li>Explicar qué es GnuCOBOL y cómo compila un programa.</li>
+  <li>Instalar el compilador en tu sistema operativo y comprobar la instalación.</li>
+  <li>Compilar y ejecutar programas con el comando <code class="language-plaintext highlighter-rouge">cobc</code>.</li>
+  <li>Usar las principales opciones de compilación, incluido el formato libre y la depuración.</li>
+  <li>Organizar un proyecto con programas, módulos y copybooks.</li>
+  <li>Identificar y corregir los errores de compilación y ejecución más comunes.</li>
+</ul>
+
+<hr>
+
+<h2 id="o-que-é-o-gnucobol">¿Qué es GnuCOBOL?</h2>
+
+<p><strong>GnuCOBOL</strong> (antes OpenCOBOL) es un compilador COBOL gratuito y de código abierto que funciona en Windows, Linux y macOS. Permite estudiar y desarrollar programas COBOL en una computadora personal sin acceder a un mainframe.</p>
+
+<p>Implementa gran parte de los estándares COBOL-85, COBOL 2002 y COBOL 2014, además de extensiones de otros fabricantes. Por eso, se utiliza a menudo para aprender, crear prototipos y ejecutar programas COBOL fuera del mainframe.</p>
+
+<p><strong>GnuCOBOL no es un compilador para mainframe.</strong> No ejecuta de forma nativa JCL, CICS ni DB2. Estos temas se explican en <a href="{{ "/es/programacao/cobol/mainframe.html" | relative_url }}">Mainframe y JCL</a>. Sin embargo, GnuCOBOL funciona muy bien para aprender los fundamentos de COBOL.</p>
+
+<hr>
+
+<h2 id="como-funciona">Cómo funciona</h2>
+
+<p>GnuCOBOL no genera código máquina directamente. El comando <code class="language-plaintext highlighter-rouge">cobc</code> traduce el código COBOL a <strong>lenguaje C</strong> y entrega el resultado a un compilador de C (como GCC), que genera el ejecutable final.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["Código fuente COBOL&lt;br/&gt;programa.cob"] --&gt; B["cobc&lt;br/&gt;traduce a C"]
+    B --&gt; C["Código C&lt;br/&gt;generado"]
+    C --&gt; D["Compilador de C&lt;br/&gt;GCC"]
+    D --&gt; E["Ejecutable&lt;br/&gt;o módulo"]
+    F["libcob&lt;br/&gt;biblioteca de ejecución"] -.-&gt; E
+</code></pre>
+
+<p>Consecuencias prácticas:</p>
+
+<ul>
+  <li>Un <strong>compilador de C</strong> debe estar disponible. Suele incluirse en las distribuciones precompiladas para Windows o instalarse como dependencia de los paquetes de Linux y macOS.</li>
+  <li>El programa generado depende de la biblioteca de ejecución <strong>libcob</strong> que implementa comandos como <code class="language-plaintext highlighter-rouge">DISPLAY</code> y <code class="language-plaintext highlighter-rouge">ACCEPT</code>, además del acceso a archivos.</li>
+</ul>
+
+<hr>
+
+<h2 id="instalação">Instalación</h2>
+
+<h3 id="linux">Linux</h3>
+
+<p>En la mayoría de las distribuciones, GnuCOBOL está en los repositorios oficiales:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Debian, Ubuntu e derivados</span>
+<span class="nb">sudo </span>apt update
+<span class="nb">sudo </span>apt <span class="nb">install </span>gnucobol
+
+<span class="c"># Fedora</span>
+<span class="nb">sudo </span>dnf <span class="nb">install </span>gnucobol
+</code></pre></div></div>
+
+<h3 id="macos">macOS</h3>
+
+<p>Con el gestor de paquetes <a href="https://brew.sh">Homebrew</a>  :</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>brew <span class="nb">install </span>gnucobol
+</code></pre></div></div>
+
+<h3 id="windows">Windows</h3>
+
+<p>Hay dos opciones:</p>
+
+<ol>
+  <li><strong>WSL (recomendado):</strong> instala el Subsistema de Windows para Linux con <code class="language-plaintext highlighter-rouge">wsl --install</code>, abre la distribución (por ejemplo, Ubuntu) y sigue los pasos para Linux anteriores. El entorno es igual al de Linux, lo que facilita seguir los ejemplos de esta documentación.</li>
+  <li><strong>Binarios precompilados:</strong> descarga una distribución para Windows desde la página oficial del proyecto y usa el símbolo del sistema incluido, que ya está configurado con el compilador de C y las variables de entorno.</li>
+</ol>
+
+<h3 id="verificando-a-instalação">Comprueba la instalación</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">--version</span>
+</code></pre></div></div>
+
+<p>La salida muestra la versión de <code class="language-plaintext highlighter-rouge">cobc</code>, la versión del compilador de C que utiliza y la fecha de compilación. Se recomienda la serie <strong>3.x</strong> (3.2 o posterior). Las versiones anteriores, que pueden encontrarse en repositorios desactualizados, sirven para un uso básico, pero quizá no admitan algunas funciones.</p>
+
+<blockquote>
+  <p><strong>Consejo:</strong> El sitio web oficial del proyecto, <a href="https://gnucobol.sourceforge.io">gnucobol.sourceforge.io</a>, ofrece las descargas más recientes y la documentación completa.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="primeiro-programa">Primer programa</h2>
+
+<p>Crea un archivo llamado <code class="language-plaintext highlighter-rouge">ola.cob</code> con el contenido siguiente. En formato fijo, el código fuente comienza en la <strong>columna 8</strong>.</p>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OLAMUNDO.
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           DISPLAY "Ola, GnuCOBOL!".
+           STOP RUN.
+</code></pre>
+
+<p>Compila y ejecuta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">-x</span> ola.cob
+./ola
+</code></pre></div></div>
+
+<p>Salida:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ola, GnuCOBOL!
+</code></pre></div></div>
+
+<p>Qué hace cada parte:</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">cobc</code> es el compilador de GnuCOBOL.</li>
+  <li><code class="language-plaintext highlighter-rouge">-x</code> indica que el resultado debe ser un <strong>programa ejecutable</strong>.</li>
+  <li>Sin <code class="language-plaintext highlighter-rouge">-o</code>, el ejecutable utiliza el nombre del archivo fuente (<code class="language-plaintext highlighter-rouge">ola</code> o <code class="language-plaintext highlighter-rouge">ola.exe</code> en Windows).</li>
+  <li><code class="language-plaintext highlighter-rouge">./ola</code> ejecuta el programa. El prefijo <code class="language-plaintext highlighter-rouge">./</code> es necesario en Linux y macOS para ejecutar un archivo del directorio actual.</li>
+</ol>
+
+<hr>
+
+<h2 id="o-comando-cobc">El comando cobc</h2>
+
+<p>La sintaxis general del comando es:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="o">[</span>options] source-file <span class="o">[</span>source-file ...]
+</code></pre></div></div>
+
+<h3 id="opções-mais-usadas">Opciones de uso común</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Opción</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-x</code></td>
+      <td>Genera un <strong>programa ejecutable</strong></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-m</code></td>
+      <td>Genera un <strong>módulo</strong> (<code class="language-plaintext highlighter-rouge">.so</code> o <code class="language-plaintext highlighter-rouge">.dll</code> biblioteca) para la carga dinámica de subprogramas <code class="language-plaintext highlighter-rouge">CALL</code>s</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-o name</code></td>
+      <td>Define el nombre del archivo de salida</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-free</code></td>
+      <td>Lee el código fuente en <strong>formato libre</strong></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-fixed</code></td>
+      <td>Lee el código fuente en <strong>formato fijo</strong> (predeterminado)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-std=dialect</code></td>
+      <td>Selecciona un dialecto, como <code class="language-plaintext highlighter-rouge">cobol85</code>, <code class="language-plaintext highlighter-rouge">cobol2014</code>, <code class="language-plaintext highlighter-rouge">ibm</code> o <code class="language-plaintext highlighter-rouge">mf</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-Wall</code></td>
+      <td>Activa la mayoría de las advertencias del compilador</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-g</code></td>
+      <td>Incluye información de depuración para herramientas como <code class="language-plaintext highlighter-rouge">gdb</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-debug</code></td>
+      <td>Activa comprobaciones en tiempo de ejecución, como los límites de las tablas</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-I directory</code></td>
+      <td>Indica dónde buscar los <strong>copybooks</strong> incluidos mediante <code class="language-plaintext highlighter-rouge">COPY</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-c</code></td>
+      <td>Compila a un archivo objeto sin enlazar un ejecutable</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-j</code></td>
+      <td>Ejecuta el programa inmediatamente después de compilar</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-O</code>, <code class="language-plaintext highlighter-rouge">-O2</code></td>
+      <td>Activa las optimizaciones</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--help</code></td>
+      <td>Muestra todas las opciones disponibles</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="exemplos">Ejemplos</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Executável com nome definido</span>
+cobc <span class="nt">-x</span> <span class="nt">-o</span> folha folha.cob
+
+<span class="c"># Compilar e executar em um só comando</span>
+cobc <span class="nt">-x</span> <span class="nt">-j</span> ola.cob
+
+<span class="c"># Compilar com avisos e verificações em tempo de execução</span>
+cobc <span class="nt">-x</span> <span class="nt">-Wall</span> <span class="nt">-debug</span> <span class="nt">-g</span> folha.cob
+
+<span class="c"># Programa com dois fontes, ligados em um único executável</span>
+cobc <span class="nt">-x</span> principal.cob calculo.cob
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Consejo:</strong> Mientras aprendes, compila con <code class="language-plaintext highlighter-rouge">-Wall</code>. Las advertencias ayudan a detectar variables sin usar, truncamientos y otros problemas antes de que causen errores.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="executando-um-programa">Ejecución de un programa</h2>
+
+<p>Un programa generado con <code class="language-plaintext highlighter-rouge">-x</code> puede ejecutarse directamente desde el sistema operativo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./ola
+</code></pre></div></div>
+
+<p>Para leer datos del teclado, un programa utiliza <code>ACCEPT</code>. Por ejemplo, en <code>soma.cob</code>:</p>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SOMA.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-A       PIC 9(4) VALUE ZEROS.
+       01 WS-B       PIC 9(4) VALUE ZEROS.
+       01 WS-TOTAL   PIC 9(5) VALUE ZEROS.
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           DISPLAY "Primeiro numero: " WITH NO ADVANCING.
+           ACCEPT WS-A.
+           DISPLAY "Segundo numero: " WITH NO ADVANCING.
+           ACCEPT WS-B.
+           ADD WS-A TO WS-B GIVING WS-TOTAL.
+           DISPLAY "Total: " WS-TOTAL.
+           STOP RUN.
+</code></pre>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">-x</span> soma.cob
+./soma
+</code></pre></div></div>
+
+<p>Ejemplo de ejecución:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Primeiro numero: 10
+Segundo numero: 20
+Total: 00030
+</code></pre></div></div>
+
+<p>Aparecen ceros a la izquierda porque el campo está declarado como <code class="language-plaintext highlighter-rouge">PIC 9(5)</code>. El formato numérico de salida se explica en <a href="{{ "/es/programacao/cobol/estruturas-dados.html" | relative_url }}">Estructuras de datos</a>.</p>
+
+<hr>
+
+<h2 id="formato-fixo-e-formato-livre">Formato fijo y formato libre</h2>
+
+<p>De forma predeterminada, <code class="language-plaintext highlighter-rouge">cobc</code> espera el formato fijo, con las áreas y columnas descritas en <a href="{{ "/es/programacao/cobol/fundamentos.html" | relative_url }}">Fundamentos</a>. Para escribir sin preocuparte por la posición de las columnas, usa el formato libre.</p>
+
+<p>Archivo <code>livre.cob</code>:</p>
+
+<pre><code class="language-cobol">IDENTIFICATION DIVISION.
+PROGRAM-ID. LIVRE.
+PROCEDURE DIVISION.
+    DISPLAY "Formato livre".
+    STOP RUN.
+</code></pre>
+
+<p>Compilación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">-x</span> <span class="nt">-free</span> livre.cob
+</code></pre></div></div>
+
+<p>También es posible declarar el formato en el propio archivo, en la primera línea:</p>
+
+<pre><code class="language-cobol">&gt;&gt;SOURCE FORMAT IS FREE
+</code></pre>
+
+<p>En este material, los ejemplos usan el formato fijo para mantener la equivalencia con el código de mainframe.</p>
+
+<hr>
+
+<h2 id="módulos-e-subprogramas">Módulos y subprogramas</h2>
+
+<p>Un programa puede llamar a otro mediante <code class="language-plaintext highlighter-rouge">CALL</code>. En GnuCOBOL, puedes organizarlo de dos maneras.</p>
+
+<p><strong>Subprograma</strong> (<code class="language-plaintext highlighter-rouge">subprog.cob</code>):</p>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBPROG.
+
+       PROCEDURE DIVISION.
+       INICIO.
+           DISPLAY "Executando o subprograma".
+           GOBACK.
+</code></pre>
+
+<p><strong>Programa principal</strong> (<code class="language-plaintext highlighter-rouge">mainprog.cob</code>):</p>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+
+       PROCEDURE DIVISION.
+       INICIO.
+           CALL "SUBPROG".
+           STOP RUN.
+</code></pre>
+
+<h3 id="opção-1-ligar-tudo-em-um-único-executável">Opción 1: enlazar todo en un ejecutable</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">-x</span> mainprog.cob subprog.cob <span class="nt">-o</span> app
+./app
+</code></pre></div></div>
+
+<h3 id="opção-2-módulo-carregado-em-tempo-de-execução">Opción 2: cargar un módulo en tiempo de ejecución</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">-m</span> subprog.cob
+cobc <span class="nt">-x</span> mainprog.cob
+<span class="nb">export </span><span class="nv">COB_LIBRARY_PATH</span><span class="o">=</span><span class="nb">.</span>
+./mainprog
+</code></pre></div></div>
+
+<p>El primer comando genera el módulo (<code class="language-plaintext highlighter-rouge">subprog.so</code> en Linux, <code class="language-plaintext highlighter-rouge">subprog.dll</code> en Windows). La variable <code class="language-plaintext highlighter-rouge">COB_LIBRARY_PATH</code> indica al programa dónde buscar los módulos. En Windows, usa <code class="language-plaintext highlighter-rouge">set COB_LIBRARY_PATH=.</code> en el símbolo del sistema.</p>
+
+<p>También es posible ejecutar un módulo independiente con <code class="language-plaintext highlighter-rouge">cobcrun</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobcrun SUBPROG
+</code></pre></div></div>
+
+<p>El paso de parámetros, la <code class="language-plaintext highlighter-rouge">LINKAGE SECTION</code> y <code class="language-plaintext highlighter-rouge">COPY</code> se explican en el capítulo de <a href="{{ "/es/programacao/cobol/modularizacao.html" | relative_url }}">Modularización</a>.</p>
+
+<hr>
+
+<h2 id="variáveis-de-ambiente-úteis">Variables de entorno útiles</h2>
+
+<p>El comportamiento del programa en ejecución puede ajustarse mediante variables de entorno sin volver a compilar:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COB_LIBRARY_PATH</code></td>
+      <td>Directorios donde buscar los módulos llamados por <code class="language-plaintext highlighter-rouge">CALL</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COB_FILE_PATH</code></td>
+      <td>Prefijo de directorio para los archivos que abre el programa</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COBCPY</code></td>
+      <td>Directorios donde buscar copybooks durante la compilación</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Ejemplo en Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">export </span><span class="nv">COB_FILE_PATH</span><span class="o">=</span>./dados
+<span class="nb">export </span><span class="nv">COBCPY</span><span class="o">=</span>./copy
+</code></pre></div></div>
+
+<p>El uso de archivos externos se trata en <a href="{{ "/es/programacao/cobol/arquivos.html" | relative_url }}">Archivos</a>.</p>
+
+<hr>
+
+<h2 id="organização-de-um-projeto">Organización del proyecto</h2>
+
+<p>Una estructura sencilla y común para un proyecto de estudio:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>meu-projeto/
+├── src/        programas e subprogramas (.cob)
+├── copy/       copybooks (.cpy)
+├── dados/      arquivos de entrada e saída
+├── bin/        executáveis e módulos gerados
+└── Makefile    automatização da compilação
+</code></pre></div></div>
+
+<p>Las extensiones de archivo habituales son <code class="language-plaintext highlighter-rouge">.cob</code> o <code class="language-plaintext highlighter-rouge">.cbl</code> para los programas y <code class="language-plaintext highlighter-rouge">.cpy</code> para los copybooks.</p>
+
+<h3 id="automatizando-com-makefile">Automatización con Makefile</h3>
+
+<div class="language-makefile highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">COBC</span>  <span class="o">=</span> cobc
+<span class="nv">FLAGS</span> <span class="o">=</span> <span class="nt">-x</span> <span class="nt">-Wall</span> <span class="nt">-I</span> copy
+
+<span class="nl">bin/folha</span><span class="o">:</span> <span class="nf">src/folha.cob</span>
+	<span class="nv">$(COBC)</span> <span class="nv">$(FLAGS)</span> <span class="nt">-o</span> <span class="nv">$@</span> <span class="nv">$&lt;</span>
+
+<span class="nl">clean</span><span class="o">:</span>
+	<span class="nb">rm</span> <span class="nt">-f</span> bin/<span class="k">*</span>
+</code></pre></div></div>
+
+<p>Ejecuta <code class="language-plaintext highlighter-rouge">make bin/folha</code> para compilar y <code class="language-plaintext highlighter-rouge">make clean</code> para limpiar. Los Makefiles requieren una <strong>tabulación</strong>, no espacios, antes de los comandos de las reglas.</p>
+
+<hr>
+
+<h2 id="depuração-e-mensagens-de-erro">Depuración y mensajes de error</h2>
+
+<h3 id="erros-de-compilação">Errores de compilación</h3>
+
+<p><code class="language-plaintext highlighter-rouge">cobc</code> indica el archivo, la línea y la causa del error:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>folha.cob:12: error: syntax error, unexpected ...
+</code></pre></div></div>
+
+<p>Comprueba primero la línea indicada y la <strong>línea anterior</strong>. La falta de un punto suele provocar un error en la línea siguiente.</p>
+
+<h3 id="verificações-em-tempo-de-execução">Comprobaciones en tiempo de ejecución</h3>
+
+<p>Con <code class="language-plaintext highlighter-rouge">-debug</code>, el programa detecta problemas como el acceso a una tabla fuera de sus límites y se detiene con un mensaje de <code class="language-plaintext highlighter-rouge">libcob</code> en vez de continuar con datos dañados:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cobc <span class="nt">-x</span> <span class="nt">-debug</span> tabela.cob
+</code></pre></div></div>
+
+<h3 id="depuração-com-display">Depuración con DISPLAY</h3>
+
+<p>La técnica inicial más sencilla y eficaz consiste en mostrar el valor de las variables en puntos estratégicos:</p>
+
+<pre><code class="language-cobol">           DISPLAY "DEBUG WS-TOTAL=" WS-TOTAL.
+</code></pre>
+
+<p>Las líneas marcadas con <code class="language-plaintext highlighter-rouge">D</code> en la columna 7 solo se compilan cuando la depuración está habilitada. Esto permite conservar estas instrucciones <code class="language-plaintext highlighter-rouge">DISPLAY</code> en el código fuente sin incluirlas en la versión final:</p>
+
+<pre><code class="language-cobol">      D    DISPLAY "DEBUG WS-TOTAL=" WS-TOTAL.
+</code></pre>
+
+<hr>
+
+<h2 id="editores-e-ferramentas">Editores y herramientas</h2>
+
+<p>GnuCOBOL no requiere un IDE: basta con un editor de texto y la terminal. Algunas opciones populares:</p>
+
+<ul>
+  <li><strong>Visual Studio Code</strong>, con una extensión COBOL para resaltar la sintaxis y una regla de columnas.</li>
+  <li><strong>Vim</strong>, <strong>Nano</strong>, o cualquier editor de texto sencillo.</li>
+  <li><strong>IDE especializados</strong> para GnuCOBOL, disponibles en algunos entornos.</li>
+</ul>
+
+<blockquote>
+  <p><strong>Consejo:</strong> Activa una <strong>regla de columnas</strong> en el editor y marca las columnas 8, 12 y 72. Esto ayuda a evitar muchos errores del formato fijo.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="erros-comuns">Errores comunes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Síntoma</th>
+      <th>Causa probable</th>
+      <th>Solución</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cobc: command not found</code></td>
+      <td>GnuCOBOL no está instalado o no está en <code class="language-plaintext highlighter-rouge">PATH</code></td>
+      <td>Instala GnuCOBOL o ajusta <code class="language-plaintext highlighter-rouge">PATH</code>; compruébalo con <code class="language-plaintext highlighter-rouge">cobc --version</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">syntax error</code> justo después de una instrucción</td>
+      <td>Falta un punto en la línea anterior</td>
+      <td>Comprueba los puntos al final de las instrucciones</td>
+    </tr>
+    <tr>
+      <td>Error en una línea que parece correcta</td>
+      <td>El código empieza en las columnas 1 a 6 o después de la columna 72</td>
+      <td>Comprueba las columnas o compila con <code class="language-plaintext highlighter-rouge">-free</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">./programa: No such file</code> o <code class="language-plaintext highlighter-rouge">command not found</code> al ejecutar el programa</td>
+      <td>Se invoca el ejecutable sin <code class="language-plaintext highlighter-rouge">./</code> o desde otro directorio</td>
+      <td>Usa <code class="language-plaintext highlighter-rouge">./programa</code> desde el directorio correcto</td>
+    </tr>
+    <tr>
+      <td>No se encuentra el módulo al usar <code class="language-plaintext highlighter-rouge">CALL</code></td>
+      <td><code class="language-plaintext highlighter-rouge">COB_LIBRARY_PATH</code> no está definida o el módulo no se compiló con <code class="language-plaintext highlighter-rouge">-m</code></td>
+      <td>Compila el módulo y define la variable</td>
+    </tr>
+    <tr>
+      <td>No se encuentra el archivo al abrirlo</td>
+      <td>La ruta es incorrecta o <code class="language-plaintext highlighter-rouge">COB_FILE_PATH</code> está definida de forma incorrecta</td>
+      <td>Comprueba la ruta y el directorio de trabajo</td>
+    </tr>
+    <tr>
+      <td>El programa no termina o continúa más allá del final esperado</td>
+      <td><code class="language-plaintext highlighter-rouge">STOP RUN</code> o <code class="language-plaintext highlighter-rouge">GOBACK</code> no aparece</td>
+      <td>Añade la instrucción de terminación adecuada al final de la lógica</td>
+    </tr>
+    <tr>
+      <td>El comportamiento cambia inesperadamente después de una actualización</td>
+      <td>Hay más de una versión de <code class="language-plaintext highlighter-rouge">cobc</code> instalada</td>
+      <td>Comprueba <code class="language-plaintext highlighter-rouge">which cobc</code> y <code class="language-plaintext highlighter-rouge">cobc --version</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="para-praticar">Para practicar</h2>
+
+<ol>
+  <li>Instala GnuCOBOL y compruébalo con <code class="language-plaintext highlighter-rouge">cobc --version</code>.</li>
+  <li>Compila y ejecuta el programa <code class="language-plaintext highlighter-rouge">ola.cob</code> de este capítulo.</li>
+  <li>Cambia el mensaje, vuelve a compilar y ejecútalo de nuevo.</li>
+  <li>Compila <code class="language-plaintext highlighter-rouge">soma.cob</code> con <code class="language-plaintext highlighter-rouge">-Wall</code> y comprueba si hay advertencias.</li>
+  <li>Reescribe <code class="language-plaintext highlighter-rouge">ola.cob</code> en formato libre y compílalo con <code class="language-plaintext highlighter-rouge">-free</code>.</li>
+  <li>Genera un módulo con <code class="language-plaintext highlighter-rouge">-m</code> y llámalo desde otro programa.</li>
+</ol>
+
+<p>Encontrarás más actividades en la sección de <a href="{{ "/es/programacao/cobol/exercicios.html" | relative_url }}">Ejercicios</a>.</p>
+
+<hr>
+
+<h2 id="resumo">Resumen</h2>
+
+<ul>
+  <li>GnuCOBOL es un compilador COBOL gratuito que traduce el código a C y utiliza un compilador de C para generar el ejecutable.</li>
+  <li><code class="language-plaintext highlighter-rouge">cobc -x</code> genera un ejecutable, <code class="language-plaintext highlighter-rouge">cobc -m</code> genera un módulo y <code class="language-plaintext highlighter-rouge">-o</code> define el nombre de la salida.</li>
+  <li><code class="language-plaintext highlighter-rouge">-free</code> activa el formato libre; de forma predeterminada se usa el formato fijo, con código desde la columna 8.</li>
+  <li><code class="language-plaintext highlighter-rouge">-Wall</code>, <code class="language-plaintext highlighter-rouge">-g</code>, y <code class="language-plaintext highlighter-rouge">-debug</code> te ayudan a encontrar errores mientras aprendes.</li>
+  <li>Variables de entorno como <code class="language-plaintext highlighter-rouge">COB_LIBRARY_PATH</code>, <code class="language-plaintext highlighter-rouge">COB_FILE_PATH</code>, y <code class="language-plaintext highlighter-rouge">COBCPY</code> controlan dónde buscan el compilador y el entorno de ejecución los módulos, archivos y copybooks.</li>
+  <li>GnuCOBOL es adecuado para aprender COBOL, pero no sustituye a JCL, CICS ni DB2 en mainframe.</li>
+</ul>
+
+<hr>
+
+<h2 id="próximos-passos">Siguientes pasos</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/es/programacao/cobol/programacao.html" | relative_url }}">
+    <span class="wiki-topic-title">Siguiente: Programación</span>
+    <span class="wiki-topic-description">Variables, operaciones, condiciones, bucles y control de flujo.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/programacao/cobol/exercicios.html" | relative_url }}">
+    <span class="wiki-topic-title">Ejercicios</span>
+    <span class="wiki-topic-description">Practica la compilación y ejecución de programas con ejercicios para principiantes.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/programacao/cobol/fundamentos.html" | relative_url }}">
+    <span class="wiki-topic-title">Volver a Fundamentos</span>
+    <span class="wiki-topic-description">Repasa las divisiones, el formato del código y las reglas de sintaxis.</span>
+  </a>
+
+</div>

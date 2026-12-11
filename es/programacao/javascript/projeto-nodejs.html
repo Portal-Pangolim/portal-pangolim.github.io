@@ -1,0 +1,1255 @@
+---
+layout: default
+title: 'JavaScript: primer proyecto con Node.js'
+description: Primeros conceptos de JavaScript con Node.js en Windows, hasta crear un pequeño administrador de servidores.
+lang: es
+translation_of: /programacao/javascript/projeto-nodejs.html
+permalink: /es/programacao/javascript/projeto-nodejs.html
+---
+<h1 id="javascript-primeiro-projeto-com-nodejs">JavaScript: primer proyecto con Node.js</h1>
+
+<p>Aprende los fundamentos de JavaScript con <strong>Node.js</strong> en Windows.</p>
+
+<p>Empieza con un programa sencillo y avanza hasta crear un pequeño proyecto para administrar servidores.</p>
+
+<blockquote>
+  <p><strong>Cómo usar este tutorial:</strong> Escribe y ejecuta cada ejemplo por tu cuenta. Comprueba el resultado antes de continuar y luego practica con los ejercicios del final.</p>
+</blockquote>
+
+<h2 id="sumário">Contenido</h2>
+
+<ol>
+  <li><a href="#1-pr%C3%A9-requisitos">Requisitos previos</a></li>
+  <li><a href="#2-criar-a-pasta-do-projeto">Crear la carpeta del proyecto</a></li>
+  <li><a href="#3-criar-o-primeiro-arquivo-javascript">Crear el primer archivo JavaScript</a></li>
+  <li><a href="#4-vari%C3%A1veis-e-tipos-de-dados">Variables y tipos de datos</a></li>
+  <li><a href="#5-opera%C3%A7%C3%B5es-matem%C3%A1ticas">Operaciones matemáticas</a></li>
+  <li><a href="#6-condi%C3%A7%C3%B5es">Condiciones</a></li>
+  <li><a href="#7-arrays">Arreglos</a></li>
+  <li><a href="#8-percorrendo-uma-lista">Recorrer un arreglo</a></li>
+  <li><a href="#9-objetos">Objetos</a></li>
+  <li><a href="#10-fun%C3%A7%C3%B5es">Funciones</a></li>
+  <li><a href="#11-template-strings">Literales de plantilla</a></li>
+  <li><a href="#12-primeiro-programa-usando-v%C3%A1rios-conceitos">Combinar los conceptos en un programa</a></li>
+  <li><a href="#13-inicializar-um-projeto-com-npm">Inicializar un proyecto con npm</a></li>
+  <li><a href="#14-criar-o-comando-npm-start">Configurar el script start de npm</a></li>
+  <li><a href="#15-receber-entrada-do-usu%C3%A1rio">Leer la entrada del usuario</a></li>
+  <li><a href="#16-erros-comuns">Errores comunes</a></li>
+  <li><a href="#17-pr%C3%B3ximo-projeto-gerenciador-de-servidores">Siguiente proyecto: administrador de servidores</a></li>
+  <li><a href="#18-o-que-estudar-depois">Qué estudiar a continuación</a></li>
+  <li><a href="#19-exerc%C3%ADcios">Ejercicios</a></li>
+</ol>
+
+<hr>
+
+<h2 id="1-pré-requisitos">1. Requisitos previos</h2>
+
+<p>Necesitarás:</p>
+
+<ul>
+  <li>La versión LTS de <strong>Node.js</strong>que incluye <strong>npm</strong>.</li>
+  <li>Un <strong>editor de código</strong> como VS Code.</li>
+  <li><strong>PowerShell</strong>, que viene incluido en Windows.</li>
+</ul>
+
+<p>Comprueba que Node.js y npm estén instalados.</p>
+
+<p>En PowerShell:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">node</span><span class="w"> </span><span class="nt">--version</span><span class="w">
+</span><span class="n">npm</span><span class="w"> </span><span class="nt">--version</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ejemplo de salida. Los números de versión pueden variar.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>v24.x.x
+11.x.x
+</code></pre></div></div>
+
+<p>Si PowerShell no encuentra <code class="language-plaintext highlighter-rouge">node</code>, instala Node.js desde el <a href="https://nodejs.org/">sitio web oficial</a> o con <code class="language-plaintext highlighter-rouge">winget</code>:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">winget</span><span class="w"> </span><span class="nx">install</span><span class="w"> </span><span class="nx">OpenJS.NodeJS.LTS</span><span class="w">
+</span></code></pre></div></div>
+
+<p><strong>Reinicia PowerShell</strong> para que reconozca el <code class="language-plaintext highlighter-rouge">PATH</code>.</p>
+
+<h3 id="11-erro-de-política-de-execução-do-powershell">1.1 Error de directiva de ejecución de PowerShell</h3>
+
+<p>Si al ejecutar <code class="language-plaintext highlighter-rouge">npm</code> aparece un error de directiva de ejecución de scripts, puedes cambiar la directiva para el usuario actual:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Set-ExecutionPolicy</span><span class="w"> </span><span class="nt">-Scope</span><span class="w"> </span><span class="nx">CurrentUser</span><span class="w"> </span><span class="nt">-ExecutionPolicy</span><span class="w"> </span><span class="nx">RemoteSigned</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Luego abre una nueva sesión de PowerShell y vuelve a probar:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">npm</span><span class="w"> </span><span class="nt">--version</span><span class="w">
+</span></code></pre></div></div>
+
+<blockquote>
+  <p><strong>Alternativa:</strong> Ejecuta <code class="language-plaintext highlighter-rouge">npm.cmd</code> directamente, por ejemplo <code class="language-plaintext highlighter-rouge">npm.cmd --version</code>, para usar npm con la directiva de ejecución actual.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="2-criar-a-pasta-do-projeto">2. Crear la carpeta del proyecto</h2>
+
+<p>En PowerShell:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="bp">$HOME</span><span class="w">
+</span><span class="n">mkdir</span><span class="w"> </span><span class="nx">meu-primeiro-js</span><span class="w">
+</span><span class="n">cd</span><span class="w"> </span><span class="nx">meu-primeiro-js</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Comprueba el directorio actual:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">pwd</span><span class="w">
+</span></code></pre></div></div>
+
+<p>El resultado será similar a:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Path
+----
+C:\Users\SeuUsuario\meu-primeiro-js
+</code></pre></div></div>
+
+<p>La estructura inicial será:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>meu-primeiro-js/
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-criar-o-primeiro-arquivo-javascript">3. Crear el primer archivo JavaScript</h2>
+
+<p>Crea un archivo llamado <code class="language-plaintext highlighter-rouge">app.js</code> en PowerShell:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">New-Item</span><span class="w"> </span><span class="nx">app.js</span><span class="w"> </span><span class="nt">-ItemType</span><span class="w"> </span><span class="nx">File</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Abre la carpeta en VS Code:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">code</span><span class="w"> </span><span class="o">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Añade el siguiente código a <code class="language-plaintext highlighter-rouge">app.js</code>:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Olá, mundo!</span><span class="dl">"</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Ejecútalo en PowerShell:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">node</span><span class="w"> </span><span class="nx">app.js</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Olá, mundo!
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Importante:</strong> Ejecuta <code class="language-plaintext highlighter-rouge">node app.js</code> desde el directorio que contiene <code class="language-plaintext highlighter-rouge">app.js</code>.</p>
+
+  <p>Por ejemplo, si ejecutas el comando desde <code class="language-plaintext highlighter-rouge">C:\Windows\System32</code>, Node.js buscará:</p>
+
+  <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>C:\Windows\System32\app.js
+</code></pre></div>  </div>
+
+  <p>Node.js muestra <code class="language-plaintext highlighter-rouge">MODULE_NOT_FOUND</code> si el archivo no está en ese directorio.</p>
+</blockquote>
+
+<blockquote>
+  <p><strong>Consejo:</strong> Ejecuta <code class="language-plaintext highlighter-rouge">node</code> sin nombre de archivo para abrir el REPL interactivo y probar fragmentos breves. Para salir, escribe <code class="language-plaintext highlighter-rouge">.exit</code> o pulsa <code class="language-plaintext highlighter-rouge">Ctrl + C</code> dos veces.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="4-variáveis-e-tipos-de-dados">4. Variables y tipos de datos</h2>
+
+<p>Las variables almacenan información.</p>
+
+<h3 id="41-const">4.1 <code class="language-plaintext highlighter-rouge">const</code></h3>
+
+<p>Usa <code class="language-plaintext highlighter-rouge">const</code> cuando la variable mantenga la misma asignación:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nome</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">João</span><span class="dl">"</span><span class="p">;</span>
+<span class="kd">const</span> <span class="nx">idade</span> <span class="o">=</span> <span class="mi">35</span><span class="p">;</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Nome:</span><span class="dl">"</span><span class="p">,</span> <span class="nx">nome</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Idade:</span><span class="dl">"</span><span class="p">,</span> <span class="nx">idade</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nome: João
+Idade: 35
+</code></pre></div></div>
+
+<p>Reasignar una <code class="language-plaintext highlighter-rouge">const</code> provoca un error:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">pais</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">Brasil</span><span class="dl">"</span><span class="p">;</span>
+<span class="nx">pais</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">Argentina</span><span class="dl">"</span><span class="p">;</span>
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>TypeError: Assignment to constant variable.
+</code></pre></div></div>
+
+<h3 id="42-let">4.2 <code class="language-plaintext highlighter-rouge">let</code></h3>
+
+<p>Usa <code class="language-plaintext highlighter-rouge">let</code> cuando necesites reasignar una variable:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">let</span> <span class="nx">idade</span> <span class="o">=</span> <span class="mi">35</span><span class="p">;</span>
+
+<span class="nx">idade</span> <span class="o">=</span> <span class="mi">36</span><span class="p">;</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">idade</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>36
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Regla práctica:</strong> Empieza siempre con <code class="language-plaintext highlighter-rouge">const</code> y usa <code class="language-plaintext highlighter-rouge">let</code> solo cuando necesites cambiar el valor. Evita <code class="language-plaintext highlighter-rouge">var</code>, que es la forma antigua y tiene un comportamiento confuso.</p>
+</blockquote>
+
+<h3 id="43-tipos-de-dados">4.3 Tipos de datos</h3>
+
+<p>Los tipos más comunes son:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Tipo</th>
+      <th style="text-align: left">Ejemplo</th>
+      <th style="text-align: left">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">string</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">"srv01"</code></td>
+      <td style="text-align: left">Texto</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">number</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">35</code>, <code class="language-plaintext highlighter-rouge">3.14</code></td>
+      <td style="text-align: left">Números enteros y decimales</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">boolean</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">true</code>, <code class="language-plaintext highlighter-rouge">false</code></td>
+      <td style="text-align: left">Verdadero o falso</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">undefined</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">undefined</code></td>
+      <td style="text-align: left">Ausencia de un valor asignado</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">null</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">null</code></td>
+      <td style="text-align: left">Ausencia explícita de un valor</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">object</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">&#123; nome: "João" }</code></td>
+      <td style="text-align: left">Objetos y arreglos</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Usa <code class="language-plaintext highlighter-rouge">typeof</code> para inspeccionar el tipo de un valor:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="k">typeof</span> <span class="dl">"</span><span class="s2">srv01</span><span class="dl">"</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="k">typeof</span> <span class="mi">35</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="k">typeof</span> <span class="kc">true</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>string
+number
+boolean
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-operações-matemáticas">5. Operaciones matemáticas</h2>
+
+<p>JavaScript también puede realizar cálculos:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">salario</span> <span class="o">=</span> <span class="mi">6000</span><span class="p">;</span>
+<span class="kd">const</span> <span class="nx">vale</span> <span class="o">=</span> <span class="mi">900</span><span class="p">;</span>
+
+<span class="kd">const</span> <span class="nx">total</span> <span class="o">=</span> <span class="nx">salario</span> <span class="o">+</span> <span class="nx">vale</span><span class="p">;</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Total:</span><span class="dl">"</span><span class="p">,</span> <span class="nx">total</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Total: 6900
+</code></pre></div></div>
+
+<p>Operadores principales:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: center">Operador</th>
+      <th style="text-align: left">Operación</th>
+      <th style="text-align: left">Ejemplo</th>
+      <th style="text-align: right">Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">+</code></td>
+      <td style="text-align: left">Suma</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10 + 3</code></td>
+      <td style="text-align: right">13</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">-</code></td>
+      <td style="text-align: left">Resta</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10 - 3</code></td>
+      <td style="text-align: right">7</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">*</code></td>
+      <td style="text-align: left">Multiplicación</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10 * 3</code></td>
+      <td style="text-align: right">30</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">/</code></td>
+      <td style="text-align: left">División</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10 / 4</code></td>
+      <td style="text-align: right">2.5</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">%</code></td>
+      <td style="text-align: left">Resto</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10 % 3</code></td>
+      <td style="text-align: right">1</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">**</code></td>
+      <td style="text-align: left">Potenciación</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">2 ** 3</code></td>
+      <td style="text-align: right">8</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Ejemplo:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">km</span> <span class="o">=</span> <span class="mi">270</span><span class="p">;</span>
+<span class="kd">const</span> <span class="nx">litros</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span>
+
+<span class="kd">const</span> <span class="nx">consumo</span> <span class="o">=</span> <span class="nx">km</span> <span class="o">/</span> <span class="nx">litros</span><span class="p">;</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Consumo:</span><span class="dl">"</span><span class="p">,</span> <span class="nx">consumo</span><span class="p">,</span> <span class="dl">"</span><span class="s2">km/l</span><span class="dl">"</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Consumo: 27 km/l
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Precaución:</strong> El operador <code class="language-plaintext highlighter-rouge">+</code> también concatena cadenas. <code class="language-plaintext highlighter-rouge">"10" + 5</code> produce la cadena <code class="language-plaintext highlighter-rouge">"105"</code>, no <code class="language-plaintext highlighter-rouge">15</code>. Por eso es importante conocer el tipo de cada valor.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="6-condições">6. Condiciones</h2>
+
+<p>Usar <code class="language-plaintext highlighter-rouge">if</code> y <code class="language-plaintext highlighter-rouge">else</code> para elegir qué código se ejecuta.</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">idade</span> <span class="o">=</span> <span class="mi">20</span><span class="p">;</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="nx">idade</span> <span class="o">&gt;=</span> <span class="mi">18</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Maior de idade</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">else</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Menor de idade</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>JavaScript evalúa la condición:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>idade &gt;= 18
+</code></pre></div></div>
+
+<p>Si la condición es verdadera:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Maior de idade
+</code></pre></div></div>
+
+<p>De lo contrario:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Menor de idade
+</code></pre></div></div>
+
+<h3 id="61-operadores-de-comparação-e-lógicos">6.1 Operadores de comparación y lógicos</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: center">Operador</th>
+      <th style="text-align: left">Significado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">===</code></td>
+      <td style="text-align: left">Igualdad estricta (sin coerción de tipos)</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">!==</code></td>
+      <td style="text-align: left">Desigualdad estricta (sin coerción de tipos)</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">&gt;</code> y <code class="language-plaintext highlighter-rouge">&lt;</code></td>
+      <td style="text-align: left">Mayor que y menor que</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">&gt;=</code> y <code class="language-plaintext highlighter-rouge">&lt;=</code></td>
+      <td style="text-align: left">Mayor o igual que y menor o igual que</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">&amp;&amp;</code></td>
+      <td style="text-align: left">Y (ambas condiciones verdaderas)</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">\|\|</code></td>
+      <td style="text-align: left">O (al menos una condición verdadera)</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">!</code></td>
+      <td style="text-align: left">Negación</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>Buena práctica:</strong> Prefiere <code class="language-plaintext highlighter-rouge">===</code> a <code class="language-plaintext highlighter-rouge">==</code>. El operador <code class="language-plaintext highlighter-rouge">==</code> puede convertir los tipos antes de comparar los valores.</p>
+</blockquote>
+
+<h3 id="62-else-if">6.2 <code class="language-plaintext highlighter-rouge">else if</code></h3>
+
+<p>Para más de dos posibilidades:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">status</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">offline</span><span class="dl">"</span><span class="p">;</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="nx">status</span> <span class="o">===</span> <span class="dl">"</span><span class="s2">online</span><span class="dl">"</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Servidor ativo</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nx">status</span> <span class="o">===</span> <span class="dl">"</span><span class="s2">manutencao</span><span class="dl">"</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Servidor em manutenção</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">else</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Servidor indisponível</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidor indisponível
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-arrays">7. Arreglos</h2>
+
+<p>Un arreglo es una lista de valores.</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">frutas</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="dl">"</span><span class="s2">Maçã</span><span class="dl">"</span><span class="p">,</span>
+    <span class="dl">"</span><span class="s2">Banana</span><span class="dl">"</span><span class="p">,</span>
+    <span class="dl">"</span><span class="s2">Laranja</span><span class="dl">"</span>
+<span class="p">];</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">frutas</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Podemos acceder a una posición específica:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">frutas</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Maçã
+</code></pre></div></div>
+
+<h3 id="71-índices">7.1 Índices</h3>
+
+<p>JavaScript empieza a contar los elementos desde <code class="language-plaintext highlighter-rouge">0</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0 → Maçã
+1 → Banana
+2 → Laranja
+</code></pre></div></div>
+
+<h3 id="72-adicionar-elementos-e-contar">7.2 Añadir elementos y comprobar la longitud del arreglo</h3>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">frutas</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="dl">"</span><span class="s2">Uva</span><span class="dl">"</span><span class="p">);</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">frutas</span><span class="p">.</span><span class="nx">length</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">frutas</span><span class="p">[</span><span class="mi">3</span><span class="p">]);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>4
+Uva
+</code></pre></div></div>
+
+<blockquote>
+  <p>Puedes añadir elementos a un arreglo declarado con <code class="language-plaintext highlighter-rouge">const</code>. La declaración <code class="language-plaintext highlighter-rouge">const</code> impide reasignar la variable <code class="language-plaintext highlighter-rouge">frutas</code>.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="8-percorrendo-uma-lista">8. Recorrer un arreglo</h2>
+
+<p>Usa <code class="language-plaintext highlighter-rouge">for...of</code> para recorrer los valores de un arreglo:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">frutas</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="dl">"</span><span class="s2">Maçã</span><span class="dl">"</span><span class="p">,</span>
+    <span class="dl">"</span><span class="s2">Banana</span><span class="dl">"</span><span class="p">,</span>
+    <span class="dl">"</span><span class="s2">Laranja</span><span class="dl">"</span>
+<span class="p">];</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="kd">const</span> <span class="nx">fruta</span> <span class="k">of</span> <span class="nx">frutas</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">fruta</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Maçã
+Banana
+Laranja
+</code></pre></div></div>
+
+<p>Usa un <code class="language-plaintext highlighter-rouge">for</code> tradicional cuando necesites el índice:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="p">(</span><span class="kd">let</span> <span class="nx">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="nx">i</span> <span class="o">&lt;</span> <span class="nx">frutas</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span> <span class="nx">i</span><span class="o">++</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">i</span><span class="p">,</span> <span class="nx">frutas</span><span class="p">[</span><span class="nx">i</span><span class="p">]);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0 Maçã
+1 Banana
+2 Laranja
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-objetos">9. Objetos</h2>
+
+<p>Los objetos son fundamentales en JavaScript.</p>
+
+<p>Los objetos agrupan información relacionada en pares de <strong>clave</strong> y <strong>valor</strong> .</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">pessoa</span> <span class="o">=</span> <span class="p">&#123;</span>
+    <span class="na">nome</span><span class="p">:</span> <span class="dl">"</span><span class="s2">João</span><span class="dl">"</span><span class="p">,</span>
+    <span class="na">idade</span><span class="p">:</span> <span class="mi">35</span><span class="p">,</span>
+    <span class="na">profissao</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Analista de Infraestrutura</span><span class="dl">"</span>
+<span class="p">};</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">pessoa</span><span class="p">.</span><span class="nx">nome</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">pessoa</span><span class="p">.</span><span class="nx">idade</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">pessoa</span><span class="p">.</span><span class="nx">profissao</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>João
+35
+Analista de Infraestrutura
+</code></pre></div></div>
+
+<p>Un objeto también puede representar un servidor:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">servidor</span> <span class="o">=</span> <span class="p">&#123;</span>
+    <span class="na">hostname</span><span class="p">:</span> <span class="dl">"</span><span class="s2">srv01</span><span class="dl">"</span><span class="p">,</span>
+    <span class="na">ip</span><span class="p">:</span> <span class="dl">"</span><span class="s2">10.0.0.10</span><span class="dl">"</span><span class="p">,</span>
+    <span class="na">sistema</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Linux</span><span class="dl">"</span><span class="p">,</span>
+    <span class="na">status</span><span class="p">:</span> <span class="dl">"</span><span class="s2">online</span><span class="dl">"</span>
+<span class="p">};</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">hostname</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">ip</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">status</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Las propiedades se pueden cambiar o añadir:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">servidor</span><span class="p">.</span><span class="nx">status</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">offline</span><span class="dl">"</span><span class="p">;</span>
+<span class="nx">servidor</span><span class="p">.</span><span class="nx">ambiente</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">Produção</span><span class="dl">"</span><span class="p">;</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">servidor</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Este concepto será muy útil en proyectos relacionados con infraestructura.</p>
+
+<hr>
+
+<h2 id="10-funções">10. Funciones</h2>
+
+<p>Una función es un bloque de código reutilizable.</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">saudacao</span><span class="p">(</span><span class="nx">nome</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Olá, </span><span class="dl">"</span> <span class="o">+</span> <span class="nx">nome</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nx">saudacao</span><span class="p">(</span><span class="dl">"</span><span class="s2">João</span><span class="dl">"</span><span class="p">);</span>
+<span class="nx">saudacao</span><span class="p">(</span><span class="dl">"</span><span class="s2">Maria</span><span class="dl">"</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Olá, João
+Olá, Maria
+</code></pre></div></div>
+
+<h3 id="101-funções-que-retornam-valores">10.1 Funciones que devuelven valores</h3>
+
+<p>Una función puede usar <code class="language-plaintext highlighter-rouge">return</code>:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">somar</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span> <span class="nx">b</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="k">return</span> <span class="nx">a</span> <span class="o">+</span> <span class="nx">b</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">const</span> <span class="nx">resultado</span> <span class="o">=</span> <span class="nx">somar</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">);</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">resultado</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>30
+</code></pre></div></div>
+
+<h3 id="102-funções-com-objetos">10.2 Funciones con objetos</h3>
+
+<p>Las funciones también pueden recibir objetos como parámetros:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">descrever</span><span class="p">(</span><span class="nx">servidor</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="k">return</span> <span class="nx">servidor</span><span class="p">.</span><span class="nx">hostname</span> <span class="o">+</span> <span class="dl">"</span><span class="s2"> (</span><span class="dl">"</span> <span class="o">+</span> <span class="nx">servidor</span><span class="p">.</span><span class="nx">ip</span> <span class="o">+</span> <span class="dl">"</span><span class="s2">) - </span><span class="dl">"</span> <span class="o">+</span> <span class="nx">servidor</span><span class="p">.</span><span class="nx">status</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">const</span> <span class="nx">srv</span> <span class="o">=</span> <span class="p">&#123;</span>
+    <span class="na">hostname</span><span class="p">:</span> <span class="dl">"</span><span class="s2">srv01</span><span class="dl">"</span><span class="p">,</span>
+    <span class="na">ip</span><span class="p">:</span> <span class="dl">"</span><span class="s2">10.0.0.10</span><span class="dl">"</span><span class="p">,</span>
+    <span class="na">status</span><span class="p">:</span> <span class="dl">"</span><span class="s2">online</span><span class="dl">"</span>
+<span class="p">};</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">descrever</span><span class="p">(</span><span class="nx">srv</span><span class="p">));</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>srv01 (10.0.0.10) - online
+</code></pre></div></div>
+
+<blockquote>
+  <p>JavaScript moderno también ofrece la sintaxis de <strong>función flecha</strong> como <code class="language-plaintext highlighter-rouge">const somar = (a, b) =&gt; a + b;</code>. Una guía posterior trata este tema.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="11-template-strings">11. Literales de plantilla</h2>
+
+<p>Los literales de plantilla facilitan la inclusión de valores en cadenas.</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nome</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">João</span><span class="dl">"</span><span class="p">;</span>
+<span class="kd">const</span> <span class="nx">idade</span> <span class="o">=</span> <span class="mi">35</span><span class="p">;</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`Meu nome é </span><span class="p">$&#123;</span><span class="nx">nome</span><span class="p">}</span><span class="s2"> e tenho </span><span class="p">$&#123;</span><span class="nx">idade</span><span class="p">}</span><span class="s2"> anos.`</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Meu nome é João e tenho 35 anos.
+</code></pre></div></div>
+
+<p>Los literales de plantilla usan <strong>acentos graves</strong> (<code class="language-plaintext highlighter-rouge">`</code>) como delimitadores en lugar de comillas (<code class="language-plaintext highlighter-rouge">"</code>). Dentro de un literal de plantilla, <code class="language-plaintext highlighter-rouge">$&#123;...}</code> evalúa la expresión e inserta su valor.</p>
+
+<p>Los literales de plantilla también admiten texto en varias líneas:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">relatorio</span> <span class="o">=</span> <span class="s2">`Servidor: srv01
+Status: online`</span><span class="p">;</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">relatorio</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidor: srv01
+Status: online
+</code></pre></div></div>
+
+<p>Ahora la función de la sección anterior resulta más legible:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">descrever</span><span class="p">(</span><span class="nx">servidor</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="k">return</span> <span class="s2">`</span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">hostname</span><span class="p">}</span><span class="s2"> (</span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">ip</span><span class="p">}</span><span class="s2">) - </span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">status</span><span class="p">}</span><span class="s2">`</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="12-primeiro-programa-usando-vários-conceitos">12. Combinar los conceptos en un programa</h2>
+
+<p>Usa lo que aprendiste para crear una lista de servidores.</p>
+
+<p>Crea o reemplaza el contenido de <code class="language-plaintext highlighter-rouge">app.js</code>:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">servidores</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">&#123;</span>
+        <span class="na">hostname</span><span class="p">:</span> <span class="dl">"</span><span class="s2">srv01</span><span class="dl">"</span><span class="p">,</span>
+        <span class="na">ip</span><span class="p">:</span> <span class="dl">"</span><span class="s2">10.0.0.10</span><span class="dl">"</span><span class="p">,</span>
+        <span class="na">sistema</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Linux</span><span class="dl">"</span><span class="p">,</span>
+        <span class="na">status</span><span class="p">:</span> <span class="dl">"</span><span class="s2">online</span><span class="dl">"</span>
+    <span class="p">},</span>
+    <span class="p">&#123;</span>
+        <span class="na">hostname</span><span class="p">:</span> <span class="dl">"</span><span class="s2">srv02</span><span class="dl">"</span><span class="p">,</span>
+        <span class="na">ip</span><span class="p">:</span> <span class="dl">"</span><span class="s2">10.0.0.11</span><span class="dl">"</span><span class="p">,</span>
+        <span class="na">sistema</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Linux</span><span class="dl">"</span><span class="p">,</span>
+        <span class="na">status</span><span class="p">:</span> <span class="dl">"</span><span class="s2">offline</span><span class="dl">"</span>
+    <span class="p">},</span>
+    <span class="p">&#123;</span>
+        <span class="na">hostname</span><span class="p">:</span> <span class="dl">"</span><span class="s2">srv03</span><span class="dl">"</span><span class="p">,</span>
+        <span class="na">ip</span><span class="p">:</span> <span class="dl">"</span><span class="s2">10.0.0.12</span><span class="dl">"</span><span class="p">,</span>
+        <span class="na">sistema</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Windows</span><span class="dl">"</span><span class="p">,</span>
+        <span class="na">status</span><span class="p">:</span> <span class="dl">"</span><span class="s2">online</span><span class="dl">"</span>
+    <span class="p">}</span>
+<span class="p">];</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="kd">const</span> <span class="nx">servidor</span> <span class="k">of</span> <span class="nx">servidores</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">-------------------------</span><span class="dl">"</span><span class="p">);</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`Hostname: </span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">hostname</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`IP:       </span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">ip</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`Sistema:  </span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">sistema</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`Status:   </span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">status</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Ejecuta:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">node</span><span class="w"> </span><span class="nx">app.js</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-------------------------
+Hostname: srv01
+IP:       10.0.0.10
+Sistema:  Linux
+Status:   online
+-------------------------
+Hostname: srv02
+IP:       10.0.0.11
+Sistema:  Linux
+Status:   offline
+-------------------------
+Hostname: srv03
+IP:       10.0.0.12
+Sistema:  Windows
+Status:   online
+</code></pre></div></div>
+
+<p>Este ejemplo usa:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">const</code></li>
+  <li>arreglos</li>
+  <li>objetos</li>
+  <li><code class="language-plaintext highlighter-rouge">for...of</code></li>
+  <li>propiedades de objetos</li>
+  <li>Literales de plantilla</li>
+</ul>
+
+<blockquote>
+  <p><strong>Consejo:</strong> Añade <code class="language-plaintext highlighter-rouge">console.table(servidores);</code> al final del archivo para mostrar los mismos datos como una tabla en la terminal.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="13-inicializar-um-projeto-com-npm">13. Inicializar un proyecto con npm</h2>
+
+<p>npm es el administrador de paquetes de Node.js.</p>
+
+<p>Dentro de la carpeta del proyecto:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">npm</span><span class="w"> </span><span class="nx">init</span><span class="w"> </span><span class="nt">-y</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Se crearán los siguientes archivos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>meu-primeiro-js/
+├── app.js
+└── package.json
+</code></pre></div></div>
+
+<p>El archivo <code class="language-plaintext highlighter-rouge">package.json</code> contiene la información y la configuración del proyecto.</p>
+
+<p>Para verlo:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Content</span><span class="w"> </span><span class="nx">package.json</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ejemplo (el contenido exacto puede variar según la versión de npm):</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;</span><span class="w">
+  </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"meu-primeiro-js"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"main"</span><span class="p">:</span><span class="w"> </span><span class="s2">"app.js"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">&#123;</span><span class="w">
+    </span><span class="nl">"test"</span><span class="p">:</span><span class="w"> </span><span class="s2">"echo </span><span class="se">\"</span><span class="s2">Error: no test specified</span><span class="se">\"</span><span class="s2"> &amp;&amp; exit 1"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"keywords"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
+  </span><span class="nl">"author"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"license"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ISC"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="14-criar-o-comando-npm-start">14. Configurar el script start de npm</h2>
+
+<p>Puedes configurar npm para ejecutar el programa.</p>
+
+<p>En <code class="language-plaintext highlighter-rouge">package.json</code>, añade una entrada <code class="language-plaintext highlighter-rouge">start</code> en <code class="language-plaintext highlighter-rouge">scripts</code>:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nl">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">&#123;</span><span class="w">
+  </span><span class="nl">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node app.js"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"test"</span><span class="p">:</span><span class="w"> </span><span class="s2">"echo </span><span class="se">\"</span><span class="s2">Error: no test specified</span><span class="se">\"</span><span class="s2"> &amp;&amp; exit 1"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Separa las entradas con una <strong>coma</strong>. JSON no admite comas finales ni comentarios.</p>
+
+<p>El archivo quedará así:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;</span><span class="w">
+  </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"meu-primeiro-js"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"main"</span><span class="p">:</span><span class="w"> </span><span class="s2">"app.js"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">&#123;</span><span class="w">
+    </span><span class="nl">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node app.js"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"test"</span><span class="p">:</span><span class="w"> </span><span class="s2">"echo </span><span class="se">\"</span><span class="s2">Error: no test specified</span><span class="se">\"</span><span class="s2"> &amp;&amp; exit 1"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"keywords"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w">
+  </span><span class="nl">"author"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"license"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ISC"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ahora podemos ejecutar el programa con:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">npm</span><span class="w"> </span><span class="nx">start</span><span class="w">
+</span></code></pre></div></div>
+
+<p>En lugar de usar el comando directo de Node.js:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">node</span><span class="w"> </span><span class="nx">app.js</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="15-receber-entrada-do-usuário">15. Leer la entrada del usuario</h2>
+
+<p>Hasta ahora, toda la información estaba escrita directamente en el código.</p>
+
+<p>Node.js incluye módulos que permiten interactuar con la terminal.</p>
+
+<p>Usa el módulo <code class="language-plaintext highlighter-rouge">readline</code>:</p>
+
+<p>Crea un archivo llamado <code class="language-plaintext highlighter-rouge">entrada.js</code>:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">readline</span> <span class="o">=</span> <span class="nx">require</span><span class="p">(</span><span class="dl">"</span><span class="s2">readline</span><span class="dl">"</span><span class="p">);</span>
+
+<span class="kd">const</span> <span class="nx">rl</span> <span class="o">=</span> <span class="nx">readline</span><span class="p">.</span><span class="nx">createInterface</span><span class="p">(&#123;</span>
+    <span class="na">input</span><span class="p">:</span> <span class="nx">process</span><span class="p">.</span><span class="nx">stdin</span><span class="p">,</span>
+    <span class="na">output</span><span class="p">:</span> <span class="nx">process</span><span class="p">.</span><span class="nx">stdout</span>
+<span class="p">});</span>
+
+<span class="nx">rl</span><span class="p">.</span><span class="nx">question</span><span class="p">(</span><span class="dl">"</span><span class="s2">Qual é o seu nome? </span><span class="dl">"</span><span class="p">,</span> <span class="p">(</span><span class="nx">nome</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`Olá, </span><span class="p">$&#123;</span><span class="nx">nome</span><span class="p">}</span><span class="s2">!`</span><span class="p">);</span>
+
+    <span class="nx">rl</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<p>Ejecuta:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">node</span><span class="w"> </span><span class="nx">entrada.js</span><span class="w">
+</span></code></pre></div></div>
+
+<p>El programa mostrará:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Qual é o seu nome?
+</code></pre></div></div>
+
+<p>Escribe <code class="language-plaintext highlighter-rouge">João</code> y pulsa <code class="language-plaintext highlighter-rouge">Enter</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Olá, João!
+</code></pre></div></div>
+
+<p>El programa ahora lee la entrada del usuario.</p>
+
+<h3 id="151-a-entrada-é-sempre-texto">15.1 La entrada siempre es texto</h3>
+
+<p>La entrada de la terminal llega como una <strong>cadena</strong>. Usa <code class="language-plaintext highlighter-rouge">Number()</code> antes de realizar operaciones aritméticas o comparaciones numéricas:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">readline</span> <span class="o">=</span> <span class="nx">require</span><span class="p">(</span><span class="dl">"</span><span class="s2">readline</span><span class="dl">"</span><span class="p">);</span>
+
+<span class="kd">const</span> <span class="nx">rl</span> <span class="o">=</span> <span class="nx">readline</span><span class="p">.</span><span class="nx">createInterface</span><span class="p">(&#123;</span>
+    <span class="na">input</span><span class="p">:</span> <span class="nx">process</span><span class="p">.</span><span class="nx">stdin</span><span class="p">,</span>
+    <span class="na">output</span><span class="p">:</span> <span class="nx">process</span><span class="p">.</span><span class="nx">stdout</span>
+<span class="p">});</span>
+
+<span class="nx">rl</span><span class="p">.</span><span class="nx">question</span><span class="p">(</span><span class="dl">"</span><span class="s2">Qual é a sua idade? </span><span class="dl">"</span><span class="p">,</span> <span class="p">(</span><span class="nx">resposta</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">&#123;</span>
+    <span class="kd">const</span> <span class="nx">idade</span> <span class="o">=</span> <span class="nb">Number</span><span class="p">(</span><span class="nx">resposta</span><span class="p">);</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="nx">idade</span> <span class="o">&gt;=</span> <span class="mi">18</span><span class="p">)</span> <span class="p">&#123;</span>
+        <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Maior de idade</span><span class="dl">"</span><span class="p">);</span>
+    <span class="p">}</span> <span class="k">else</span> <span class="p">&#123;</span>
+        <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Menor de idade</span><span class="dl">"</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="nx">rl</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>Estos ejemplos usan <code class="language-plaintext highlighter-rouge">require</code> con el sistema de módulos <strong>CommonJS</strong>. Su archivo <code class="language-plaintext highlighter-rouge">package.json</code> no declara un paquete de módulos ECMAScript. Una guía posterior explica los módulos ES y <code class="language-plaintext highlighter-rouge">import</code>.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="16-erros-comuns">16. Errores comunes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Mensaje</th>
+      <th style="text-align: left">Causa probable</th>
+      <th style="text-align: left">Solución</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">node</code> no se reconoce</td>
+      <td style="text-align: left">Node.js no está instalado o la terminal se abrió antes de la instalación</td>
+      <td style="text-align: left">Instala Node.js y abre una nueva sesión de PowerShell</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">La ejecución de scripts está deshabilitada (<code class="language-plaintext highlighter-rouge">npm.ps1</code>)</td>
+      <td style="text-align: left">Directiva de ejecución de PowerShell</td>
+      <td style="text-align: left">Sección 1.1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">MODULE_NOT_FOUND</code></td>
+      <td style="text-align: left">El comando se ejecutó en la carpeta equivocada o el nombre del archivo es incorrecto</td>
+      <td style="text-align: left">Usa <code class="language-plaintext highlighter-rouge">pwd</code> y <code class="language-plaintext highlighter-rouge">Get-ChildItem</code> para comprobar la ruta y el nombre del archivo</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">SyntaxError: Unexpected token</code></td>
+      <td style="text-align: left">Falta una coma, llave, paréntesis o comilla</td>
+      <td style="text-align: left">Comprueba la línea indicada en el mensaje de error</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">ReferenceError: x is not defined</code></td>
+      <td style="text-align: left">Variable no declarada o mal escrita</td>
+      <td style="text-align: left">Comprueba la declaración y la ortografía del nombre</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">TypeError: Assignment to constant variable.</code></td>
+      <td style="text-align: left">Reasignación de una variable declarada con <code class="language-plaintext highlighter-rouge">const</code></td>
+      <td style="text-align: left">Usa <code class="language-plaintext highlighter-rouge">let</code> cuando sea necesario reasignar la variable</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Missing script: "start"</code></td>
+      <td style="text-align: left">Falta el script <code class="language-plaintext highlighter-rouge">start</code> en <code class="language-plaintext highlighter-rouge">package.json</code></td>
+      <td style="text-align: left">Sección 14</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>Consejo:</strong> Lee con atención el mensaje de error. Node.js suele indicar el archivo y la línea donde ocurrió el problema.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="17-próximo-projeto-gerenciador-de-servidores">17. Siguiente proyecto: administrador de servidores</h2>
+
+<p>Con los conceptos de este tutorial, podemos empezar a desarrollar un proyecto más completo.</p>
+
+<p>Una primera versión puede tener un menú:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>================================
+        SERVER MANAGER
+================================
+
+1 - List servers
+2 - Add a server
+3 - Remove a server
+4 - Look up a server
+5 - Exit
+
+Choose an option:
+</code></pre></div></div>
+
+<p>Cada servidor se puede representar mediante un objeto:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;</span>
+    <span class="nl">hostname</span><span class="p">:</span> <span class="dl">"</span><span class="s2">srv-web01</span><span class="dl">"</span><span class="p">,</span>
+    <span class="nx">ip</span><span class="p">:</span> <span class="dl">"</span><span class="s2">10.0.10.10</span><span class="dl">"</span><span class="p">,</span>
+    <span class="nx">sistema</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Rocky Linux</span><span class="dl">"</span><span class="p">,</span>
+    <span class="nx">ambiente</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Produção</span><span class="dl">"</span><span class="p">,</span>
+    <span class="nx">status</span><span class="p">:</span> <span class="dl">"</span><span class="s2">online</span><span class="dl">"</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>El proyecto puede evolucionar poco a poco:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    A["Menú de terminal&lt;br&gt;(readline)"] --&gt; B["Datos en un archivo JSON&lt;br&gt;(módulo fs)"]
+    B --&gt; C["Funciones y módulos"]
+    C --&gt; D["API REST&lt;br&gt;(Express)"]
+    D --&gt; E["Base de datos"]
+</code></pre>
+
+<blockquote>
+  <p>Usa siempre datos ficticios en los ejemplos y proyectos de estudio. Evita incluir hosts, direcciones IP y credenciales reales de entornos de producción en el código o en repositorios públicos.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="18-o-que-estudar-depois">18. Qué estudiar a continuación</h2>
+
+<h3 id="181-já-visto-neste-tutorial">18.1 Temas cubiertos en este tutorial</h3>
+
+<ul>
+  <li>Variables (<code class="language-plaintext highlighter-rouge">const</code> y <code class="language-plaintext highlighter-rouge">let</code>)</li>
+  <li>Operadores y condiciones (<code class="language-plaintext highlighter-rouge">if / else</code>)</li>
+  <li>Arreglos y <code class="language-plaintext highlighter-rouge">for...of</code></li>
+  <li>Objetos</li>
+  <li>Funciones</li>
+  <li>Literales de plantilla</li>
+  <li>Comandos básicos de <code class="language-plaintext highlighter-rouge">npm</code> e introducción de datos con <code class="language-plaintext highlighter-rouge">readline</code></li>
+</ul>
+
+<h3 id="182-próximos-passos-recomendados">18.2 Temas recomendados para continuar</h3>
+
+<ol>
+  <li>Tipos de datos y conversiones</li>
+  <li><code class="language-plaintext highlighter-rouge">while</code> y <code class="language-plaintext highlighter-rouge">for</code></li>
+  <li>Métodos de arreglos (<code class="language-plaintext highlighter-rouge">map</code>, <code class="language-plaintext highlighter-rouge">filter</code>, <code class="language-plaintext highlighter-rouge">find</code> y <code class="language-plaintext highlighter-rouge">forEach</code>)</li>
+  <li>Funciones flecha</li>
+  <li>JSON (<code class="language-plaintext highlighter-rouge">JSON.parse</code> y <code class="language-plaintext highlighter-rouge">JSON.stringify</code>)</li>
+  <li>Módulos (<code class="language-plaintext highlighter-rouge">require</code>, <code class="language-plaintext highlighter-rouge">import</code> y <code class="language-plaintext highlighter-rouge">export</code>)</li>
+  <li>Manejo de archivos con el <code class="language-plaintext highlighter-rouge">fs</code> módulo</li>
+  <li>Promesas</li>
+  <li><code class="language-plaintext highlighter-rouge">async/await</code></li>
+  <li>Consumo de API con <code class="language-plaintext highlighter-rouge">fetch</code></li>
+  <li>Creación de API con Express</li>
+</ol>
+
+<p>Lo ideal es aprender cada tema creando programas pequeños, en lugar de limitarse a memorizar la sintaxis.</p>
+
+<hr>
+
+<h2 id="19-exercícios">19. Ejercicios</h2>
+
+<p>Intenta resolver cada ejercicio por tu cuenta antes de consultar la solución.</p>
+
+<h3 id="exercício-1-saudação">Ejercicio 1: saludo</h3>
+
+<p>Crea una variable llamada <code class="language-plaintext highlighter-rouge">nome</code> y muestra:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Olá, João!
+</code></pre></div></div>
+
+<details>
+  <summary>Ver solución</summary>
+
+  <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nome</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">João</span><span class="dl">"</span><span class="p">;</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`Olá, </span><span class="p">$&#123;</span><span class="nx">nome</span><span class="p">}</span><span class="s2">!`</span><span class="p">);</span>
+</code></pre></div>  </div>
+
+</details>
+
+<hr>
+
+<h3 id="exercício-2-calculadora">Ejercicio 2: calculadora</h3>
+
+<p>Crea dos variables:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">numero1</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span>
+<span class="kd">const</span> <span class="nx">numero2</span> <span class="o">=</span> <span class="mi">5</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Muestra:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Soma: 15
+Subtração: 5
+Multiplicação: 50
+Divisão: 2
+</code></pre></div></div>
+
+<details>
+  <summary>Ver solución</summary>
+
+  <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">numero1</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span>
+<span class="kd">const</span> <span class="nx">numero2</span> <span class="o">=</span> <span class="mi">5</span><span class="p">;</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Soma:</span><span class="dl">"</span><span class="p">,</span> <span class="nx">numero1</span> <span class="o">+</span> <span class="nx">numero2</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Subtração:</span><span class="dl">"</span><span class="p">,</span> <span class="nx">numero1</span> <span class="o">-</span> <span class="nx">numero2</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Multiplicação:</span><span class="dl">"</span><span class="p">,</span> <span class="nx">numero1</span> <span class="o">*</span> <span class="nx">numero2</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Divisão:</span><span class="dl">"</span><span class="p">,</span> <span class="nx">numero1</span> <span class="o">/</span> <span class="nx">numero2</span><span class="p">);</span>
+</code></pre></div>  </div>
+
+</details>
+
+<hr>
+
+<h3 id="exercício-3-maioridade">Ejercicio 3: mayoría de edad</h3>
+
+<p>Crea una variable llamada <code class="language-plaintext highlighter-rouge">idade</code> e indica si la persona es mayor o menor de edad.</p>
+
+<details>
+  <summary>Ver solución</summary>
+
+  <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">idade</span> <span class="o">=</span> <span class="mi">17</span><span class="p">;</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="nx">idade</span> <span class="o">&gt;=</span> <span class="mi">18</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Maior de idade</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">else</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Menor de idade</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>  </div>
+
+</details>
+
+<hr>
+
+<h3 id="exercício-4-lista">Ejercicio 4: lista</h3>
+
+<p>Crea un arreglo de cinco nombres y recórrelo con <code class="language-plaintext highlighter-rouge">for...of</code>.</p>
+
+<details>
+  <summary>Ver solución</summary>
+
+  <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nomes</span> <span class="o">=</span> <span class="p">[</span><span class="dl">"</span><span class="s2">Ana</span><span class="dl">"</span><span class="p">,</span> <span class="dl">"</span><span class="s2">Bruno</span><span class="dl">"</span><span class="p">,</span> <span class="dl">"</span><span class="s2">Carla</span><span class="dl">"</span><span class="p">,</span> <span class="dl">"</span><span class="s2">Diego</span><span class="dl">"</span><span class="p">,</span> <span class="dl">"</span><span class="s2">Elisa</span><span class="dl">"</span><span class="p">];</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="kd">const</span> <span class="nx">nome</span> <span class="k">of</span> <span class="nx">nomes</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">nome</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>  </div>
+
+</details>
+
+<hr>
+
+<h3 id="exercício-5-servidores">Ejercicio 5: servidores</h3>
+
+<p>Crea un arreglo con al menos tres servidores.</p>
+
+<p>Cada servidor debe incluir:</p>
+
+<ul>
+  <li>nombre de host</li>
+  <li>IP</li>
+  <li>sistema operativo</li>
+  <li>estado</li>
+</ul>
+
+<p>Luego recorre la lista y muestra los datos de cada servidor.</p>
+
+<details>
+  <summary>Ver solución</summary>
+
+  <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">servidores</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">&#123;</span> <span class="na">hostname</span><span class="p">:</span> <span class="dl">"</span><span class="s2">srv01</span><span class="dl">"</span><span class="p">,</span> <span class="na">ip</span><span class="p">:</span> <span class="dl">"</span><span class="s2">10.0.0.10</span><span class="dl">"</span><span class="p">,</span> <span class="na">sistema</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Linux</span><span class="dl">"</span><span class="p">,</span> <span class="na">status</span><span class="p">:</span> <span class="dl">"</span><span class="s2">online</span><span class="dl">"</span> <span class="p">},</span>
+    <span class="p">&#123;</span> <span class="na">hostname</span><span class="p">:</span> <span class="dl">"</span><span class="s2">srv02</span><span class="dl">"</span><span class="p">,</span> <span class="na">ip</span><span class="p">:</span> <span class="dl">"</span><span class="s2">10.0.0.11</span><span class="dl">"</span><span class="p">,</span> <span class="na">sistema</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Linux</span><span class="dl">"</span><span class="p">,</span> <span class="na">status</span><span class="p">:</span> <span class="dl">"</span><span class="s2">offline</span><span class="dl">"</span> <span class="p">},</span>
+    <span class="p">&#123;</span> <span class="na">hostname</span><span class="p">:</span> <span class="dl">"</span><span class="s2">srv03</span><span class="dl">"</span><span class="p">,</span> <span class="na">ip</span><span class="p">:</span> <span class="dl">"</span><span class="s2">10.0.0.12</span><span class="dl">"</span><span class="p">,</span> <span class="na">sistema</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Windows</span><span class="dl">"</span><span class="p">,</span> <span class="na">status</span><span class="p">:</span> <span class="dl">"</span><span class="s2">online</span><span class="dl">"</span> <span class="p">}</span>
+<span class="p">];</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="kd">const</span> <span class="nx">servidor</span> <span class="k">of</span> <span class="nx">servidores</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`</span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">hostname</span><span class="p">}</span><span class="s2"> | </span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">ip</span><span class="p">}</span><span class="s2"> | </span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">sistema</span><span class="p">}</span><span class="s2"> | </span><span class="p">$&#123;</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">status</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>  </div>
+
+</details>
+
+<hr>
+
+<h3 id="exercício-6-contar-servidores-online">Ejercicio 6: contar los servidores en línea</h3>
+
+<p>Con el arreglo del ejercicio anterior, cuenta los servidores cuyo <code class="language-plaintext highlighter-rouge">status</code> está <code class="language-plaintext highlighter-rouge">"online"</code> y muestra:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidores online: 2
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Consejo:</strong> Declara <code class="language-plaintext highlighter-rouge">let online = 0;</code> e incrementa el contador en <code class="language-plaintext highlighter-rouge">1</code> dentro del bucle <code class="language-plaintext highlighter-rouge">for...of</code> cada vez que se cumpla la condición.</p>
+</blockquote>
+
+<details>
+  <summary>Ver solución</summary>
+
+  <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">let</span> <span class="nx">online</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="kd">const</span> <span class="nx">servidor</span> <span class="k">of</span> <span class="nx">servidores</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="k">if</span> <span class="p">(</span><span class="nx">servidor</span><span class="p">.</span><span class="nx">status</span> <span class="o">===</span> <span class="dl">"</span><span class="s2">online</span><span class="dl">"</span><span class="p">)</span> <span class="p">&#123;</span>
+        <span class="nx">online</span><span class="o">++</span><span class="p">;</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`Servidores online: </span><span class="p">$&#123;</span><span class="nx">online</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+</code></pre></div>  </div>
+
+</details>
+
+<hr>
+
+<h2 id="checklist">Lista de comprobación</h2>
+
+<p>Antes de pasar a la siguiente guía, comprueba que puedes:</p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Ejecutar un archivo con <code class="language-plaintext highlighter-rouge">node arquivo.js</code> desde la carpeta correcta.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Explicar la diferencia entre <code class="language-plaintext highlighter-rouge">const</code> y <code class="language-plaintext highlighter-rouge">let</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Usar <code class="language-plaintext highlighter-rouge">if</code>, <code class="language-plaintext highlighter-rouge">else if</code> y <code class="language-plaintext highlighter-rouge">else</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Crear un arreglo y recorrerlo con <code class="language-plaintext highlighter-rouge">for...of</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Crear un objeto y acceder a sus propiedades.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Escribir una función con parámetros y <code class="language-plaintext highlighter-rouge">return</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Usar literales de plantilla con <code class="language-plaintext highlighter-rouge">$&#123;...}</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Crear un proyecto con <code class="language-plaintext highlighter-rouge">npm init -y</code> y un script <code class="language-plaintext highlighter-rouge">start</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Leer la entrada del usuario con <code class="language-plaintext highlighter-rouge">readline</code>.</li>
+</ul>
+
+<hr>
+
+<h2 id="conclusão">Conclusión</h2>
+
+<p>Has creado tu primer programa JavaScript con Node.js y aprendido los fundamentos necesarios para empezar.</p>
+
+<p>Lo más importante ahora es <strong>practicar</strong>.</p>
+
+<p>Crea programas pequeños y aumenta su complejidad poco a poco.</p>
+
+<p>A continuación, convierte el ejemplo de servidores en un <strong>administrador de servidores Linux en JavaScript</strong> con menú, búsqueda de servidores, operaciones para añadir y eliminar, y almacenamiento persistente.</p>

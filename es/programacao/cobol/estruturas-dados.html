@@ -1,0 +1,596 @@
+---
+layout: default
+description: 'Estructuras de datos en COBOL: PIC, grupos, tablas, OCCURS y REDEFINES con ejemplos.'
+title: Estructuras de datos en COBOL
+lang: es
+translation_of: /programacao/cobol/estruturas-dados.html
+permalink: /es/programacao/cobol/estruturas-dados.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+    <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path>
+    <path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path>
+  </svg>
+  Estructuras de datos
+</h1>
+
+<blockquote>
+  <p>Grupos de datos, la cláusula <code class="language-plaintext highlighter-rouge">PIC</code>, tipos de almacenamiento, campos editados, <code class="language-plaintext highlighter-rouge">OCCURS</code>, <code class="language-plaintext highlighter-rouge">REDEFINES</code> y tablas de COBOL.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="objetivos">Objetivos</h2>
+
+<p>Al terminar esta sección, deberías poder:</p>
+
+<ul>
+  <li>Describir los datos con <code class="language-plaintext highlighter-rouge">PIC</code> y elegir su formato de almacenamiento con <code class="language-plaintext highlighter-rouge">USAGE</code>.</li>
+  <li>Crear registros jerárquicos con niveles <code class="language-plaintext highlighter-rouge">01</code> a <code class="language-plaintext highlighter-rouge">49</code>.</li>
+  <li>Formatear números para mostrarlos con campos editados.</li>
+  <li>Crear tablas con <code class="language-plaintext highlighter-rouge">OCCURS</code> y recorrerlas mediante índices.</li>
+  <li>Reutilizar la misma área de memoria con <code class="language-plaintext highlighter-rouge">REDEFINES</code>.</li>
+  <li>Usar nombres de condición de nivel <code class="language-plaintext highlighter-rouge">88</code> y <code class="language-plaintext highlighter-rouge">MOVE CORRESPONDING</code>.</li>
+</ul>
+
+<hr>
+
+<h2 id="a-cláusula-pic">La cláusula PIC</h2>
+
+<p>La cláusula <code class="language-plaintext highlighter-rouge">PIC</code> (<em>picture</em>) describe el tipo y el tamaño de un campo.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Símbolo</th>
+      <th>Significado</th>
+      <th>Ejemplo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">X</code></td>
+      <td>Cualquier carácter (alfanumérico)</td>
+      <td><code class="language-plaintext highlighter-rouge">PIC X(20)</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">A</code></td>
+      <td>Solo letras y espacios</td>
+      <td><code class="language-plaintext highlighter-rouge">PIC A(10)</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">9</code></td>
+      <td>Dígito</td>
+      <td><code class="language-plaintext highlighter-rouge">PIC 9(5)</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">S</code></td>
+      <td>Signo (positivo o negativo)</td>
+      <td><code class="language-plaintext highlighter-rouge">PIC S9(4)</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">V</code></td>
+      <td><strong>coma</strong> decimal implícita</td>
+      <td><code class="language-plaintext highlighter-rouge">PIC 9(5)V99</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">P</code></td>
+      <td>Posición de escala (posición decimal implícita, sin espacio de almacenamiento)</td>
+      <td><code class="language-plaintext highlighter-rouge">PIC 9(3)PP</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Escribe las repeticiones de forma explícita o entre paréntesis. Por ejemplo, <code class="language-plaintext highlighter-rouge">PIC 9(5)</code> equivale a <code class="language-plaintext highlighter-rouge">PIC 99999</code>.</p>
+
+<p>Con <code class="language-plaintext highlighter-rouge">DISPLAY</code>, ni <code class="language-plaintext highlighter-rouge">V</code> ni <code class="language-plaintext highlighter-rouge">S</code> reservan una posición de carácter independiente de forma predeterminada. Por ejemplo, <code class="language-plaintext highlighter-rouge">PIC S9(5)V99</code> almacena siete dígitos; por lo general, el signo queda incluido en el último dígito.</p>
+
+<hr>
+
+<h2 id="usage-como-o-dado-é-armazenado">USAGE: cómo se almacenan los datos</h2>
+
+<p>La cláusula <code class="language-plaintext highlighter-rouge">USAGE</code> especifica la representación interna del campo.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Uso</th>
+      <th>Descripción</th>
+      <th>Uso habitual</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DISPLAY</code></td>
+      <td>Un carácter por dígito (valor predeterminado)</td>
+      <td>Datos que se muestran o se escriben en un archivo de texto</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COMP</code> / <code class="language-plaintext highlighter-rouge">BINARY</code></td>
+      <td>Binario</td>
+      <td>Contadores, índices y campos usados en cálculos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COMP-3</code> / <code class="language-plaintext highlighter-rouge">PACKED-DECIMAL</code></td>
+      <td>Decimal empaquetado: dos posiciones de dígito por byte, una de ellas para el signo</td>
+      <td>Valores monetarios y campos de archivos de mainframe</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COMP-5</code></td>
+      <td>Almacenamiento binario nativo sin truncar al número de dígitos de <code class="language-plaintext highlighter-rouge">PIC</code></td>
+      <td>Interfaz con otros lenguajes</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-cobol">       01 WS-CONTADOR   PIC S9(4) COMP    VALUE ZEROS.
+       01 WS-VALOR      PIC S9(7)V99 COMP-3 VALUE ZEROS.
+       01 WS-TEXTO      PIC X(10)         VALUE SPACES.
+</code></pre>
+
+<h3 id="tamanho-em-bytes">Tamaño en bytes</h3>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">DISPLAY</code> usa un byte por dígito.</li>
+  <li>Para <code class="language-plaintext highlighter-rouge">COMP-3</code>, redondea <code class="language-plaintext highlighter-rouge">(digits + 1) / 2</code> al byte entero siguiente. Por ejemplo, <code class="language-plaintext highlighter-rouge">PIC S9(7)V99</code> contiene nueve dígitos y ocupa cinco bytes.</li>
+  <li>En el estilo IBM <code class="language-plaintext highlighter-rouge">COMP</code> usa 2 bytes hasta 4 dígitos, 4 bytes de 5 a 9 dígitos y 8 bytes de 10 a 18 dígitos. GnuCOBOL puede usar tamaños distintos según el dialecto seleccionado con <code class="language-plaintext highlighter-rouge">-std</code>.</li>
+</ul>
+
+<blockquote>
+  <p><strong>Consejo:</strong> Un editor de texto no puede mostrar <code class="language-plaintext highlighter-rouge">COMP</code> y <code class="language-plaintext highlighter-rouge">COMP-3</code> como texto. Estos campos son comunes en archivos de mainframe y su tamaño de almacenamiento determina la longitud de cada registro.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="níveis-e-grupos-de-dados">Niveles y grupos de datos</h2>
+
+<p>Los <strong>niveles</strong> de datos forman una jerarquía. Un <strong>grupo</strong> contiene elementos subordinados. Un <strong>elemento elemental</strong> no contiene elementos subordinados y se describe con <code class="language-plaintext highlighter-rouge">PIC</code>.</p>
+
+<pre><code class="language-cobol">       01 WS-FUNCIONARIO.
+          05 WS-MATRICULA     PIC 9(6).
+          05 WS-NOME          PIC X(30).
+          05 WS-ENDERECO.
+             10 WS-RUA        PIC X(30).
+             10 WS-NUMERO     PIC 9(5).
+             10 WS-CIDADE     PIC X(20).
+          05 WS-SALARIO       PIC 9(5)V99.
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nivel</th>
+      <th>Uso</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">01</code></td>
+      <td>Registro o elemento independiente (Área A)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">02</code> a <code class="language-plaintext highlighter-rouge">49</code></td>
+      <td>Elementos subordinados de un grupo</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">66</code></td>
+      <td><code class="language-plaintext highlighter-rouge">RENAMES</code> (uso poco frecuente)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">77</code></td>
+      <td>Elemento elemental independiente fuera de un grupo</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">88</code></td>
+      <td>Nombre de condición</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Al mover un grupo alfanumérico, se trata como <strong>alfanumérico</strong>, independientemente de los campos individuales. Por ejemplo, <code class="language-plaintext highlighter-rouge">MOVE WS-FUNCIONARIO TO OUTRO-REGISTRO</code> copia los bytes sin convertir los tipos de los campos individuales.</p>
+
+<h3 id="filler">FILLER</h3>
+
+<p><code class="language-plaintext highlighter-rouge">FILLER</code> reserva espacio sin asignarle un nombre. Es habitual en diseños de registros y líneas de informes:</p>
+
+<pre><code class="language-cobol">       01 WS-LINHA.
+          05 FILLER        PIC X(5)  VALUE "COD: ".
+          05 WS-COD        PIC 9(4).
+          05 FILLER        PIC X(3)  VALUE " - ".
+          05 WS-DESC       PIC X(20).
+</code></pre>
+
+<h3 id="value">VALUE</h3>
+
+<p>Define un valor inicial en la <code class="language-plaintext highlighter-rouge">WORKING-STORAGE SECTION</code>:</p>
+
+<pre><code class="language-cobol">       01 WS-TAXA       PIC 9V999   VALUE 0.075.
+       01 WS-TITULO     PIC X(20)   VALUE "RELATORIO MENSAL".
+       01 WS-ZERADO     PIC 9(5)    VALUE ZEROS.
+       01 WS-VAZIO      PIC X(10)   VALUE SPACES.
+</code></pre>
+
+<p>Dentro de un grupo, <code class="language-plaintext highlighter-rouge">VALUE</code> solo se permite en elementos elementales.</p>
+
+<hr>
+
+<h2 id="campos-editados">Campos editados</h2>
+
+<p>Un campo numérico <strong>editado</strong> formatea un valor para mostrarlo o imprimirlo. No se usa directamente en cálculos aritméticos. Utiliza <code class="language-plaintext highlighter-rouge">MOVE</code> para transferir el valor de un campo numérico al campo editado.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Símbolo</th>
+      <th>Efecto</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Z</code></td>
+      <td>Dígito; los ceros iniciales se sustituyen por espacios</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">9</code></td>
+      <td>Dígito siempre visible</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*</code></td>
+      <td>Ceros iniciales sustituidos por asteriscos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.</code> <code class="language-plaintext highlighter-rouge">,</code></td>
+      <td>Punto decimal o separador de coma insertado</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">$</code></td>
+      <td>Símbolo monetario</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-</code> <code class="language-plaintext highlighter-rouge">+</code></td>
+      <td>Signo</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CR</code> <code class="language-plaintext highlighter-rouge">DB</code></td>
+      <td>Indicador de crédito o débito cuando el valor es negativo</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">B</code></td>
+      <td>Insertar un espacio</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0</code> <code class="language-plaintext highlighter-rouge">/</code></td>
+      <td>Cero o barra insertados</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-cobol">       01 WS-VALOR       PIC 9(5)V99 VALUE 1234.50.
+       01 WS-ED1         PIC ZZ,ZZ9.99.
+       01 WS-ED2         PIC **,**9.99.
+       01 WS-ED3         PIC $ZZ,ZZ9.99.
+       01 WS-ED4         PIC -ZZ,ZZ9.99.
+</code></pre>
+
+<table>
+  <thead>
+    <tr><th>Campo</th><th>Resultado de <code>MOVE WS-VALOR</code></th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>WS-ED1</code></td><td><code> 1,234.50</code></td></tr>
+    <tr><td><code>WS-ED2</code></td><td><code>*1,234.50</code></td></tr>
+    <tr><td><code>WS-ED3</code></td><td><code>$ 1,234.50</code></td></tr>
+    <tr><td><code>WS-ED4</code></td><td><code>  1,234.50</code> El signo <code>-</code> aparece para valores negativos.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="formato-brasileiro">Formato brasileño</h3>
+
+<p>De forma predeterminada, el punto es el separador decimal. Para usar una <strong>coma decimal</strong> y el punto como separador de miles, declara lo siguiente en la <code class="language-plaintext highlighter-rouge">CONFIGURATION SECTION</code>:</p>
+
+<pre><code class="language-cobol">       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+</code></pre>
+
+<p>Las cadenas PIC pasan a usar la coma como separador decimal:</p>
+
+<pre><code class="language-cobol">       01 WS-VALOR       PIC 9(5)V99 VALUE 1234,50.
+       01 WS-ED          PIC ZZ.ZZ9,99.
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">MOVE WS-VALOR TO WS-ED</code> produce <code> 1.234,50</code>. En este modo, los literales decimales también usan coma.</p>
+
+<h3 id="outras-cláusulas-úteis">Otras cláusulas útiles</h3>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">BLANK WHEN ZERO</code> muestra el campo en blanco cuando el valor es cero.</li>
+  <li><code class="language-plaintext highlighter-rouge">JUSTIFIED RIGHT</code>: alinea un campo alfanumérico a la derecha.</li>
+  <li><code class="language-plaintext highlighter-rouge">SIGN IS LEADING SEPARATE</code> coloca el signo en una posición propia, a la izquierda.</li>
+</ul>
+
+<hr>
+
+<h2 id="nomes-de-condição-nível-88">Nombres de condición (nivel 88)</h2>
+
+<pre><code class="language-cobol">       01 WS-TIPO-CONTA    PIC X.
+          88 CONTA-CORRENTE  VALUE "C".
+          88 CONTA-POUPANCA  VALUE "P".
+          88 TIPO-VALIDO     VALUE "C" "P".
+
+           IF TIPO-VALIDO
+               DISPLAY "OK"
+           END-IF.
+           SET CONTA-POUPANCA TO TRUE.
+</code></pre>
+
+<p>Un nombre de condición también puede definir rangos, como <code class="language-plaintext highlighter-rouge">88 ADULTO VALUE 18 THRU 120.</code></p>
+
+<hr>
+
+<h2 id="redefines">REDEFINES</h2>
+
+<p><code class="language-plaintext highlighter-rouge">REDEFINES</code> permite que <strong>dos o más campos ocupen la misma área de memoria</strong>, con descripciones distintas de esa área.</p>
+
+<pre><code class="language-cobol">       01 WS-DATA            PIC 9(8) VALUE 20261005.
+       01 WS-DATA-R REDEFINES WS-DATA.
+          05 WS-ANO          PIC 9(4).
+          05 WS-MES          PIC 9(2).
+          05 WS-DIA          PIC 9(2).
+</code></pre>
+
+<p>Aquí <code class="language-plaintext highlighter-rouge">WS-DATA</code> y <code class="language-plaintext highlighter-rouge">WS-DATA-R</code> comparten ocho bytes. Al leer <code class="language-plaintext highlighter-rouge">WS-ANO</code> se obtiene <code class="language-plaintext highlighter-rouge">2026</code>, <code class="language-plaintext highlighter-rouge">WS-MES</code> se obtiene <code class="language-plaintext highlighter-rouge">10</code>, y <code class="language-plaintext highlighter-rouge">WS-DIA</code> se obtiene <code class="language-plaintext highlighter-rouge">05</code>.</p>
+
+<p>Reglas principales:</p>
+
+<ul>
+  <li>El elemento que incluye <code class="language-plaintext highlighter-rouge">REDEFINES</code> debe aparecer inmediatamente después del elemento que redefine y estar en el mismo nivel.</li>
+  <li>El elemento redefinido no puede tener <code class="language-plaintext highlighter-rouge">OCCURS</code>.</li>
+  <li>No incluyas <code class="language-plaintext highlighter-rouge">VALUE</code> en una entrada que contenga <code class="language-plaintext highlighter-rouge">REDEFINES</code>. Los nombres de condición de nivel <code class="language-plaintext highlighter-rouge">88</code> asociados sí pueden declarar valores.</li>
+  <li>Para que el código sea portable por debajo del nivel <code class="language-plaintext highlighter-rouge">01</code>, mantén el elemento redefinidor dentro del tamaño del elemento original.</li>
+</ul>
+
+<p>Un uso frecuente es definir un registro con <strong>diseños alternativos</strong> seleccionados mediante un indicador de tipo:</p>
+
+<pre><code class="language-cobol">       01 WS-REGISTRO.
+          05 WS-TIPO           PIC X.
+          05 WS-DADOS          PIC X(30).
+          05 WS-PESSOA REDEFINES WS-DADOS.
+             10 WS-NOME        PIC X(30).
+          05 WS-EMPRESA REDEFINES WS-DADOS.
+             10 WS-RAZAO       PIC X(25).
+             10 WS-UF          PIC X(2).
+             10 FILLER         PIC X(3).
+</code></pre>
+
+<hr>
+
+<h2 id="occurs-tabelas">OCCURS: tablas</h2>
+
+<p><code class="language-plaintext highlighter-rouge">OCCURS</code> repite un elemento o un grupo para crear una <strong>tabla</strong> (<em>matriz</em>).</p>
+
+<pre><code class="language-cobol">       01 WS-TABELA-NOTAS.
+          05 WS-NOTA     PIC 9(2)V9 OCCURS 5 TIMES.
+</code></pre>
+
+<p>Para acceder a un elemento mediante <strong>un subíndice</strong>, empieza en <strong>1</strong>:</p>
+
+<pre><code class="language-cobol">           MOVE 8.5 TO WS-NOTA(1).
+           MOVE 7.0 TO WS-NOTA(2).
+
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I &gt; 5
+               ADD WS-NOTA(WS-I) TO WS-SOMA
+           END-PERFORM.
+</code></pre>
+
+<h3 id="tabela-de-grupos">Tabla de grupo</h3>
+
+<pre><code class="language-cobol">       01 WS-TAB-CLIENTES.
+          05 WS-CLIENTE OCCURS 100 TIMES.
+             10 WS-CLI-CODIGO   PIC 9(4).
+             10 WS-CLI-NOME     PIC X(20).
+             10 WS-CLI-SALDO    PIC S9(7)V99.
+
+           MOVE 1234 TO WS-CLI-CODIGO(3).
+           DISPLAY WS-CLI-NOME(3).
+</code></pre>
+
+<h3 id="tabelas-bidimensionais">Tablas bidimensionales</h3>
+
+<pre><code class="language-cobol">       01 WS-VENDAS.
+          05 WS-MES OCCURS 12 TIMES.
+             10 WS-REGIAO OCCURS 5 TIMES.
+                15 WS-VALOR   PIC 9(7)V99.
+
+           MOVE 1500.00 TO WS-VALOR(3, 2).
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">WS-VALOR(3, 2)</code> es el valor de la región 2 en el mes 3.</p>
+
+<h3 id="carregando-valores-iniciais">Inicializar los valores de una tabla</h3>
+
+<p>Para una tabla pequeña y fija, una técnica consiste en declarar los valores en un grupo y redefinirlo como tabla:</p>
+
+<pre><code class="language-cobol">       01 WS-MESES-DADOS.
+          05 FILLER   PIC X(9) VALUE "JANEIRO  ".
+          05 FILLER   PIC X(9) VALUE "FEVEREIRO".
+          05 FILLER   PIC X(9) VALUE "MARCO    ".
+       01 WS-TAB-MESES REDEFINES WS-MESES-DADOS.
+          05 WS-NOME-MES   PIC X(9) OCCURS 3 TIMES.
+</code></pre>
+
+<h3 id="índices-e-search">Índices y SEARCH</h3>
+
+<p>Declara un <strong>índice</strong> con <code class="language-plaintext highlighter-rouge">INDEXED BY</code> para buscar en una tabla. Utiliza <code class="language-plaintext highlighter-rouge">SET</code> para actualizar el índice:</p>
+
+<pre><code class="language-cobol">       01 WS-TABELA.
+          05 WS-ITEM OCCURS 50 TIMES INDEXED BY IDX.
+             10 WS-COD    PIC 9(4).
+             10 WS-DESC   PIC X(20).
+
+           SET IDX TO 1.
+           SEARCH WS-ITEM
+               AT END
+                   DISPLAY "NAO ENCONTRADO"
+               WHEN WS-COD(IDX) = WS-BUSCA
+                   DISPLAY "ENCONTRADO: " WS-DESC(IDX)
+           END-SEARCH.
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">SEARCH</code> recorre la tabla en secuencia. Si la tabla está <strong>ordenada por clave</strong>, <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> usa una búsqueda binaria, que es mucho más rápida:</p>
+
+<pre><code class="language-cobol">          05 WS-ITEM OCCURS 50 TIMES
+                ASCENDING KEY IS WS-COD
+                INDEXED BY IDX.
+
+           SEARCH ALL WS-ITEM
+               AT END DISPLAY "NAO ENCONTRADO"
+               WHEN WS-COD(IDX) = WS-BUSCA
+                   DISPLAY WS-DESC(IDX)
+           END-SEARCH.
+</code></pre>
+
+<blockquote>
+  <p><strong>Advertencia:</strong> <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> solo funciona correctamente si la tabla está ordenada según la clave declarada. De lo contrario, el resultado es impredecible.</p>
+</blockquote>
+
+<h3 id="tabelas-de-tamanho-variável">Tablas de tamaño variable</h3>
+
+<p><code class="language-plaintext highlighter-rouge">OCCURS ... DEPENDING ON</code> permite variar en tiempo de ejecución el número de apariciones activas dentro de los límites declarados:</p>
+
+<pre><code class="language-cobol">       01 WS-QTD     PIC 9(3) VALUE ZEROS.
+       01 WS-LISTA.
+          05 WS-ELEM OCCURS 1 TO 100 TIMES DEPENDING ON WS-QTD
+                     PIC 9(4).
+</code></pre>
+
+<blockquote>
+  <p><strong>Advertencia:</strong> En los entornos COBOL tradicionales, a menudo <strong>no se comprueban</strong> los límites de la tabla de forma predeterminada. Un subíndice fuera de rango puede acceder a memoria ajena a la tabla sin producir un error visible. Durante las pruebas, compila con <code class="language-plaintext highlighter-rouge">-debug</code> en GnuCOBOL para detectar subíndices fuera de rango.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="move-corresponding">MOVE CORRESPONDING</h2>
+
+<p>Esta sentencia copia los elementos subordinados que tienen <strong>el mismo nombre</strong> en ambos grupos:</p>
+
+<pre><code class="language-cobol">       01 REG-ENTRADA.
+          05 CODIGO    PIC 9(4).
+          05 NOME      PIC X(20).
+          05 SALDO     PIC 9(5)V99.
+       01 REG-SAIDA.
+          05 NOME      PIC X(20).
+          05 CODIGO    PIC 9(4).
+
+           MOVE CORRESPONDING REG-ENTRADA TO REG-SAIDA.
+</code></pre>
+
+<p>Solo <code class="language-plaintext highlighter-rouge">CODIGO</code> y <code class="language-plaintext highlighter-rouge">NOME</code> se copian en sus campos correspondientes, independientemente del orden. El destino no tiene <code class="language-plaintext highlighter-rouge">SALDO</code> y por eso se ignora. COBOL también admite <code class="language-plaintext highlighter-rouge">ADD CORRESPONDING</code> y <code class="language-plaintext highlighter-rouge">SUBTRACT CORRESPONDING</code>.</p>
+
+<hr>
+
+<h2 id="constantes-figurativas">Constantes figurativas</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Constante</th>
+      <th>Valor</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SPACE</code> / <code class="language-plaintext highlighter-rouge">SPACES</code></td>
+      <td>Espacios</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ZERO</code> / <code class="language-plaintext highlighter-rouge">ZEROS</code> / <code class="language-plaintext highlighter-rouge">ZEROES</code></td>
+      <td>Ceros</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HIGH-VALUE</code> / <code class="language-plaintext highlighter-rouge">HIGH-VALUES</code></td>
+      <td>El valor de carácter más alto de la secuencia de clasificación</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LOW-VALUE</code> / <code class="language-plaintext highlighter-rouge">LOW-VALUES</code></td>
+      <td>El valor de carácter más bajo de la secuencia de clasificación</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">QUOTE</code></td>
+      <td>Comillas</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ALL "x"</code></td>
+      <td>Repite <code class="language-plaintext highlighter-rouge">x</code> para llenar el campo</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-cobol">           MOVE ALL "*" TO WS-LINHA.
+           MOVE HIGH-VALUES TO WS-CHAVE-ANTERIOR.
+</code></pre>
+
+<hr>
+
+<h2 id="reutilizando-definições-com-copy">Reutilizar definiciones con COPY</h2>
+
+<p>En los programas COBOL grandes, las definiciones de registros suelen guardarse en archivos separados llamados <strong>copybooks</strong> e incluidos con <code class="language-plaintext highlighter-rouge">COPY</code>:</p>
+
+<pre><code class="language-cobol">       WORKING-STORAGE SECTION.
+           COPY CLIENTE.
+</code></pre>
+
+<p>Consulta <a href="{{ "/en/programacao/cobol/modularizacao.html" | relative_url }}">Modularización</a> para obtener más información.</p>
+
+<hr>
+
+<h2 id="erros-comuns">Errores comunes</h2>
+
+<ul>
+  <li>Asignar <code class="language-plaintext highlighter-rouge">PIC</code> a un elemento de grupo.</li>
+  <li>Usar <code class="language-plaintext highlighter-rouge">VALUE</code> en un elemento redefinidor o confiar en la inicialización de una tabla declarada con <code class="language-plaintext highlighter-rouge">OCCURS</code> sin comprobar qué admite el compilador.</li>
+  <li>Empezar el subíndice en 0 en lugar de 1.</li>
+  <li>Usar un campo editado en un cálculo.</li>
+  <li>Olvidar <code class="language-plaintext highlighter-rouge">S</code> en campos que pueden tener valores negativos y perder así el signo.</li>
+  <li>Usar los niveles en un orden confuso, por ejemplo, <code class="language-plaintext highlighter-rouge">10</code> directamente debajo de <code class="language-plaintext highlighter-rouge">01</code>. Aunque se acepta, puede dificultar la lectura de la jerarquía.</li>
+  <li>Usar <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> en una tabla desordenada.</li>
+  <li>Olvidar que un grupo <code class="language-plaintext highlighter-rouge">MOVE</code> copia los bytes sin convertir los tipos de los campos individuales.</li>
+</ul>
+
+<hr>
+
+<h2 id="resumo">Resumen</h2>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">PIC</code> especifica el tipo y el tamaño. <code class="language-plaintext highlighter-rouge">USAGE</code> especifica la representación interna, como <code class="language-plaintext highlighter-rouge">DISPLAY</code>, <code class="language-plaintext highlighter-rouge">COMP</code>, o <code class="language-plaintext highlighter-rouge">COMP-3</code>.</li>
+  <li>Los niveles <code class="language-plaintext highlighter-rouge">01</code> al <code class="language-plaintext highlighter-rouge">49</code> forman jerarquías; solo los elementos elementales tienen <code class="language-plaintext highlighter-rouge">PIC</code>.</li>
+  <li>Los campos editados formatean los valores de salida y no se usan en cálculos.</li>
+  <li><code class="language-plaintext highlighter-rouge">REDEFINES</code> comparte la memoria entre descripciones distintas.</li>
+  <li><code class="language-plaintext highlighter-rouge">OCCURS</code> crea tablas con subíndices que empiezan en 1. Usa <code class="language-plaintext highlighter-rouge">INDEXED BY</code> para declarar un índice y luego usa <code class="language-plaintext highlighter-rouge">SEARCH</code> o <code class="language-plaintext highlighter-rouge">SEARCH ALL</code> para las búsquedas.</li>
+  <li><code class="language-plaintext highlighter-rouge">MOVE CORRESPONDING</code> copia los elementos con nombres coincidentes entre grupos.</li>
+</ul>
+
+<hr>
+
+<h2 id="próximos-passos">Próximos pasos</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/arquivos.html" | relative_url }}">
+    <span class="wiki-topic-title">Siguiente: Archivos</span>
+    <span class="wiki-topic-description">Archivos secuenciales e indexados, lectura, escritura y FILE STATUS.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/exercicios.html" | relative_url }}">
+    <span class="wiki-topic-title">Ejercicios</span>
+    <span class="wiki-topic-description">Practica con tablas, grupos y campos editados.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/en/programacao/cobol/programacao.html" | relative_url }}">
+    <span class="wiki-topic-title">Volver a Programación</span>
+    <span class="wiki-topic-description">Repasa condiciones, bucles y aritmética.</span>
+  </a>
+
+</div>

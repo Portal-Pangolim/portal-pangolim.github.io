@@ -1,0 +1,185 @@
+---
+layout: default
+description: 'Conceptos y pasos de Nutanix Volumes: Volume Groups, vDisks, IQN y descubrimiento de almacenamiento iSCSI.'
+title: Configurar Nutanix Volumes
+lang: es
+translation_of: /nutanix/volumes/configurando-volumes-nutanix.html
+permalink: /es/nutanix/volumes/configurando-volumes-nutanix.html
+---
+<h1 id="configurando-volumes-nutanix">Configurar Nutanix Volumes</h1>
+
+
+
+<h2 id="sumário">Contenido</h2>
+
+
+
+<ol>
+
+  <li><a href="#introducao">Introducción</a></li>
+
+  <li><a href="#o-que-e-nutanix-volumes">¿Qué es Nutanix Volumes?</a></li>
+
+  <li><a href="#conceitos-principais">Conceptos principales</a></li>
+
+  <li><a href="#passos-de-configuracao">Pasos de configuración</a></li>
+
+  <li><a href="#requisitos-importantes">Requisitos importantes</a></li>
+
+  <li><a href="#boas-praticas">Buenas prácticas</a></li>
+
+  <li><a href="#resumo">Resumen</a></li>
+
+</ol>
+
+
+
+<hr>
+
+<p><span id="introducao"></span></p>
+
+
+
+<h2 id="introdução">Introducción</h2>
+
+
+
+<p>Esta guía reúne los conceptos y pasos principales para configurar Nutanix Volumes.</p>
+
+
+
+<p><span id="o-que-e-nutanix-volumes"></span></p>
+
+
+
+<h2 id="o-que-é-nutanix-volumes">¿Qué es Nutanix Volumes?</h2>
+
+
+
+<p><strong>Nutanix Volumes</strong> es una solución de almacenamiento en bloques definido por software que presenta el almacenamiento a los clientes mediante <strong>iSCSI</strong>.</p>
+
+
+
+<p>Puede dar servicio a:</p>
+
+
+
+<ul>
+
+  <li>Máquinas virtuales;</li>
+
+  <li>Servidores físicos;</li>
+
+  <li>Hosts externos al clúster.</li>
+
+</ul>
+
+
+
+<h2 id="conceitos-principais">Conceptos principales</h2>
+
+
+
+<ul>
+
+  <li><strong>Volume Group (VG)</strong>: conjunto de uno o varios discos virtuales.</li>
+
+  <li><strong>vDisk</strong>: disco virtual presentado al host.</li>
+
+  <li><strong>IQN</strong>: identificador iSCSI del iniciador o del destino.</li>
+
+  <li><strong>iSCSI Data Services IP</strong>: dirección virtual utilizada para el descubrimiento.</li>
+
+  <li><strong>Aprovisionamiento ligero (thin provisioning)</strong>: el espacio se asigna a medida que se escriben los datos.</li>
+
+</ul>
+
+
+
+<p><span id="passos-de-configuracao"></span></p>
+
+
+
+<h2 id="passos-de-configuração">Pasos de configuración</h2>
+
+
+
+<ol>
+
+  <li>Obtén el IQN del iniciador iSCSI del cliente.</li>
+
+  <li>Configura la iSCSI Data Services IP en Prism.</li>
+
+  <li>Crea un Volume Group.</li>
+
+  <li>Añade vDisks al Volume Group.</li>
+
+  <li>Configura la lista de acceso del Volume Group.</li>
+
+  <li>Autoriza los IQN de los iniciadores del cliente en el Volume Group.</li>
+
+  <li>Crea un secreto si vas a usar CHAP.</li>
+
+  <li>Descubre el destino iSCSI desde el cliente.</li>
+
+  <li>Establece la sesión iSCSI.</li>
+
+</ol>
+
+
+
+<h2 id="requisitos-importantes">Requisitos importantes</h2>
+
+
+
+<ul>
+
+  <li>Los puertos TCP 3260 y 3205 deben estar abiertos.</li>
+
+  <li>La iSCSI Data Services IP debe ser distinta de la IP virtual del clúster.</li>
+
+  <li>Descubre el destino mediante la iSCSI Data Services IP.</li>
+
+  <li>Evita conectarte directamente a las IP de las CVM.</li>
+
+</ul>
+
+
+
+<p><span id="boas-praticas"></span></p>
+
+
+
+<h2 id="boas-práticas">Buenas prácticas</h2>
+
+
+
+<ul>
+
+  <li>Mantén actualizada la lista de acceso.</li>
+
+  <li>Usa CHAP cuando sea necesario.</li>
+
+  <li>Supervisa el uso de vDisks y el balanceo de carga.</li>
+
+  <li>Comprueba las alertas de Prism después de hacer cambios.</li>
+
+</ul>
+
+
+
+<h2 id="resumo">Resumen</h2>
+
+
+
+<ul>
+
+  <li>Nutanix Volumes ofrece almacenamiento en bloques mediante iSCSI.</li>
+
+  <li>Los Volume Groups agrupan vDisks.</li>
+
+  <li>La iSCSI Data Services IP es el punto de descubrimiento.</li>
+
+  <li>Usa permisos y medidas de seguridad para proteger el acceso.</li>
+
+</ul>

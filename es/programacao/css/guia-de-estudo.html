@@ -1,0 +1,598 @@
+---
+layout: default
+title: "CSS — Guía de estudio"
+description: "Guía de estudio de CSS, desde selectores y modelo de caja hasta Flexbox, Grid y diseño adaptable, con ejemplos y ejercicios."
+lang: es
+translation_of: /programacao/css/guia-de-estudo.html
+permalink: /es/programacao/css/guia-de-estudo.html
+---
+<h1 class="no_toc" id="css--guia-de-estudo">CSS — Guía de estudio</h1>
+
+<p>CSS (<em>Hojas de estilo en cascada</em>) controla la <strong>apariencia</strong> de una página: colores, fuentes, espaciado, posición y adaptación a distintos tamaños de pantalla. HTML define qué elementos hay en la página y CSS define cómo se muestran.</p>
+
+<h2 class="no_toc" id="sumário">Contenido</h2>
+<ul id="markdown-toc">
+  <li><a href="#1-como-adicionar-css" id="markdown-toc-1-como-adicionar-css">1. Cómo agregar CSS</a></li>
+  <li><a href="#2-sintaxe-b%C3%A1sica" id="markdown-toc-2-sintaxe-básica">2. Sintaxis básica</a></li>
+  <li><a href="#3-seletores" id="markdown-toc-3-seletores">3. Selectores</a></li>
+  <li><a href="#4-cascata-especificidade-e-heran%C3%A7a" id="markdown-toc-4-cascata-especificidade-e-herança">4. Cascada, especificidad y herencia</a></li>
+  <li><a href="#5-cores-e-unidades" id="markdown-toc-5-cores-e-unidades">5. Colores y unidades</a></li>
+  <li><a href="#6-box-model" id="markdown-toc-6-box-model">6. Modelo de caja</a></li>
+  <li><a href="#7-texto-e-fontes" id="markdown-toc-7-texto-e-fontes">7. Texto y fuentes</a></li>
+  <li><a href="#8-display-e-posicionamento" id="markdown-toc-8-display-e-posicionamento">8. Visualización y posicionamiento</a></li>
+  <li><a href="#9-flexbox" id="markdown-toc-9-flexbox">9. Flexbox</a></li>
+  <li><a href="#10-grid" id="markdown-toc-10-grid">10. Grid</a></li>
+  <li><a href="#11-design-responsivo" id="markdown-toc-11-design-responsivo">11. Diseño adaptable</a></li>
+  <li><a href="#12-vari%C3%A1veis-css" id="markdown-toc-12-variáveis-css">12. Variables CSS</a></li>
+  <li><a href="#13-transi%C3%A7%C3%B5es-e-anima%C3%A7%C3%B5es" id="markdown-toc-13-transições-e-animações">13. Transiciones y animaciones</a></li>
+  <li><a href="#14-exemplo-completo-cart%C3%A3o" id="markdown-toc-14-exemplo-completo-cartão">14. Ejemplo completo: tarjeta</a></li>
+  <li><a href="#15-boas-pr%C3%A1ticas" id="markdown-toc-15-boas-práticas">15. Buenas prácticas</a></li>
+  <li><a href="#16-plano-de-estudos" id="markdown-toc-16-plano-de-estudos">16. Plan de estudio</a></li>
+  <li><a href="#17-refer%C3%AAncias" id="markdown-toc-17-referências">17. Referencias</a></li>
+</ul>
+
+<hr>
+
+<h2 id="1-como-adicionar-css">1. Cómo agregar CSS</h2>
+
+<h3 class="no_toc" id="arquivo-externo-recomendado">Archivo externo (recomendado)</h3>
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;head&gt;</span>
+  <span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"estilo.css"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;/head&gt;</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="bloco-style-na-página">Un <code class="language-plaintext highlighter-rouge">&lt;style&gt;</code> bloque en la página</h3>
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;style&gt;</span>
+  <span class="nt">h1</span> <span class="p">&#123;</span> <span class="nl">color</span><span class="p">:</span> <span class="no">teal</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">&lt;/style&gt;</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="atributo-style-evite"><code class="language-plaintext highlighter-rouge">style</code> atributo (evita los estilos en línea)</h3>
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;p</span> <span class="na">style=</span><span class="s">"color: red;"</span><span class="nt">&gt;</span>Texto vermelho<span class="nt">&lt;/p&gt;</span>
+</code></pre></div></div>
+
+<p>Usa el archivo externo: se reutiliza en varias páginas y mantiene limpio el HTML.</p>
+
+<hr>
+
+<h2 id="2-sintaxe-básica">2. Sintaxis básica</h2>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">seletor</span> <span class="p">&#123;</span>
+  <span class="py">propriedade</span><span class="p">:</span> <span class="n">valor</span><span class="p">;</span>
+  <span class="py">outra-propriedade</span><span class="p">:</span> <span class="n">valor</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">p</span> <span class="p">&#123;</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="m">#333</span><span class="p">;</span>
+  <span class="nl">font-size</span><span class="p">:</span> <span class="m">16px</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<ul>
+  <li>El <strong>selector</strong> selecciona los elementos.</li>
+  <li>El <strong>propiedad</strong> indica qué se debe cambiar.</li>
+  <li>El <strong>valor</strong> indica cómo se cambia.</li>
+  <li>Cada declaración termina en <code class="language-plaintext highlighter-rouge">;</code>.</li>
+</ul>
+
+<h3 class="no_toc" id="comentários">Comentarios</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">/* Este texto é ignorado */</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-seletores">3. Selectores</h2>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">p</span> <span class="p">&#123;</span> <span class="p">}</span>                   <span class="c">/* todos os &lt;p&gt; */</span>
+<span class="nc">.destaque</span> <span class="p">&#123;</span> <span class="p">}</span>           <span class="c">/* elementos com class="destaque" */</span>
+<span class="nf">#topo</span> <span class="p">&#123;</span> <span class="p">}</span>               <span class="c">/* elemento com id="topo" */</span>
+<span class="nt">a</span><span class="o">,</span> <span class="nt">button</span> <span class="p">&#123;</span> <span class="p">}</span>           <span class="c">/* a OU button */</span>
+<span class="nt">nav</span> <span class="nt">a</span> <span class="p">&#123;</span> <span class="p">}</span>               <span class="c">/* &lt;a&gt; dentro de &lt;nav&gt; (descendente) */</span>
+<span class="nt">ul</span> <span class="o">&gt;</span> <span class="nt">li</span> <span class="p">&#123;</span> <span class="p">}</span>             <span class="c">/* &lt;li&gt; filho direto de &lt;ul&gt; */</span>
+<span class="nt">h2</span> <span class="o">+</span> <span class="nt">p</span> <span class="p">&#123;</span> <span class="p">}</span>              <span class="c">/* &lt;p&gt; logo depois de um &lt;h2&gt; */</span>
+<span class="nt">input</span><span class="o">[</span><span class="nt">type</span><span class="o">=</span><span class="s1">"email"</span><span class="o">]</span> <span class="p">&#123;</span> <span class="p">}</span> <span class="c">/* pelo atributo */</span>
+<span class="o">*</span> <span class="p">&#123;</span> <span class="p">}</span>                   <span class="c">/* todos os elementos */</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="pseudo-classes-estados">Pseudoclases (estados)</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">a</span><span class="nd">:hover</span> <span class="p">&#123;</span> <span class="nl">color</span><span class="p">:</span> <span class="no">tomato</span><span class="p">;</span> <span class="p">}</span>       <span class="c">/* mouse em cima */</span>
+<span class="nt">a</span><span class="nd">:focus-visible</span> <span class="p">&#123;</span> <span class="nl">outline</span><span class="p">:</span> <span class="m">2px</span> <span class="nb">solid</span><span class="p">;</span> <span class="p">}</span> <span class="c">/* foco pelo teclado */</span>
+<span class="nt">button</span><span class="nd">:disabled</span> <span class="p">&#123;</span> <span class="nl">opacity</span><span class="p">:</span> <span class="m">0.5</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">li</span><span class="nd">:first-child</span> <span class="p">&#123;</span> <span class="nl">font-weight</span><span class="p">:</span> <span class="nb">bold</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">li</span><span class="nd">:nth-child</span><span class="o">(</span><span class="err">2</span><span class="nt">n</span><span class="o">)</span> <span class="p">&#123;</span> <span class="nl">background</span><span class="p">:</span> <span class="m">#eee</span><span class="p">;</span> <span class="p">}</span>   <span class="c">/* itens pares */</span>
+<span class="nt">input</span><span class="nd">:invalid</span> <span class="p">&#123;</span> <span class="nl">border-color</span><span class="p">:</span> <span class="no">red</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="pseudo-elementos">Pseudoelementos</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">p</span><span class="nd">::first-line</span> <span class="p">&#123;</span> <span class="nl">font-weight</span><span class="p">:</span> <span class="nb">bold</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.aviso</span><span class="nd">::before</span> <span class="p">&#123;</span> <span class="nl">content</span><span class="p">:</span> <span class="s1">"⚠ "</span><span class="p">;</span> <span class="p">}</span>
+<span class="nd">::selection</span> <span class="p">&#123;</span> <span class="nl">background</span><span class="p">:</span> <span class="no">gold</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-cascata-especificidade-e-herança">4. Cascada, especificidad y herencia</h2>
+
+<p>Cuando varias reglas afectan al mismo elemento, se aplica este orden:</p>
+
+<ol>
+  <li><strong>Especificidad:</strong> Cuanto más específico es un selector, mayor es su peso. Un selector de ID como <code class="language-plaintext highlighter-rouge">#id</code> precede a un selector de clase como <code class="language-plaintext highlighter-rouge">.class</code>, que a su vez precede a un selector de elemento.</li>
+  <li><strong>Orden:</strong> Si los selectores tienen la misma especificidad, prevalece la regla que aparece <strong>al final</strong> .</li>
+  <li><code class="language-plaintext highlighter-rouge">!important</code> da prioridad a una declaración sobre las declaraciones normales, pero úsala solo como último recurso.</li>
+</ol>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">p</span> <span class="p">&#123;</span> <span class="nl">color</span><span class="p">:</span> <span class="no">black</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.destaque</span> <span class="p">&#123;</span> <span class="nl">color</span><span class="p">:</span> <span class="no">blue</span><span class="p">;</span> <span class="p">}</span>   <span class="c">/* vence p */</span>
+<span class="nf">#principal</span> <span class="p">&#123;</span> <span class="nl">color</span><span class="p">:</span> <span class="no">red</span><span class="p">;</span> <span class="p">}</span>   <span class="c">/* vence .destaque */</span>
+</code></pre></div></div>
+
+<p><strong>Herencia:</strong> algunas propiedades se heredan de los elementos padre a sus hijos, como <code class="language-plaintext highlighter-rouge">color</code>, <code class="language-plaintext highlighter-rouge">font-family</code>, y <code class="language-plaintext highlighter-rouge">line-height</code>. Otras, como <code class="language-plaintext highlighter-rouge">margin</code>, <code class="language-plaintext highlighter-rouge">border</code>, y <code class="language-plaintext highlighter-rouge">padding</code>, no se heredan.</p>
+
+<blockquote>
+  <p>Consejo: prefiere <strong>clases</strong> por ejemplo <code class="language-plaintext highlighter-rouge">id</code> selectores de ID y selectores demasiado largos. Son más fáciles de mantener y sobrescribir.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="5-cores-e-unidades">5. Colores y unidades</h2>
+
+<h3 class="no_toc" id="formas-de-escrever-cores">Formatos de color</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">color</span><span class="o">:</span> <span class="nt">red</span><span class="o">;</span>                    <span class="c">/* nome */</span>
+<span class="nt">color</span><span class="o">:</span> <span class="err">#1</span><span class="nt">a73e8</span><span class="o">;</span>                <span class="c">/* hexadecimal */</span>
+<span class="nt">color</span><span class="o">:</span> <span class="nt">rgb</span><span class="o">(</span><span class="err">26</span> <span class="err">115</span> <span class="err">232</span><span class="o">);</span>        <span class="c">/* RGB */</span>
+<span class="nt">color</span><span class="o">:</span> <span class="nt">rgb</span><span class="o">(</span><span class="err">26</span> <span class="err">115</span> <span class="err">232</span> <span class="o">/</span> <span class="err">0</span><span class="o">.</span><span class="err">5</span><span class="o">);</span>  <span class="c">/* com transparência */</span>
+<span class="nt">color</span><span class="o">:</span> <span class="nt">hsl</span><span class="o">(</span><span class="err">217</span> <span class="err">80</span><span class="o">%</span> <span class="err">51</span><span class="o">%);</span>       <span class="c">/* matiz, saturação, luminosidade */</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="unidades">Unidades</h3>
+<table>
+  <thead>
+    <tr><th>Unidad</th><th>Tipo</th><th>Uso</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>px</code></td><td>Absoluta</td><td>Bordes, sombras y detalles finos.</td></tr>
+    <tr><td><code>rem</code></td><td>Relativa al tamaño de fuente raíz</td><td>Tamaños de texto y espaciado.</td></tr>
+    <tr><td><code>em</code></td><td>Relativa al tamaño de fuente del elemento</td><td>Espaciado proporcional al texto.</td></tr>
+    <tr><td><code>%</code></td><td>Relativa al elemento padre</td><td>Anchos fluidos.</td></tr>
+    <tr><td><code>vw</code> / <code>vh</code></td><td>Relativa a la ventana gráfica</td><td>Secciones que ocupan toda la pantalla.</td></tr>
+    <tr><td><code>fr</code></td><td>Fracción del espacio disponible</td><td>Columnas de Grid.</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="6-box-model">6. Modelo de caja</h2>
+
+<p>Todo elemento es una caja formada por cuatro capas, de adentro hacia afuera: <strong>content → padding → border → margin</strong>.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.caixa</span> <span class="p">&#123;</span>
+  <span class="nl">width</span><span class="p">:</span> <span class="m">300px</span><span class="p">;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="m">16px</span><span class="p">;</span>              <span class="c">/* espaço interno */</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">2px</span> <span class="nb">solid</span> <span class="m">#333</span><span class="p">;</span>     <span class="c">/* borda */</span>
+  <span class="nl">margin</span><span class="p">:</span> <span class="m">24px</span><span class="p">;</span>               <span class="c">/* espaço externo */</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="atalhos">Atajos</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">margin</span><span class="o">:</span> <span class="err">10</span><span class="nt">px</span><span class="o">;</span>                <span class="c">/* todos os lados */</span>
+<span class="nt">margin</span><span class="o">:</span> <span class="err">10</span><span class="nt">px</span> <span class="err">20</span><span class="nt">px</span><span class="o">;</span>           <span class="c">/* vertical | horizontal */</span>
+<span class="nt">margin</span><span class="o">:</span> <span class="err">10</span><span class="nt">px</span> <span class="err">20</span><span class="nt">px</span> <span class="err">30</span><span class="nt">px</span> <span class="err">40</span><span class="nt">px</span><span class="o">;</span> <span class="c">/* topo | direita | base | esquerda */</span>
+<span class="nt">margin</span><span class="o">:</span> <span class="err">0</span> <span class="nt">auto</span><span class="o">;</span>              <span class="c">/* centraliza um bloco com largura definida */</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="box-sizing"><code class="language-plaintext highlighter-rouge">box-sizing</code></h3>
+<p>De forma predeterminada, <code class="language-plaintext highlighter-rouge">padding</code> y <code class="language-plaintext highlighter-rouge">border</code> se suman al ancho del contenido, lo que puede confundir los cálculos. Añade esta regla al inicio de cada proyecto:</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">*,</span> <span class="o">*</span><span class="nd">::before</span><span class="o">,</span> <span class="o">*</span><span class="nd">::after</span> <span class="p">&#123;</span>
+  <span class="nl">box-sizing</span><span class="p">:</span> <span class="n">border-box</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Con esta configuración, <code class="language-plaintext highlighter-rouge">width: 300px</code> significa que el total es 300 px, incluido el relleno y el borde.</p>
+
+<h3 class="no_toc" id="bordas-cantos-e-sombras">Bordes, esquinas y sombras</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.cartao</span> <span class="p">&#123;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="m">#ddd</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">12px</span><span class="p">;</span>
+  <span class="nl">box-shadow</span><span class="p">:</span> <span class="m">0</span> <span class="m">4px</span> <span class="m">12px</span> <span class="n">rgba</span><span class="p">(</span><span class="m">0</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="m">0.15</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-texto-e-fontes">7. Texto y fuentes</h2>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">body</span> <span class="p">&#123;</span>
+  <span class="nl">font-family</span><span class="p">:</span> <span class="s1">"Inter"</span><span class="p">,</span> <span class="n">system-ui</span><span class="p">,</span> <span class="n">Arial</span><span class="p">,</span> <span class="nb">sans-serif</span><span class="p">;</span>
+  <span class="nl">font-size</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+  <span class="nl">line-height</span><span class="p">:</span> <span class="m">1.6</span><span class="p">;</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="m">#222</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">h1</span> <span class="p">&#123;</span>
+  <span class="nl">font-size</span><span class="p">:</span> <span class="m">2rem</span><span class="p">;</span>
+  <span class="nl">font-weight</span><span class="p">:</span> <span class="m">700</span><span class="p">;</span>
+  <span class="nl">text-align</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span>
+  <span class="nl">letter-spacing</span><span class="p">:</span> <span class="m">-0.02em</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">a</span> <span class="p">&#123;</span>
+  <span class="nl">text-decoration</span><span class="p">:</span> <span class="nb">none</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.maiusculas</span> <span class="p">&#123;</span>
+  <span class="nl">text-transform</span><span class="p">:</span> <span class="nb">uppercase</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Termina siempre <code class="language-plaintext highlighter-rouge">font-family</code> con una familia genérica (<code class="language-plaintext highlighter-rouge">sans-serif</code>, <code class="language-plaintext highlighter-rouge">serif</code>, <code class="language-plaintext highlighter-rouge">monospace</code>).</li>
+  <li>Un valor de <code class="language-plaintext highlighter-rouge">line-height</code> entre 1,5 y 1,7 hace que los textos largos sean más fáciles de leer.</li>
+  <li>Para fuentes externas, usa Google Fonts o <code class="language-plaintext highlighter-rouge">@font-face</code>.</li>
+</ul>
+
+<hr>
+
+<h2 id="8-display-e-posicionamento">8. Visualización y posicionamiento</h2>
+
+<h3 class="no_toc" id="display"><code class="language-plaintext highlighter-rouge">display</code></h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">display</span><span class="o">:</span> <span class="nt">block</span><span class="o">;</span>         <span class="c">/* ocupa a linha toda */</span>
+<span class="nt">display</span><span class="o">:</span> <span class="nt">inline</span><span class="o">;</span>        <span class="c">/* flui junto com o texto */</span>
+<span class="nt">display</span><span class="o">:</span> <span class="nt">inline-block</span><span class="o">;</span>  <span class="c">/* em linha, mas aceita largura e altura */</span>
+<span class="nt">display</span><span class="o">:</span> <span class="nt">none</span><span class="o">;</span>          <span class="c">/* remove o elemento da página */</span>
+<span class="nt">display</span><span class="o">:</span> <span class="nt">flex</span><span class="o">;</span>          <span class="c">/* layout flexível */</span>
+<span class="nt">display</span><span class="o">:</span> <span class="nt">grid</span><span class="o">;</span>          <span class="c">/* layout em grade */</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="position"><code class="language-plaintext highlighter-rouge">position</code></h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.relativo</span> <span class="p">&#123;</span> <span class="nl">position</span><span class="p">:</span> <span class="nb">relative</span><span class="p">;</span> <span class="p">}</span>   <span class="c">/* referência para filhos absolutos */</span>
+
+<span class="nc">.absoluto</span> <span class="p">&#123;</span>
+  <span class="nl">position</span><span class="p">:</span> <span class="nb">absolute</span><span class="p">;</span>               <span class="c">/* posicionado dentro do pai relativo */</span>
+  <span class="nl">top</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+  <span class="nl">right</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.fixo</span> <span class="p">&#123;</span>
+  <span class="nl">position</span><span class="p">:</span> <span class="nb">fixed</span><span class="p">;</span>                  <span class="c">/* fixo na janela, mesmo ao rolar */</span>
+  <span class="nl">bottom</span><span class="p">:</span> <span class="m">16px</span><span class="p">;</span>
+  <span class="nl">right</span><span class="p">:</span> <span class="m">16px</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.grudento</span> <span class="p">&#123;</span>
+  <span class="nl">position</span><span class="p">:</span> <span class="n">sticky</span><span class="p">;</span>                 <span class="c">/* fixa ao chegar no topo */</span>
+  <span class="nl">top</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>En los elementos posicionados, <code class="language-plaintext highlighter-rouge">z-index</code> controla el orden de apilamiento.</p>
+
+<hr>
+
+<h2 id="9-flexbox">9. Flexbox</h2>
+
+<p>Flexbox organiza los elementos en <strong>una dimensión</strong> (una fila o una columna). Es ideal para menús, barras de navegación y alineaciones.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">"barra"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;span&gt;</span>Logo<span class="nt">&lt;/span&gt;</span>
+  <span class="nt">&lt;nav&gt;</span>Menu<span class="nt">&lt;/nav&gt;</span>
+  <span class="nt">&lt;button&gt;</span>Entrar<span class="nt">&lt;/button&gt;</span>
+<span class="nt">&lt;/div&gt;</span>
+</code></pre></div></div>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.barra</span> <span class="p">&#123;</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">flex</span><span class="p">;</span>
+  <span class="nl">justify-content</span><span class="p">:</span> <span class="n">space-between</span><span class="p">;</span> <span class="c">/* eixo principal */</span>
+  <span class="nl">align-items</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span>            <span class="c">/* eixo transversal */</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">16px</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Propiedad</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">flex-direction</code></td>
+      <td><code class="language-plaintext highlighter-rouge">row</code> (predeterminado) o <code class="language-plaintext highlighter-rouge">column</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">justify-content</code></td>
+      <td>Alinea los elementos en el eje principal: <code class="language-plaintext highlighter-rouge">flex-start</code>, <code class="language-plaintext highlighter-rouge">center</code>, <code class="language-plaintext highlighter-rouge">space-between</code>, <code class="language-plaintext highlighter-rouge">space-around</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">align-items</code></td>
+      <td>Alinea los elementos en el eje transversal: <code class="language-plaintext highlighter-rouge">stretch</code>, <code class="language-plaintext highlighter-rouge">center</code>, <code class="language-plaintext highlighter-rouge">flex-start</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">flex-wrap</code></td>
+      <td><code class="language-plaintext highlighter-rouge">wrap</code> permite que los elementos pasen a varias líneas.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">gap</code></td>
+      <td>Espacio entre los elementos.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">flex: 1</code></td>
+      <td>Hace que el elemento flexible ocupe el espacio restante.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="centralizar-algo-na-tela">Centrar un elemento en la pantalla</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.tela</span> <span class="p">&#123;</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">flex</span><span class="p">;</span>
+  <span class="nl">justify-content</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span>
+  <span class="nl">align-items</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span>
+  <span class="nl">min-height</span><span class="p">:</span> <span class="m">100vh</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="10-grid">10. Grid</h2>
+
+<p>Grid organiza los elementos en <strong>dos dimensiones</strong> (filas y columnas). Es ideal para diseños de página y galerías.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.galeria</span> <span class="p">&#123;</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">grid-template-columns</span><span class="p">:</span> <span class="nb">repeat</span><span class="p">(</span><span class="m">3</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">);</span>  <span class="c">/* 3 colunas iguais */</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">16px</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="colunas-que-se-adaptam-sozinhas">Columnas que se adaptan automáticamente</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.cards</span> <span class="p">&#123;</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">grid-template-columns</span><span class="p">:</span> <span class="nb">repeat</span><span class="p">(</span><span class="n">auto-fit</span><span class="p">,</span> <span class="n">minmax</span><span class="p">(</span><span class="m">240px</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">));</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">16px</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="layout-de-página">Diseño de página</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.pagina</span> <span class="p">&#123;</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">grid-template-columns</span><span class="p">:</span> <span class="m">240px</span> <span class="m">1</span><span class="n">fr</span><span class="p">;</span>
+  <span class="py">grid-template-areas</span><span class="p">:</span>
+    <span class="s1">"topo  topo"</span>
+    <span class="s1">"menu  conteudo"</span>
+    <span class="s1">"rodape rodape"</span><span class="p">;</span>
+  <span class="nl">min-height</span><span class="p">:</span> <span class="m">100vh</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.topo</span>     <span class="p">&#123;</span> <span class="py">grid-area</span><span class="p">:</span> <span class="n">topo</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.menu</span>     <span class="p">&#123;</span> <span class="py">grid-area</span><span class="p">:</span> <span class="n">menu</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.conteudo</span> <span class="p">&#123;</span> <span class="py">grid-area</span><span class="p">:</span> <span class="n">conteudo</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.rodape</span>   <span class="p">&#123;</span> <span class="py">grid-area</span><span class="p">:</span> <span class="n">rodape</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>Regla práctica: <strong>Flexbox</strong> para alinear elementos en una fila o columna, <strong>Grid</strong> para construir la estructura de la página.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="11-design-responsivo">11. Diseño adaptable</h2>
+
+<p>El diseño adaptable hace que la página funcione bien en teléfonos, tabletas y computadoras.</p>
+
+<ol>
+  <li>Declara <code class="language-plaintext highlighter-rouge">viewport</code> en HTML:
+    <div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;meta</span> <span class="na">name=</span><span class="s">"viewport"</span> <span class="na">content=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="nt">&gt;</span>
+</code></pre></div>    </div>
+  </li>
+  <li>Usa anchos flexibles (<code class="language-plaintext highlighter-rouge">%</code>, <code class="language-plaintext highlighter-rouge">fr</code>, <code class="language-plaintext highlighter-rouge">max-width</code>) en lugar de valores fijos.</li>
+  <li>Adapta el diseño mediante <strong>media queries</strong>:</li>
+</ol>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.cards</span> <span class="p">&#123;</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">grid-template-columns</span><span class="p">:</span> <span class="m">1</span><span class="n">fr</span><span class="p">;</span>          <span class="c">/* celular: 1 coluna */</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">16px</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">@media</span> <span class="p">(</span><span class="n">min-width</span><span class="p">:</span> <span class="m">700px</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="nc">.cards</span> <span class="p">&#123;</span> <span class="py">grid-template-columns</span><span class="p">:</span> <span class="nb">repeat</span><span class="p">(</span><span class="m">2</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">);</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">@media</span> <span class="p">(</span><span class="n">min-width</span><span class="p">:</span> <span class="m">1000px</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="nc">.cards</span> <span class="p">&#123;</span> <span class="py">grid-template-columns</span><span class="p">:</span> <span class="nb">repeat</span><span class="p">(</span><span class="m">4</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">);</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Empezar con diseños para móviles y ampliarlos con <code class="language-plaintext highlighter-rouge">min-width</code> puntos de corte (<em>mobile first</em>) suele dar como resultado un CSS más sencillo.</p>
+
+<h3 class="no_toc" id="imagens-que-se-ajustam">Imágenes adaptables</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">img</span> <span class="p">&#123;</span>
+  <span class="nl">max-width</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span>
+  <span class="nl">height</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="tema-escuro-automático">Tema oscuro automático</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@media</span> <span class="p">(</span><span class="n">prefers-color-scheme</span><span class="p">:</span> <span class="n">dark</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="nt">body</span> <span class="p">&#123;</span> <span class="nl">background</span><span class="p">:</span> <span class="m">#121212</span><span class="p">;</span> <span class="nl">color</span><span class="p">:</span> <span class="m">#ddd</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="12-variáveis-css">12. Variables CSS</h2>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">:root</span> <span class="p">&#123;</span>
+  <span class="py">--cor-principal</span><span class="p">:</span> <span class="m">#1a73e8</span><span class="p">;</span>
+  <span class="py">--cor-fundo</span><span class="p">:</span> <span class="m">#ffffff</span><span class="p">;</span>
+  <span class="py">--espaco</span><span class="p">:</span> <span class="m">16px</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.botao</span> <span class="p">&#123;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="n">var</span><span class="p">(</span><span class="n">--cor-principal</span><span class="p">);</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="n">var</span><span class="p">(</span><span class="n">--espaco</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Cambiar un valor en <code class="language-plaintext highlighter-rouge">:root</code> actualiza todo el sitio y facilita la creación de temas.</p>
+
+<hr>
+
+<h2 id="13-transições-e-animações">13. Transiciones y animaciones</h2>
+
+<h3 class="no_toc" id="transição">Transición</h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.botao</span> <span class="p">&#123;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="m">#1a73e8</span><span class="p">;</span>
+  <span class="nl">transition</span><span class="p">:</span> <span class="n">background</span> <span class="m">0.2s</span> <span class="n">ease</span><span class="p">,</span> <span class="n">transform</span> <span class="m">0.2s</span> <span class="n">ease</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.botao</span><span class="nd">:hover</span> <span class="p">&#123;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="m">#0b57c2</span><span class="p">;</span>
+  <span class="nl">transform</span><span class="p">:</span> <span class="n">translateY</span><span class="p">(</span><span class="m">-2px</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="animação-com-keyframes">Animación con <code class="language-plaintext highlighter-rouge">@keyframes</code></h3>
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@keyframes</span> <span class="n">pulsar</span> <span class="p">&#123;</span>
+  <span class="err">0</span><span class="o">%</span>   <span class="p">&#123;</span> <span class="nl">transform</span><span class="p">:</span> <span class="n">scale</span><span class="p">(</span><span class="m">1</span><span class="p">);</span> <span class="p">}</span>
+  <span class="err">50</span><span class="o">%</span>  <span class="p">&#123;</span> <span class="nl">transform</span><span class="p">:</span> <span class="n">scale</span><span class="p">(</span><span class="m">1.08</span><span class="p">);</span> <span class="p">}</span>
+  <span class="err">100</span><span class="o">%</span> <span class="p">&#123;</span> <span class="nl">transform</span><span class="p">:</span> <span class="n">scale</span><span class="p">(</span><span class="m">1</span><span class="p">);</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nc">.alerta</span> <span class="p">&#123;</span>
+  <span class="nl">animation</span><span class="p">:</span> <span class="n">pulsar</span> <span class="m">1.5s</span> <span class="n">ease-in-out</span> <span class="n">infinite</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Para respetar a quienes prefieren reducir el movimiento:</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@media</span> <span class="p">(</span><span class="n">prefers-reduced-motion</span><span class="p">:</span> <span class="n">reduce</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="o">*</span> <span class="p">&#123;</span> <span class="nl">animation</span><span class="p">:</span> <span class="nb">none</span> <span class="cp">!important</span><span class="p">;</span> <span class="nl">transition</span><span class="p">:</span> <span class="nb">none</span> <span class="cp">!important</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="14-exemplo-completo-cartão">14. Ejemplo completo: tarjeta</h2>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;article</span> <span class="na">class=</span><span class="s">"cartao"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;h2&gt;</span>Título do cartão<span class="nt">&lt;/h2&gt;</span>
+  <span class="nt">&lt;p&gt;</span>Um texto curto de apresentação.<span class="nt">&lt;/p&gt;</span>
+  <span class="nt">&lt;a</span> <span class="na">class=</span><span class="s">"botao"</span> <span class="na">href=</span><span class="s">"#"</span><span class="nt">&gt;</span>Saiba mais<span class="nt">&lt;/a&gt;</span>
+<span class="nt">&lt;/article&gt;</span>
+</code></pre></div></div>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.cartao</span> <span class="p">&#123;</span>
+  <span class="nl">max-width</span><span class="p">:</span> <span class="m">320px</span><span class="p">;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="m">24px</span><span class="p">;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="m">#e0e0e0</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">12px</span><span class="p">;</span>
+  <span class="nl">box-shadow</span><span class="p">:</span> <span class="m">0</span> <span class="m">4px</span> <span class="m">12px</span> <span class="n">rgba</span><span class="p">(</span><span class="m">0</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="m">0.08</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nc">.cartao</span> <span class="nt">h2</span> <span class="p">&#123;</span>
+  <span class="nl">margin</span><span class="p">:</span> <span class="m">0</span> <span class="m">0</span> <span class="m">8px</span><span class="p">;</span>
+  <span class="nl">font-size</span><span class="p">:</span> <span class="m">1.25rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.botao</span> <span class="p">&#123;</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">inline-block</span><span class="p">;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="m">8px</span> <span class="m">16px</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">8px</span><span class="p">;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="m">#1a73e8</span><span class="p">;</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="m">#fff</span><span class="p">;</span>
+  <span class="nl">text-decoration</span><span class="p">:</span> <span class="nb">none</span><span class="p">;</span>
+  <span class="nl">transition</span><span class="p">:</span> <span class="n">background</span> <span class="m">0.2s</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.botao</span><span class="nd">:hover</span> <span class="p">&#123;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="m">#0b57c2</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="15-boas-práticas">15. Buenas prácticas</h2>
+
+<ul>
+  <li>Empieza con un <em>reset</em>: establece <code class="language-plaintext highlighter-rouge">box-sizing: border-box</code> y establece <code class="language-plaintext highlighter-rouge">margin: 0</code> en el elemento <code class="language-plaintext highlighter-rouge">body</code>.</li>
+  <li>Usa <strong>clases</strong> con nombres claros, como <code class="language-plaintext highlighter-rouge">.cartao</code> y <code class="language-plaintext highlighter-rouge">.menu-principal</code>.</li>
+  <li>Evita <code class="language-plaintext highlighter-rouge">!important</code> y los selectores demasiado largos.</li>
+  <li>Usa <code class="language-plaintext highlighter-rouge">rem</code> para textos y espaciados, de modo que respeten el tamaño de fuente configurado por el usuario.</li>
+  <li>Define los colores y el espaciado mediante <strong>variables</strong>.</li>
+  <li>Mantén un buen contraste entre el texto y el fondo.</li>
+  <li>Prueba distintos anchos de pantalla mediante el modo adaptable de DevTools (<code class="language-plaintext highlighter-rouge">F12</code>).</li>
+  <li>Organiza el archivo por secciones: variables, base, diseño, componentes y reglas adaptables.</li>
+</ul>
+
+<hr>
+
+<h2 id="16-plano-de-estudos">16. Plan de estudio</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Etapa</th>
+      <th>Tema</th>
+      <th>Práctica sugerida</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Selectores, colores y texto</td>
+      <td>Dale estilo al currículum creado en HTML.</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Modelo de caja y bordes</td>
+      <td>Crea tarjetas con sombras y esquinas redondeadas.</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Flexbox</td>
+      <td>Barra de navegación y centrado de elementos.</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Grid</td>
+      <td>Galería de imágenes y diseño de página.</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Diseño adaptable</td>
+      <td>Adapta la página a teléfonos, tabletas y computadoras de escritorio.</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Variables y transiciones</td>
+      <td>Temas claro y oscuro con efectos al pasar el cursor.</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Proyecto final</td>
+      <td>Página de destino completa y adaptable.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="exercícios-rápidos">Ejercicios rápidos</h3>
+<ol>
+  <li>Centra una tarjeta en el medio de la pantalla con Flexbox.</li>
+  <li>Crea una galería de seis imágenes con Grid que muestre una, dos o tres columnas según el ancho de pantalla.</li>
+  <li>Crea un botón con efecto al pasar el cursor y una transición suave.</li>
+  <li>Define los colores y espaciados con variables y crea un tema oscuro con <code class="language-plaintext highlighter-rouge">prefers-color-scheme</code>.</li>
+</ol>
+
+<hr>
+
+<h2 id="17-referências">17. Referencias</h2>
+
+<ul>
+  <li><a href="https://developer.mozilla.org/pt-BR/docs/Web/CSS" target="_blank" rel="noopener">MDN — CSS</a>: referencia completa, en portugués.</li>
+  <li><a href="https://web.dev/learn/css" target="_blank" rel="noopener">web.dev — Aprende CSS</a>: curso gratuito.</li>
+  <li><a href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/" target="_blank" rel="noopener">CSS-Tricks — Guía de Flexbox</a> y <a href="https://css-tricks.com/snippets/css/complete-guide-grid/" target="_blank" rel="noopener">Guía de Grid</a>: referencias visuales.</li>
+  <li><a href="https://flexboxfroggy.com/#pt-br" target="_blank" rel="noopener">Flexbox Froggy</a> y <a href="https://cssgridgarden.com/#pt-br" target="_blank" rel="noopener">Grid Garden</a>: juegos para practicar.</li>
+</ul>
