@@ -1,0 +1,133 @@
+---
+layout: default
+description: "Procedimiento de referencia para instalar aplicaciones distribuidas como archivos .exe y comprobar los parámetros del instalador."
+title: "Instalación de aplicaciones (.exe) en Windows"
+lang: es
+translation_of: /windows/instalacao-aplicativos-exe.html
+permalink: /es/windows/instalacao-aplicativos-exe.html
+---
+<h1 class="no_toc" id="instalação-de-aplicativos-exe-no-windows">Instalación de aplicaciones (.exe) en Windows</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objetivo</a></li>
+  <li><a href="#1-baixar-o-instalador" id="markdown-toc-1-baixar-o-instalador">1. Descargar el instalador</a></li>
+  <li><a href="#2-abrir-powershell-como-administrador" id="markdown-toc-2-abrir-powershell-como-administrador">2. Abrir PowerShell como administrador</a></li>
+  <li><a href="#3-acessar-a-pasta-do-instalador" id="markdown-toc-3-acessar-a-pasta-do-instalador">3. Acceder a la carpeta del instalador</a></li>
+  <li><a href="#4-executar-o-instalador" id="markdown-toc-4-executar-o-instalador">4. Ejecutar el instalador</a></li>
+  <li><a href="#5-concluir-a-instala%C3%A7%C3%A3o" id="markdown-toc-5-concluir-a-instalação">5. Completar la instalación</a></li>
+  <li><a href="#6-validar-a-instala%C3%A7%C3%A3o" id="markdown-toc-6-validar-a-instalação">6. Verificar la instalación</a></li>
+  <li><a href="#7-executar-o-aplicativo" id="markdown-toc-7-executar-o-aplicativo">7. Ejecutar la aplicación</a></li>
+  <li><a href="#exemplo" id="markdown-toc-exemplo">Ejemplo</a></li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Mejores prácticas</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objetivo</h2>
+
+<p>Procedimiento estándar para instalar aplicaciones distribuidas en el formato <code class="language-plaintext highlighter-rouge">.exe</code>.</p>
+
+<hr>
+
+<h2 id="1-baixar-o-instalador">1. Descargar el instalador</h2>
+
+<p>Descargue el archivo <code class="language-plaintext highlighter-rouge">.exe</code> del sitio web oficial del fabricante.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Downloads\programa.exe
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-abrir-powershell-como-administrador">2. Abrir PowerShell como administrador.</h2>
+
+<ul>
+  <li>Menú Inicio</li>
+  <li>Buscar <strong>PowerShell</strong></li>
+  <li>Haga clic en <strong>Ejecutar como administrador</strong></li>
+</ul>
+
+<hr>
+
+<h2 id="3-acessar-a-pasta-do-instalador">3. Acceder a la carpeta del instalador.</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERPROFILE</span><span class="nx">\Downloads</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Verifique que el archivo esté presente:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dir</span><span class="w"> </span><span class="o">*.</span><span class="nf">exe</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="4-executar-o-instalador">4. Ejecutar el instalador</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">.</span><span class="n">\programa.exe</span><span class="w">
+</span></code></pre></div></div>
+
+<p>o</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Start-Process</span><span class="w"> </span><span class="o">.</span><span class="nx">\programa.exe</span><span class="w"> </span><span class="nt">-Verb</span><span class="w"> </span><span class="nx">RunAs</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="5-concluir-a-instalação">5. Completar la instalación</h2>
+
+<p>Siga el asistente de instalación:</p>
+
+<ul>
+  <li>Siguiente</li>
+  <li>Aceptar la licencia</li>
+  <li>Instalar</li>
+  <li>Finalizar</li>
+</ul>
+
+<hr>
+
+<h2 id="6-validar-a-instalação">6. Verificar la instalación</h2>
+
+<p>Confirme que la aplicación se instaló:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-StartApps</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">findstr</span><span class="w"> </span><span class="s2">"nome"</span><span class="w">
+</span></code></pre></div></div>
+
+<p>o busque el programa en el menú Inicio.</p>
+
+<hr>
+
+<h2 id="7-executar-o-aplicativo">7. Ejecutar la aplicación.</h2>
+
+<p>Inicie la aplicación desde el menú Inicio o ejecútela directamente:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s2">"C:\Program Files\Aplicativo\programa.exe"</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="exemplo">Ejemplo</h2>
+
+<p>Instale Markdown Monster:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERPROFILE</span><span class="nx">\Downloads</span><span class="w">
+
+</span><span class="n">Start-Process</span><span class="w"> </span><span class="o">.</span><span class="nx">\MarkdownMonsterSetup.exe</span><span class="w"> </span><span class="nt">-Verb</span><span class="w"> </span><span class="nx">RunAs</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Después de la instalación:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Menú Inicio → Markdown Monster
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="boas-práticas">Mejores prácticas</h2>
+
+<ul>
+  <li>Descargue los instaladores únicamente desde el sitio web oficial del proveedor del software.</li>
+  <li>Ejecute el instalador como administrador.</li>
+  <li>Mantenga las aplicaciones actualizadas.</li>
+  <li>Cuando corresponda, utilice versiones aprobadas por su organización.</li>
+</ul>

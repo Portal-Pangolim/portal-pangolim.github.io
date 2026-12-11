@@ -1,0 +1,296 @@
+---
+layout: default
+description: "Comandos para consultar usuarios y grupos de Active Directory, con ejemplos de administración en PowerShell."
+title: "Active Directory: comandos útiles para soporte e infraestructura"
+lang: es
+translation_of: /windows/activedirectory.html
+permalink: /es/windows/activedirectory.html
+---
+<h1 class="no_toc" id="active-directory---comandos-úteis-para-suporte-e-infraestrutura">Active Directory: Comandos útiles para soporte e infraestructura</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#verificar-informa%C3%A7%C3%B5es-de-um-usu%C3%A1rio" id="markdown-toc-verificar-informações-de-um-usuário">Verificar información del usuario</a></li>
+  <li><a href="#verificar-grupos-de-um-usu%C3%A1rio" id="markdown-toc-verificar-grupos-de-um-usuário">Verificar los grupos de un usuario</a></li>
+  <li><a href="#verificar-membros-de-um-grupo" id="markdown-toc-verificar-membros-de-um-grupo">Verificar los miembros de un grupo</a></li>
+  <li><a href="#adicionar-usu%C3%A1rio-a-um-grupo" id="markdown-toc-adicionar-usuário-a-um-grupo">Agregar un usuario a un grupo</a></li>
+  <li><a href="#remover-usu%C3%A1rio-de-um-grupo" id="markdown-toc-remover-usuário-de-um-grupo">Eliminar un usuario de un grupo</a></li>
+  <li><a href="#verificar-se-usu%C3%A1rio-est%C3%A1-bloqueado" id="markdown-toc-verificar-se-usuário-está-bloqueado">Verificar si una cuenta de usuario está bloqueada</a></li>
+  <li><a href="#desbloquear-usu%C3%A1rio" id="markdown-toc-desbloquear-usuário">Desbloquear una cuenta de usuario</a></li>
+  <li><a href="#verificar-data-da-%C3%BAltima-troca-de-senha" id="markdown-toc-verificar-data-da-última-troca-de-senha">Verificar la fecha del último cambio de contraseña</a></li>
+  <li><a href="#for%C3%A7ar-troca-de-senha-no-pr%C3%B3ximo-logon" id="markdown-toc-forçar-troca-de-senha-no-próximo-logon">Forzar el cambio de contraseña en el próximo inicio de sesión</a></li>
+  <li><a href="#redefinir-senha" id="markdown-toc-redefinir-senha">Restablecer la contraseña</a></li>
+  <li><a href="#verificar-computadores-no-dom%C3%ADnio" id="markdown-toc-verificar-computadores-no-domínio">Verificar los equipos del dominio</a></li>
+  <li><a href="#procurar-computador-espec%C3%ADfico" id="markdown-toc-procurar-computador-específico">Buscar un equipo específico</a></li>
+  <li><a href="#verificar-informa%C3%A7%C3%B5es-do-computador" id="markdown-toc-verificar-informações-do-computador">Verificar la información del equipo</a></li>
+  <li><a href="#pesquisar-usu%C3%A1rio-por-nome" id="markdown-toc-pesquisar-usuário-por-nome">Buscar un usuario por nombre</a></li>
+  <li><a href="#pesquisar-computador-por-nome" id="markdown-toc-pesquisar-computador-por-nome">Buscar un equipo por nombre</a></li>
+  <li><a href="#descobrir-em-qual-ou-est%C3%A1-o-usu%C3%A1rio" id="markdown-toc-descobrir-em-qual-ou-está-o-usuário">Identificar en qué OU está el usuario</a></li>
+  <li><a href="#verificar-usu%C3%A1rio-logado-na-m%C3%A1quina-local" id="markdown-toc-verificar-usuário-logado-na-máquina-local">Verificar qué usuario inició sesión en el equipo local</a></li>
+  <li><a href="#verificar-grupos-recebidos-no-logon" id="markdown-toc-verificar-grupos-recebidos-no-logon">Verificar los grupos asignados al iniciar sesión</a></li>
+  <li><a href="#atualizar-tickets-kerberos" id="markdown-toc-atualizar-tickets-kerberos">Actualizar los tickets de Kerberos</a></li>
+  <li><a href="#verificar-informa%C3%A7%C3%B5es-do-dom%C3%ADnio" id="markdown-toc-verificar-informações-do-domínio">Verificar información del dominio</a></li>
+  <li><a href="#verificar-controladores-de-dom%C3%ADnio" id="markdown-toc-verificar-controladores-de-domínio">Verificar controladores de dominio</a></li>
+  <li><a href="#verificar-conectividade-com-o-ad" id="markdown-toc-verificar-conectividade-com-o-ad">Verificar la conectividad con AD</a></li>
+  <li><a href="#verificar-replica%C3%A7%C3%A3o-do-ad-admins" id="markdown-toc-verificar-replicação-do-ad-admins">Verificar la replicación de AD (administradores)</a></li>
+  <li><a href="#comandos-rsat" id="markdown-toc-comandos-rsat">Comandos RSAT</a></li>
+</ul>
+
+<hr>
+<h2 id="verificar-informações-de-um-usuário">Verificar la información del usuario</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADUser</span><span class="w"> </span><span class="nx">usuario.exemplo</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Mostrar atributos adicionales:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADUser</span><span class="w"> </span><span class="nx">usuario.exemplo</span><span class="w"> </span><span class="nt">-Properties</span><span class="w"> </span><span class="o">*</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Mostrar nombre, correo electrónico y departamento:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADUser</span><span class="w"> </span><span class="nx">usuario.exemplo</span><span class="w"> </span><span class="nt">-Properties</span><span class="w"> </span><span class="nx">mail</span><span class="p">,</span><span class="nx">department</span><span class="w"> </span><span class="o">|</span><span class="w">
+</span><span class="n">Select</span><span class="w"> </span><span class="nx">Name</span><span class="p">,</span><span class="nx">SamAccountName</span><span class="p">,</span><span class="nx">Mail</span><span class="p">,</span><span class="nx">Department</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-grupos-de-um-usuário">Verificar los grupos de un usuario</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADPrincipalGroupMembership</span><span class="w"> </span><span class="nx">usuario.exemplo</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Mostrar solo los nombres:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADPrincipalGroupMembership</span><span class="w"> </span><span class="nx">usuario.exemplo</span><span class="w"> </span><span class="o">|</span><span class="w">
+</span><span class="n">Select</span><span class="w"> </span><span class="nx">Name</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ordenar alfabéticamente:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADPrincipalGroupMembership</span><span class="w"> </span><span class="nx">usuario.exemplo</span><span class="w"> </span><span class="o">|</span><span class="w">
+</span><span class="n">Sort</span><span class="w"> </span><span class="nx">Name</span><span class="w"> </span><span class="o">|</span><span class="w">
+</span><span class="n">Select</span><span class="w"> </span><span class="nx">Name</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-membros-de-um-grupo">Verificar los miembros de un grupo</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADGroupMember</span><span class="w"> </span><span class="s2">"GrupoAcessoPadrao"</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Mostrar solo los nombres de usuario:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADGroupMember</span><span class="w"> </span><span class="s2">"GrupoAcessoPadrao"</span><span class="w"> </span><span class="o">|</span><span class="w">
+</span><span class="n">Select</span><span class="w"> </span><span class="nx">SamAccountName</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Buscar un usuario en el grupo:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADGroupMember</span><span class="w"> </span><span class="s2">"GrupoAcessoPadrao"</span><span class="w"> </span><span class="o">|</span><span class="w">
+</span><span class="n">Where-Object</span><span class="w"> </span><span class="p">&#123;</span><span class="bp">$_</span><span class="o">.</span><span class="nf">SamAccountName</span><span class="w"> </span><span class="o">-eq</span><span class="w"> </span><span class="s2">"usuario.exemplo"</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="adicionar-usuário-a-um-grupo">Agregar un usuario a un grupo</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Add-ADGroupMember</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Identity</span><span class="w"> </span><span class="s2">"GrupoAcessoPadrao"</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Members</span><span class="w"> </span><span class="s2">"usuario.exemplo"</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="remover-usuário-de-um-grupo">Eliminar un usuario de un grupo</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Remove-ADGroupMember</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Identity</span><span class="w"> </span><span class="s2">"GrupoAcessoPadrao"</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Members</span><span class="w"> </span><span class="s2">"usuario.exemplo"</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Sin confirmación:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Remove-ADGroupMember</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Identity</span><span class="w"> </span><span class="s2">"GrupoAcessoPadrao"</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Members</span><span class="w"> </span><span class="s2">"usuario.exemplo"</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Confirm</span><span class="p">:</span><span class="bp">$false</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-se-usuário-está-bloqueado">Verificar si una cuenta de usuario está bloqueada</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADUser</span><span class="w"> </span><span class="nx">usuario.exemplo</span><span class="w"> </span><span class="nt">-Properties</span><span class="w"> </span><span class="nx">LockedOut</span><span class="w"> </span><span class="o">|</span><span class="w">
+</span><span class="n">Select</span><span class="w"> </span><span class="nx">Name</span><span class="p">,</span><span class="nx">LockedOut</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="desbloquear-usuário">Desbloquear una cuenta de usuario</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Unlock-ADAccount</span><span class="w"> </span><span class="nx">usuario.exemplo</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-data-da-última-troca-de-senha">Verificar la fecha del último cambio de contraseña</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADUser</span><span class="w"> </span><span class="nx">usuario.exemplo</span><span class="w"> </span><span class="nt">-Properties</span><span class="w"> </span><span class="nx">PasswordLastSet</span><span class="w"> </span><span class="o">|</span><span class="w">
+</span><span class="n">Select</span><span class="w"> </span><span class="nx">Name</span><span class="p">,</span><span class="nx">PasswordLastSet</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="forçar-troca-de-senha-no-próximo-logon">Forzar un cambio de contraseña en el próximo inicio de sesión</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Set-ADUser</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Identity</span><span class="w"> </span><span class="s2">"usuario.exemplo"</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-ChangePasswordAtLogon</span><span class="w"> </span><span class="bp">$true</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="redefinir-senha">Restablecer la contraseña</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Set-ADAccountPassword</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Identity</span><span class="w"> </span><span class="s2">"usuario.exemplo"</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Reset</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-NewPassword</span><span class="w"> </span><span class="p">(</span><span class="n">ConvertTo-SecureString</span><span class="w"> </span><span class="s2">"SENHA_FORTE_DE_EXEMPLO"</span><span class="w"> </span><span class="nt">-AsPlainText</span><span class="w"> </span><span class="nt">-Force</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-computadores-no-domínio">Verificar los equipos del dominio</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADComputer</span><span class="w"> </span><span class="nt">-Filter</span><span class="w"> </span><span class="o">*</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Mostrar solo los nombres:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADComputer</span><span class="w"> </span><span class="nt">-Filter</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="o">|</span><span class="w">
+</span><span class="n">Select</span><span class="w"> </span><span class="nx">Name</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="procurar-computador-específico">Buscar un equipo específico</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADComputer</span><span class="w"> </span><span class="nt">-Identity</span><span class="w"> </span><span class="nx">PC-EXEMPLO-01</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-informações-do-computador">Verificar la información del equipo</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADComputer</span><span class="w"> </span><span class="nx">PC-EXEMPLO-01</span><span class="w"> </span><span class="nt">-Properties</span><span class="w"> </span><span class="o">*</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="pesquisar-usuário-por-nome">Buscar un usuario por nombre</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADUser</span><span class="w"> </span><span class="nt">-Filter</span><span class="w"> </span><span class="s1">'Name -like "*Usuario*"'</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="pesquisar-computador-por-nome">Buscar un equipo por nombre</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADComputer</span><span class="w"> </span><span class="nt">-Filter</span><span class="w"> </span><span class="s1">'Name -like "*PC-EXEMPLO*"'</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="descobrir-em-qual-ou-está-o-usuário">Identificar en qué OU está el usuario</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ADUser</span><span class="w"> </span><span class="nx">usuario.exemplo</span><span class="w"> </span><span class="o">|</span><span class="w">
+</span><span class="n">Select</span><span class="w"> </span><span class="nx">DistinguishedName</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CN=Usuario Exemplo,
+OU=Colaboradores,
+OU=Usuarios,
+OU=Matriz,
+DC=corp,
+DC=example,
+DC=com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-usuário-logado-na-máquina-local">Verificar qué usuario inició sesión en el equipo local</h2>
+
+<pre><code class="language-cmd">whoami
+</code></pre>
+
+<hr>
+
+<h2 id="verificar-grupos-recebidos-no-logon">Verificar los grupos asignados al iniciar sesión</h2>
+
+<pre><code class="language-cmd">whoami /groups
+</code></pre>
+
+<p>Filtrar por el grupo Proxy:</p>
+
+<pre><code class="language-cmd">whoami /groups | findstr /i Proxy
+</code></pre>
+
+<hr>
+
+<h2 id="atualizar-tickets-kerberos">Actualizar los tickets de Kerberos</h2>
+
+<p>Mostrar los tickets:</p>
+
+<pre><code class="language-cmd">klist
+</code></pre>
+
+<p>Borrar los tickets:</p>
+
+<pre><code class="language-cmd">klist purge
+</code></pre>
+
+<hr>
+
+<h2 id="verificar-informações-do-domínio">Consultar información del dominio</h2>
+
+<pre><code class="language-cmd">systeminfo | findstr /B /C:"Domínio"
+</code></pre>
+
+<hr>
+
+<h2 id="verificar-controladores-de-domínio">Verificar los controladores de dominio</h2>
+
+<pre><code class="language-cmd">nltest /dclist:corp.example.com
+</code></pre>
+
+<hr>
+
+<h2 id="verificar-conectividade-com-o-ad">Verificar la conectividad con AD</h2>
+
+<pre><code class="language-cmd">nltest /dsgetdc:corp.example.com
+</code></pre>
+
+<hr>
+
+<h2 id="verificar-replicação-do-ad-admins">Verificar la replicación de AD (administradores)</h2>
+
+<pre><code class="language-cmd">repadmin /replsummary
+</code></pre>
+
+<hr>
+
+<h2 id="comandos-rsat">Comandos RSAT</h2>
+
+<p>Verificar si el módulo de AD está cargado:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Module</span><span class="w"> </span><span class="nx">ActiveDirectory</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Importar el módulo:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Import-Module</span><span class="w"> </span><span class="nx">ActiveDirectory</span><span class="w">
+</span></code></pre></div></div>
