@@ -72,3 +72,46 @@
 
 - `devops/cli/firebase-cli.md`, linha 24. O artigo ainda menciona `firebase login:ci`; a referência atual do Firebase CLI marca esse comando como obsoleto e recomenda Application Default Credentials por meio de uma conta de serviço do Google Cloud: https://firebase.google.com/docs/cli/index.
 - `devops/cli/github-cli.md`, linha 55. A frase “Publicar uma release é público” generaliza a visibilidade. Acesso às releases acompanha o acesso de leitura ao repositório, portanto uma release de repositório privado não é pública: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases.
+
+
+## Fase 3, lote 2
+
+- `devops/git/git-clone-branch-pull-request.md`, linha 284. O texto diz que `git diff` compara com o último commit; por padrão, compara a árvore de trabalho com o índice e não inclui alterações staged.
+- `devops/git/guia-pratico.md`, linha 122. O texto diz que `git diff` mostra exatamente o conteúdo que entrará no commit; por padrão, não mostra o que já está staged e compara diretório de trabalho com índice.
+
+
+## Fase 3, lote 4
+
+- `programacao/cobol/estruturas-dados.md`, linha 127. A afirmação de que `VALUE` em um grupo só é permitido nos itens elementares é categórica e não vale para todos os dialetos. Enterprise COBOL 6.4 permite o formato 1 em item elementar ou de grupo, sujeito às restrições descritas pela IBM: https://www.ibm.com/docs/en/cobol-zos/6.4.0?topic=vc-format-1.
+- `programacao/cobol/estruturas-dados.md`, linha 140. A expressão “Ponto e vírgula de inserção” para os símbolos `.` e `,` é ambígua; a tabela parece se referir ao ponto decimal e à vírgula de inserção.
+
+## Fase 3, revisão Nmap
+
+- `redes/nmap/index.md`, seção 4. A descrição do parâmetro `-Pn` informa que ele considera todos os alvos ativos e pode aumentar a duração da execução, mas não explicita que a descoberta de hosts é omitida; a tradução acrescenta esse efeito operacional conforme a referência EN.
+
+## Fase 3, revisão YAML
+
+- `programacao/jekyll/jekyll.md`, linha 622. A orientação “nunca TAB em YAML” é ampla demais: YAML 1.2.2 proíbe tabulações na indentação, mas permite tabulações em scalars e como separadores entre tokens. [Especificação YAML 1.2.2](https://yaml.org/spec/1.2.2/index.html).
+
+## Fase 3, revisão de redes
+
+- `redes/portaseprotocolos.md`, linha 435. O aviso da linha 7 diz que os nomes de exemplo usam `example.com`, reservado para documentação, mas o comando usa `servidor.exemplo.com`, sob o domínio diferente `exemplo.com`; esse nome não corresponde a um host sob o domínio declarado no aviso. [IANA — Example Domains](https://www.iana.org/help/example-domains).
+- `redes/portaseprotocolos.md`, linhas 518 e 548. Os exemplos apontam para `pgd.infraero.gov.br`, incompatível com o aviso de que os endereços são fictícios/reservados e não devem ser testados na Internet. O portal oficial gov.br identifica a Infraero como empresa pública federal. [Gov.br — Infraero](https://www.gov.br/pt-br/orgaos/empresa-brasileira-de-infraestrutura-aeroportuaria).
+
+## Fase 3, revisão Markdown
+
+- `programacao/markdown/markdown.md`, linha 840, seção 17. A tabela afirma que o GitHub exibe Front Matter como tabela; a renderização GFM não interpreta esse metadado como Front Matter e o apresenta como conteúdo Markdown. A conferência reproduzível pelo endpoint oficial de renderização mostrou o bloco como cabeçalho, não tabela. [API de renderização Markdown do GitHub](https://docs.github.com/en/rest/markdown/markdown).
+
+## Fase 3, revisão de tabelas não renderizadas
+
+- `programacao/cobol/estruturas-dados.md`, linhas 155–160. La tabla con los resultados de `MOVE WS-VALOR` aparece como un párrafo con barras verticales en la salida PT-BR, no como tabla; el destino ES conserva las filas en formato tabular.
+- `programacao/css/guia-de-estudo.md`, líneas 144–153. La tabla de unidades aparece como párrafo porque el bloque de atributos `{:.no_toc}` queda pegado a la tabla; la versión ES conserva la tabla visible.
+- `programacao/javascript/guia-de-estudo.md`, líneas 60–70. La tabla de tipos primitivos aparece como párrafo porque el bloque de atributos `{:.no_toc}` queda pegado a la tabla; la versión ES conserva la tabla visible.
+
+## Fase 3, revisión final Windows/WatchGuard
+
+- `watchguard/watchguardndrcollectionagent.md`, líneas 11 y 18. El artículo dice que la captura operativa se retiró y que el bloque es ilustrativo, pero luego afirma que el paquete de diagnóstico incluye una captura temporal de red; ambas afirmaciones se contradicen.
+
+## Fase 3, revisión de tablas no renderizadas
+
+- `redes/tcpip.md`, líneas 90–92, 410–412, 990–992, 1048–1050, 1058–1060 y 1379–1381. Seis tablas Markdown quedan inmediatamente después del atributo `{:.no_toc}` y Jekyll las renderiza como párrafos; la versión ES las conserva como tablas HTML visibles.
