@@ -5,8 +5,9 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 test('Jekyll e validador excluem vendor/bundle e preservam conteúdo legítimo', () => {
-  fs.mkdirSync('.tmp', { recursive: true });
-  const root = fs.mkdtempSync('.tmp/vendor-exclusion-');
+  const tempRoot = process.env.PORTAL_TEMP_ROOT || '.tmp';
+  fs.mkdirSync(tempRoot, { recursive: true });
+  const root = fs.mkdtempSync(path.join(tempRoot, 'vendor-exclusion-'));
   const write = (file, content) => {
     const target = path.join(root, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });

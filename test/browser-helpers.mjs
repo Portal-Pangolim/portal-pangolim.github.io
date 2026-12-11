@@ -73,7 +73,7 @@ export async function launchBrowser() {
   const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);
   const executable = candidates.find(p => existsSync(p));
   if (!executable) throw Error('Navegador não encontrado. Defina CHROME_PATH; teste não executado.');
-  const profile = path.resolve('.tmp', 'chrome-' + Date.now() + '-' + process.pid);
+  const profile = path.resolve(process.env.PORTAL_TEMP_ROOT || '.tmp', 'chrome-' + Date.now() + '-' + process.pid);
   mkdirSync(profile, { recursive: true });
   const child = spawn(executable, ['--headless', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', '--user-data-dir=' + profile, '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--disable-sync', 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
 const endpoint = await new Promise((resolve, reject) => {

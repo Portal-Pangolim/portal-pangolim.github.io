@@ -5,7 +5,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { normalize } from '../assets/js/search.mjs';
 
-fs.mkdirSync('.tmp',{recursive:true});
+const tempRoot=process.env.PORTAL_TEMP_ROOT||'.tmp';
+fs.mkdirSync(tempRoot,{recursive:true});
 
 test('Busca normaliza acentos, caixa, espaços e Unicode decomposto',()=>{
  assert.equal(normalize('  CONFIGURAÇÃO '),'configuracao');
@@ -59,7 +60,7 @@ test('Exemplos curl do artigo de pentest não contêm sintaxe de link Markdown',
 
 test('Publicação local rejeita configuração sem origem e origens de teste',()=>{
  assert.equal(spawnSync('ruby',['tools/prepublish.rb'],{encoding:'utf8'}).status,0);
- const root=fs.mkdtempSync('.tmp/prepublish-');
+ const root=fs.mkdtempSync(path.join(tempRoot,'prepublish-'));
  const config=path.join(root,'config.yml');
  fs.writeFileSync(config,'baseurl: \"\"\n');
  const absent=spawnSync('ruby',['tools/prepublish.rb',config],{encoding:'utf8'});
@@ -76,8 +77,8 @@ test('Configuração exclui diretórios de manutenção sem barra final',()=>{
 });
 
 test('O validador rejeita regressões reais de links, fragmentos e metadados',()=>{
- fs.mkdirSync('.tmp',{recursive:true});
- const root=fs.mkdtempSync('.tmp/validator-fixture-');
+ fs.mkdirSync(tempRoot,{recursive:true});
+ const root=fs.mkdtempSync(path.join(tempRoot,'validator-fixture-'));
  fs.mkdirSync(path.join(root,'tools'));
  fs.mkdirSync(path.join(root,'_layouts'));
  fs.copyFileSync('tools/validate.rb',path.join(root,'tools/validate.rb'));
@@ -86,7 +87,9 @@ test('O validador rejeita regressões reais de links, fragmentos e metadados',()
  const base='---\nlayout: default\ntitle: Fixture\ndescription: Descrição de teste\n---\n# Título\n\n';
  const check=body=>{
   fs.writeFileSync(path.join(root,'index.md'),body);
-  const r=spawnSync('ruby',[path.join(root,'tools/validate.rb'),'--report','.tmp/result-'+Date.now()+'.json'],{encoding:'utf8',timeout:60000,env:{...process.env,BUNDLE_GEMFILE:path.resolve('Gemfile')}});
+  const reportDir=fs.mkdtempSync(path.join(tempRoot,'validator-report-'));
+  const report=path.join(reportDir,'result-'+Date.now()+'-'+Math.random().toString(16).slice(2)+'.json');
+  const r=spawnSync('ruby',[path.join(root,'tools/validate.rb'),'--report',path.relative(process.cwd(),report)],{encoding:'utf8',timeout:60000,env:{...process.env,BUNDLE_GEMFILE:path.resolve('Gemfile')}});
   assert.ifError(r.error); return r;
  };
  assert.equal(check(base+'[Válido](#título)').status,0);

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const read = file => fs.readFileSync(file, 'utf8');
+const tempRoot = process.env.PORTAL_TEMP_ROOT || '.tmp';
 const dnsFile = 'linux/redes/configuracaodns.md';
 const nfsFiles = ['servidor-nfs-rocky-linux-9.md', 'cliente-nfs-rocky-linux-9.md',
   'cliente-nfs-windows-10-11.md', 'troubleshooting-nfs.md']
@@ -107,14 +108,21 @@ test('captura retirada ausente da arvore e de referencias editoriais ativas', ()
 });
 
 test('build real exclui a captura retirada e documentos privados de manutencao', () => {
-  fs.mkdirSync('.tmp', {recursive: true});
-  const root = fs.mkdtempSync('.tmp/editorial-build-');
-  const site = path.join(root, 'site');
-  const result = spawnSync('ruby', ['tools/validate.rb', '--write', site], {
-    encoding: 'utf8', timeout: 180000
-  });
-  assert.ok(!result.error, 'Build editorial nao finalizou');
-  assert.ok(result.status === 0, 'Build editorial falhou; revisar localmente sem publicar valores');
+  fs.mkdirSync(tempRoot, {recursive: true});
+  let site = process.env.PORTAL_VALIDATION_SITE;
+  if (site) {
+    site = path.resolve(site);
+    assert.ok(site.startsWith(path.resolve(tempRoot) + path.sep), 'Site reutilizado precisa estar no diretório exclusivo desta execução');
+    assert.ok(fs.existsSync(path.join(site, 'index.html')), 'Renderize o site completo antes de npm test');
+  } else {
+    const root = fs.mkdtempSync(path.join(tempRoot, 'editorial-build-'));
+    site = path.join(root, 'site');
+    const result = spawnSync('ruby', ['tools/validate.rb', '--write', site], {
+      encoding: 'utf8', timeout: 180000
+    });
+    assert.ok(!result.error, 'Build editorial nao finalizou');
+    assert.ok(result.status === 0, 'Build editorial falhou; revisar localmente sem publicar valores');
+  }
   assert.equal(fs.existsSync(path.join(site, 'images/collector.png')), false);
   assert.equal(fs.existsSync(path.join(site, 'docs')), false);
   function inspect(directory) {
