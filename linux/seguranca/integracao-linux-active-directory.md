@@ -313,7 +313,7 @@ Teste em **nova conexão**:
 ssh usuario.teste@linux-poc01.ad.example.com
 ```
 
-> No cenário validado, a identidade passou a aparecer como `usuario.admin`, mantendo o UID e o home já existente. O nome curto é opcional, não uma exigência para ingressar no AD.
+> O registro da PoC também menciona a identidade observada `usuario.admin`, com o mesmo UID e o home existente. Esse é um dado observado separado dos comandos de teste com `usuario.teste` acima, não a saída esperada desses comandos. Antes de interpretar ou reutilizar a correspondência entre nomes, UID e home, confirme-a nas evidências autorizadas da PoC. O nome curto é opcional e não é uma exigência para ingressar no AD.
 
 ## 9. Problemas frequentes e diagnóstico
 

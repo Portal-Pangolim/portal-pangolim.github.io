@@ -5,7 +5,7 @@ description: Procedimento de configuração e validação de uma VM Linux clonad
 ---
 
 
-> **Revisão humana pendente:** a origem dos nomes e endereços deste registro não foi confirmada. Verifique a sanitização antes de publicar ou reutilizar. Os valores foram preservados para evitar atribuir identidade fictícia sem evidência.
+> **Valores fictícios para documentação:** todos os nomes, domínios e endereços de rede usados como exemplo neste artigo são ilustrativos e não representam infraestrutura real. Os endereços IPv4 pertencem à faixa TEST-NET-1 (`192.0.2.0/24`), reservada para documentação pela RFC 5737; `example.com` é um domínio reservado para exemplos pela IANA. Substitua-os por valores aprovados para o ambiente de destino antes de aplicar qualquer configuração.
 
 # Configuração de VM Linux após clone
 
@@ -90,10 +90,10 @@ Exemplo ilustrativo:
 
 ```text
 127.0.0.1   localhost localhost.localdomain
-10.0.0.100  NOVO-HOSTNAME.dominio.local NOVO-HOSTNAME
+192.0.2.100  vm-clone-01.example.com vm-clone-01
 ```
 
-> **Importante:** utilize o endereço IP e o domínio reais do ambiente. Não associe o hostname a um IP incorreto.
+> **Importante:** o mapeamento acima é fictício e serve apenas para documentação. No ambiente real, use o hostname, o domínio e o endereço IP aprovados para a VM e confirme a correspondência antes de alterar o arquivo.
 
 ## 5. Configurar a rede
 
@@ -122,12 +122,12 @@ Para configurar um perfil existente com IP estático, utilize o modelo abaixo, s
 ```bash
 nmcli connection modify "NOME-DA-CONEXAO" \
   ipv4.method manual \
-  ipv4.addresses "10.0.0.100/24" \
-  ipv4.gateway "10.0.0.1" \
-  ipv4.dns "10.0.0.10 10.0.0.11"
+  ipv4.addresses "192.0.2.100/24" \
+  ipv4.gateway "192.0.2.1" \
+  ipv4.dns "192.0.2.53 192.0.2.54"
 ```
 
-> **Importante:** os endereços acima são exemplos. A máscara `/24`, o gateway e os DNS não devem ser utilizados sem confirmação. Confira também se o perfil é o correto e se a alteração não interromperá o acesso remoto.
+> **Importante:** este exemplo fictício usa a rede de documentação `192.0.2.0/24`, cuja máscara é `255.255.255.0`. O IP da VM (`192.0.2.100`), o gateway (`192.0.2.1`) e os DNS (`192.0.2.53` e `192.0.2.54`) pertencem ao mesmo bloco. Esses valores não são configuração operacional: substitua-os pelos parâmetros aprovados no ambiente e confirme o perfil e o acesso pelo console antes de aplicar a mudança.
 
 Antes de ativar o perfil, garanta que existe acesso pelo console. Aplique a configuração:
 
@@ -457,6 +457,8 @@ Preencha os dados da nova máquina após concluir as verificações.
 - [Documentação oficial do Rocky Linux](https://docs.rockylinux.org/)
 - [Documentação oficial do Red Hat Enterprise Linux](https://docs.redhat.com/)
 - [Documentação oficial do Commvault](https://documentation.commvault.com/)
+- [RFC 5737 — IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737.html)
+- [Domínios reservados para exemplos — IANA](https://www.iana.org/domains/reserved)
 
 ---
 

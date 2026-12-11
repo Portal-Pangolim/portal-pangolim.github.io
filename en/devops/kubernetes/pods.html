@@ -143,9 +143,9 @@ localhost:8080
 
 <h3 id="pending">Pending</h3>
 
-<p>The Pod has been accepted, but one or more containers are still being set up.</p>
+<p>The Pod has been accepted by the cluster, but one or more containers are not yet ready to run.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Pending
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod phase: Pending
 </code></pre></div></div>
 
 <p>Possible causes:</p>
@@ -158,9 +158,9 @@ localhost:8080
 
 <h3 id="running">Running</h3>
 
-<p>The Pod is bound to a node, its containers have been created, and at least one container is running, starting, or restarting.</p>
+<p>The Pod is bound to a node, all of its containers have been created, and at least one is running, starting, or restarting. This does not mean the Pod is ready to receive traffic or that the application is healthy.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Running
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod phase: Running
 </code></pre></div></div>
 
 <h3 id="succeeded">Succeeded</h3>
@@ -169,22 +169,24 @@ localhost:8080
 
 <p>Very common in Jobs.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Succeeded
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod phase: Succeeded
 </code></pre></div></div>
 
 <h3 id="failed">Failed</h3>
 
-<p>All containers have terminated, and at least one terminated in failure.</p>
+<p>All containers have terminated and at least one terminated in failure; the Pod is not configured to restart them automatically.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Failed
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod phase: Failed
 </code></pre></div></div>
 
 <h3 id="unknown">Unknown</h3>
 
-<p>Kubernetes could not determine the Pod state, often because it cannot communicate with the node.</p>
+<p>Kubernetes could not determine the Pod state. This often happens because it cannot communicate with the node where the Pod should be running.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Unknown
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod phase: Unknown
 </code></pre></div></div>
+
+<p>The values above are Pod phase values from <code class="language-plaintext highlighter-rouge">status.phase</code>. The <code class="language-plaintext highlighter-rouge">STATUS</code> column shown by <code class="language-plaintext highlighter-rouge">kubectl get pods</code> is a human-readable summary and can also show values such as <code class="language-plaintext highlighter-rouge">CrashLoopBackOff</code> or <code class="language-plaintext highlighter-rouge">Terminating</code>; it does not map directly to the phase. Check Pod conditions and container states to assess readiness and health.</p>
 
 <hr>
 

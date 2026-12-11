@@ -71,7 +71,8 @@ permalink: /en/nutanix/volumes/configurando-volumes-nutanix.html
 <h2 id="requisitos-importantes">Important requirements</h2>
 
 <ul>
-  <li>TCP ports 3260 and 3205 must be open for the deployment described here.</li>
+  <li>Allow TCP 3260 from authorized iSCSI initiators to the cluster's iSCSI Data Services IP, with return traffic permitted by the stateful ACL.</li>
+  <li>TCP 3205 is not a universal requirement for every Volumes client. Allow it only when the official port and protocol matrix for the deployed version and integration requires that connection. For example, the <a href="https://www.nutanix.com/content/dam/nutanix/documents/certifications/ndb-2-5.pdf#page=30">official Nutanix Database Service 2.5 guide</a> documents ports 3205 and 3260 for its iSCSI workflow; confirm the source and destination there before applying the rule. Do not expose these ports to arbitrary clients. The version-specific matrix may specify the iSCSI Data Services IP, cluster virtual IP, or CVMs for different flows; see the <a href="https://portal.nutanix.com/page/documents/details?targetId=Nutanix-Security-Guide%3Aportal-full-page-view-html">Nutanix Security Guide</a>.</li>
   <li>The iSCSI Data Services IP must differ from the cluster virtual IP.</li>
   <li>Use the iSCSI Data Services IP to discover the target.</li>
   <li>Avoid connecting directly to CVM IPs.</li>

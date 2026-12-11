@@ -14,7 +14,6 @@ description: "Monitoramento do HSC MailInspector com Zabbix Agent 2: coleta e co
 <div class="toc-title">Sumário</div>
 
 * Sumário
-
 {:toc}
 
 Documentação relacionada: [Instalação do Zabbix Agent no Linux]({{ 'monitoramento/instalacao-zabbix-agent-linux.html' | relative_url }}) e [Instalação do Zabbix Server]({{ 'monitoramento/instalacao-zabbix-server.html' | relative_url }}).

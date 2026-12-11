@@ -95,8 +95,10 @@ id_ed25519.pub   # Chave pública
 Caso o acesso por senha esteja funcionando, a chave pode ser copiada diretamente pelo PowerShell:
 
 ```powershell
-Get-Content C:\Users\$env:USERNAME\.ssh\id_ed25519.pub | ssh root@10.0.97.38 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+Get-Content C:\Users\$env:USERNAME\.ssh\id_ed25519.pub | ssh root@10.0.97.38 'umask 077; mkdir -p ~/.ssh; key=$(cat); grep -qxF -- "$key" ~/.ssh/authorized_keys 2>/dev/null || printf "%s\n" "$key" >> ~/.ssh/authorized_keys'
 ```
+
+O comando compara a linha recebida com as chaves já instaladas e só a acrescenta se ainda não existir; executá-lo novamente não duplica a chave.
 
 No Rocky Linux, ajuste as permissões:
 
@@ -223,32 +225,26 @@ Exemplo:
 
 ---
 
-## 7. Remover a exigência de senha
+## 7. Revisar a política de autenticação {#7-remover-a-exigência-de-senha}
 
-Edite o arquivo:
+`AuthenticationMethods` define quais métodos uma sessão precisa concluir. `AuthenticationMethods password` exige autenticação por senha; enquanto essa regra estiver efetiva, `PubkeyAuthentication yes` sozinho não habilita o login por chave. **Não remova a regra como correção genérica:** ela pode representar a política aprovada do ambiente.
 
-```bash
-vi /etc/ssh/sshd_config.d/99-local.conf
-```
-
-Remova:
-
-```text
-AuthenticationMethods password
-```
-
-Mantendo:
+Confirme a política com a equipe responsável antes de editar o arquivo. Use apenas a configuração aprovada. Por exemplo, se a política exige chave e senha:
 
 ```text
 PubkeyAuthentication yes
+PasswordAuthentication yes
+AuthenticationMethods publickey,password
 ```
 
-Também é possível remover diretamente:
+Somente se a autenticação exclusivamente por chave for aprovada formalmente:
 
-```bash
-sed -i '/^AuthenticationMethods password$/d' \
-/etc/ssh/sshd_config.d/99-local.conf
+```text
+PubkeyAuthentication yes
+AuthenticationMethods publickey
 ```
+
+Edite o arquivo de configuração autorizado, preservando os demais controles. Não use uma remoção automática com `sed` que possa apagar uma exigência sem avaliar a política.
 
 ---
 
@@ -268,18 +264,21 @@ Verifique novamente:
 sshd -T | grep -Ei '^authenticationmethods|^pubkeyauthentication|^passwordauthentication'
 ```
 
-O resultado esperado é semelhante a:
+Compare o resultado com a política aprovada. Por exemplo, uma política de chave e senha pode mostrar:
 
 ```text
 pubkeyauthentication yes
-passwordauthentication yes
+authenticationmethods publickey,password
 ```
 
-Não deve existir:
+Uma política de chave somente pode mostrar:
 
 ```text
-authenticationmethods password
+pubkeyauthentication yes
+authenticationmethods publickey
 ```
+
+Não há um único resultado esperado para todos os ambientes. Se houver blocos `Match`, valide também o contexto de conexão aplicável com as opções `-C` de `sshd -T`.
 
 ---
 

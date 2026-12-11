@@ -7,7 +7,7 @@ translation_of: /redes/portaseprotocolos.html
 permalink: /es/redes/portaseprotocolos.html
 ---
 <blockquote>
-  <p><strong>Ejemplos ficticios:</strong> nombres bajo example.com y direcciones reservadas para documentación. Adáptalos y valídalos en un entorno de pruebas antes de usarlos. Estas direcciones no deben utilizarse para hacer pruebas en Internet público.</p>
+  <p><strong>Ejemplos ficticios:</strong> los nombres bajo <code>example.com</code> y los dominios de nivel superior <code>.example</code> y <code>.invalid</code> están reservados para ejemplos y documentación (<a href="https://www.iana.org/help/example-domains">IANA</a>, <a href="https://datatracker.ietf.org/doc/html/rfc6761">RFC 6761</a>); las direcciones reservadas para documentación tampoco deben usarse como destinos de prueba en Internet público. Adapta los ejemplos y valídalos en un entorno de laboratorio antes de usarlos.</p>
 </blockquote>
 
 <h1 class="no_toc" id="portas-e-protocolos">Puertos y protocolos</h1>
@@ -255,17 +255,14 @@ SNMP      161/UDP
       <td>Menor</td>
     </tr>
     <tr>
-      <td>Velocidad/latencia</td>
-      <td>Mayor sobrecarga</td>
-      <td>Menor sobrecarga</td>
-    </tr>
-    <tr>
       <td>Ejemplo</td>
       <td>HTTPS</td>
       <td>DNS</td>
     </tr>
   </tbody>
 </table>
+
+<p>La tabla compara características del protocolo, no el rendimiento observado. La velocidad y la latencia dependen de la implementación, las condiciones de la red y la aplicación; no pueden deducirse únicamente de la elección entre TCP y UDP (<a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293</a>, <a href="https://www.rfc-editor.org/rfc/rfc768.html">RFC 768</a>).</p>
 
 <p>Una regla práctica:</p>
 
@@ -565,7 +562,7 @@ PID → 1234
 <h2 id="14-diferenciando-os-problemas">14. Diferenciar los problemas</h2>
 
 <h4 class="no_toc" id="dns-não-resolve">El nombre no se resuelve en DNS</h4>
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig servidor.exemplo.com
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig servidor.invalid
 → NXDOMAIN
 </code></pre></div></div>
 
@@ -641,20 +638,22 @@ PID → 1234
 
 <h2 id="15-exemplo-prático">15. Ejemplo práctico</h2>
 
-<p>Imagina que un servidor no puede acceder a:</p>
+<p>Imagina que un servidor de laboratorio no puede acceder a:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://pgd.infraero.gov.br
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://portal.example
 </code></pre></div></div>
 
 <p>Primero:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig pgd.infraero.gov.br
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig portal.example
 </code></pre></div></div>
 
 <p>Resultado:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.19.20
 </code></pre></div></div>
+
+<p>En este ejemplo didáctico, se supone que el DNS interno del laboratorio asigna <code>portal.example</code> a <code>10.0.19.20</code>. Esta dirección pertenece al rango privado <code>10.0.0.0/8</code>, no es una respuesta DNS pública y puede solaparse con redes reales; verifica la asignación y la autorización en el entorno de pruebas (<a href="https://datatracker.ietf.org/doc/html/rfc1918">RFC 1918</a>).</p>
 
 <p>Ahora comprueba la ruta:</p>
 
@@ -668,7 +667,7 @@ PID → 1234
 
 <p>Por último, comprueba la aplicación:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-vk</span> https://pgd.infraero.gov.br
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-vk</span> https://portal.example
 </code></pre></div></div>
 
 <p>Esto permite aislar el problema:</p>

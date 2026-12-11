@@ -392,7 +392,7 @@ spec:
       targetPort: 9090
 ```
 
-É recomendado sempre nomear as portas quando existe mais de uma.
+O Kubernetes exige que cada porta tenha um nome quando o Service define mais de uma porta.
 
 ---
 
@@ -449,7 +449,7 @@ NAME            ENDPOINTS
 nginx-service   10.244.1.10:80,10.244.2.15:80
 ```
 
-Se o campo `ENDPOINTS` estiver vazio, o Service não encontrou nenhum Pod.
+Se `ENDPOINTS` estiver vazio, o Service não tem endpoints elegíveis disponíveis naquele momento. Isso pode ocorrer quando nenhum Pod corresponde ao `selector` ou quando os Pods correspondentes ainda não estão prontos, inclusive por falha em uma `readinessProbe`.
 
 ---
 
@@ -604,6 +604,7 @@ kubectl describe svc nginx-service
 Causas comuns:
 
 - selector diferente do label dos Pods
+- nenhum Pod correspondente está pronto; uma `readinessProbe` pode mantê-lo fora dos endpoints
 - Pods não estão rodando
 - Pods estão em outro namespace
 - Deployment ainda não criou réplicas
@@ -791,4 +792,4 @@ Em ambientes corporativos, o uso mais comum é:
 Deployment + Service ClusterIP + Ingress
 ```
 
-> Lembre-se: se um Service não funciona, a primeira coisa a verificar é se ele possui Endpoints. Sem Endpoints, normalmente existe problema entre `selector` e `labels`.
+> Lembre-se: se um Service não funciona, verifique os Endpoints ou EndpointSlices. Se não houver endpoints elegíveis, confira se o `selector` corresponde às `labels` e se os Pods estão prontos; uma falha de `readinessProbe` também pode removê-los dos endpoints.

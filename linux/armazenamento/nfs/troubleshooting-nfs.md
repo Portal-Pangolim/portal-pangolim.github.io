@@ -432,7 +432,7 @@ mount -t nfs 192.0.2.16:/dados /mnt/dados
 Windows:
 
 ```powershell
-mount.exe -o anon \\\192.0.2.16\dados Z:
+mount.exe -o anon \\192.0.2.16\dados Z:
 ```
 
 ---

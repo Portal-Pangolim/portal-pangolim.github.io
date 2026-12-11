@@ -55,7 +55,7 @@ swapoff -a
 sed -i '/ swap / s/^/#/' /etc/fstab
 ```
 
-Confirme com `free -h` (coluna Swap deve ficar zerada).
+Confirme com `free -h` (a linha Swap deve mostrar zeros).
 
 ---
 
@@ -76,9 +76,12 @@ Mais simples em laboratório é desativar o firewalld (em produção você liber
 systemctl disable --now firewalld
 ```
 
-Se preferir manter o firewall ativo, portas mínimas:
-- Control plane: 6443, 2379-2380, 10250, 10259, 10257
-- Worker: 10250, 30000-32767
+Se preferir manter o firewall ativo, estas são portas de entrada dos componentes do Kubernetes; a faixa padrão de NodePort só é necessária quando esse tipo de Service for usado:
+- Control plane: TCP 6443, 2379-2380, 10250, 10259 e 10257
+- Worker: TCP 10250 e 10256
+- NodePort: TCP e UDP 30000-32767, em todos os Nodes
+
+A CNI também pode exigir tráfego entre Nodes, conforme o modo de encapsulamento e os recursos habilitados. Na Calico, por exemplo, BGP usa TCP 179; IP-in-IP usa o protocolo IP 4 (não uma porta TCP/UDP); VXLAN usa UDP 4789; WireGuard pode usar UDP 51820 (IPv4) ou 51821 (IPv6); e Typha usa TCP 5473 por padrão. Esses requisitos não são todos simultâneos: consulte a documentação da versão e da configuração exatas da CNI e libere somente o tráfego necessário entre os pares de hosts correspondentes.
 
 ---
 

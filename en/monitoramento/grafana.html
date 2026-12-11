@@ -133,30 +133,32 @@ sslcacert=/etc/pki/tls/certs/ca-bundle.crt
 
 <h2 id="configurando-o-firewall">Configuring the firewall</h2>
 
-<p>Check if Firewalld is active:</p>
+<p>An empty <code class="language-plaintext highlighter-rouge">http_addr</code> makes Grafana listen on all interfaces (<code class="language-plaintext highlighter-rouge">0.0.0.0</code>). If the deployment should listen on only one interface, configure <code class="language-plaintext highlighter-rouge">http_addr</code> for the topology; see the <a href="https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/">official Grafana configuration documentation</a>. Even with that restriction, limit the allowed source in the firewall.</p>
+
+<p>Check whether Firewalld is active and which zone is associated with the server's ingress interface:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active firewalld
+firewall-cmd <span class="nt">--get-active-zones</span>
 </code></pre></div></div>
 
-<p>Open TCP port 3000:</p>
+<p>Use the zone for that interface and replace the example network <code class="language-plaintext highlighter-rouge">198.51.100.0/24</code> with the authorized administration network or reverse proxy address. The block <code class="language-plaintext highlighter-rouge">198.51.100.0/24</code> is reserved for documentation. If TCP/3000 is already configured as a broad permanent port, check the rule and remove it before adding the restricted rule:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-port</span><span class="o">=</span>3000/tcp
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ZONE="public" <span class="c"># Replace with the ingress interface's zone.</span>
+ADMIN_CIDR="198.51.100.0/24" <span class="c"># Replace with the authorized network.</span>
+if firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--permanent</span> <span class="nt">--query-port</span><span class="o">=</span>3000/tcp &gt;/dev/null; then
+  firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--permanent</span> <span class="nt">--remove-port</span><span class="o">=</span>3000/tcp
+fi
 </code></pre></div></div>
 
-<p>Apply changes:</p>
+<p>Create and validate the restricted ingress rule:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--reload</span>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RULE="rule family=\"ipv4\" source address=\"$ADMIN_CIDR\" port port=\"3000\" protocol=\"tcp\" accept"
+firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--permanent</span> <span class="nt">--add-rich-rule</span><span class="o">=</span>"$RULE"
+firewall-cmd <span class="nt">--reload</span>
+firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--query-rich-rule</span><span class="o">=</span>"$RULE"
 </code></pre></div></div>
 
-<p>Validate:</p>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-ports</span>
-</code></pre></div></div>
-
-<p>Example:</p>
-
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3000/tcp
-</code></pre></div></div>
+<p>The last query should return <code class="language-plaintext highlighter-rouge">yes</code>. The rich rule limits TCP/3000 to the authorized source and specified zone; do not use <code class="language-plaintext highlighter-rouge">--add-port=3000/tcp</code> to expose the service to every source in that zone. See the <a href="https://firewalld.org/documentation/man-pages/firewall-cmd.html">Firewalld documentation for <code class="language-plaintext highlighter-rouge">firewall-cmd</code></a> and its <a href="https://firewalld.org/documentation/man-pages/firewalld.richlanguage.html">rich rule syntax</a>.</p>
 
 <hr>
 
@@ -245,8 +247,12 @@ Password: admin
 
 <p>Firewall check:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-ports</span>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ZONE="public" <span class="c"># Replace with Grafana's ingress interface zone.</span>
+firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--list-ports</span>
+firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--list-rich-rules</span>
 </code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--list-ports</code> does not display rich rules; check both outputs to locate a broad opening and the source-restricted rule.</p>
 
 <hr>
 
@@ -265,7 +271,7 @@ Password: admin
 
 <h2 id="resultado-esperado">Expected result</h2>
 
-<p>At the end of the installation, Grafana will be accessible via the browser on port 3000:</p>
+<p>At the end of the installation, Grafana will be accessible on port 3000 only from the authorized administration network or configured reverse proxy:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://IP_DO_SERVIDOR:3000
 </code></pre></div></div>

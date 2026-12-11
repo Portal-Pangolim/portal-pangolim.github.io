@@ -351,7 +351,7 @@ curl localhost:8080/health
 
 ## LivenessProbe derrubando o container
 
-Quando a `livenessProbe` falha, o Kubernetes reinicia o container.
+Quando a `livenessProbe` falha pelo número de vezes consecutivas definido em `failureThreshold` (3 por padrão), o kubelet considera o container não saudável e o reinicia.
 
 Verifique:
 
@@ -497,7 +497,6 @@ Causas comuns:
 - `targetPort` incorreto
 - aplicação escutando em outra porta
 - porta nomeada incorretamente
-- container não expõe a porta esperada
 
 Exemplo correto:
 
@@ -512,6 +511,8 @@ Nesse caso:
 ```text
 Service porta 80 --> Container porta 8080
 ```
+
+O campo `containerPort` no Pod é informativo e não precisa ser declarado para expor uma porta numérica que já está escutando no container. Para um `targetPort` numérico, confirme que a aplicação realmente escuta nessa porta; se usar um `targetPort` nomeado, o nome precisa estar declarado em um `containerPort` do Pod.
 
 ---
 

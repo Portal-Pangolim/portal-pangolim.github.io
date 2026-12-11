@@ -89,6 +89,7 @@ No destino ocorre o processo inverso, chamado **desencapsulamento**.
 
 #### Termos importantes
 {:.no_toc}
+
 | Camada     | Unidade de dados             |
 | ---------- | ---------------------------- |
 | Aplicação  | Dados                        |
@@ -409,6 +410,7 @@ Equivale a:
 
 #### Tabela de referência
 {:.no_toc}
+
 | CIDR  | Máscara         | Endereços | Hosts utilizáveis* |
 | ----- | --------------- | --------: | -----------------: |
 | `/24` | 255.255.255.0   |       256 |                254 |
@@ -989,6 +991,7 @@ O **QUIC**, por exemplo, utiliza UDP como transporte e implementa mecanismos ava
 
 #### Comparação
 {:.no_toc}
+
 | Característica    | TCP         | UDP             |
 | ----------------- | ----------- | --------------- |
 | Conexão           | Sim         | Não             |
@@ -1047,6 +1050,7 @@ Portas vão de:
 
 #### Faixas
 {:.no_toc}
+
 | Faixa           | Classificação   |
 | --------------- | --------------- |
 | `0 – 1023`      | Well-known      |
@@ -1057,6 +1061,7 @@ Os limites de portas efêmeras podem variar conforme o sistema operacional.
 
 #### Portas conhecidas
 {:.no_toc}
+
 | Porta | Protocolo | Serviço |
 | ----: | --------- | ------- |
 | 20/21 | TCP       | FTP     |
@@ -1378,6 +1383,7 @@ pode possuir servidores autoritativos que respondem pelos registros desse domín
 
 #### Registros comuns
 {:.no_toc}
+
 | Registro | Função                              |
 | -------- | ----------------------------------- |
 | `A`      | IPv4                                |

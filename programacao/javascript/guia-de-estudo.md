@@ -59,6 +59,7 @@ idade = 31;
 
 ### Tipos primitivos
 {:.no_toc}
+
 | Tipo        | Exemplo              | Observação                          |
 |-------------|----------------------|-------------------------------------|
 | `string`    | `"texto"`            | Aspas simples, duplas ou crase      |

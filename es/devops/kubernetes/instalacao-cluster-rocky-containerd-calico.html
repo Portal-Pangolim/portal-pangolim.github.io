@@ -926,13 +926,7 @@ systemctl restart kubelet
 <span class="nb">rm</span> <span class="nt">-rf</span> /root/.kube
 </code></pre></div></div>
 
-<p>Borra las reglas de iptables solo si es necesario:</p>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>iptables <span class="nt">-F</span>
-iptables <span class="nt">-t</span> nat <span class="nt">-F</span>
-iptables <span class="nt">-t</span> mangle <span class="nt">-F</span>
-iptables <span class="nt">-X</span>
-</code></pre></div></div>
+<p><code class="language-plaintext highlighter-rouge">kubeadm reset</code> no elimina las reglas de <code class="language-plaintext highlighter-rouge">iptables</code>, <code class="language-plaintext highlighter-rouge">nftables</code> o <code class="language-plaintext highlighter-rouge">IPVS</code> creadas por <code class="language-plaintext highlighter-rouge">kube-proxy</code>. No uses <code class="language-plaintext highlighter-rouge">iptables -F</code>, <code class="language-plaintext highlighter-rouge">iptables -t nat -F</code>, <code class="language-plaintext highlighter-rouge">iptables -t mangle -F</code> ni <code class="language-plaintext highlighter-rouge">iptables -X</code> como limpieza genérica: afectan todas las tablas y cadenas del host y pueden borrar reglas del firewall ajenas a Kubernetes. Si necesitas limpiar, sigue el procedimiento de eliminación del <code class="language-plaintext highlighter-rouge">kube-proxy</code> y la CNI instalados, después de revisar y conservar la configuración del firewall del host. En un laboratorio desechable, dejar reglas residuales puede ser más seguro que borrar reglas globales sin identificarlas.</p>
 
 <p>Reinicia:</p>
 

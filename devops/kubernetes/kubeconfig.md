@@ -48,8 +48,15 @@ contexts:
     cluster: empresa-exemplo-hml
     user: empresa-exemplo-hml
 
+users:
+- name: empresa-exemplo-hml
+  user:
+    token: TOKEN_DE_EXEMPLO
+
 current-context: empresa-exemplo-hml
 ```
+
+O contexto e a entrada em `users` devem usar o mesmo nome. `TOKEN_DE_EXEMPLO` é apenas um marcador: substitua-o pelo método de autenticação configurado pelo cluster e não inclua credenciais reais em arquivos versionados.
 
 ---
 

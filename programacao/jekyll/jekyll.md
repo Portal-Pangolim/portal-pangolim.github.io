@@ -619,7 +619,7 @@ collections:
     output: true
 ```
 
-Use espaços — preferencialmente dois por nível — e nunca TAB em YAML.
+Use espaços — preferencialmente dois por nível — para a indentação YAML. Tabs podem ser usados como espaço em branco entre tokens, mas não na indentação de blocos.
 
 ### Layout inexistente
 {:.no_toc}

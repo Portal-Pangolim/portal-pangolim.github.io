@@ -259,12 +259,13 @@ main
 
 <h2 id="5-atualize-a-main">5. Actualizar main</h2>
 
-<p>Antes de empezar un cambio nuevo, asegúrate de que <code class="language-plaintext highlighter-rouge">main</code> sea la rama actual y actualízala:</p>
+<p>Antes de empezar un cambio nuevo, cambia a <code class="language-plaintext highlighter-rouge">main</code> y actualízala:</p>
 
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nx">main</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Así te aseguras de trabajar con la versión más reciente disponible en GitHub.</p>
+<p><code class="language-plaintext highlighter-rouge">git pull origin main</code> obtiene e integra commits remotos en la rama actual. Si antes ejecutas <code class="language-plaintext highlighter-rouge">git switch main</code>, actualiza la <code class="language-plaintext highlighter-rouge">main</code> local; desde otra rama, integra <code class="language-plaintext highlighter-rouge">origin/main</code> en esa rama.</p>
 
 <blockquote>
   <p>Si se fusionaron y eliminaron otras ramas en GitHub, también ejecuta <code class="language-plaintext highlighter-rouge">git fetch --prune</code> para eliminar las referencias locales de seguimiento a ramas remotas que ya no existen.</p>
@@ -347,6 +348,16 @@ linux/tcp-ip.md
 </span></code></pre></div></div>
 
 <p>El <code class="language-plaintext highlighter-rouge">git diff</code> muestra los cambios aún no preparados, comparando el directorio de trabajo con el área de preparación.</p>
+
+<p>Para revisar antes del commit los cambios preparados, comparando el índice con el último commit:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git diff --cached
+</code></pre></div></div>
+
+<p>Para comparar con el último commit todos los cambios rastreados del directorio de trabajo, tanto los preparados como los no preparados:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git diff HEAD
+</code></pre></div></div>
 
 <p>Revisa:</p>
 
@@ -880,7 +891,7 @@ Confirmar la fusión
       <td><code class="language-plaintext highlighter-rouge">git branch --show-current</code></td>
     </tr>
     <tr>
-      <td>Actualizar <code class="language-plaintext highlighter-rouge">main</code></td>
+      <td>Integrar <code class="language-plaintext highlighter-rouge">origin/main</code> en la rama actual (cambia a <code class="language-plaintext highlighter-rouge">main</code> para actualizarla)</td>
       <td><code class="language-plaintext highlighter-rouge">git pull origin main</code></td>
     </tr>
     <tr>

@@ -270,10 +270,12 @@ rpc-bind
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getenforce
 </code></pre></div></div>
 
-<p>Si SELinux está en modo <strong>Enforcing</strong>, ejecuta:</p>
+<p>Consulta los valores actuales de los permisos de SELinux para NFS:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>setsebool <span class="nt">-P</span> nfs_export_all_rw on
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getsebool nfs_export_all_rw nfs_export_all_ro
 </code></pre></div></div>
+
+<p><strong>No habilites <code class="language-plaintext highlighter-rouge">nfs_export_all_rw</code> como solución genérica.</strong> Este booleano es global y permite que NFS exporte cualquier archivo o directorio, no solo <code class="language-plaintext highlighter-rouge">/dados</code>; la política predeterminada de Rocky Linux 9/RHEL puede dejarlo habilitado. Antes de cambiar un booleano global, inventaría todas las exportaciones y evalúa el impacto en cada una. Si SELinux deniega el acceso, revisa los registros AVC y configura el contexto SELinux adecuado solo para la ruta autorizada, según la política y sus requisitos de lectura/escritura. Consulta la <a href="https://access.redhat.com/articles/6964380">orientación de Red Hat sobre NFS y SELinux</a>.</p>
 
 <hr>
 

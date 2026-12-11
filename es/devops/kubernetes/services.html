@@ -432,7 +432,7 @@ kubectl get svc
       <span class="na">targetPort</span><span class="pi">:</span> <span class="m">9090</span>
 </code></pre></div></div>
 
-<p>Asigna un nombre a cada puerto cuando el Service tenga más de uno.</p>
+<p>Kubernetes exige un nombre para cada puerto cuando un Service define más de uno.</p>
 
 <hr>
 
@@ -482,7 +482,7 @@ kubectl get svc
 nginx-service   10.244.1.10:80,10.244.2.15:80
 </code></pre></div></div>
 
-<p>Si <code class="language-plaintext highlighter-rouge">ENDPOINTS</code> está vacío, el Service no tiene endpoints de Pods disponibles.</p>
+<p>Si <code class="language-plaintext highlighter-rouge">ENDPOINTS</code> está vacío, el Service no tiene endpoints elegibles disponibles en ese momento. Esto puede ocurrir si ningún Pod coincide con el <code class="language-plaintext highlighter-rouge">selector</code> o si los Pods correspondientes no están listos, incluso por un fallo de <code class="language-plaintext highlighter-rouge">readinessProbe</code>.</p>
 
 <hr>
 
@@ -625,6 +625,7 @@ kubectl describe svc nginx-service
 
 <ul>
   <li>el selector no coincide con las etiquetas de los Pods</li>
+  <li>ningún Pod coincidente está listo; un fallo de <code class="language-plaintext highlighter-rouge">readinessProbe</code> puede mantenerlo fuera de los endpoints</li>
   <li>los Pods no están en ejecución</li>
   <li>los Pods están en otro espacio de nombres</li>
   <li>el Deployment aún no ha creado réplicas</li>
@@ -815,5 +816,5 @@ kubectl run teste-curl <span class="nt">--image</span><span class="o">=</span>cu
 </code></pre></div></div>
 
 <blockquote>
-  <p>Si un Service no funciona, primero comprueba que tenga endpoints. Si no tiene, verifica si el <code class="language-plaintext highlighter-rouge">selector</code> coincide con el Pod <code class="language-plaintext highlighter-rouge">labels</code>.</p>
+  <p>Si un Service no funciona, comprueba sus Endpoints o EndpointSlices. Si no aparecen endpoints elegibles, comprueba si el <code class="language-plaintext highlighter-rouge">selector</code> coincide con las <code class="language-plaintext highlighter-rouge">labels</code> del Pod y si los Pods están listos; un fallo de <code class="language-plaintext highlighter-rouge">readinessProbe</code> también puede retirarlos de los endpoints.</p>
 </blockquote>

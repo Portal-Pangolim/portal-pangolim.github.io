@@ -128,16 +128,32 @@ Arquivo `clientes.txt`, em que cada linha tem 31 caracteres (4 do código, 20 do
 ### Gravação
 
 ```cobol
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
            SELECT ARQ-SAIDA ASSIGN TO "saida.txt"
                ORGANIZATION IS LINE SEQUENTIAL
                FILE STATUS IS WS-FS-SAIDA.
 
+       DATA DIVISION.
+       FILE SECTION.
+       FD ARQ-SAIDA.
+       01 REG-SAIDA.
+          05 REG-CODIGO  PIC 9(5).
+          05 REG-NOME    PIC X(30).
+          05 REG-SALDO   PIC 9(5)V99.
+
+       WORKING-STORAGE SECTION.
+       01 WS-FS-SAIDA PIC XX.
+
+       PROCEDURE DIVISION.
            OPEN OUTPUT ARQ-SAIDA.
            MOVE 1 TO REG-CODIGO.
            MOVE "CARLOS" TO REG-NOME.
            MOVE 100.50 TO REG-SALDO.
            WRITE REG-SAIDA.
            CLOSE ARQ-SAIDA.
+           STOP RUN.
 ```
 
 `WRITE` usa o **nome do registro** (nível `01` do `FD`), e não o nome do arquivo. Já `READ` usa o nome do arquivo.

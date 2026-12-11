@@ -117,7 +117,7 @@ squid -k reconfigure
 Antes de remover uma entrada, localize-a:
 
 ```bash
-grep -n ".exemplo.com" /squid/regras/url.liberadas
+grep -nF ".exemplo.com" /squid/regras/url.liberadas
 ```
 
 Depois, remova ou edite a entrada conforme a necessidade.
@@ -147,13 +147,13 @@ sort /squid/regras/url.bloqueadas | uniq -d
 Para procurar um domínio:
 
 ```bash
-grep -n "exemplo.com" /squid/regras/url.liberadas
+grep -nF "exemplo.com" /squid/regras/url.liberadas
 ```
 
 Ou:
 
 ```bash
-grep -n "exemplo.com" /squid/regras/url.bloqueadas
+grep -nF "exemplo.com" /squid/regras/url.bloqueadas
 ```
 
 ---

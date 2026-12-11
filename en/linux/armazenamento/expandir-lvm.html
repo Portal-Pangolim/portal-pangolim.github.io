@@ -1,7 +1,6 @@
 ---
 layout: default
-description: Create and mount a new LVM volume, configure automatic mounting, and verify the available space.
-  available.
+description: Create and mount a new LVM volume, configure automatic mounting, and verify the result.
 title: LVM
 lang: en
 translation_of: /linux/armazenamento/expandir-lvm.html
@@ -166,8 +165,10 @@ sdb     10G disk
 
 <p>Test:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-a</span>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>findmnt <span class="nt">--verify</span> <span class="nt">--verbose</span>
 </code></pre></div></div>
+
+<p>The volume has already been mounted in the previous step. Therefore, <code class="language-plaintext highlighter-rouge">mount -a</code> can skip this file system and does not prove that the new <code class="language-plaintext highlighter-rouge">/etc/fstab</code> entry was used. <code class="language-plaintext highlighter-rouge">findmnt --verify --verbose</code> checks the file entries without unmounting the volume. To test automatic mounting end to end, schedule a safe maintenance window, unmount <code class="language-plaintext highlighter-rouge">/dados</code>, and mount it using the <code class="language-plaintext highlighter-rouge">/etc/fstab</code> entry with <code class="language-plaintext highlighter-rouge">mount /dados</code>.</p>
 
 <hr>
 

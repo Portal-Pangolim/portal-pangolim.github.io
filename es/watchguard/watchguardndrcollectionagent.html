@@ -10,7 +10,7 @@ permalink: /es/watchguard/watchguardndrcollectionagent.html
 <h1 class="no_toc" id="coleta-de-logs-do-watchguard-ndr-collection-agent-linux">Recopilación de registros de WatchGuard NDR Collection Agent (Linux)</h1>
 
 <blockquote>
-  <p><strong>Ejemplos ficticios:</strong> utilice un host autorizado en lugar de <code class="language-plaintext highlighter-rouge">collector.example.com</code> y sustituya <code class="language-plaintext highlighter-rouge">&lt;ARQUIVO-DIAGNOSTICO&gt;</code> por el nombre real del archivo generado. La captura operativa se retiró de la versión actual; el bloque siguiente es solo ilustrativo.</p>
+  <p><strong>Ejemplos ficticios:</strong> utilice un host autorizado en lugar de <code class="language-plaintext highlighter-rouge">collector.example.com</code> y sustituya <code class="language-plaintext highlighter-rouge">&lt;ARQUIVO-DIAGNOSTICO&gt;</code> por el nombre real del archivo generado. La captura de tráfico espejado es una función Zeek independiente, configurada en el agente Linux con una interfaz dedicada. Se publicó el 10 de diciembre de 2026; consulta las <a href="https://www.watchguard.com/support/release-notes/Cloud/Content/en-US/NDR/EN_Release_Notes_ndr.html">notas oficiales de la versión</a>.</p>
 </blockquote>
 
 <p>Este procedimiento explica cómo generar el paquete oficial de diagnóstico para <strong>WatchGuard NDR Collection Agent</strong> en servidores Linux. El soporte de WatchGuard utiliza el paquete para investigar fallas de comunicación, problemas de Heartbeat, captura de flujos y conectividad.</p>
@@ -18,7 +18,7 @@ permalink: /es/watchguard/watchguardndrcollectionagent.html
 <blockquote>
   <p><strong>Importante</strong></p>
 
-  <p>El script <strong>no recopila registros de una fecha específica</strong>. Genera un paquete con el estado actual del Collection Agent, incluidos los registros y la configuración existentes, las pruebas de conectividad y una captura temporal de red.<br> <br></p>
+  <p>El script <strong>no recopila registros de una fecha específica</strong>. Genera un paquete de diagnóstico con el estado actual del Collection Agent, incluidos los registros y la configuración existentes, las verificaciones de servicios y las pruebas de conectividad. Para monitorear tráfico espejado, usa la función Zeek independiente que se describe a continuación.<br> <br></p>
 </blockquote>
 
 <hr>
@@ -26,9 +26,9 @@ permalink: /es/watchguard/watchguardndrcollectionagent.html
 <div class="toc-title">Contenido</div>
 <ul id="markdown-toc">
   <li><a href="#1-acessar-o-servidor" id="markdown-toc-1-acessar-o-servidor">1. Acceder al servidor</a></li>
-  <li><a href="#3-gerar-o-pacote-de-diagn%C3%B3stico" id="markdown-toc-3-gerar-o-pacote-de-diagnóstico">3. Generar el paquete de diagnóstico</a></li>
-  <li><a href="#4-localizar-o-pacote-gerado" id="markdown-toc-4-localizar-o-pacote-gerado">4. Localice el paquete generado</a></li>
-  <li><a href="#5-baixar-o-arquivo-para-o-computador" id="markdown-toc-5-baixar-o-arquivo-para-o-computador">5. Descargar el archivo al equipo</a></li>
+  <li><a href="#3-gerar-o-pacote-de-diagn%C3%B3stico" id="markdown-toc-3-gerar-o-pacote-de-diagnóstico">2. Generar el paquete de diagnóstico</a></li>
+  <li><a href="#4-localizar-o-pacote-gerado" id="markdown-toc-4-localizar-o-pacote-gerado">3. Localizar el paquete generado</a></li>
+  <li><a href="#5-baixar-o-arquivo-para-o-computador" id="markdown-toc-5-baixar-o-arquivo-para-o-computador">4. Descargar el archivo al equipo</a></li>
   <li><a href="#verifica%C3%A7%C3%B5es-opcionais" id="markdown-toc-verificações-opcionais">Verificaciones opcionales</a> <ul>
       <li><a href="#verificar-os-processos-do-collection-agent" id="markdown-toc-verificar-os-processos-do-collection-agent">Verificar los procesos del Collection Agent:</a></li>
       <li><a href="#verificar-o-heartbeat" id="markdown-toc-verificar-o-heartbeat">Verificar el Heartbeat</a></li>
@@ -49,7 +49,7 @@ permalink: /es/watchguard/watchguardndrcollectionagent.html
 
 <hr>
 
-<h2 id="3-gerar-o-pacote-de-diagnóstico">3. Generar el paquete de diagnóstico</h2>
+<h2 id="3-gerar-o-pacote-de-diagnóstico">2. Generar el paquete de diagnóstico</h2>
 
 <p>Ejecutar:</p>
 
@@ -62,10 +62,12 @@ permalink: /es/watchguard/watchguardndrcollectionagent.html
   <li>Verificación del firewall</li>
   <li>Verificación de los servicios Nfcapd y Sfcapd</li>
   <li>Prueba de conectividad con WatchGuard</li>
-  <li>Captura temporal de paquetes (<code class="language-plaintext highlighter-rouge">tcpdump</code>)</li>
+  <li>Verificación de la hora de la última carga</li>
   <li>Recopilación de registros del Collection Agent</li>
   <li>Generación del paquete oficial de diagnóstico</li>
 </ul>
+
+<p>Para monitorear el tráfico espejado de switches u otros dispositivos, utiliza la función Zeek independiente del Collection Agent para Linux, con una interfaz de captura dedicada. Consulta el <a href="https://www.watchguard.com/help/docs/help-center/en-US/Content/en-US/WG-Cloud/NDR/NDR/Configure%20NDR/configure_ndr_packet_capture_cli.html">procedimiento oficial de configuración</a>. Para el diagnóstico del agente, consulta la <a href="https://www.watchguard.com/help/docs/help-center/en-us/content/en-US/WG-Cloud/NDR/NDR/Configure%20NDR/configure_ndr_linux_collector.html">guía oficial para Linux</a>.</p>
 
 <p>Salida:</p>
 
@@ -77,7 +79,7 @@ Paquete generado: /opt/collector/staging/&lt;ARQUIVO-DIAGNOSTICO&gt;.lzo
 
 <hr>
 
-<h2 id="4-localizar-o-pacote-gerado">4. Localizar el paquete generado</h2>
+<h2 id="4-localizar-o-pacote-gerado">3. Localizar el paquete generado</h2>
 
 <p>Liste los archivos más recientes:</p>
 
@@ -93,7 +95,7 @@ Paquete generado: /opt/collector/staging/&lt;ARQUIVO-DIAGNOSTICO&gt;.lzo
 
 <hr>
 
-<h2 id="5-baixar-o-arquivo-para-o-computador">5. Descargar el archivo al equipo</h2>
+<h2 id="5-baixar-o-arquivo-para-o-computador">4. Descargar el archivo al equipo</h2>
 
 <p>En Windows PowerShell, ejecute:</p>
 

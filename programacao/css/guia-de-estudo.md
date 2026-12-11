@@ -110,12 +110,9 @@ p::first-line { font-weight: bold; }
 
 ## 4. Cascata, especificidade e herança
 
-Quando várias regras atingem o mesmo elemento, vale esta ordem:
+Quando várias declarações definem a mesma propriedade, a cascata compara, nesta ordem geral, a origem e a importância, a camada, a especificidade, a proximidade de escopo (quando aplicável) e a ordem de aparição. A ordem no código só desempata declarações que empataram nos critérios anteriores.
 
-1. **Especificidade:** quanto mais específico o seletor, mais forte ele é.
-   `#id` vence `.classe`, que vence `elemento`.
-2. **Ordem:** com a mesma especificidade, a regra que aparece **por último** vence.
-3. `!important` força a regra, mas use só em último caso.
+`!important` altera a prioridade da declaração; a ordem das camadas é invertida entre declarações importantes, então ele não garante que a regra vença em qualquer contexto. Evite usá-lo quando puder resolver a cascata diretamente.
 
 ```css
 p { color: black; }
@@ -143,6 +140,7 @@ color: hsl(217 80% 51%);       /* matiz, saturação, luminosidade */
 
 ### Unidades
 {:.no_toc}
+
 | Unidade | Tipo | Uso |
 |---------|------|-----|
 | `px` | Absoluta | Bordas, sombras e detalhes finos. |
@@ -268,7 +266,7 @@ display: grid;          /* layout em grade */
 }
 ```
 
-`z-index` controla a ordem de sobreposição e só funciona em elementos posicionados.
+`z-index` controla a ordem de sobreposição em elementos posicionados e também em itens de flexbox e grid. Nesses itens, um valor diferente de `auto` cria um contexto de empilhamento mesmo com `position: static`.
 
 ---
 
@@ -510,7 +508,7 @@ Para respeitar quem prefere menos movimento:
 
 ## 15. Boas práticas
 
-- Comece com um *reset* simples: `box-sizing: border-box` e `margin: 0` no `body`.
+- Comece com um *reset* simples: aplique `box-sizing: border-box` a todos os elementos e pseudoelementos, como no exemplo acima. Se quiser remover a margem externa padrão, defina `margin: 0` em `body`.
 - Use **classes** com nomes claros, como `.cartao` e `.menu-principal`.
 - Evite `!important` e seletores muito longos.
 - Use `rem` para textos e espaçamentos, para respeitar a configuração de fonte do usuário.

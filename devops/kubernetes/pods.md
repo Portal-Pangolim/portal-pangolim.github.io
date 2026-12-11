@@ -111,10 +111,10 @@ O Sidecar consegue acessar a aplicação usando localhost.
 
 ### Pending
 
-Pod foi criado mas ainda não está executando.
+O Pod foi aceito pelo cluster, mas um ou mais containers ainda não foram preparados para executar.
 
 ```text
-STATUS: Pending
+Pod phase: Pending
 ```
 
 Possíveis causas:
@@ -125,10 +125,10 @@ Possíveis causas:
 
 ### Running
 
-Pod funcionando normalmente.
+O Pod está associado a um Node; todos os containers foram criados e pelo menos um está executando, iniciando ou reiniciando. Isso não garante que o Pod esteja pronto para receber tráfego ou que a aplicação esteja saudável.
 
 ```text
-STATUS: Running
+Pod phase: Running
 ```
 
 ### Succeeded
@@ -138,24 +138,26 @@ Execução concluída com sucesso.
 Muito comum em Jobs.
 
 ```text
-STATUS: Succeeded
+Pod phase: Succeeded
 ```
 
 ### Failed
 
-Execução terminou com erro.
+Todos os containers terminaram e pelo menos um terminou com falha; o Pod não está configurado para reiniciá-los automaticamente.
 
 ```text
-STATUS: Failed
+Pod phase: Failed
 ```
 
 ### Unknown
 
-Kubernetes perdeu comunicação com o Node.
+O Kubernetes não conseguiu determinar o estado do Pod. Isso costuma ocorrer por um erro de comunicação com o Node onde ele deveria estar executando.
 
 ```text
-STATUS: Unknown
+Pod phase: Unknown
 ```
+
+As fases acima são valores de `status.phase`. A coluna `STATUS` exibida por `kubectl get pods` é um resumo para leitura e também pode mostrar valores como `CrashLoopBackOff` ou `Terminating`; ela não corresponde diretamente à fase. Consulte as condições e o estado dos containers para avaliar prontidão e saúde.
 
 ---
 

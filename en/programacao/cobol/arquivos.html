@@ -172,16 +172,32 @@ permalink: /en/programacao/cobol/arquivos.html
 
 <h3 id="gravação">Writing</h3>
 
-<pre><code class="language-cobol">           SELECT ARQ-SAIDA ASSIGN TO "saida.txt"
+<pre><code class="language-cobol">       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ARQ-SAIDA ASSIGN TO "saida.txt"
                ORGANIZATION IS LINE SEQUENTIAL
                FILE STATUS IS WS-FS-SAIDA.
 
+       DATA DIVISION.
+       FILE SECTION.
+       FD ARQ-SAIDA.
+       01 REG-SAIDA.
+          05 REG-CODIGO  PIC 9(5).
+          05 REG-NOME    PIC X(30).
+          05 REG-SALDO   PIC 9(5)V99.
+
+       WORKING-STORAGE SECTION.
+       01 WS-FS-SAIDA PIC XX.
+
+       PROCEDURE DIVISION.
            OPEN OUTPUT ARQ-SAIDA.
            MOVE 1 TO REG-CODIGO.
            MOVE "CARLOS" TO REG-NOME.
            MOVE 100.50 TO REG-SALDO.
            WRITE REG-SAIDA.
            CLOSE ARQ-SAIDA.
+           STOP RUN.
 </code></pre>
 
 <p><code class="language-plaintext highlighter-rouge">WRITE</code> uses the <strong>record name</strong> (the level-<code class="language-plaintext highlighter-rouge">01</code> entry under the <code class="language-plaintext highlighter-rouge">FD</code>), not the file name. <code class="language-plaintext highlighter-rouge">READ</code> uses the file name.</p>

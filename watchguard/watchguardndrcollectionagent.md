@@ -8,14 +8,14 @@ title: WatchGuard_Collection
 # Coleta de Logs do WatchGuard NDR Collection Agent (Linux)
 {:.no_toc}
 
-> **Exemplos fictícios:** use seu host autorizado no lugar de collector.example.com e substitua <ARQUIVO-DIAGNOSTICO> pelo nome realmente gerado. A captura operacional foi retirada da versão atual; o bloco abaixo é apenas ilustrativo.
+> **Exemplos fictícios:** use seu host autorizado no lugar de `collector.example.com` e substitua `<ARQUIVO-DIAGNOSTICO>` pelo nome realmente gerado. A captura de tráfego espelhado é um recurso separado, configurado com Zeek no agente Linux e uma interface dedicada. Consulte [as notas da versão de 10 de dezembro de 2026](https://www.watchguard.com/support/release-notes/Cloud/Content/en-US/NDR/EN_Release_Notes_ndr.html) e [a documentação oficial de captura de pacotes](https://www.watchguard.com/help/docs/help-center/en-US/Content/en-US/WG-Cloud/NDR/NDR/Configure%20NDR/configure_ndr_packet_capture_cli.html).
 
 Este procedimento descreve como gerar o pacote oficial de diagnóstico do **WatchGuard NDR Collection Agent** em servidores Linux. O pacote é utilizado pelo suporte da WatchGuard para análise de falhas de comunicação, heartbeat, captura de fluxos e conectividade.
 
 
 > **Importante**
 >
-> O script **não coleta logs de uma data específica**. Ele gera um pacote contendo o estado atual do Collection Agent, incluindo logs existentes, configurações, testes de conectividade e uma captura temporária de rede.<br>
+> O script **não coleta logs de uma data específica**. Ele gera um pacote com o estado atual do Collection Agent, incluindo logs existentes, configurações, verificações de serviço e testes de conectividade. A documentação atual descreve `collectorDiagnostics.sh` como ferramenta de diagnóstico, não como captura operacional do tráfego espelhado.<br>
  <br>
  
 ---
@@ -35,7 +35,9 @@ ssh root@collector.example.com
 
 ---
 
-## 3. Gerar o pacote de diagnóstico
+<a id="3-gerar-o-pacote-de-diagnóstico"></a>
+
+## 2. Gerar o pacote de diagnóstico
 
 Execute:
 
@@ -47,10 +49,12 @@ O script executa automaticamente:
 
 - Verificação do firewall
 - Verificação dos serviços Nfcapd e Sfcapd
+- Verificação do último horário de upload
 - Teste de conectividade com a WatchGuard
-- Captura temporária de pacotes (`tcpdump`)
 - Coleta dos logs do Collection Agent
 - Geração do pacote oficial de diagnóstico
+
+Para monitorar tráfego espelhado de switches ou outros dispositivos, use o recurso Zeek separado do Collection Agent para Linux, configurado na linha de comando com uma interface dedicada. Consulte o [procedimento oficial de configuração](https://www.watchguard.com/help/docs/help-center/en-US/Content/en-US/WG-Cloud/NDR/NDR/Configure%20NDR/configure_ndr_packet_capture_cli.html).
 
 Saída:
 
@@ -63,7 +67,9 @@ Pacote gerado: /opt/collector/staging/<ARQUIVO-DIAGNOSTICO>.lzo
 
 ---
 
-## 4. Localizar o pacote gerado
+<a id="4-localizar-o-pacote-gerado"></a>
+
+## 3. Localizar o pacote gerado
 
 Liste os arquivos mais recentes:
 
@@ -81,7 +87,9 @@ Esse é o arquivo que deverá ser enviado ao suporte da WatchGuard.
 
 ---
 
-## 5. Baixar o arquivo para o computador
+<a id="5-baixar-o-arquivo-para-o-computador"></a>
+
+## 4. Baixar o arquivo para o computador
 
 No PowerShell do Windows execute:
 

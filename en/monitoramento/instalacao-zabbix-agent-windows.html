@@ -93,13 +93,15 @@ Hostname=nome-do-host-windows
 
 <h2 id="liberar-o-firewall-do-windows">Configure Windows Firewall</h2>
 
-<p>To allow passive checks from the Zabbix server, open the agent port. This example does not restrict the source address.</p>
+<p>TCP/10050 is an inbound connection used for passive checks: the Zabbix server or proxy initiates the query to the agent. Restrict the rule to the IP addresses of every server and proxy authorized to query this host. Active checks initiate an outbound connection from the agent to <code class="language-plaintext highlighter-rouge">ServerActive</code> (TCP/10051 by default) and do not require an inbound TCP/10050 rule. See the <a href="https://www.zabbix.com/documentation/6.2/en/manual/appendix/items/activepassive">Zabbix 6.2 documentation on passive and active checks</a>.</p>
 
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">New-NetFirewallRule</span><span class="w"> </span><span class="se">`
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ZabbixSourceIPs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>@(<span class="s2">"IP_DO_ZABBIX_SERVER"</span>)<span class="w"> </span><span class="c"># Add each authorized proxy IP to the array, separated by commas.</span>
+<span class="n">New-NetFirewallRule</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-DisplayName</span><span class="w"> </span><span class="s2">"Zabbix Agent 2"</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-Direction</span><span class="w"> </span><span class="nx">Inbound</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-Protocol</span><span class="w"> </span><span class="nx">TCP</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-LocalPort</span><span class="w"> </span><span class="nx">10050</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nt">-RemoteAddress</span><span class="w"> </span><span class="nv">$ZabbixSourceIPs</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-Action</span><span class="w"> </span><span class="nx">Allow</span><span class="w">
 </span></code></pre></div></div>
 

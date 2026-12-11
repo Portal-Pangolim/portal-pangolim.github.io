@@ -93,13 +93,15 @@ Hostname=nome-do-host-windows
 
 <h2 id="liberar-o-firewall-do-windows">Configurar el firewall de Windows</h2>
 
-<p>Para permitir las comprobaciones pasivas desde el servidor Zabbix, abre el puerto del agente. Este ejemplo no restringe la dirección IP de origen.</p>
+<p>TCP/10050 es una conexión entrante que se usa para las comprobaciones pasivas: el servidor o proxy Zabbix inicia la consulta al agente. Restringe la regla a las direcciones IP de todos los servidores y proxies autorizados para consultar este host. Las comprobaciones activas inician una conexión saliente desde el agente hasta <code class="language-plaintext highlighter-rouge">ServerActive</code> (TCP/10051 de forma predeterminada) y no requieren una regla entrante para TCP/10050. Consulta la <a href="https://www.zabbix.com/documentation/6.2/en/manual/appendix/items/activepassive">documentación de Zabbix 6.2 sobre comprobaciones pasivas y activas</a>.</p>
 
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">New-NetFirewallRule</span><span class="w"> </span><span class="se">`
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ZabbixSourceIPs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>@(<span class="s2">"IP_DO_ZABBIX_SERVER"</span>)<span class="w"> </span><span class="c"># Añade las IP de cada proxy autorizado al array, separadas por comas.</span>
+<span class="n">New-NetFirewallRule</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-DisplayName</span><span class="w"> </span><span class="s2">"Zabbix Agent 2"</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-Direction</span><span class="w"> </span><span class="nx">Inbound</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-Protocol</span><span class="w"> </span><span class="nx">TCP</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-LocalPort</span><span class="w"> </span><span class="nx">10050</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nt">-RemoteAddress</span><span class="w"> </span><span class="nv">$ZabbixSourceIPs</span><span class="w"> </span><span class="se">`
 </span><span class="w">  </span><span class="nt">-Action</span><span class="w"> </span><span class="nx">Allow</span><span class="w">
 </span></code></pre></div></div>
 

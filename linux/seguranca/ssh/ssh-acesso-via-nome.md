@@ -114,8 +114,8 @@ ssh usuario@vm-01.local
 ```
 
 ### Observações por sistema operacional do host
-- **Linux/Mac**: suporte a mDNS nativo, geralmente funciona sem instalar nada.
-- **Windows**: **não** tem mDNS nativo. É necessário ter o **Bonjour** instalado (vem junto com o iTunes, ou pode ser instalado separadamente como "Bonjour Print Services"). Sempre inclua o sufixo `.local` no comando — no Windows, `ping vm-01` (sem `.local`) não funciona.
+- **Linux/Mac**: suporte a mDNS nativo; geralmente funciona sem instalar nada, mas depende da configuração e da rede.
+- **Windows**: há suporte a mDNS em funcionalidades nativas e uma API para consultas mDNS em aplicativos. Isso não garante que todo aplicativo ou comando resolva automaticamente nomes `.local`; por exemplo, o suporte de descoberta Miracast com mDNS está documentado desde o Windows 10, versão 1703. Use `vm-01.local` para indicar explicitamente o nome deste exemplo e confirme o comportamento do cliente. Em sistemas mais antigos, o Bonjour pode ser necessário. Nomes sem sufixo, como `vm-01`, podem ser resolvidos por sufixos DNS ou outros mecanismos configurados, mas esse resultado depende da rede e não é mDNS. Consulte a [documentação da API mDNS do Windows](https://learn.microsoft.com/en-us/windows/win32/api/windns/ns-windns-mdns_query_request) e as [notas de descoberta Miracast](https://learn.microsoft.com/en-us/windows/whats-new/ltsc/whats-new-windows-10-2019).
 
 ---
 
@@ -156,7 +156,7 @@ Host minhavm
 Se `ping vm-01.local` funciona mas `ping vm-02.local` não, siga esta ordem:
 
 ### 1. Confirme que incluiu o `.local`
-No Windows, `ping vm-02` (sem sufixo) sempre falha, mesmo com tudo certo. Use sempre `ping vm-02.local`.
+Um nome curto como `vm-02` pode ser resolvido por sufixos DNS ou outros mecanismos configurados, mas isso depende do ambiente e não testa mDNS de forma explícita. Para este exemplo, use `ping vm-02.local` e confirme que o cliente Windows, a política do host e a rede permitem a consulta mDNS.
 
 ### 2. Teste a conectividade básica por IP
 ```
@@ -194,6 +194,6 @@ sudo systemctl restart avahi-daemon
 |---|---|
 | VM em modo Bridged | mDNS/Avahi (`vm.local`) |
 | VM em modo NAT | `~/.ssh/config` + port forwarding |
-| Ping por nome falha no Windows | Verificar sufixo `.local` e instalação do Bonjour |
+| Ping por nome falha no Windows | Testar `vm-01.local` e verificar suporte mDNS do cliente, política e rede; Bonjour pode ser necessário em sistemas antigos |
 | Ping por nome falha, mas por IP funciona | Multicast bloqueado na rede — restringir interface do Avahi |
 | Ping por IP também falha | Problema de roteamento/rede, não é mDNS |

@@ -8,7 +8,7 @@ translation_of: /nutanix/clone/configuracao-vm-apos-clone.html
 permalink: /en/nutanix/clone/configuracao-vm-apos-clone.html
 ---
 <blockquote>
-  <p><strong>Pending human review:</strong> The source of the names and addresses in this record is unconfirmed. Verify sanitization before publishing or reusing this material. The original values were retained to avoid replacing them with unverified fictional identities.</p>
+  <p><strong>Fictional documentation values:</strong> All host names, domains, and network addresses used as examples in this article are illustrative and do not represent real infrastructure. The IPv4 addresses use TEST-NET-1 (<code class="language-plaintext highlighter-rouge">192.0.2.0/24</code>), reserved for documentation by RFC 5737; <code class="language-plaintext highlighter-rouge">example.com</code> is reserved for examples by IANA. Replace them with values approved for the target environment before applying any configuration.</p>
 </blockquote>
 
 <h1 id="configuração-de-vm-linux-após-clone">Configure a Linux VM after cloning</h1>
@@ -125,11 +125,11 @@ ip route
 <p>Illustrative example:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>127.0.0.1   localhost localhost.localdomain
-10.0.0.100  NOVO-HOSTNAME.dominio.local NOVO-HOSTNAME
+192.0.2.100  vm-clone-01.example.com vm-clone-01
 </code></pre></div></div>
 
 <blockquote>
-  <p><strong>Important:</strong> Use the IP address and domain assigned in your environment. Verify the IP address before mapping the hostname to it.</p>
+  <p><strong>Important:</strong> The mapping above is fictional and provided for documentation only. In a real environment, use the hostname, domain, and IP address approved for the VM, and verify that they match before changing the file.</p>
 </blockquote>
 
 <h2 id="5-configurar-a-rede">5. Configure Network</h2>
@@ -154,13 +154,13 @@ nmcli connection show
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmcli connection modify <span class="s2">"NOME-DA-CONEXAO"</span> <span class="se">\</span>
   ipv4.method manual <span class="se">\</span>
-  ipv4.addresses <span class="s2">"10.0.0.100/24"</span> <span class="se">\</span>
-  ipv4.gateway <span class="s2">"10.0.0.1"</span> <span class="se">\</span>
-  ipv4.dns <span class="s2">"10.0.0.10 10.0.0.11"</span>
+  ipv4.addresses <span class="s2">"192.0.2.100/24"</span> <span class="se">\</span>
+  ipv4.gateway <span class="s2">"192.0.2.1"</span> <span class="se">\</span>
+  ipv4.dns <span class="s2">"192.0.2.53 192.0.2.54"</span>
 </code></pre></div></div>
 
 <blockquote>
-  <p><strong>Important:</strong> The addresses above are examples. Confirm the <code class="language-plaintext highlighter-rouge">/24</code> prefix length, gateway, and DNS servers before using them. Check that the profile is correct and that applying it will preserve remote access.</p>
+  <p><strong>Important:</strong> This fictional example uses the documentation network <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code>, whose subnet mask is <code class="language-plaintext highlighter-rouge">255.255.255.0</code>. The VM IP (<code class="language-plaintext highlighter-rouge">192.0.2.100</code>), gateway (<code class="language-plaintext highlighter-rouge">192.0.2.1</code>), and DNS servers (<code class="language-plaintext highlighter-rouge">192.0.2.53</code> and <code class="language-plaintext highlighter-rouge">192.0.2.54</code>) are all within that block. These are not operational settings: replace them with values approved for the environment, and confirm the profile and console access before applying a change.</p>
 </blockquote>
 
 <p>Confirm you have console access before activating the profile, then apply it:</p>
@@ -522,6 +522,8 @@ journalctl <span class="nt">-p</span> err <span class="nt">-b</span>
   <li><a href="https://docs.rockylinux.org/">Official Rocky Linux documentation</a></li>
   <li><a href="https://docs.redhat.com/">Official documentation of Red Hat Enterprise Linux</a></li>
   <li><a href="https://documentation.commvault.com/">Official documentation of the Commvault</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc5737.html">RFC 5737 — IPv4 Address Blocks Reserved for Documentation</a></li>
+  <li><a href="https://www.iana.org/domains/reserved">IANA-managed Reserved Domains</a></li>
 </ul>
 
 <hr>

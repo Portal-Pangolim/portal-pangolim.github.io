@@ -113,7 +113,7 @@ permalink: /es/programacao/cobol/estruturas-dados.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">COMP-3</code> / <code class="language-plaintext highlighter-rouge">PACKED-DECIMAL</code></td>
-      <td>Decimal empaquetado: dos posiciones de dígito por byte, una de ellas para el signo</td>
+      <td>El decimal empaquetado almacena dos dígitos por byte, excepto en el último byte, que contiene el último dígito y el nibble del signo</td>
       <td>Valores monetarios y campos de archivos de mainframe</td>
     </tr>
     <tr>
@@ -211,7 +211,7 @@ permalink: /es/programacao/cobol/estruturas-dados.html
        01 WS-VAZIO      PIC X(10)   VALUE SPACES.
 </code></pre>
 
-<p>Dentro de un grupo, <code class="language-plaintext highlighter-rouge">VALUE</code> solo se permite en elementos elementales.</p>
+ <p>En Enterprise COBOL for z/OS 6.4, <code class="language-plaintext highlighter-rouge">VALUE</code> puede inicializar un elemento elemental o de grupo. En el nivel de grupo, inicializa toda el área del grupo, por lo que los elementos subordinados no pueden declarar también <code class="language-plaintext highlighter-rouge">VALUE</code>. Otros compiladores y dialectos pueden aplicar reglas distintas.</p>
 
 <hr>
 
@@ -241,7 +241,7 @@ permalink: /es/programacao/cobol/estruturas-dados.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">.</code> <code class="language-plaintext highlighter-rouge">,</code></td>
-      <td>Punto decimal o separador de coma insertado</td>
+       <td>Por defecto, punto decimal y coma de inserción; <code class="language-plaintext highlighter-rouge">DECIMAL-POINT IS COMMA</code> intercambia sus funciones</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">$</code></td>
@@ -550,7 +550,7 @@ permalink: /es/programacao/cobol/estruturas-dados.html
 
 <ul>
   <li>Asignar <code class="language-plaintext highlighter-rouge">PIC</code> a un elemento de grupo.</li>
-  <li>Usar <code class="language-plaintext highlighter-rouge">VALUE</code> en un elemento redefinidor o confiar en la inicialización de una tabla declarada con <code class="language-plaintext highlighter-rouge">OCCURS</code> sin comprobar qué admite el compilador.</li>
+  <li>Suponer que las reglas de inicialización con <code class="language-plaintext highlighter-rouge">VALUE</code> para elementos <code class="language-plaintext highlighter-rouge">OCCURS</code> son iguales en todos los compiladores y dialectos.</li>
   <li>Empezar el subíndice en 0 en lugar de 1.</li>
   <li>Usar un campo editado en un cálculo.</li>
   <li>Olvidar <code class="language-plaintext highlighter-rouge">S</code> en campos que pueden tener valores negativos y perder así el signo.</li>

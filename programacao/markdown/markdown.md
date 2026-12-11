@@ -40,9 +40,9 @@ Este guia junta em um só material o *Guia Prático de Markdown* (a **sintaxe**)
 
 ---
 
-# PARTE I: FUNDAMENTOS
+## PARTE I: FUNDAMENTOS
 
-## 1. O que é Markdown?
+### 1. O que é Markdown?
 
 Markdown é uma linguagem de marcação simples que formata texto usando caracteres comuns (`#`, `*`, `-`, `` ` ``). O arquivo é legível mesmo sem ser renderizado, e é convertido em HTML por um *processador*.
 
@@ -69,7 +69,7 @@ texto com marcações (.md) → processador → HTML → navegador
 
 ---
 
-## 2. Parágrafos e quebras de linha
+### 2. Parágrafos e quebras de linha
 
 Para criar um novo parágrafo, deixe **uma linha em branco**:
 
@@ -90,7 +90,7 @@ Linha 2
 
 ---
 
-## 3. Títulos
+### 3. Títulos
 
 Os títulos usam `#`. A quantidade de `#` define o nível:
 
@@ -136,7 +136,7 @@ Os títulos usam `#`. A quantidade de `#` define o nível:
 
 ---
 
-## 4. Ênfase: negrito, itálico e riscado
+### 4. Ênfase: negrito, itálico e riscado
 
 | Efeito | Sintaxe | Resultado |
 |---|---|---|
@@ -149,7 +149,7 @@ Também funcionam `__negrito__` e `_itálico_`, mas o padrão com asteriscos é 
 
 ---
 
-## 5. Código dentro de uma linha
+### 5. Código dentro de uma linha
 
 Use uma crase para destacar **comandos, arquivos, diretórios, variáveis, serviços e pacotes**:
 
@@ -168,7 +168,7 @@ Para mostrar uma crase **dentro** do código inline, use duas crases como delimi
 
 ---
 
-## 6. Blocos de código
+### 6. Blocos de código
 
 Um bloco de código é delimitado por **três crases**. Logo após as crases de abertura, informe a **linguagem** para ativar o *syntax highlighting* (coloração da sintaxe):
 
@@ -184,7 +184,7 @@ Resultado:
 systemctl status squid
 ```
 
-### 6.1 Principais identificadores de linguagem
+#### 6.1 Principais identificadores de linguagem
 
 O suporte depende do processador (GitHub, Jekyll, VS Code etc.). Os mais comuns:
 
@@ -208,7 +208,7 @@ O suporte depende do processador (GitHub, Jekyll, VS Code etc.). Os mais comuns:
 | `markdown` (`md`) | Markdown |
 | `mermaid` | Diagramas (precisa de suporte da plataforma) |
 
-### 6.2 `bash` x `text`: a distinção mais importante
+#### 6.2 `bash` x `text`: a distinção mais importante
 
 Esta diferença é essencial em documentação de infraestrutura:
 
@@ -231,7 +231,7 @@ s-exemplo01.exemplo.local
 
 Assim o leitor sabe o que copiar e o que apenas conferir.
 
-### 6.3 Exemplos por linguagem
+#### 6.3 Exemplos por linguagem
 
 **YAML (Ansible):**
 
@@ -290,7 +290,7 @@ Get-Service -Name Spooler
 + http_port 3128
 ```
 
-### 6.4 Boas práticas em blocos de código
+#### 6.4 Boas práticas em blocos de código
 
 **Tudo que o leitor precisa copiar e executar vai em bloco de código.**
 
@@ -393,9 +393,9 @@ Cada comando fica isolado, copiável e fácil de manter.
 
 ---
 
-## 7. Listas
+### 7. Listas
 
-### 7.1 Lista não ordenada
+#### 7.1 Lista não ordenada
 
 Use `-` (também aceitam `*` e `+`; **escolha um e mantenha em todo o documento**):
 
@@ -411,7 +411,7 @@ Use `-` (também aceitam `*` e `+`; **escolha um e mantenha em todo o documento*
 - Docker
 - Kubernetes
 
-### 7.2 Lista numerada
+#### 7.2 Lista numerada
 
 ```markdown
 1. Instalar o Ansible
@@ -429,7 +429,7 @@ Use `-` (também aceitam `*` e `+`; **escolha um e mantenha em todo o documento*
 
 Os números reais não importam: `1.` repetido em todas as linhas também gera a sequência correta, o que facilita reordenar itens.
 
-### 7.3 Listas aninhadas
+#### 7.3 Listas aninhadas
 
 Indente com **2 ou 4 espaços** (seja consistente):
 
@@ -445,7 +445,7 @@ Indente com **2 ou 4 espaços** (seja consistente):
   - Playbooks
   - Módulos
 
-### 7.4 Listas com blocos de código
+#### 7.4 Listas com blocos de código
 
 Para manter um bloco de código **dentro** de um item numerado, **indente o bloco** alinhado ao texto do item. Sem a indentação, a lista é interrompida e a numeração recomeça em 1.
 
@@ -463,7 +463,7 @@ Para manter um bloco de código **dentro** de um item numerado, **indente o bloc
    ```
 ````
 
-### 7.5 Checklists
+#### 7.5 Checklists
 
 ```markdown
 - [ ] Verificar espaço em disco
@@ -483,16 +483,16 @@ Para manter um bloco de código **dentro** de um item numerado, **indente o bloc
 
 ---
 
-## 8. Links
+### 8. Links
 
-### 8.1 Sintaxe básica
+#### 8.1 Sintaxe básica
 
 ```markdown
 [texto do link](https://github.com)
 [texto com título](https://github.com "Título ao passar o mouse")
 ```
 
-### 8.2 Escreva textos de link que façam sentido fora de contexto
+#### 8.2 Escreva textos de link que façam sentido fora de contexto
 
 | Ruim | Bom |
 |---|---|
@@ -500,7 +500,7 @@ Para manter um bloco de código **dentro** de um item numerado, **indente o bloc
 
 Isso melhora a leitura e a acessibilidade (leitores de tela listam os links isoladamente).
 
-### 8.3 Links entre páginas do mesmo projeto
+#### 8.3 Links entre páginas do mesmo projeto
 
 Em um site Jekyll/GitHub Pages, use caminhos relativos ao site:
 
@@ -511,7 +511,7 @@ Em um site Jekyll/GitHub Pages, use caminhos relativos ao site:
 
 Se o site estiver em um subcaminho (`usuario.github.io/infra-linux/`), links que começam com `/` podem quebrar. O Jekyll oferece o filtro `relative_url` para isso, que é assunto do estudo de Jekyll/Liquid.
 
-### 8.4 Links `.md` x `.html` no Jekyll (erro muito comum)
+#### 8.4 Links `.md` x `.html` no Jekyll (erro muito comum)
 
 O Jekyll converte `inventarios.md` em `inventarios.html` (ou em `/inventarios/`, se o site usar *permalinks* amigáveis). Portanto:
 
@@ -525,7 +525,7 @@ O Jekyll converte `inventarios.md` em `inventarios.html` (ou em `/inventarios/`,
 3. O Jekyll oferece formas mais robustas, como o plugin `jekyll-relative-links` e os recursos do Liquid para gerar URLs. Confira o que está habilitado no seu site.
 4. **Teste os links no site publicado**, não apenas no editor.
 
-### 8.5 Âncoras (links internos na mesma página)
+#### 8.5 Âncoras (links internos na mesma página)
 
 Cada título recebe um identificador automático. Linke para ele com `#`:
 
@@ -535,7 +535,7 @@ Cada título recebe um identificador automático. Linke para ele com `#`:
 
 As regras de geração (acentos, maiúsculas, espaços) **variam entre plataformas**. Regra geral: minúsculas, espaços viram `-`. **Teste sempre no seu site**, principalmente com títulos acentuados.
 
-### 8.6 Índice da página
+#### 8.6 Índice da página
 
 Índices manuais quebram quando um título é renomeado:
 
@@ -556,7 +556,7 @@ O kramdown (Jekyll) gera índice **automático** com esta marcação (é a que e
 
 Para documentos pequenos, nenhum índice é necessário.
 
-### 8.7 Links de referência
+#### 8.7 Links de referência
 
 Úteis quando o mesmo link aparece várias vezes:
 
@@ -566,7 +566,7 @@ Consulte a [documentação][doc] e o [guia][doc].
 [doc]: https://docs.ansible.com
 ```
 
-### 8.8 Links automáticos
+#### 8.8 Links automáticos
 
 ```markdown
 <https://exemplo.com>
@@ -574,7 +574,7 @@ Consulte a [documentação][doc] e o [guia][doc].
 
 ---
 
-## 9. Imagens
+### 9. Imagens
 
 ```markdown
 ![Arquitetura do ambiente](img/arquitetura.png)
@@ -603,7 +603,7 @@ O texto entre `[]` é o **texto alternativo** (acessibilidade e fallback se a im
 
 ---
 
-## 10. Tabelas
+### 10. Tabelas
 
 ```markdown
 | Servidor | IP | Sistema |
@@ -619,7 +619,7 @@ O texto entre `[]` é o **texto alternativo** (acessibilidade e fallback se a im
 | Proxy 02 | 192.0.2.73 | Rocky Linux |
 | Proxy 03 | 192.0.2.75 | Rocky Linux |
 
-### 10.1 Alinhamento
+#### 10.1 Alinhamento
 
 ```markdown
 | Esquerda | Centro | Direita |
@@ -638,14 +638,14 @@ O texto entre `[]` é o **texto alternativo** (acessibilidade e fallback se a im
 ---:    direita
 ```
 
-### 10.2 Cuidados técnicos
+#### 10.2 Cuidados técnicos
 
 - A linha separadora (`|---|---|`) é **obrigatória**.
 - Para usar o caractere `|` dentro de uma célula, escape-o: `\|`.
 - Não é possível colocar blocos de código de várias linhas ou listas dentro de tabelas; use `<br>` ou reorganize o conteúdo.
 - Tabelas muito largas ficam ruins em telas pequenas; prefira poucas colunas.
 
-### 10.3 Quando usar (e quando não usar) tabelas
+#### 10.3 Quando usar (e quando não usar) tabelas
 
 Use tabelas para **dados comparáveis**: servidores, portas, parâmetros, versões.
 
@@ -671,7 +671,7 @@ Evite também guardar em tabelas informações que **mudam com frequência** (st
 
 ---
 
-## 11. Citações
+### 11. Citações
 
 ```markdown
 > Esta é uma citação.
@@ -694,7 +694,7 @@ Em documentação técnica, citações são frequentemente usadas para **observa
 
 ---
 
-## 12. Linha horizontal
+### 12. Linha horizontal
 
 ```markdown
 ---
@@ -704,7 +704,7 @@ Também funcionam `***` e `___`. Deixe sempre uma **linha em branco antes** de `
 
 ---
 
-## 13. Exercícios de fixação da Parte I
+### 13. Exercícios de fixação da Parte I
 
 Antes de continuar, faça sem consultar o guia. As respostas estão logo abaixo.
 
@@ -727,9 +727,9 @@ Antes de continuar, faça sem consultar o guia. As respostas estão logo abaixo.
 
 ---
 
-# PARTE II: RECURSOS AVANÇADOS E COMPATIBILIDADE
+## PARTE II: RECURSOS AVANÇADOS E COMPATIBILIDADE
 
-## 14. Escape de caracteres
+### 14. Escape de caracteres
 
 Para mostrar literalmente um caractere que tem significado especial, use a barra invertida:
 
@@ -749,7 +749,7 @@ Na prática, você só precisa do escape quando o caractere está no início de 
 
 ---
 
-## 15. Mostrando Markdown dentro de Markdown
+### 15. Mostrando Markdown dentro de Markdown
 
 Para exibir um bloco de código que **contém** crases, o delimitador externo precisa ter **mais crases** que o conteúdo interno.
 
@@ -767,9 +767,9 @@ hostname
 
 ---
 
-## 16. HTML, comentários e emojis
+### 16. HTML, comentários e emojis
 
-### 16.1 HTML dentro do Markdown
+#### 16.1 HTML dentro do Markdown
 
 A maioria dos processadores aceita HTML:
 
@@ -791,7 +791,7 @@ Conteúdo escondido, com **Markdown** funcionando (note a linha em branco acima)
 
 > **Nota para Jekyll (kramdown):** dentro de um bloco HTML, o kramdown só interpreta Markdown se você adicionar o atributo `markdown="1"`, por exemplo `<details markdown="1">`. O GitHub simplesmente ignora esse atributo, então ele é seguro nos dois ambientes.
 
-### 16.2 Comentários
+#### 16.2 Comentários
 
 Não existe sintaxe própria de comentário, mas o HTML resolve:
 
@@ -801,7 +801,7 @@ Não existe sintaxe própria de comentário, mas o HTML resolve:
 
 > **Cuidado:** o comentário some da página, mas **continua no código-fonte HTML** que o navegador recebe. Não coloque senhas, IPs internos ou dados sensíveis.
 
-### 16.3 Emojis
+#### 16.3 Emojis
 
 O GitHub aceita *shortcodes*:
 
@@ -813,7 +813,7 @@ No GitHub Pages, os shortcodes só funcionam com o plugin `jemoji`. Sem ele, col
 
 ---
 
-## 17. Compatibilidade: GitHub x GitHub Pages/Jekyll
+### 17. Compatibilidade: GitHub x GitHub Pages/Jekyll
 
 Markdown **não é uma única linguagem**. Existem várias implementações:
 
@@ -837,17 +837,17 @@ Resumo do que esperar (confirme no seu site, pois depende do tema e da configura
 | Links para arquivos `.md` | ✅ | ⚠️ (podem quebrar) |
 | Classes com `{: .classe }` | ❌ | ✅ (kramdown) |
 | Liquid (`{% %}`, `{{ }}`) | ❌ | ✅ |
-| Front matter | Exibido como tabela | Processado pelo Jekyll |
+| Front matter | Exibido como conteúdo Markdown | Processado pelo Jekyll como metadados |
 
 **Consequência prática:** o mesmo `.md` pode ficar bonito no repositório e diferente no site. **Sempre valide no destino final.**
 
 ---
 
-## 18. Avisos e observações (sintaxe)
+### 18. Avisos e observações (sintaxe)
 
 Markdown puro não tem caixas de aviso. Há três abordagens; use a que seu site suportar.
 
-### 18.1 Citação com rótulo (funciona em qualquer lugar)
+#### 18.1 Citação com rótulo (funciona em qualquer lugar)
 
 ```markdown
 > **Atenção:** faça backup antes de alterar o arquivo.
@@ -855,7 +855,7 @@ Markdown puro não tem caixas de aviso. Há três abordagens; use a que seu site
 
 > **Atenção:** faça backup antes de alterar o arquivo.
 
-### 18.2 Alertas do GitHub
+#### 18.2 Alertas do GitHub
 
 No GitHub (README, issues, wikis):
 
@@ -878,7 +878,7 @@ No GitHub (README, issues, wikis):
 
 **No GitHub Pages/Jekyll esta sintaxe não é interpretada**: aparece como uma citação comum com o texto `[!NOTE]`.
 
-### 18.3 Citação com classe CSS (kramdown/Jekyll)
+#### 18.3 Citação com classe CSS (kramdown/Jekyll)
 
 O kramdown permite anexar uma classe a um bloco com `{: .classe }` logo **após** o bloco:
 
@@ -893,7 +893,7 @@ Depois você define `.warning` no CSS do site (borda colorida, fundo etc.). É a
 
 ---
 
-## 19. Diagramas com Mermaid
+### 19. Diagramas com Mermaid
 
 Mermaid transforma **texto em diagramas**. É ótimo para infraestrutura e fácil de versionar e revisar no Git, mas exige suporte da plataforma: no GitHub funciona direto; **no GitHub Pages é preciso incluir a biblioteca Mermaid no layout do site**. Sem isso, aparece o código do diagrama.
 
@@ -959,7 +959,7 @@ sequenceDiagram
 
 ---
 
-## 20. Exercícios de fixação da Parte II
+### 20. Exercícios de fixação da Parte II
 
 1. Como mostrar um bloco de código que contém três crases dentro dele?
 2. Por que um comentário `<!-- -->` não é um bom lugar para guardar um IP interno?
@@ -980,11 +980,11 @@ sequenceDiagram
 
 ---
 
-# PARTE III: ESCREVENDO DOCUMENTAÇÃO TÉCNICA
+## PARTE III: ESCREVENDO DOCUMENTAÇÃO TÉCNICA
 
 Até aqui você aprendeu **como digitar**. Agora o foco é **como escrever bem**: organização, clareza e utilidade real para quem vai ler.
 
-## 21. O princípio central
+### 21. O princípio central
 
 > **Escreva para a pessoa que precisará resolver o problema às 3 horas da manhã.**
 
@@ -1002,7 +1002,7 @@ Uma pessoa deve conseguir abrir **uma página** e seguir o procedimento sem proc
 
 ---
 
-## 22. Tipos de página
+### 22. Tipos de página
 
 Nem toda página tem o mesmo objetivo. Definir o tipo **antes** de escrever evita textos que misturam tudo.
 
@@ -1017,7 +1017,7 @@ Evite misturar: uma página de procedimento não precisa explicar toda a teoria;
 
 ---
 
-## 23. Estrutura recomendada de uma página
+### 23. Estrutura recomendada de uma página
 
 Modelo geral:
 
@@ -1080,7 +1080,7 @@ Conceito → Instalação → Configuração → Execução → Validação → 
 
 ---
 
-## 24. Exemplo completo de página técnica
+### 24. Exemplo completo de página técnica
 
 ````markdown
 # Squid
@@ -1123,7 +1123,7 @@ Observe como ela usa **quase tudo** que você viu: hierarquia de títulos, tabel
 
 ---
 
-## 25. Comando x resultado, sempre
+### 25. Comando x resultado, sempre
 
 Esta é uma das práticas mais importantes em infraestrutura. **Cada comando importante deve ter o resultado esperado.**
 
@@ -1163,7 +1163,7 @@ Exemplos próximos do ambiente real ajudam mais do que exemplos genéricos, **de
 
 ---
 
-## 26. Escolhendo a linguagem correta
+### 26. Escolhendo a linguagem correta
 
 | Conteúdo | Identificador |
 |---|---|
@@ -1198,7 +1198,7 @@ Para arquivos grandes, mostre **apenas o trecho necessário** e use `diff` para 
 
 ---
 
-## 27. Avisos de risco
+### 27. Avisos de risco
 
 Comandos que causam impacto devem ter um aviso **antes** do comando. **Não esconda o risco.**
 
@@ -1232,7 +1232,7 @@ Padronize rótulos e emojis em todo o site para o leitor reconhecer o nível de 
 
 ---
 
-## 28. Procedimentos passo a passo
+### 28. Procedimentos passo a passo
 
 Use lista numerada, com **uma ação por passo**. Lembre-se: os blocos de código precisam estar **indentados** para não quebrar a numeração (seção 7.4).
 
@@ -1285,7 +1285,7 @@ Use lista numerada, com **uma ação por passo**. Lembre-se: os blocos de códig
 
 ---
 
-## 29. Checklists de validação
+### 29. Checklists de validação
 
 Depois de um procedimento, um checklist confirma que tudo ficou certo:
 
@@ -1303,7 +1303,7 @@ Depois de um procedimento, um checklist confirma que tudo ficou certo:
 
 ---
 
-## 30. Navegação: uma rede de conhecimento
+### 30. Navegação: uma rede de conhecimento
 
 Uma boa documentação forma uma **rede**: cada página aponta para as relacionadas.
 
@@ -1320,7 +1320,7 @@ Boas práticas:
 
 ---
 
-## 31. Exercícios de fixação da Parte III
+### 31. Exercícios de fixação da Parte III
 
 1. Qual o "princípio central" da documentação técnica?
 2. Quais são os quatro tipos de página?
@@ -1341,11 +1341,11 @@ Boas práticas:
 
 ---
 
-# PARTE IV: MODELOS PRONTOS
+## PARTE IV: MODELOS PRONTOS
 
 Copie estes modelos como ponto de partida.
 
-## 32. Modelo de página de troubleshooting
+### 32. Modelo de página de troubleshooting
 
 ````markdown
 # Troubleshooting: Squid
@@ -1392,7 +1392,7 @@ Como confirmar que o problema foi resolvido.
 
 ---
 
-## 33. Modelo de página de referência de comandos
+### 33. Modelo de página de referência de comandos
 
 Uma "cheat sheet" tem pouco texto e muitos exemplos. Cada item: **um título, um comando**.
 
@@ -1436,7 +1436,7 @@ Quando cada comando exigir explicação e exemplo de saída, converta a tabela e
 
 ---
 
-## 34. Documentando estrutura de diretórios
+### 34. Documentando estrutura de diretórios
 
 ```text
 /opt/ansible/
@@ -1454,7 +1454,7 @@ Quando cada comando exigir explicação e exemplo de saída, converta a tabela e
 
 ---
 
-## 35. Modelo de README.md
+### 35. Modelo de README.md
 
 O README é a porta de entrada de um repositório. Deve responder: **o que é, como instalar, como usar, como contribuir e onde está a documentação.**
 
@@ -1485,11 +1485,11 @@ ansible-playbook \
 
 ---
 
-# PARTE V: ORGANIZAÇÃO, SEGURANÇA E PUBLICAÇÃO
+## PARTE V: ORGANIZAÇÃO, SEGURANÇA E PUBLICAÇÃO
 
-## 36. Organização dos arquivos
+### 36. Organização dos arquivos
 
-### 36.1 Um assunto por arquivo
+#### 36.1 Um assunto por arquivo
 
 Evite um arquivo gigante (`ansible.md`) com tudo. Separe por assunto e use um `index.md` como ponto de entrada:
 
@@ -1519,7 +1519,7 @@ Ansible é uma ferramenta de automação de infraestrutura.
 - [Troubleshooting](troubleshooting.html)
 ```
 
-### 36.2 Nomes de arquivos
+#### 36.2 Nomes de arquivos
 
 Nomes simples, previsíveis, em **minúsculas, sem acentos nem espaços**, separados por hífen:
 
@@ -1531,7 +1531,7 @@ Nomes simples, previsíveis, em **minúsculas, sem acentos nem espaços**, separ
 
 **Evite renomear arquivos depois de publicados:** isso quebra links (internos e de terceiros).
 
-### 36.3 Organização sugerida para o Pangolim
+#### 36.3 Organização sugerida para o Pangolim
 
 ```text
 portal-pangolim.github.io/
@@ -1574,7 +1574,7 @@ Essa organização separa a **tecnologia** da **ferramenta usada para documentá
 
 ---
 
-## 37. Versionamento com Git
+### 37. Versionamento com Git
 
 Como a documentação está no Git, cada alteração deve ser versionada com mensagens claras:
 
@@ -1594,7 +1594,7 @@ Boas mensagens de commit descrevem **o que mudou e em qual assunto**:
 
 ---
 
-## 38. Documentação x registro de mudanças
+### 38. Documentação x registro de mudanças
 
 São coisas diferentes e não devem ser misturadas.
 
@@ -1639,7 +1639,7 @@ O histórico do Git já registra *quem* e *quando*; o registro escrito explica *
 
 ---
 
-## 39. Evite informações temporárias
+### 39. Evite informações temporárias
 
 Não escreva estados momentâneos:
 
@@ -1659,7 +1659,7 @@ top
 
 ---
 
-## 40. Markdown + Jekyll + GitHub Pages
+### 40. Markdown + Jekyll + GitHub Pages
 
 O Markdown não trabalha sozinho. O fluxo de publicação é:
 
@@ -1679,7 +1679,7 @@ Cada ferramenta tem uma função:
 | Git | Versionamento |
 | GitHub Pages | Publicação |
 
-### 40.1 Front matter
+#### 40.1 Front matter
 
 Cada página processada pelo Jekyll normalmente começa com um bloco YAML entre `---`:
 
@@ -1692,13 +1692,13 @@ title: Ansible
 
 O front matter **não é Markdown**: é informação para o Jekyll (layout, título, ordem no menu etc.). O conteúdo Markdown vem depois dele. (Veja o início deste próprio arquivo.)
 
-### 40.2 Cuidado com o Liquid em exemplos de código
+#### 40.2 Cuidado com o Liquid em exemplos de código
 
 O Jekyll processa o Liquid (`{% ... %}` e `{{ ... }}`) **inclusive dentro de blocos de código**. Se você documentar Ansible com templates Jinja2 (`{{ variavel }}`) ou Helm/Go templates, o Jekyll tentará interpretá-los e a página pode ficar sem o conteúdo ou falhar no build.
 
 A solução é envolver o trecho com as tags `raw` e `endraw` do Liquid. **É exatamente por isso que este arquivo começa e termina com essas tags:** tudo entre elas é tratado como texto puro pelo Jekyll. Sempre que documentar `{{ }}` ou `{% %}`, verifique o resultado no site.
 
-### 40.3 Teste antes de publicar
+#### 40.3 Teste antes de publicar
 
 - Rode o site localmente, se possível (`bundle exec jekyll serve`), ou confira a página após o *build* do GitHub Pages.
 - Verifique: blocos de código, tabelas, links internos, imagens, diagramas.
@@ -1706,7 +1706,7 @@ A solução é envolver o trecho com as tags `raw` e `endraw` do Liquid. **É ex
 
 ---
 
-## 41. Informações sensíveis
+### 41. Informações sensíveis
 
 **Nunca coloque na documentação:**
 
@@ -1729,7 +1729,7 @@ Use placeholders (`USUARIO`, `SENHA`, `TOKEN`, `IP_DO_SERVIDOR`).
 
 ---
 
-## 42. Manutenção da documentação
+### 42. Manutenção da documentação
 
 Documentação desatualizada é **pior** que a ausência de documentação, porque leva a decisões erradas.
 
@@ -1743,9 +1743,9 @@ Documentação desatualizada é **pior** que a ausência de documentação, porq
 
 ---
 
-# PARTE VI: CONSOLIDAÇÃO
+## PARTE VI: CONSOLIDAÇÃO
 
-## 43. Erros comuns e como corrigi-los
+### 43. Erros comuns e como corrigi-los
 
 | Erro | Sintoma | Correção |
 |---|---|---|
@@ -1766,7 +1766,7 @@ Documentação desatualizada é **pior** que a ausência de documentação, porq
 
 ---
 
-## 44. Checklist de qualidade
+### 44. Checklist de qualidade
 
 Antes de publicar uma página:
 
@@ -1804,7 +1804,7 @@ Antes de publicar uma página:
 
 ---
 
-## 45. Referência rápida
+### 45. Referência rápida
 
 | Objetivo | Sintaxe |
 |---|---|
@@ -1851,7 +1851,7 @@ Antes de publicar uma página:
 
 ---
 
-## 46. Glossário
+### 46. Glossário
 
 | Termo | Significado |
 |---|---|
@@ -1875,7 +1875,7 @@ Antes de publicar uma página:
 
 ---
 
-## 47. Exercício prático final
+### 47. Exercício prático final
 
 Crie um arquivo `teste.md` e reproduza uma página sobre um serviço que você administra, contendo:
 
@@ -1898,7 +1898,7 @@ Crie um arquivo `teste.md` e reproduza uma página sobre um serviço que você a
 
 ---
 
-## 48. Resumo final
+### 48. Resumo final
 
 Pense no Markdown como a **linguagem de escrita** da documentação. Os elementos mais usados no Pangolim:
 

@@ -4,7 +4,7 @@ description: "Referência de portas e protocolos de rede para consulta durante c
 title: Redes-portas-e-protocolos
 ---
 
-> **Exemplo fictício:** nomes sob example.com e endereços reservados para documentação; adapte e valide em laboratório antes do uso. Estes endereços não são destinos para testes na Internet.
+> **Exemplo fictício:** nomes sob `example.com` e os TLDs `.example` e `.invalid` são reservados para exemplos e documentação ([IANA](https://www.iana.org/help/example-domains), [RFC 6761](https://datatracker.ietf.org/doc/html/rfc6761)); endereços reservados para documentação também não são destinos para testes na Internet. Adapte os exemplos e valide-os em laboratório antes do uso.
 
 
 # Portas e Protocolos
@@ -183,8 +183,9 @@ Alguns serviços podem utilizar **TCP e UDP**, dependendo da situação.
 | Ordenação           | Sim            | Não            |
 | Retransmissão       | Sim            | Não            |
 | Overhead            | Maior          | Menor          |
-| Velocidade/latência | Maior overhead | Menor overhead |
 | Exemplo             | HTTPS          | DNS            |
+
+A tabela compara características dos protocolos, não o desempenho observado. Velocidade e latência dependem da implementação, das condições da rede e da aplicação; não podem ser inferidas apenas pela escolha entre TCP e UDP ([RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html), [RFC 768](https://www.rfc-editor.org/rfc/rfc768.html)).
 
 Uma regra prática:
 
@@ -432,7 +433,7 @@ ss -lntp
 #### DNS não resolve
 {:.no_toc}
 ```text
-dig servidor.exemplo.com
+dig servidor.invalid
 → NXDOMAIN
 ```
 
@@ -512,16 +513,16 @@ Nesse caso, a rede TCP pode estar funcionando, mas o problema pode estar em:
 
 ## 15. Exemplo prático
 
-Imagine que um servidor não consiga acessar:
+Imagine que um servidor de laboratório não consiga acessar:
 
 ```text
-https://pgd.infraero.gov.br
+https://portal.example
 ```
 
 Primeiro:
 
 ```bash
-dig pgd.infraero.gov.br
+dig portal.example
 ```
 
 Resultado:
@@ -529,6 +530,8 @@ Resultado:
 ```text
 10.0.19.20
 ```
+
+Neste exemplo didático, presume-se que o DNS interno do laboratório mapeie `portal.example` para `10.0.19.20`. O endereço pertence à faixa privada `10.0.0.0/8`, não é uma resposta DNS pública e pode se sobrepor a redes reais; confirme o mapeamento e a autorização no ambiente de teste ([RFC 1918](https://datatracker.ietf.org/doc/html/rfc1918)).
 
 Agora verificamos a rota:
 
@@ -545,7 +548,7 @@ nc -vz 10.0.19.20 443
 E finalmente a aplicação:
 
 ```bash
-curl -vk https://pgd.infraero.gov.br
+curl -vk https://portal.example
 ```
 
 Assim conseguimos separar:

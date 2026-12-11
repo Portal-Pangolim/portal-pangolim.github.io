@@ -10,7 +10,7 @@ permalink: /en/watchguard/watchguardndrcollectionagent.html
 <h1 class="no_toc" id="coleta-de-logs-do-watchguard-ndr-collection-agent-linux">Log Collection for WatchGuard NDR Collection Agent (Linux)</h1>
 
 <blockquote>
-  <p><strong>Fictional examples:</strong> use an authorized host in place of <code>collector.example.com</code>, and replace <code>&lt;ARQUIVO-DIAGNOSTICO&gt;</code> with the actual generated filename. The operational capture was removed from the current version; the block below is illustrative only.</p>
+  <p><strong>Fictional examples:</strong> use an authorized host in place of <code>collector.example.com</code>, and replace <code>&lt;ARQUIVO-DIAGNOSTICO&gt;</code> with the actual generated filename. Mirrored-traffic capture is a separate Zeek feature configured on the Linux agent with a dedicated interface. It was released on December 10, 2026; see the <a href="https://www.watchguard.com/support/release-notes/Cloud/Content/en-US/NDR/EN_Release_Notes_ndr.html">official release notes</a>.</p>
 </blockquote>
 
 <p>This procedure explains how to generate the official diagnostic package for the <strong>WatchGuard NDR Collection Agent</strong> on Linux servers. WatchGuard Support uses the package to investigate communication failures, heartbeat issues, flow capture, and connectivity.</p>
@@ -18,7 +18,7 @@ permalink: /en/watchguard/watchguardndrcollectionagent.html
 <blockquote>
   <p><strong>Important</strong></p>
 
-  <p>The script <strong>does not collect logs for a specific date</strong>. It generates a package containing the Collection Agent’s current state, including existing logs, configuration, connectivity tests, and a temporary network capture.<br>
+  <p>The script <strong>does not collect logs for a specific date</strong>. It generates a diagnostic package with the Collection Agent’s current state, including existing logs, configuration, service checks, and connectivity tests. Use the separate Zeek feature below for mirrored-traffic monitoring.<br>
  <br></p>
 </blockquote>
 
@@ -27,9 +27,9 @@ permalink: /en/watchguard/watchguardndrcollectionagent.html
 <div class="toc-title">Contents</div>
 <ul id="markdown-toc">
   <li><a href="#1-acessar-o-servidor" id="markdown-toc-1-acessar-o-servidor">1. Access the server</a></li>
-  <li><a href="#3-gerar-o-pacote-de-diagn%C3%B3stico" id="markdown-toc-3-gerar-o-pacote-de-diagnóstico">3. Generate the diagnostic package</a></li>
-  <li><a href="#4-localizar-o-pacote-gerado" id="markdown-toc-4-localizar-o-pacote-gerado">4. Locate the generated package</a></li>
-  <li><a href="#5-baixar-o-arquivo-para-o-computador" id="markdown-toc-5-baixar-o-arquivo-para-o-computador">5. Download the file to your computer</a></li>
+  <li><a href="#3-gerar-o-pacote-de-diagn%C3%B3stico" id="markdown-toc-3-gerar-o-pacote-de-diagnóstico">2. Generate the diagnostic package</a></li>
+  <li><a href="#4-localizar-o-pacote-gerado" id="markdown-toc-4-localizar-o-pacote-gerado">3. Locate the generated package</a></li>
+  <li><a href="#5-baixar-o-arquivo-para-o-computador" id="markdown-toc-5-baixar-o-arquivo-para-o-computador">4. Download the file to your computer</a></li>
   <li><a href="#verifica%C3%A7%C3%B5es-opcionais" id="markdown-toc-verificações-opcionais">Optional checks</a>    <ul>
       <li><a href="#verificar-os-processos-do-collection-agent" id="markdown-toc-verificar-os-processos-do-collection-agent">Check the Collection Agent processes:</a></li>
       <li><a href="#verificar-o-heartbeat" id="markdown-toc-verificar-o-heartbeat">Check the heartbeat</a></li>
@@ -51,7 +51,7 @@ permalink: /en/watchguard/watchguardndrcollectionagent.html
 
 <hr>
 
-<h2 id="3-gerar-o-pacote-de-diagnóstico">3. Generate the diagnostic package</h2>
+<h2 id="3-gerar-o-pacote-de-diagnóstico">2. Generate the diagnostic package</h2>
 
 <p>Run:</p>
 
@@ -64,10 +64,12 @@ permalink: /en/watchguard/watchguardndrcollectionagent.html
   <li>Firewall check</li>
   <li>Checks the Nfcapd and Sfcapd services</li>
   <li>Tests connectivity to WatchGuard</li>
-  <li>Temporary packet capture (<code class="language-plaintext highlighter-rouge">tcpdump</code>)</li>
+  <li>Check the time of the last upload</li>
   <li>Collects Collection Agent logs</li>
   <li>Generates the official diagnostic package</li>
 </ul>
+
+<p>For mirrored-traffic monitoring on switches or other devices, use the separate Zeek feature on the Linux Collection Agent with a dedicated capture interface. See the <a href="https://www.watchguard.com/help/docs/help-center/en-US/Content/en-US/WG-Cloud/NDR/NDR/Configure%20NDR/configure_ndr_packet_capture_cli.html">official configuration procedure</a>. For collector diagnostics, see the <a href="https://www.watchguard.com/help/docs/help-center/en-us/content/en-US/WG-Cloud/NDR/NDR/Configure%20NDR/configure_ndr_linux_collector.html">official Linux agent guide</a>.</p>
 
 <p>Output:</p>
 
@@ -79,7 +81,7 @@ Pacote gerado: /opt/collector/staging/&lt;ARQUIVO-DIAGNOSTICO&gt;.lzo
 
 <hr>
 
-<h2 id="4-localizar-o-pacote-gerado">4. Locate the generated package</h2>
+<h2 id="4-localizar-o-pacote-gerado">3. Locate the generated package</h2>
 
 <p>List the most recent files:</p>
 
@@ -95,7 +97,7 @@ Pacote gerado: /opt/collector/staging/&lt;ARQUIVO-DIAGNOSTICO&gt;.lzo
 
 <hr>
 
-<h2 id="5-baixar-o-arquivo-para-o-computador">5. Download the file to your computer</h2>
+<h2 id="5-baixar-o-arquivo-para-o-computador">4. Download the file to your computer</h2>
 
 <p>In Windows PowerShell, run:</p>
 

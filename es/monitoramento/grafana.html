@@ -133,32 +133,32 @@ sslcacert=/etc/pki/tls/certs/ca-bundle.crt
 
 <h2 id="configurando-o-firewall">Configurar el firewall</h2>
 
-<p>Comprueba si Firewalld está activo:</p>
+<p>Si <code class="language-plaintext highlighter-rouge">http_addr</code> está vacío, Grafana escucha en todas las interfaces (<code class="language-plaintext highlighter-rouge">0.0.0.0</code>). Si la implementación debe escuchar en una sola interfaz, configura <code class="language-plaintext highlighter-rouge">http_addr</code> según la topología; consulta la <a href="https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/">documentación oficial de configuración de Grafana</a>. Incluso con esa restricción, limita el origen permitido en el firewall.</p>
+
+<p>Comprueba si Firewalld está activo y qué zona está asociada a la interfaz de entrada del servidor:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active firewalld
+firewall-cmd <span class="nt">--get-active-zones</span>
 </code></pre></div></div>
 
-<p>Abre el puerto TCP 3000:</p>
+<p>Usa la zona de esa interfaz y sustituye la red de ejemplo <code class="language-plaintext highlighter-rouge">198.51.100.0/24</code> por la red de administración autorizada o la dirección del proxy inverso. El bloque <code class="language-plaintext highlighter-rouge">198.51.100.0/24</code> está reservado para documentación. Si TCP/3000 ya está configurado como puerto amplio permanente, comprueba la regla y elimínala antes de añadir la regla restringida:</p>
 
-<p>El ejemplo no restringe el origen; limita el acceso a la red de administración que corresponda.</p>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-port</span><span class="o">=</span>3000/tcp
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ZONE="public" <span class="c"># Sustituye por la zona de la interfaz de entrada.</span>
+ADMIN_CIDR="198.51.100.0/24" <span class="c"># Sustituye por la red autorizada.</span>
+if firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--permanent</span> <span class="nt">--query-port</span><span class="o">=</span>3000/tcp &gt;/dev/null; then
+  firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--permanent</span> <span class="nt">--remove-port</span><span class="o">=</span>3000/tcp
+fi
 </code></pre></div></div>
 
-<p>Aplica los cambios:</p>
+<p>Crea y valida la regla de entrada restringida:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--reload</span>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RULE="rule family=\"ipv4\" source address=\"$ADMIN_CIDR\" port port=\"3000\" protocol=\"tcp\" accept"
+firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--permanent</span> <span class="nt">--add-rich-rule</span><span class="o">=</span>"$RULE"
+firewall-cmd <span class="nt">--reload</span>
+firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--query-rich-rule</span><span class="o">=</span>"$RULE"
 </code></pre></div></div>
 
-<p>Valida:</p>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-ports</span>
-</code></pre></div></div>
-
-<p>Ejemplo:</p>
-
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3000/tcp
-</code></pre></div></div>
+<p>La última consulta debe devolver <code class="language-plaintext highlighter-rouge">yes</code>. La regla rica limita TCP/3000 al origen autorizado y a la zona indicada; no uses <code class="language-plaintext highlighter-rouge">--add-port=3000/tcp</code> para exponer el servicio a todos los orígenes de esa zona. Consulta la <a href="https://firewalld.org/documentation/man-pages/firewall-cmd.html">documentación de Firewalld sobre <code class="language-plaintext highlighter-rouge">firewall-cmd</code></a> y su <a href="https://firewalld.org/documentation/man-pages/firewalld.richlanguage.html">sintaxis de reglas ricas</a>.</p>
 
 <hr>
 
@@ -247,8 +247,12 @@ Contraseña: admin
 
 <p>Verifica el firewall:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-ports</span>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ZONE="public" <span class="c"># Sustituye por la zona de la interfaz de entrada de Grafana.</span>
+firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--list-ports</span>
+firewall-cmd <span class="nt">--zone</span><span class="o">=</span>"$ZONE" <span class="nt">--list-rich-rules</span>
 </code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--list-ports</code> no muestra las reglas ricas; comprueba ambas salidas para localizar una apertura amplia y la regla restringida por origen.</p>
 
 <hr>
 
@@ -267,7 +271,7 @@ Contraseña: admin
 
 <h2 id="resultado-esperado">Resultado esperado</h2>
 
-<p>Al finalizar la instalación, se podrá acceder a Grafana desde el navegador por el puerto 3000:</p>
+<p>Al finalizar la instalación, solo se podrá acceder a Grafana por el puerto 3000 desde la red de administración autorizada o el proxy inverso configurado:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://IP_DO_SERVIDOR:3000
 </code></pre></div></div>

@@ -57,7 +57,7 @@ A cláusula `USAGE` define a representação interna do campo.
 |---|---|---|
 | `DISPLAY` | Um caractere por dígito (padrão) | Dados que serão exibidos ou gravados em arquivo texto |
 | `COMP` / `BINARY` | Binário | Contadores, índices, campos usados em cálculos |
-| `COMP-3` / `PACKED-DECIMAL` | Decimal empacotado: 2 dígitos por byte, mais o sinal | Valores monetários e campos de arquivos de mainframe |
+| `COMP-3` / `PACKED-DECIMAL` | Dois dígitos por byte; no último byte, um dígito e o nibble de sinal | Valores monetários e campos de arquivos de mainframe |
 | `COMP-5` | Binário nativo da máquina, sem truncar pela `PIC` | Interface com outras linguagens |
 
 ```cobol
@@ -124,7 +124,7 @@ Define o valor inicial na `WORKING-STORAGE SECTION`:
        01 WS-VAZIO      PIC X(10)   VALUE SPACES.
 ```
 
-Dentro de um grupo, `VALUE` é permitido apenas nos itens elementares.
+No Enterprise COBOL for z/OS 6.4, `VALUE` pode inicializar um item elementar ou de grupo. No nível de grupo, inicializa toda a área do grupo; os itens subordinados não podem declarar outra cláusula `VALUE`. Outros compiladores e dialetos podem aplicar regras diferentes.
 
 ---
 
@@ -137,7 +137,7 @@ Um campo **editado** formata um valor numérico para impressão ou exibição. E
 | `Z` | Dígito, com zeros à esquerda trocados por espaço |
 | `9` | Dígito sempre exibido |
 | `*` | Zeros à esquerda trocados por asterisco |
-| `.` `,` | Ponto e vírgula de inserção |
+| `.` `,` | Por padrão, ponto decimal e vírgula de inserção; `DECIMAL-POINT IS COMMA` inverte as funções |
 | `$` | Símbolo monetário |
 | `-` `+` | Sinal |
 | `CR` `DB` | Indicador de crédito ou débito, quando negativo |
@@ -152,12 +152,12 @@ Um campo **editado** formata um valor numérico para impressão ou exibição. E
        01 WS-ED4         PIC -ZZ,ZZ9.99.
 ```
 
-| Campo | Resultado de `MOVE WS-VALOR` |
+| Campo | Resultado de MOVE WS-VALOR |
 |---|---|
-| `WS-ED1` | ` 1,234.50` |
-| `WS-ED2` | `*1,234.50` |
-| `WS-ED3` | `$ 1,234.50` |
-| `WS-ED4` | `  1,234.50` (o sinal `-` só aparece se o valor for negativo) |
+| <code>WS-ED1</code> | <code>&nbsp;1,234.50</code> |
+| <code>WS-ED2</code> | <code>*1,234.50</code> |
+| <code>WS-ED3</code> | <code>$&nbsp;1,234.50</code> |
+| <code>WS-ED4</code> | <code>&nbsp;&nbsp;1,234.50</code> (o sinal <code>-</code> só aparece se o valor for negativo) |
 
 ### Formato brasileiro
 
@@ -405,7 +405,7 @@ O funcionamento detalhado está em [Modularização]({{ 'programacao/cobol/modul
 ## Erros comuns
 
 - Atribuir `PIC` a um item de grupo.
-- Usar `VALUE` em item redefinido ou em item com `OCCURS`.
+- Presumir que as regras de inicialização com `VALUE` em itens `OCCURS` são iguais em todos os compiladores e dialetos.
 - Começar o subscrito em 0 em vez de 1.
 - Usar um campo editado em um cálculo.
 - Esquecer o `S` em campos que podem ficar negativos, perdendo o sinal.

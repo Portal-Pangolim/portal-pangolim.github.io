@@ -151,8 +151,10 @@ id_ed25519.pub   # Chave pública
 
 <p>If password authentication works, the key can be copied directly from PowerShell:</p>
 
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Content</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519.pub</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ssh</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">10.0.97.38</span><span class="w"> </span><span class="s2">"mkdir -p ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys"</span><span class="w">
-</span></code></pre></div></div>
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Get-Content C:\Users\$env:USERNAME\.ssh\id_ed25519.pub | ssh root@10.0.97.38 'umask 077; mkdir -p ~/.ssh; key=$(cat); grep -qxF -- "$key" ~/.ssh/authorized_keys 2&gt;/dev/null || printf "%s\n" "$key" &gt;&gt; ~/.ssh/authorized_keys'
+</code></pre></div></div>
+
+<p>The remote command compares the incoming line with installed keys and appends it only if it is not already present, so running the command again does not duplicate the key.</p>
 
 <p>On Rocky Linux, adjust permissions:</p>
 
@@ -262,28 +264,24 @@ authorizedkeysfile .ssh/authorized_keys
 
 <hr>
 
-<h2 id="7-remover-a-exigência-de-senha">7. Remove password requirement</h2>
+<h2 id="7-remover-a-exigência-de-senha">7. Review the authentication policy</h2>
 
-<p>Edit file:</p>
+<p><code class="language-plaintext highlighter-rouge">AuthenticationMethods</code> defines the methods a session must complete. <code class="language-plaintext highlighter-rouge">AuthenticationMethods password</code> requires password authentication; while that rule is effective, <code class="language-plaintext highlighter-rouge">PubkeyAuthentication yes</code> alone does not enable key login. <strong>Do not remove the rule as a generic fix:</strong> it may represent the environment's approved policy.</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi /etc/ssh/sshd_config.d/99-local.conf
-</code></pre></div></div>
-
-<p>Remove:</p>
-
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AuthenticationMethods password
-</code></pre></div></div>
-
-<p>Keep:</p>
+<p>Confirm the policy with the responsible team before editing the file. Use only the approved configuration. For example, if policy requires both a key and a password:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PubkeyAuthentication yes
+PasswordAuthentication yes
+AuthenticationMethods publickey,password
 </code></pre></div></div>
 
-<p>You can also remove the setting directly:</p>
+<p>Only if key-only authentication is formally approved:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sed</span> <span class="nt">-i</span> <span class="s1">'/^AuthenticationMethods password$/d'</span> <span class="se">\</span>
-/etc/ssh/sshd_config.d/99-local.conf
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PubkeyAuthentication yes
+AuthenticationMethods publickey
 </code></pre></div></div>
+
+<p>Edit the authorized configuration file while preserving the other controls. Do not use an automatic <code class="language-plaintext highlighter-rouge">sed</code> removal that could erase a requirement without evaluating the policy.</p>
 
 <hr>
 
@@ -301,16 +299,19 @@ authorizedkeysfile .ssh/authorized_keys
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sshd <span class="nt">-T</span> | <span class="nb">grep</span> <span class="nt">-Ei</span> <span class="s1">'^authenticationmethods|^pubkeyauthentication|^passwordauthentication'</span>
 </code></pre></div></div>
 
-<p>The expected result is similar to:</p>
+<p>Compare the result with the approved policy. For example, a key-and-password policy may show:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pubkeyauthentication yes
-passwordauthentication yes
+authenticationmethods publickey,password
 </code></pre></div></div>
 
-<p>There shall be no:</p>
+<p>A key-only policy may show:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>authenticationmethods password
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pubkeyauthentication yes
+authenticationmethods publickey
 </code></pre></div></div>
+
+<p>There is no single expected result for every environment. If the configuration has <code class="language-plaintext highlighter-rouge">Match</code> blocks, also validate the applicable connection context with the <code class="language-plaintext highlighter-rouge">-C</code> options to <code class="language-plaintext highlighter-rouge">sshd -T</code>.</p>
 
 <hr>
 

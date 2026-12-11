@@ -709,8 +709,11 @@ cobc -x principal.cob
 //PASSO02    EXEC PGM=RELATORIO
 //STEPLIB    DD DSN=USUARIO.COBOL.LOAD,DISP=SHR
 //SYSOUT     DD SYSOUT=*
+//         ELSE
 //         ENDIF
 </code></pre>
+
+<p>The <code>ELSE</code> clause is empty because the prompt does not define an action for failure; in that case, JCL skips <code>PASSO02</code>.</p>
 </details>
 
 <h3 id="exercício-95-">Exercise 9.5 ★★</h3>
@@ -813,7 +816,7 @@ cobc -x principal.cob
                WHEN DFHRESP(NORMAL)
                    PERFORM EXIBE-CLIENTE
                WHEN DFHRESP(NOTFND)
-                   DISPLAY-MENSAGEM-NAO-ENCONTRADO
+                   PERFORM DISPLAY-MENSAGEM-NAO-ENCONTRADO
                WHEN OTHER
                    PERFORM TRATA-ERRO
            END-EVALUATE.
