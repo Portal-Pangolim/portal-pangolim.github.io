@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const siteRoot = process.env.PORTAL_VALIDATION_SITE;
+const googleVerificationFile = 'google98fb6ea68a51164e.html';
+const googleVerificationSha256 = '2d9789cf16df60763f35943b7c61bb710be76c96836e5d8092d3930128f79ce9';
+const publicHtmlPageCount = 423;
 
 function htmlFiles(root) {
   const files = [];
@@ -23,12 +27,19 @@ test('Metadados multilíngues, JSON-LD e sitemap cobrem as páginas públicas', 
   skip: !siteRoot && 'PORTAL_VALIDATION_SITE deve apontar para a renderização verificada pelo Ruby',
 }, () => {
   const root = path.resolve(siteRoot);
-  const files = htmlFiles(root);
+  const renderedHtmlFiles = htmlFiles(root);
+  const verificationPath = path.join(root, googleVerificationFile);
+  assert.ok(renderedHtmlFiles.includes(verificationPath), 'A verificação Google deve ser publicada na raiz do site.');
+  assert.equal(createHash('sha256').update(fs.readFileSync(verificationPath)).digest('hex'), googleVerificationSha256,
+    'O nome e os bytes do arquivo de verificação Google devem permanecer intactos.');
+  const files = renderedHtmlFiles.filter(file => file !== verificationPath);
   const pages = new Map();
 
   assert.ok(files.length > 0, 'A renderização deve conter páginas HTML públicas.');
+  assert.equal(files.length, publicHtmlPageCount, 'A verificação Google não deve alterar as páginas HTML públicas.');
   for (const file of files) {
     const html = fs.readFileSync(file, 'utf8');
+    assert.ok(!html.includes(googleVerificationFile), `A verificação Google não deve entrar na navegação/pesquisa editorial em ${file}`);
     const language = html.match(/<html\b[^>]*\blang="([^"]+)"/i)?.[1];
     const canonical = html.match(/<link\b[^>]*\brel="canonical"[^>]*>/i)?.[0];
     const canonicalUrl = canonical && attribute(canonical, 'href');
@@ -61,6 +72,9 @@ test('Metadados multilíngues, JSON-LD e sitemap cobrem as páginas públicas', 
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]
     .replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>'));
+  assert.ok(!sitemapUrls.some(url => new URL(url).pathname.endsWith(`/${googleVerificationFile}`)),
+    'O arquivo de verificação Google não deve ser indexado pelo sitemap.');
+  assert.equal(pages.size, publicHtmlPageCount, 'O portal deve manter suas 423 URLs públicas existentes.');
   assert.equal(sitemapUrls.length, pages.size, 'O sitemap deve incluir cada página HTML indexável uma vez.');
   assert.deepEqual([...sitemapUrls].sort(), [...pages.keys()].sort(), 'O sitemap deve usar os canonicals da renderização.');
   for (const [canonicalUrl, page] of pages) {
