@@ -105,7 +105,7 @@ git init
 # 2. Ver o que mudou
 git status
 
-# 3. Ver exatamente O QUE mudou linha a linha
+# 3. Ver as mudanças ainda não preparadas linha a linha
 git diff
 
 # 4. Colocar arquivos na "caixa" (staging)
@@ -119,7 +119,11 @@ git commit -m "Adiciona página inicial"
 git log --oneline --graph
 ```
 
-> 💡 `git diff` costuma faltar em guias básicos, mas é essencial: mostra exatamente o que vai entrar no commit antes de você confirmar.
+> 💡 `git diff` compara o diretório de trabalho com o índice e mostra as mudanças ainda não preparadas. Depois de executar `git add`, use `git diff --cached` para conferir o conteúdo preparado que entrará no próximo commit:
+>
+> ```bash
+> git diff --cached
+> ```
 
 [⬆ Voltar ao sumário](#sumário)
 

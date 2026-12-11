@@ -259,7 +259,7 @@ Listas podem ser aninhadas, colocando um novo `<ul>` ou `<ol>` dentro de um `<li
 ```
 
 Pontos importantes:
-- Todo campo precisa de um `<label>` ligado pelo `for` ao `id` do campo. Isso melhora a acessibilidade e aumenta a área de clique.
+- Os controles do formulário precisam de um nome acessível. Para rótulos visíveis, associe `<label for="...">` ao `id` correspondente ou envolva o controle com `<label>...</label>`.
 - O atributo `name` define o nome do dado enviado.
 - Os tipos de `<input>` incluem `text`, `email`, `password`, `number`, `date`, `tel`, `url`, `checkbox`, `radio`, `file` e `range`.
 - Atributos de validação: `required`, `min`, `max`, `minlength`, `maxlength` e `pattern`.

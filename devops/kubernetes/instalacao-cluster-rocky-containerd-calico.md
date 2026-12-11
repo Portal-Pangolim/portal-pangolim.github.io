@@ -966,14 +966,7 @@ rm -rf /etc/kubernetes
 rm -rf /root/.kube
 ```
 
-Limpe regras de iptables somente se necessário:
-
-```bash
-iptables -F
-iptables -t nat -F
-iptables -t mangle -F
-iptables -X
-```
+O `kubeadm reset` não remove as regras de `iptables`, `nftables` ou `IPVS` criadas pelo `kube-proxy`. Não use `iptables -F`, `iptables -t nat -F`, `iptables -t mangle -F` ou `iptables -X` como limpeza genérica: esses comandos afetam as tabelas e cadeias do host inteiro e podem remover regras de firewall que não pertencem ao Kubernetes. Se a limpeza for necessária, siga o procedimento de remoção do `kube-proxy` e da CNI instalados, depois de revisar e preservar a configuração de firewall do host. Em um laboratório descartável, deixar regras remanescentes pode ser mais seguro do que limpar as regras globais sem identificação.
 
 Reinicie:
 

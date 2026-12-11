@@ -114,7 +114,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">COMP-3</code> / <code class="language-plaintext highlighter-rouge">PACKED-DECIMAL</code></td>
-      <td>Packed decimal: two digit positions per byte, with one position used for the sign</td>
+      <td>Packed decimal stores two digits per byte except the final byte, which holds the last digit and the sign nibble</td>
       <td>Monetary values and mainframe file fields</td>
     </tr>
     <tr>
@@ -212,7 +212,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
        01 WS-VAZIO      PIC X(10)   VALUE SPACES.
 </code></pre>
 
-<p>Within a group, <code class="language-plaintext highlighter-rouge">VALUE</code> is allowed only on elementary items.</p>
+ <p>In Enterprise COBOL for z/OS 6.4, <code class="language-plaintext highlighter-rouge">VALUE</code> can initialize an elementary or group item. At group level, it initializes the entire group area, so subordinate items cannot also specify <code class="language-plaintext highlighter-rouge">VALUE</code>. Other compilers and dialects can apply different rules.</p>
 
 <hr>
 
@@ -242,7 +242,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">.</code> <code class="language-plaintext highlighter-rouge">,</code></td>
-      <td>Inserted decimal point or comma separator</td>
+       <td>By default, decimal point and insertion comma; <code class="language-plaintext highlighter-rouge">DECIMAL-POINT IS COMMA</code> swaps their roles</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">$</code></td>
@@ -551,7 +551,7 @@ permalink: /en/programacao/cobol/estruturas-dados.html
 
 <ul>
   <li>Assigning <code class="language-plaintext highlighter-rouge">PIC</code> to a group item.</li>
-  <li>Using <code class="language-plaintext highlighter-rouge">VALUE</code> on a redefining item or relying on initialization of a table declared with <code class="language-plaintext highlighter-rouge">OCCURS</code> without checking your compiler.</li>
+  <li>Assuming that <code class="language-plaintext highlighter-rouge">VALUE</code> initialization rules for <code class="language-plaintext highlighter-rouge">OCCURS</code> items are the same across compilers and dialects.</li>
   <li>Starting a subscript at 0 instead of 1.</li>
   <li>Using an edited field in a calculation.</li>
   <li>Forgetting <code class="language-plaintext highlighter-rouge">S</code> in fields that may become negative, losing the sign.</li>

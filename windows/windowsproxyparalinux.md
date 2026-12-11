@@ -13,7 +13,7 @@ title: Windows como proxy restrito para Linux com Cntlm
 {:toc}
 
 ---
-#> **Escopo e validação:** somente clientes explicitamente autorizados pela organização. Os IPs da rede host-only neste exemplo são fictícios. Configuração revisada documentalmente; os testes de aceitação e negação abaixo ainda precisam ser executados em laboratório. Um cliente autorizado usa a identidade corporativa configurada no Cntlm. Não exponha o listener à LAN, Wi-Fi ou Internet.
+> **Escopo e validação:** somente clientes explicitamente autorizados pela organização. Os IPs da rede host-only neste exemplo são fictícios. Configuração revisada documentalmente; os testes de aceitação e negação abaixo ainda precisam ser executados em laboratório. Um cliente autorizado usa a identidade corporativa configurada no Cntlm. Não exponha o listener à LAN, Wi-Fi ou Internet.
 
 ## Objetivo
 
@@ -65,22 +65,22 @@ Na VM Linux:
 
 ## 2. Instalação do Cntlm no Windows
 
-Extraia o Cntlm, por exemplo:
+Instale ou extraia o Cntlm em um diretório administrativo protegido, por exemplo:
 
 ```text
-C:\Temp\cntlm-0.92.3-win32\cntlm-0.92.3
+C:\Program Files\Cntlm
 ```
 
 Verifique se existem os arquivos:
 
 ```powershell
-dir C:\Temp\cntlm-0.92.3-win32\cntlm-0.92.3
+dir "C:\Program Files\Cntlm"
 ```
 
 Entre no diretório:
 
 ```powershell
-cd C:\Temp\cntlm-0.92.3-win32\cntlm-0.92.3
+cd "C:\Program Files\Cntlm"
 ```
 
 ---
@@ -90,7 +90,7 @@ cd C:\Temp\cntlm-0.92.3-win32\cntlm-0.92.3
 Edite o arquivo:
 
 ```text
-cntlm.ini
+C:\Program Files\Cntlm\cntlm.ini
 ```
 
 Exemplo:
@@ -148,7 +148,7 @@ PassNT      XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 PassNTLMv2  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 ```
 
-Use somente o `PassNTLMv2` no `cntlm.ini`, com `Auth NTLMv2`. Não copie `PassLM` ou `PassNT` para habilitar protocolos antigos:
+Use somente o `PassNTLMv2` em `C:\Program Files\Cntlm\cntlm.ini`, com `Auth NTLMv2`. Não copie `PassLM` ou `PassNT` para habilitar protocolos antigos:
 
 ```ini
 PassNTLMv2  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
@@ -211,13 +211,13 @@ cygrunsrv.exe
 Entre no diretório:
 
 ```powershell
-cd C:\Temp\cntlm-0.92.3-win32\cntlm-0.92.3
+cd "C:\Program Files\Cntlm"
 ```
 
 Instale o serviço:
 
 ```powershell
-.\cygrunsrv.exe -I Cntlm -d "Cntlm Proxy" -p "C:\Temp\cntlm-0.92.3-win32\cntlm-0.92.3\cntlm.exe"
+.\cygrunsrv.exe -I Cntlm -d "Cntlm Proxy" -p "C:\Program Files\Cntlm\cntlm.exe"
 ```
 
 Depois verifique:

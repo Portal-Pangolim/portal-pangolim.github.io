@@ -115,13 +115,9 @@ permalink: /en/programacao/css/guia-de-estudo.html
 
 <h2 id="4-cascata-especificidade-e-herança">4. Cascade, specificity and inheritance</h2>
 
-<p>When several rules target the same element, this order applies:</p>
+<p>When several declarations set the same property, the cascade compares, in this general order, origin and importance, layer, specificity, scoping proximity (when applicable), and source order. Source order breaks a tie only after the earlier criteria.</p>
 
-<ol>
-  <li><strong>Specificity:</strong> The more specific the selector, the more weight it has. An ID selector such as <code class="language-plaintext highlighter-rouge">#id</code> takes precedence over a class selector such as <code class="language-plaintext highlighter-rouge">.class</code>, which takes precedence over an element selector.</li>
-  <li><strong>Order:</strong> When selectors have the same specificity, the rule that appears <strong>last</strong> wins.</li>
-  <li><code class="language-plaintext highlighter-rouge">!important</code> gives a declaration priority over normal declarations, but use it only as a last resort.</li>
-</ol>
+<p><code class="language-plaintext highlighter-rouge">!important</code> changes a declaration's priority; layer order is reversed among important declarations, so it does not guarantee a win in every context. Avoid it when you can resolve the cascade directly.</p>
 
 <div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">p</span> <span class="p">&#123;</span> <span class="nl">color</span><span class="p">:</span> <span class="no">black</span><span class="p">;</span> <span class="p">}</span>
 <span class="nc">.destaque</span> <span class="p">&#123;</span> <span class="nl">color</span><span class="p">:</span> <span class="no">blue</span><span class="p">;</span> <span class="p">}</span>   <span class="c">/* vence p */</span>
@@ -267,7 +263,7 @@ permalink: /en/programacao/css/guia-de-estudo.html
 <span class="p">}</span>
 </code></pre></div></div>
 
-<p>For positioned elements, <code class="language-plaintext highlighter-rouge">z-index</code> controls their stacking order.</p>
+<p><code class="language-plaintext highlighter-rouge">z-index</code> controls stacking order on positioned elements and on flex and grid items. For those items, a non-<code class="language-plaintext highlighter-rouge">auto</code> value creates a stacking context even when <code class="language-plaintext highlighter-rouge">position: static</code>.</p>
 
 <hr>
 
@@ -518,7 +514,7 @@ permalink: /en/programacao/css/guia-de-estudo.html
 <h2 id="15-boas-práticas">15. Best practices</h2>
 
 <ul>
-  <li>Start with a simple <em>reset</em>: set <code class="language-plaintext highlighter-rouge">box-sizing: border-box</code> and set <code class="language-plaintext highlighter-rouge">margin: 0</code> on the <code class="language-plaintext highlighter-rouge">body</code>.</li>
+  <li>Start with a simple <em>reset</em>: apply <code class="language-plaintext highlighter-rouge">box-sizing: border-box</code> to all elements and pseudo-elements, as shown above. Set <code class="language-plaintext highlighter-rouge">margin: 0</code> on <code class="language-plaintext highlighter-rouge">body</code> if you want to remove its default outer margin.</li>
   <li>Use <strong>classes</strong> with clear names, such as <code class="language-plaintext highlighter-rouge">.cartao</code> and <code class="language-plaintext highlighter-rouge">.menu-principal</code>.</li>
   <li>Avoid <code class="language-plaintext highlighter-rouge">!important</code> and very long selectors.</li>
   <li>Use <code class="language-plaintext highlighter-rouge">rem</code> for text and spacing so they respect the user's font-size settings.</li>

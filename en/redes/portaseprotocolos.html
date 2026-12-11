@@ -7,7 +7,7 @@ translation_of: /redes/portaseprotocolos.html
 permalink: /en/redes/portaseprotocolos.html
 ---
 <blockquote>
-  <p><strong>Fictional examples:</strong> names under example.com and reserved documentation addresses. Adapt them and validate in a test environment before use. These addresses are not destinations for testing on the public Internet.</p>
+  <p><strong>Fictional examples:</strong> names under <code>example.com</code> and the <code>.example</code> and <code>.invalid</code> top-level domains are reserved for examples and documentation (<a href="https://www.iana.org/help/example-domains">IANA</a>, <a href="https://datatracker.ietf.org/doc/html/rfc6761">RFC 6761</a>); documentation addresses are also not destinations for testing on the public Internet. Adapt the examples and validate them in a test environment before use.</p>
 </blockquote>
 
 <h1 class="no_toc" id="portas-e-protocolos">Ports and Protocols</h1>
@@ -255,17 +255,14 @@ SNMP      161/UDP
       <td>Smaller</td>
     </tr>
     <tr>
-      <td>Speed/latency</td>
-      <td>Higher overhead</td>
-      <td>Lower overhead</td>
-    </tr>
-    <tr>
       <td>Example</td>
       <td>HTTPS</td>
       <td>DNS</td>
     </tr>
   </tbody>
 </table>
+
+<p>The table compares protocol characteristics, not observed performance. Speed and latency depend on the implementation, network conditions, and application; they cannot be inferred from the choice between TCP and UDP alone (<a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293</a>, <a href="https://www.rfc-editor.org/rfc/rfc768.html">RFC 768</a>).</p>
 
 <p>A useful rule of thumb:</p>
 
@@ -565,7 +562,7 @@ PID → 1234
 <h2 id="14-diferenciando-os-problemas">14. Differentiating problems</h2>
 
 <h4 class="no_toc" id="dns-não-resolve">DNS name does not resolve</h4>
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig servidor.exemplo.com
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig servidor.invalid
 → NXDOMAIN
 </code></pre></div></div>
 
@@ -641,20 +638,22 @@ PID → 1234
 
 <h2 id="15-exemplo-prático">15. Practical example</h2>
 
-<p>Imagine that a server cannot access:</p>
+<p>Imagine that a lab server cannot access:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://pgd.infraero.gov.br
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://portal.example
 </code></pre></div></div>
 
 <p>One:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig pgd.infraero.gov.br
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig portal.example
 </code></pre></div></div>
 
 <p>Result:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.19.20
 </code></pre></div></div>
+
+<p>In this instructional example, the lab’s internal DNS is assumed to map <code>portal.example</code> to <code>10.0.19.20</code>. This address belongs to the private <code>10.0.0.0/8</code> range, is not a public DNS answer, and may overlap with real networks; verify the mapping and authorization in the test environment (<a href="https://datatracker.ietf.org/doc/html/rfc1918">RFC 1918</a>).</p>
 
 <p>Now check the route:</p>
 
@@ -668,7 +667,7 @@ PID → 1234
 
 <p>Finally, check the application:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-vk</span> https://pgd.infraero.gov.br
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-vk</span> https://portal.example
 </code></pre></div></div>
 
 <p>This helps isolate:</p>

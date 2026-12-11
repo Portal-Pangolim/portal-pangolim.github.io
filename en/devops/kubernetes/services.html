@@ -433,7 +433,7 @@ kubectl get svc
       <span class="na">targetPort</span><span class="pi">:</span> <span class="m">9090</span>
 </code></pre></div></div>
 
-<p>Name each port when a Service defines more than one.</p>
+<p>Kubernetes requires a name for each port when a Service defines more than one port.</p>
 
 <hr>
 
@@ -483,7 +483,7 @@ kubectl get svc
 nginx-service   10.244.1.10:80,10.244.2.15:80
 </code></pre></div></div>
 
-<p>If <code class="language-plaintext highlighter-rouge">ENDPOINTS</code> is empty, the Service has no eligible Pod endpoints.</p>
+<p>If <code class="language-plaintext highlighter-rouge">ENDPOINTS</code> is empty, the Service has no eligible endpoints available at that time. This can happen when no Pod matches the <code class="language-plaintext highlighter-rouge">selector</code> or when matching Pods are not ready, including because a <code class="language-plaintext highlighter-rouge">readinessProbe</code> is failing.</p>
 
 <hr>
 
@@ -626,6 +626,7 @@ kubectl describe svc nginx-service
 
 <ul>
   <li>the selector does not match the Pods' labels</li>
+  <li>no matching Pod is ready; a failing <code class="language-plaintext highlighter-rouge">readinessProbe</code> can keep it out of the endpoints</li>
   <li>the Pods are not running</li>
   <li>Pods are in another namespace</li>
   <li>the Deployment has not created replicas yet</li>
@@ -816,5 +817,5 @@ kubectl run teste-curl <span class="nt">--image</span><span class="o">=</span>cu
 </code></pre></div></div>
 
 <blockquote>
-  <p>If a Service does not work, first verify that it has endpoints. If they are missing, check whether the <code class="language-plaintext highlighter-rouge">selector</code> matches the Pod <code class="language-plaintext highlighter-rouge">labels</code>.</p>
+  <p>If a Service does not work, check its Endpoints or EndpointSlices. If no eligible endpoints are listed, check whether the <code class="language-plaintext highlighter-rouge">selector</code> matches the Pod <code class="language-plaintext highlighter-rouge">labels</code> and whether the Pods are ready; a failing <code class="language-plaintext highlighter-rouge">readinessProbe</code> can also remove them from the endpoints.</p>
 </blockquote>

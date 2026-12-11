@@ -1,6 +1,6 @@
 ---
 layout: default
-description: Pasos para ampliar el almacenamiento LVM y el sistema de archivos, verificando los volúmenes y el espacio disponible.
+description: Pasos para crear y montar un nuevo volumen LVM, configurar el montaje automático y verificar el resultado.
 title: LVM
 lang: es
 translation_of: /linux/armazenamento/expandir-lvm.html
@@ -165,8 +165,10 @@ sdb     10G disk
 
 <p>Probar:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-a</span>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>findmnt <span class="nt">--verify</span> <span class="nt">--verbose</span>
 </code></pre></div></div>
+
+<p>El volumen ya se montó en el paso anterior. Por eso, <code class="language-plaintext highlighter-rouge">mount -a</code> puede omitir este sistema de archivos y no demuestra que se haya usado la nueva entrada de <code class="language-plaintext highlighter-rouge">/etc/fstab</code>. <code class="language-plaintext highlighter-rouge">findmnt --verify --verbose</code> comprueba las entradas del archivo sin desmontar el volumen. Para probar el montaje automático de principio a fin, programa una ventana de mantenimiento segura, desmonta <code class="language-plaintext highlighter-rouge">/dados</code> y móntalo mediante la entrada de <code class="language-plaintext highlighter-rouge">/etc/fstab</code> con <code class="language-plaintext highlighter-rouge">mount /dados</code>.</p>
 
 <hr>
 

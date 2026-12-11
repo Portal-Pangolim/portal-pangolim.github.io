@@ -94,7 +94,7 @@ Depois:
 git pull origin main
 ```
 
-Isso garante que a sua `main` local esteja sincronizada com o GitHub.
+Isso busca as mudanças de `origin/main` e as integra à branch `main` local atual. Se ela já tiver commits locais exclusivos, esses commits permanecem; portanto, a `main` local ainda pode diferir da branch remota.
 
 > Se quiser também limpar referências de branches remotas que já foram excluídas no GitHub, rode `git fetch --prune` antes do `pull`.
 
@@ -377,7 +377,7 @@ Neste momento, a alteração que estava na branch de desenvolvimento também est
 
 ## 14. Excluir a branch de desenvolvimento
 
-Depois que o merge for concluído e publicado, a branch de desenvolvimento já cumpriu seu papel. Para manter o repositório organizado, exclua-a:
+Depois que o merge for concluído e publicado, a branch de desenvolvimento já cumpriu seu papel. Se o GitHub Pages ainda usar `nova-home` como fonte de publicação, primeiro siga a seção 15 e aguarde a publicação pela `main`; só então exclua a branch para manter o repositório organizado:
 
 Localmente:
 
@@ -397,7 +397,7 @@ git push origin --delete nova-home
 
 ## 15. Voltar o GitHub Pages para a `main`
 
-Se você utilizou o GitHub Pages para testar a branch de desenvolvimento, volte às configurações:
+Se você utilizou o GitHub Pages para testar a branch de desenvolvimento, restaure a fonte para `main` antes de excluir `nova-home`. Volte às configurações:
 
 **Repository → Settings → Pages**
 
@@ -454,13 +454,26 @@ main
 
 ## 17. Comparar a branch de desenvolvimento com a `main`
 
-Antes de excluir a branch (seção 14), você pode verificar se ainda existem diferenças entre ela e a `main`:
+Antes de excluir a branch (seção 14), você pode comparar as árvores de arquivos das duas branches:
 
 ```powershell
 git diff main nova-home
 ```
 
-Se não aparecer nenhuma saída, não existem diferenças entre as duas branches — ou seja, o merge foi concluído corretamente e é seguro excluí-la.
+Se não aparecer nenhuma saída, as árvores dos commits de ponta têm o mesmo conteúdo. Isso não comprova que o commit de `nova-home` foi incorporado à `main`. Para verificar a ancestralidade:
+
+```powershell
+git merge-base --is-ancestor nova-home main
+if ($LASTEXITCODE -eq 0) {
+  "nova-home é ancestral de main; seus commits estão incorporados."
+} elseif ($LASTEXITCODE -eq 1) {
+  "nova-home não é ancestral de main; confira o histórico de integração."
+} else {
+  throw "Não foi possível verificar a ancestralidade das branches."
+}
+```
+
+O comando retorna 0 quando o commit de ponta de `nova-home` é ancestral de `main`, 1 quando não é e outro código em caso de erro. Se a integração usou squash ou rebase, confira também o histórico: os commits podem ter sido recriados com outros identificadores.
 
 Também é possível comparar as branches diretamente pelo GitHub.
 
@@ -796,6 +809,9 @@ Para o projeto **Pangolim**, pense sempre neste fluxo:
              git push origin main
                     │
                     ▼
+       restaurar GitHub Pages para main
+                    │
+                    ▼
               excluir branch
                     │
                     ▼
@@ -847,18 +863,18 @@ git merge nova-home
 git push origin main
 ```
 
-**8. Excluir a branch de desenvolvimento**
+**8. Se o GitHub Pages ainda apontar para `nova-home`, primeiro volte a fonte para `main` (seção 15) e aguarde a publicação; depois exclua a branch de desenvolvimento.**
 
 ```powershell
 git branch -d nova-home
 git push origin --delete nova-home
 ```
 
-**9. Se estiver usando GitHub Pages, confirmar:**
+**9. Se estiver usando GitHub Pages, confirme:**
 
 ```text
 Branch: main
 Folder: / (root)
 ```
 
-> **Regra de ouro:** `branch de desenvolvimento → testar → commit → push → merge → main → excluir branch → GitHub Pages`.
+> **Regra de ouro:** `branch de desenvolvimento → testar → commit → push → merge → main → restaurar a fonte do GitHub Pages (se necessário) → excluir branch`.

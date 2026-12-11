@@ -270,10 +270,12 @@ rpc-bind
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getenforce
 </code></pre></div></div>
 
-<p>If SELinux is in <strong>Enforcing</strong> mode, run:</p>
+<p>Check the current SELinux permissions for NFS:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>setsebool <span class="nt">-P</span> nfs_export_all_rw on
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getsebool nfs_export_all_rw nfs_export_all_ro
 </code></pre></div></div>
+
+<p><strong>Do not enable <code class="language-plaintext highlighter-rouge">nfs_export_all_rw</code> as a generic fix.</strong> This boolean is global and allows NFS to export any file or directory, not only <code class="language-plaintext highlighter-rouge">/dados</code>; the default Rocky Linux 9/RHEL policy can leave it enabled. Before changing a global boolean, inventory all exports and assess the impact on each one. For an SELinux denial, inspect AVC logs and configure the appropriate SELinux context only for the authorized path, according to the policy and its read/write requirements. See <a href="https://access.redhat.com/articles/6964380">Red Hat guidance on NFS and SELinux</a>.</p>
 
 <hr>
 

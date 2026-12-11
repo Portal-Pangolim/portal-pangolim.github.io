@@ -142,9 +142,9 @@ localhost:8080
 
 <h3 id="pending">Pending</h3>
 
-<p>El Pod se creó, pero aún no está en ejecución.</p>
+<p>El clúster aceptó el Pod, pero uno o varios contenedores aún no están listos para ejecutarse.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Pending
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Fase del Pod: Pending
 </code></pre></div></div>
 
 <p>Posibles causas:</p>
@@ -157,33 +157,35 @@ localhost:8080
 
 <h3 id="running">Running</h3>
 
-<p>El Pod funciona normalmente.</p>
+<p>El Pod está asignado a un nodo, se crearon todos sus contenedores y al menos uno está ejecutándose, iniciándose o reiniciándose. Esto no garantiza que el Pod esté listo para recibir tráfico ni que la aplicación esté saludable.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Running
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Fase del Pod: Running
 </code></pre></div></div>
 
 <h3 id="succeeded">Succeeded</h3>
 
-<p>La ejecución finalizó correctamente.</p>
+<p>Todos los contenedores terminaron correctamente y no se reiniciarán.</p>
 
 <p>Es muy común en los Jobs.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Succeeded
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Fase del Pod: Succeeded
 </code></pre></div></div>
 
 <h3 id="failed">Failed</h3>
 
-<p>La ejecución terminó con un error.</p>
+<p>Todos los contenedores terminaron y al menos uno falló; el Pod no está configurado para reiniciarlos automáticamente.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Failed
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Fase del Pod: Failed
 </code></pre></div></div>
 
 <h3 id="unknown">Unknown</h3>
 
-<p>Kubernetes perdió la comunicación con el nodo.</p>
+<p>Kubernetes no pudo determinar el estado del Pod. Esto suele ocurrir por un error de comunicación con el nodo donde debería ejecutarse.</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Unknown
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Fase del Pod: Unknown
 </code></pre></div></div>
+
+<p>Los valores anteriores son fases del Pod en <code class="language-plaintext highlighter-rouge">status.phase</code>. La columna <code class="language-plaintext highlighter-rouge">STATUS</code> que muestra <code class="language-plaintext highlighter-rouge">kubectl get pods</code> es un resumen legible y también puede mostrar valores como <code class="language-plaintext highlighter-rouge">CrashLoopBackOff</code> o <code class="language-plaintext highlighter-rouge">Terminating</code>; no se corresponde directamente con la fase. Consulta las condiciones del Pod y los estados de sus contenedores para evaluar la disponibilidad y la salud.</p>
 
 <hr>
 

@@ -89,14 +89,17 @@ Set-Service -Name "Zabbix Agent 2" -StartupType Automatic
 
 ## Liberar o firewall do Windows
 
-Para permitir verificações passivas do Zabbix Server:
+TCP/10050 é uma conexão de entrada usada em verificações passivas: o Zabbix Server ou proxy inicia a consulta ao agente. Restrinja a regra aos endereços IP de todos os servidores e proxies autorizados a consultar este host. Verificações ativas iniciam uma conexão de saída do agente para `ServerActive` (TCP/10051 por padrão) e não exigem uma regra de entrada para TCP/10050. Consulte a [documentação do Zabbix 6.2 sobre verificações passivas e ativas](https://www.zabbix.com/documentation/6.2/en/manual/appendix/items/activepassive).
 
 ```powershell
+$ZabbixSourceIPs = @("IP_DO_ZABBIX_SERVER") # Inclua os IPs de cada proxy autorizado, separados por vírgula.
+
 New-NetFirewallRule `
   -DisplayName "Zabbix Agent 2" `
   -Direction Inbound `
   -Protocol TCP `
   -LocalPort 10050 `
+  -RemoteAddress $ZabbixSourceIPs `
   -Action Allow
 ```
 

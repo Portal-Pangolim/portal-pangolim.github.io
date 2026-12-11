@@ -927,13 +927,7 @@ systemctl restart kubelet
 <span class="nb">rm</span> <span class="nt">-rf</span> /root/.kube
 </code></pre></div></div>
 
-<p>Clear iptables rules only if needed:</p>
-
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>iptables <span class="nt">-F</span>
-iptables <span class="nt">-t</span> nat <span class="nt">-F</span>
-iptables <span class="nt">-t</span> mangle <span class="nt">-F</span>
-iptables <span class="nt">-X</span>
-</code></pre></div></div>
+<p><code class="language-plaintext highlighter-rouge">kubeadm reset</code> does not remove <code class="language-plaintext highlighter-rouge">iptables</code>, <code class="language-plaintext highlighter-rouge">nftables</code>, or <code class="language-plaintext highlighter-rouge">IPVS</code> rules created by <code class="language-plaintext highlighter-rouge">kube-proxy</code>. Do not use <code class="language-plaintext highlighter-rouge">iptables -F</code>, <code class="language-plaintext highlighter-rouge">iptables -t nat -F</code>, <code class="language-plaintext highlighter-rouge">iptables -t mangle -F</code>, or <code class="language-plaintext highlighter-rouge">iptables -X</code> as generic cleanup: they affect the host's entire tables and chains and can remove firewall rules unrelated to Kubernetes. If cleanup is needed, follow the removal procedure for the installed <code class="language-plaintext highlighter-rouge">kube-proxy</code> and CNI after reviewing and preserving the host firewall configuration. In a disposable lab, leaving residual rules may be safer than clearing global rules without identifying them.</p>
 
 <p>Restart:</p>
 

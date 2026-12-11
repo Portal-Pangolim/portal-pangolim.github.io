@@ -13,7 +13,7 @@ title: BIND - Guia Completo de Encaminhamento Condicional
 
 > Material de estudo e de operação sobre encaminhamento condicional no BIND 9 (`named`): conceito, funcionamento interno, configuração, validação, troubleshooting e exercícios.
 
-**Como usar este guia:** as seções 1 a 4 explicam a teoria; 5 a 8 são a prática (pode ser seguida como procedimento); 9 e 10 cobrem problemas e segurança; 11 e 12 são revisão (checklist, glossário e perguntas de fixação).
+**Como usar este guia:** as seções 1 a 4 explicam a teoria; 5 a 8 são a prática (pode ser seguida como procedimento); 9 e 10 cobrem problemas e segurança; 11 e 12 contêm o checklist e o glossário; a seção 13 traz as perguntas de fixação.
 
 ---
 

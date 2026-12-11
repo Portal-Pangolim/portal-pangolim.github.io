@@ -128,35 +128,35 @@ LISTEN 0 4096 *:3000 *:*
 
 ## Configurando o Firewall
 
-Verificar se o Firewalld está ativo:
+O valor vazio de `http_addr` faz o Grafana escutar em todas as interfaces (`0.0.0.0`). Se a implantação deve escutar em apenas uma interface, configure `http_addr` conforme a topologia; consulte a [documentação oficial de configuração do Grafana](https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/). Mesmo com essa restrição, limite a origem permitida no firewall.
+
+Verifique se o Firewalld está ativo e qual zona está associada à interface de entrada do servidor:
 
 ```bash
 systemctl is-active firewalld
+firewall-cmd --get-active-zones
 ```
 
-Liberar a porta 3000:
+Use a zona dessa interface e substitua a rede de exemplo `198.51.100.0/24` pela rede de administração autorizada ou pelo endereço do proxy reverso. O bloco `198.51.100.0/24` é reservado para documentação. Se TCP/3000 já estiver liberada como porta ampla na configuração permanente, confirme a regra e remova-a antes de adicionar a regra restrita:
 
 ```bash
-firewall-cmd --permanent --add-port=3000/tcp
+ZONE="public" # Substitua pela zona da interface de entrada.
+ADMIN_CIDR="198.51.100.0/24" # Substitua pela rede autorizada.
+if firewall-cmd --zone="$ZONE" --permanent --query-port=3000/tcp >/dev/null; then
+  firewall-cmd --zone="$ZONE" --permanent --remove-port=3000/tcp
+fi
 ```
 
-Aplicar as alterações:
+Crie e valide a regra de entrada restrita:
 
 ```bash
+RULE="rule family=\"ipv4\" source address=\"$ADMIN_CIDR\" port port=\"3000\" protocol=\"tcp\" accept"
+firewall-cmd --zone="$ZONE" --permanent --add-rich-rule="$RULE"
 firewall-cmd --reload
+firewall-cmd --zone="$ZONE" --query-rich-rule="$RULE"
 ```
 
-Validar:
-
-```bash
-firewall-cmd --list-ports
-```
-
-Exemplo:
-
-```text
-3000/tcp
-```
+A última consulta deve retornar `yes`. A regra rica vincula a porta TCP/3000 à origem autorizada e à zona indicada; não use `--add-port=3000/tcp` para expor o serviço a todas as origens da zona. Consulte a [documentação do Firewalld sobre `firewall-cmd`](https://firewalld.org/documentation/man-pages/firewall-cmd.html) e a [sintaxe de regras ricas](https://firewalld.org/documentation/man-pages/firewalld.richlanguage.html).
 
 ---
 
@@ -266,8 +266,12 @@ ss -tlnp | grep 3000
 Verificar firewall:
 
 ```bash
-firewall-cmd --list-ports
+ZONE="public" # Substitua pela zona da interface de entrada do Grafana.
+firewall-cmd --zone="$ZONE" --list-ports
+firewall-cmd --zone="$ZONE" --list-rich-rules
 ```
+
+`--list-ports` não exibe regras ricas; confira as duas saídas para localizar uma abertura ampla e a regra de origem restrita.
 
 ---
 
@@ -289,7 +293,7 @@ ping IP_DO_SERVIDOR
 
 ## Resultado esperado
 
-Ao final da instalação, o Grafana estará acessível através do navegador na porta 3000:
+Ao final da instalação, o Grafana estará acessível na porta 3000 somente a partir da rede de administração autorizada ou do proxy reverso configurado:
 
 ```text
 http://IP_DO_SERVIDOR:3000

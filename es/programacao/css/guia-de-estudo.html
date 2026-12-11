@@ -114,13 +114,9 @@ permalink: /es/programacao/css/guia-de-estudo.html
 
 <h2 id="4-cascata-especificidade-e-herança">4. Cascada, especificidad y herencia</h2>
 
-<p>Cuando varias reglas afectan al mismo elemento, se aplica este orden:</p>
+<p>Cuando varias declaraciones establecen la misma propiedad, la cascada compara, en este orden general, el origen y la importancia, la capa, la especificidad, la proximidad de ámbito (cuando corresponda) y el orden de aparición. El orden en el código solo desempata después de los criterios anteriores.</p>
 
-<ol>
-  <li><strong>Especificidad:</strong> Cuanto más específico es un selector, mayor es su peso. Un selector de ID como <code class="language-plaintext highlighter-rouge">#id</code> precede a un selector de clase como <code class="language-plaintext highlighter-rouge">.class</code>, que a su vez precede a un selector de elemento.</li>
-  <li><strong>Orden:</strong> Si los selectores tienen la misma especificidad, prevalece la regla que aparece <strong>al final</strong> .</li>
-  <li><code class="language-plaintext highlighter-rouge">!important</code> da prioridad a una declaración sobre las declaraciones normales, pero úsala solo como último recurso.</li>
-</ol>
+<p><code class="language-plaintext highlighter-rouge">!important</code> cambia la prioridad de una declaración; el orden de las capas se invierte entre las declaraciones importantes, por lo que no garantiza que una regla gane en cualquier contexto. Evítalo si puedes resolver la cascada directamente.</p>
 
 <div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">p</span> <span class="p">&#123;</span> <span class="nl">color</span><span class="p">:</span> <span class="no">black</span><span class="p">;</span> <span class="p">}</span>
 <span class="nc">.destaque</span> <span class="p">&#123;</span> <span class="nl">color</span><span class="p">:</span> <span class="no">blue</span><span class="p">;</span> <span class="p">}</span>   <span class="c">/* vence p */</span>
@@ -266,7 +262,7 @@ permalink: /es/programacao/css/guia-de-estudo.html
 <span class="p">}</span>
 </code></pre></div></div>
 
-<p>En los elementos posicionados, <code class="language-plaintext highlighter-rouge">z-index</code> controla el orden de apilamiento.</p>
+<p><code class="language-plaintext highlighter-rouge">z-index</code> controla el orden de apilamiento en los elementos posicionados y en los elementos flex y grid. En estos últimos, un valor distinto de <code class="language-plaintext highlighter-rouge">auto</code> crea un contexto de apilamiento incluso con <code class="language-plaintext highlighter-rouge">position: static</code>.</p>
 
 <hr>
 
@@ -517,7 +513,7 @@ permalink: /es/programacao/css/guia-de-estudo.html
 <h2 id="15-boas-práticas">15. Buenas prácticas</h2>
 
 <ul>
-  <li>Empieza con un <em>reset</em>: establece <code class="language-plaintext highlighter-rouge">box-sizing: border-box</code> y establece <code class="language-plaintext highlighter-rouge">margin: 0</code> en el elemento <code class="language-plaintext highlighter-rouge">body</code>.</li>
+  <li>Empieza con un <em>reset</em>: aplica <code class="language-plaintext highlighter-rouge">box-sizing: border-box</code> a todos los elementos y pseudoelementos, como se muestra arriba. Define <code class="language-plaintext highlighter-rouge">margin: 0</code> en <code class="language-plaintext highlighter-rouge">body</code> si quieres quitar su margen exterior predeterminado.</li>
   <li>Usa <strong>clases</strong> con nombres claros, como <code class="language-plaintext highlighter-rouge">.cartao</code> y <code class="language-plaintext highlighter-rouge">.menu-principal</code>.</li>
   <li>Evita <code class="language-plaintext highlighter-rouge">!important</code> y los selectores demasiado largos.</li>
   <li>Usa <code class="language-plaintext highlighter-rouge">rem</code> para textos y espaciados, de modo que respeten el tamaño de fuente configurado por el usuario.</li>

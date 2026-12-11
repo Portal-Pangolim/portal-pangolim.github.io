@@ -708,8 +708,11 @@ cobc -x principal.cob
 //PASSO02    EXEC PGM=RELATORIO
 //STEPLIB    DD DSN=USUARIO.COBOL.LOAD,DISP=SHR
 //SYSOUT     DD SYSOUT=*
+//         ELSE
 //         ENDIF
 </code></pre>
+
+<p>La cláusula <code>ELSE</code> queda vacía porque el enunciado no define una acción en caso de fallo; en ese caso, JCL omite <code>PASSO02</code>.</p>
 </details>
 
 <h3 id="exercício-95-">Ejercicio 9.5 ★★</h3>
@@ -812,7 +815,7 @@ cobc -x principal.cob
                WHEN DFHRESP(NORMAL)
                    PERFORM EXIBE-CLIENTE
                WHEN DFHRESP(NOTFND)
-                   DISPLAY-MENSAGEM-NAO-ENCONTRADO
+                   PERFORM DISPLAY-MENSAGEM-NAO-ENCONTRADO
                WHEN OTHER
                    PERFORM TRATA-ERRO
            END-EVALUATE.

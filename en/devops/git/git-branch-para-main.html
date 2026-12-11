@@ -133,7 +133,7 @@ permalink: /en/devops/git/git-branch-para-main.html
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span></code></pre></div></div>
 
-<p>This brings changes from GitHub into your local <code class="language-plaintext highlighter-rouge">main</code>.</p>
+<p>This fetches and integrates changes from <code class="language-plaintext highlighter-rouge">origin/main</code> into the current local <code class="language-plaintext highlighter-rouge">main</code>. Any local-only commits remain, so local <code class="language-plaintext highlighter-rouge">main</code> may still differ from the remote branch.</p>
 
 <blockquote>
   <p>If you also want to remove stale remote-tracking references for branches already deleted on GitHub, run <code class="language-plaintext highlighter-rouge">git fetch --prune</code> prior to <code class="language-plaintext highlighter-rouge">pull</code>.</p>
@@ -396,7 +396,7 @@ Folder: / (root)
 
 <h2 id="14-excluir-a-branch-de-desenvolvimento">14. Delete the development branch</h2>
 
-<p>After the merge is completed and published, the development branch has already fulfilled its role. To keep the repository organized, delete it:</p>
+<p>After the merge is completed and published, the development branch has fulfilled its role. If GitHub Pages still uses <code class="language-plaintext highlighter-rouge">nova-home</code> as its publishing source, first follow section 15 and wait for the site to be published from <code class="language-plaintext highlighter-rouge">main</code>; only then delete the branch:</p>
 
 <p>Locally:</p>
 
@@ -416,7 +416,7 @@ Folder: / (root)
 
 <h2 id="15-voltar-o-github-pages-para-a-main">15. Restore the GitHub Pages source to <code class="language-plaintext highlighter-rouge">main</code></h2>
 
-<p>If you used GitHub Pages to test the development branch, go back to the settings:</p>
+<p>If you used GitHub Pages to test the development branch, restore its source to <code class="language-plaintext highlighter-rouge">main</code> before deleting <code class="language-plaintext highlighter-rouge">nova-home</code>. Go to the settings:</p>
 
 <p><strong>Repository → Settings → Pages</strong></p>
 
@@ -434,7 +434,7 @@ Folder: / (root)
 
 <p><strong>Save</strong></p>
 
-<p>Now the official website will be published again from the <code class="language-plaintext highlighter-rouge">main</code>.</p>
+<p>After saving, the official website will be published again from <code class="language-plaintext highlighter-rouge">main</code>.</p>
 
 <p>It may be necessary to wait a few moments for GitHub Pages to complete the publication.</p>
 
@@ -468,12 +468,24 @@ Folder: / (root)
 
 <h2 id="17-comparar-a-branch-de-desenvolvimento-com-a-main">17. Compare the development branch with <code class="language-plaintext highlighter-rouge">main</code></h2>
 
-<p>Before deleting the branch (section 14), you can check if there are still differences between it and the <code class="language-plaintext highlighter-rouge">main</code>:</p>
+<p>Before deleting the branch (section 14), you can compare the file trees at the tips of both branches:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">diff</span><span class="w"> </span><span class="nx">main</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span></code></pre></div></div>
 
-<p>If the command produces no output, both branch tips have the same file contents. Check separately that the development branch has been merged before deleting it.</p>
+<p>If there is no output, the two branch-tip trees have the same contents. This does not prove that the <code class="language-plaintext highlighter-rouge">nova-home</code> commit is part of <code class="language-plaintext highlighter-rouge">main</code>. To check ancestry:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git merge-base --is-ancestor nova-home main
+if ($LASTEXITCODE -eq 0) {
+  "nova-home is an ancestor of main."
+} elseif ($LASTEXITCODE -eq 1) {
+  "nova-home is not an ancestor of main; review the integration history."
+} else {
+  throw "Unable to check branch ancestry."
+}
+</code></pre></div></div>
+
+<p>The command returns 0 when the tip commit of <code class="language-plaintext highlighter-rouge">nova-home</code> is an ancestor of <code class="language-plaintext highlighter-rouge">main</code>, 1 when it is not, and another code on error. If the changes were integrated with squash or rebase, also review the history because those operations can recreate commits with different identifiers.</p>
 
 <p>It is also possible to compare branches directly on GitHub.</p>
 
@@ -837,6 +849,9 @@ main
                     │
                     ▼
              git push origin main
+                    │
+                    ▼
+       restore GitHub Pages source to main
                     │
                     ▼
               delete branch

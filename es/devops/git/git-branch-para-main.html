@@ -133,7 +133,7 @@ permalink: /es/devops/git/git-branch-para-main.html
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Esto trae los cambios de GitHub a tu <code class="language-plaintext highlighter-rouge">main</code>.</p>
+<p>Este comando obtiene e integra los cambios de <code class="language-plaintext highlighter-rouge">origin/main</code> en la rama local <code class="language-plaintext highlighter-rouge">main</code> actual. Los commits que solo existan en la rama local se conservan, por lo que <code class="language-plaintext highlighter-rouge">main</code> todavía puede diferir de la rama remota.</p>
 
 <blockquote>
   <p>Si además quieres eliminar referencias de seguimiento obsoletas de ramas que ya borraste en GitHub, ejecuta <code class="language-plaintext highlighter-rouge">git fetch --prune</code> antes de <code class="language-plaintext highlighter-rouge">pull</code>.</p>
@@ -396,7 +396,7 @@ Carpeta: / (raíz)
 
 <h2 id="14-excluir-a-branch-de-desenvolvimento">14. Eliminar la rama de desarrollo</h2>
 
-<p>Una vez completado y publicado el merge, la rama de desarrollo ya cumplió su función. Para mantener ordenado el repositorio, elimínala:</p>
+<p>Una vez completado y publicado el merge, la rama de desarrollo ya cumplió su función. Si GitHub Pages todavía usa <code class="language-plaintext highlighter-rouge">nova-home</code> como origen de publicación, primero sigue la sección 15 y espera a que el sitio se publique desde <code class="language-plaintext highlighter-rouge">main</code>; solo entonces elimina la rama:</p>
 
 <p>En local:</p>
 
@@ -416,7 +416,7 @@ Carpeta: / (raíz)
 
 <h2 id="15-voltar-o-github-pages-para-a-main">15. Restaurar el origen de GitHub Pages a <code class="language-plaintext highlighter-rouge">main</code></h2>
 
-<p>Si usaste GitHub Pages para probar la rama de desarrollo, vuelve a la configuración:</p>
+<p>Si usaste GitHub Pages para probar la rama de desarrollo, restaura el origen a <code class="language-plaintext highlighter-rouge">main</code> antes de eliminar <code class="language-plaintext highlighter-rouge">nova-home</code>. Ve a la configuración:</p>
 
 <p><strong>Repositorio → Configuración → Pages</strong></p>
 
@@ -434,7 +434,7 @@ Carpeta: / (raíz)
 
 <p><strong>Guardar</strong></p>
 
-<p>El sitio web oficial volverá a publicarse desde la rama <code class="language-plaintext highlighter-rouge">main</code>.</p>
+<p>Después de guardar, el sitio web oficial volverá a publicarse desde <code class="language-plaintext highlighter-rouge">main</code>.</p>
 
 <p>Puede que debas esperar unos momentos a que GitHub Pages termine la publicación.</p>
 
@@ -468,12 +468,24 @@ Carpeta: / (raíz)
 
 <h2 id="17-comparar-a-branch-de-desenvolvimento-com-a-main">17. Comparar la rama de desarrollo con <code class="language-plaintext highlighter-rouge">main</code></h2>
 
-<p>Antes de eliminar la rama (sección 14), puedes comprobar si todavía hay diferencias entre ella y la rama <code class="language-plaintext highlighter-rouge">main</code>:</p>
+<p>Antes de eliminar la rama (sección 14), puedes comparar los árboles de archivos en las puntas de ambas ramas:</p>
 
 <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">diff</span><span class="w"> </span><span class="nx">main</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
 </span></code></pre></div></div>
 
-<p>Si el comando no produce salida, las puntas de ambas ramas tienen el mismo contenido. Antes de eliminar la rama, comprueba por separado que la rama de desarrollo se haya integrado.</p>
+<p>Si no hay salida, los árboles de los commits de ambas ramas tienen el mismo contenido. Esto no demuestra que el commit de <code class="language-plaintext highlighter-rouge">nova-home</code> forme parte de <code class="language-plaintext highlighter-rouge">main</code>. Para comprobar la ancestralidad:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git merge-base --is-ancestor nova-home main
+if ($LASTEXITCODE -eq 0) {
+  "nova-home es antecesora de main."
+} elseif ($LASTEXITCODE -eq 1) {
+  "nova-home no es antecesora de main; revisa el historial de integración."
+} else {
+  throw "No se pudo comprobar la ancestralidad de las ramas."
+}
+</code></pre></div></div>
+
+<p>El comando devuelve 0 cuando el commit de punta de <code class="language-plaintext highlighter-rouge">nova-home</code> es antecesor de <code class="language-plaintext highlighter-rouge">main</code>, 1 cuando no lo es y otro código si hay un error. Si los cambios se integraron mediante squash o rebase, revisa también el historial, ya que esas operaciones pueden recrear commits con otros identificadores.</p>
 
 <p>También es posible comparar ramas directamente en GitHub.</p>
 
@@ -837,6 +849,9 @@ main
                     │
                     ▼
              git push origin main
+                    │
+                    ▼
+       restaurar el origen de Pages a main
                     │
                     ▼
               eliminar la rama

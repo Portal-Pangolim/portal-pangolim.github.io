@@ -1017,10 +1017,12 @@ Não → falha
 Exemplo:
 
 ```bash
-curl -f http://localhost:8080/health
+test "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost:8080/health)" = "200"
 ```
 
-Se o comando retornar erro:
+Esse teste só termina com sucesso quando a resposta é exatamente HTTP 200. Outros códigos HTTP e falhas de conexão fazem o teste falhar.
+
+Se o teste falhar:
 
 ```text
 Deploy
@@ -1209,6 +1211,7 @@ docker build -t minha-aplicacao:1.0 .
 ### Etapa 5 — Registry
 
 ```bash
+docker tag minha-aplicacao:1.0 registry.exemplo.com/minha-aplicacao:1.0
 docker push registry.exemplo.com/minha-aplicacao:1.0
 ```
 
@@ -2153,10 +2156,29 @@ spec:
             - containerPort: 80
 ```
 
-Aplicar:
+Exemplo de Service interno (`ClusterIP`):
+
+```yaml
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: infra-linux-cicd
+
+spec:
+  type: ClusterIP
+  selector:
+    app: infra-linux-cicd
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+```
+
+Aplicar os dois manifestos:
 
 ```bash
-kubectl apply -f deployment.yaml
+kubectl apply -f deployment.yaml -f service.yaml
 ```
 
 Verificar:
@@ -2164,7 +2186,10 @@ Verificar:
 ```bash
 kubectl get deployment
 kubectl get pods
+kubectl get service infra-linux-cicd
 ```
+
+Esse Service só é acessível dentro do cluster. Para expor a aplicação externamente, configure o tipo de Service ou um recurso de entrada adequado à arquitetura.
 
 ---
 

@@ -52,7 +52,7 @@ git show v1.2.0
 gh release create v1.2.0 --title "Versão 1.2.0" --notes "Resumo das mudanças."
 gh release list
 ```
-Publicar uma release é público e pode criar uma tag ausente. Revise repositório, tag, artefatos e notas.
+Uma release segue as regras de acesso do repositório: pessoas com acesso de leitura podem visualizá-la. Publicá-la em um repositório privado não o torna público. O comando também pode criar uma tag ausente. Revise repositório, tag, artefatos e notas.
 
 <h2 id="json-e-jq">JSON e jq</h2>
 `--json` escolhe campos e `--jq` filtra com jq, que deve estar instalado.

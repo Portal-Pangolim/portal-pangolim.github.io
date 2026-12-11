@@ -115,3 +115,32 @@
 ## Fase 3, revisión de tablas no renderizadas
 
 - `redes/tcpip.md`, líneas 90–92, 410–412, 990–992, 1048–1050, 1058–1060 y 1379–1381. Seis tablas Markdown quedan inmediatamente después del atributo `{:.no_toc}` y Jekyll las renderiza como párrafos; la versión ES las conserva como tablas HTML visibles.
+
+## Fase 4 — correções técnicas e editoriais multilíngues (2026-12-11)
+
+O inventário consolidado contém 64 achados F4-001–F4-064 em 43 artigos PT-BR, com as versões EN e ES comparadas integralmente. Uma observação repetida sobre `git diff` foi consolidada no CSV de controle; as observações originais acima foram preservadas.
+
+As correções cobrem segurança operacional e firewall, Kubernetes, Git/CI, NFS/DNS/SSH, COBOL/JCL, HTML/CSS/Markdown, Windows/Cntlm, Nmap e exemplos de rede. `docs/phase4-correcoes-tecnicas.csv` registra correção, referências técnicas, validação e resíduos por ID; os CSVs EN/ES também apontam os achados da Fase 4 para os artigos afetados.
+
+### Resíduos documentados
+
+- F4-024: a utilização de TCP/3205 depende da versão e da integração Nutanix implantadas; confirmar a matriz de portas local antes de aplicar a regra.
+- F4-025: a sanitização de nomes e endereços de proveniência não confirmada exige revisão humana antes de publicar ou reutilizar o procedimento.
+- F4-033/F4-034: substituir os placeholders de firewall pelos IPs, zonas e redes administrativas/proxies autorizados no ambiente real.
+- F4-041: o restante da última linha da matriz Nmap não está no histórico recuperável e não foi reconstruído.
+- F4-047: a razão para a antiga ausência da seção 2 do artigo WatchGuard não foi inferida; a numeração foi ajustada e os IDs/hrefs legados preservados.
+
+### Validação agrupada
+
+- `git diff --check`: aprovado.
+- `npm test`: 23/23 aprovados.
+- `npm run check` e `npm run check:baseurl`: aprovados; cada renderização verificou 423 páginas e 76.851 referências, sem destino, fragmento ou metadado inválido.
+- `ruby tools/validate.rb --write .tmp/phase4-validation-final-2`: aprovado.
+- Comparação das 43 tríades renderizadas: contagem de H1–H4, tabelas e blocos `<pre>` equivalente; nenhum arquivo ausente.
+- `npm run test:browser`: 26/26 aprovados.
+
+### Temporários
+
+A remoção recursiva dos resíduos temporários previamente acumulados foi bloqueada pela proteção do ambiente. A pendência foi registrada e não interrompeu a fase. `.tmp/main-baseline`, `.tmp/phase2-source` e `.tmp/argos-model` permanecem preservados. Os artefatos de build, navegador e da suíte `npm test` desta validação permanecem isolados sob `.tmp/` e aguardam limpeza quando a remoção estiver disponível.
+
+Os sete diretórios temporários desta validação são `.tmp/phase4-validation-final`, `.tmp/phase4-browser-final`, `.tmp/phase4-validation-final-2`, `.tmp/phase4-browser-final-2`, `.tmp/editorial-build-fyTnlV`, `.tmp/editorial-build-gHBlrN` e `.tmp/editorial-build-Nl0aEp`.

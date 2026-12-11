@@ -379,7 +379,7 @@ Restart Count
 
 <h2 id="livenessprobe-derrubando-o-container">Liveness probe failures trigger container restarts</h2>
 
-<p>When the <code class="language-plaintext highlighter-rouge">livenessProbe</code> check fails repeatedly and reaches the configured failure threshold, Kubernetes restarts the container.</p>
+<p>When the <code class="language-plaintext highlighter-rouge">livenessProbe</code> fails consecutively the number of times set by <code class="language-plaintext highlighter-rouge">failureThreshold</code> (3 by default), the kubelet considers the container unhealthy and restarts it.</p>
 
 <p>Check:</p>
 
@@ -522,7 +522,6 @@ kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
   <li>incorrect <code class="language-plaintext highlighter-rouge">targetPort</code></li>
   <li>the application listens on a different port</li>
   <li>incorrectly named port</li>
-  <li>the containerized application does not listen on the expected port</li>
 </ul>
 
 <p>Correct example:</p>
@@ -536,6 +535,8 @@ kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Service porta 80 --&gt; Container porta 8080
 </code></pre></div></div>
+
+<p>The Pod's <code class="language-plaintext highlighter-rouge">containerPort</code> field is informational and does not need to be declared for a numeric port that is already listening in the container. For a numeric <code class="language-plaintext highlighter-rouge">targetPort</code>, confirm that the application is actually listening on that port; a named <code class="language-plaintext highlighter-rouge">targetPort</code> must match a name declared under a Pod <code class="language-plaintext highlighter-rouge">containerPort</code>.</p>
 
 <hr>
 

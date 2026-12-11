@@ -37,7 +37,7 @@ title: Exercícios de COBOL
 
 Liste as quatro divisões de um programa COBOL, na ordem correta, e diga quais são obrigatórias.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 1. `IDENTIFICATION DIVISION` (obrigatória)
@@ -51,7 +51,7 @@ Liste as quatro divisões de um programa COBOL, na ordem correta, e diga quais s
 
 Em quais colunas começam a Área A e a Área B no formato fixo? Em qual delas deve começar o `DISPLAY`?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 A Área A vai das colunas 8 a 11, e a Área B, das colunas 12 a 72. Comandos como `DISPLAY` começam na **Área B** (coluna 12 em diante).
@@ -62,7 +62,7 @@ A Área A vai das colunas 8 a 11, e a Área B, das colunas 12 a 72. Comandos com
 
 Escreva um programa que exiba a mensagem `OLA, COBOL!` e encerre.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -87,7 +87,7 @@ Encontre os erros do trecho abaixo:
        01 WS-VALOR    PIC 9(5)V99
 ```
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 1. `DATA` é uma palavra reservada e não pode ser nome de variável.
@@ -103,7 +103,7 @@ Encontre os erros do trecho abaixo:
 
 Escreva o comando para compilar o arquivo `ola.cob` em um executável chamado `ola`, e o comando para executá-lo.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```bash
@@ -117,7 +117,7 @@ cobc -x ola.cob -o ola
 
 Qual é a diferença entre compilar com `cobc -x` e com `cobc -m`?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 `cobc -x` gera um **executável** (programa principal). `cobc -m` gera um **módulo dinâmico**, carregado em tempo de execução por um `CALL`, usado para subprogramas.
@@ -132,7 +132,7 @@ Qual é a diferença entre compilar com `cobc -x` e com `cobc -m`?
 
 Escreva um programa que declare dois números (`WS-A` com 10 e `WS-B` com 3), calcule a soma, a subtração, a multiplicação e a divisão, e exiba cada resultado.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -167,7 +167,7 @@ Escreva um programa que declare dois números (`WS-A` com 10 e `WS-B` com 3), ca
 
 Receba uma nota (0 a 10) pelo teclado e exiba `APROVADO` se for maior ou igual a 7, `RECUPERACAO` se estiver entre 5 e 6,99, ou `REPROVADO` nos demais casos.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -199,7 +199,7 @@ Receba uma nota (0 a 10) pelo teclado e exiba `APROVADO` se for maior ou igual a
 
 Exiba a tabuada do 7, de 1 a 10, usando `PERFORM VARYING`.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -226,7 +226,7 @@ Exiba a tabuada do 7, de 1 a 10, usando `PERFORM VARYING`.
 
 Receba números pelo teclado até que o usuário digite `0`. Ao final, exiba a **soma** e a **quantidade** de números digitados (sem contar o zero).
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -269,7 +269,7 @@ Escreva a declaração `PIC` adequada para cada dado:
 3. Salário com 2 casas decimais, até 99.999,99.
 4. Saldo bancário que pode ser negativo, com 2 casas decimais e até 7 dígitos inteiros.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -285,7 +285,7 @@ Escreva a declaração `PIC` adequada para cada dado:
 
 Crie um grupo `WS-ALUNO` com matrícula (5 dígitos), nome (30 caracteres) e uma tabela com 4 notas (cada uma `99V9`). Em seguida, calcule e exiba a média das notas.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -325,7 +325,7 @@ Crie um grupo `WS-ALUNO` com matrícula (5 dígitos), nome (30 caracteres) e uma
 
 Explique para que serve `REDEFINES` e dê um exemplo em que uma data `AAAAMMDD` (8 dígitos) também possa ser acessada separadamente como ano, mês e dia.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 `REDEFINES` permite que **dois nomes descrevam a mesma área de memória** com layouts diferentes.
@@ -350,7 +350,7 @@ Ao mover `20240131` para `WS-DATA`, `WS-ANO` vale `2024`, `WS-MES` vale `01` e `
 
 Escreva a parte de declaração (`SELECT` e `FD`) de um arquivo sequencial de texto `funcionarios.dat`, com registros contendo matrícula (5 dígitos), nome (30 caracteres) e salário (`9(05)V99`). Inclua `FILE STATUS`.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -379,7 +379,7 @@ Escreva a parte de declaração (`SELECT` e `FD`) de um arquivo sequencial de te
 
 Usando o arquivo do exercício anterior, escreva um programa que **leia todos os registros** e exiba o **total da folha** (soma dos salários) ao final.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -416,7 +416,7 @@ Usando o arquivo do exercício anterior, escreva um programa que **leia todos os
 
 O que significam os `FILE STATUS` `00`, `10`, `22` e `23`?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 - `00`: operação concluída com sucesso.
@@ -430,7 +430,7 @@ O que significam os `FILE STATUS` `00`, `10`, `22` e `23`?
 
 Descreva o que acontece quando um programa abre um arquivo existente com `OPEN OUTPUT`, e qual `OPEN` deveria usar para **acrescentar** registros ao final.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 `OPEN OUTPUT` **apaga o conteúdo** anterior do arquivo e começa um novo. Para acrescentar registros ao final, use `OPEN EXTEND`.
@@ -453,7 +453,7 @@ Reescreva o programa abaixo dividindo a lógica em três parágrafos: `INICIALIZ
            STOP RUN.
 ```
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -480,7 +480,7 @@ Reescreva o programa abaixo dividindo a lógica em três parágrafos: `INICIALIZ
 
 Crie um subprograma `DOBRO` que receba um número e devolva o dobro dele, e um programa principal que o chame com o valor `25`.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 **Subprograma `dobro.cob`:**
@@ -532,7 +532,7 @@ cobc -x principal.cob
 
 Qual a diferença entre passar um parâmetro `BY REFERENCE` e `BY CONTENT`?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 Em `BY REFERENCE` (padrão), o subprograma trabalha no **mesmo campo** do chamador, e as alterações voltam. Em `BY CONTENT`, recebe uma **cópia**, e as alterações não afetam o campo do chamador.
@@ -543,7 +543,7 @@ Em `BY REFERENCE` (padrão), o subprograma trabalha no **mesmo campo** do chamad
 
 Crie um copybook `PRODUTO.cpy` com o registro de um produto (código com 5 dígitos, descrição com 30 caracteres e preço `9(05)V99`) e mostre como incluí-lo na `WORKING-STORAGE SECTION`.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 **`PRODUTO.cpy`:**
@@ -572,7 +572,7 @@ Crie um copybook `PRODUTO.cpy` com o registro de um produto (código com 5 dígi
 
 Escreva o comando SQL embutido que busque o nome de um cliente cujo código está em `WS-CODIGO` e guarde o resultado em `WS-NOME`.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -590,7 +590,7 @@ Escreva o comando SQL embutido que busque o nome de um cliente cujo código est�
 
 Qual `SQLCODE` indica sucesso, e qual indica que nenhuma linha foi encontrada ou que o cursor acabou?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 `0` indica sucesso, e `+100` indica que não há mais linhas (ou nenhuma foi encontrada).
@@ -601,7 +601,7 @@ Qual `SQLCODE` indica sucesso, e qual indica que nenhuma linha foi encontrada ou
 
 Liste, em ordem, os quatro comandos usados para trabalhar com um cursor, e escreva o laço que exiba o código e o nome de todos os clientes com saldo maior que `WS-MINIMO`.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 A ordem é: `DECLARE`, `OPEN`, `FETCH` (repetido) e `CLOSE`.
@@ -635,7 +635,7 @@ A ordem é: `DECLARE`, `OPEN`, `FETCH` (repetido) e `CLOSE`.
 
 Por que uma coluna que aceita `NULL` precisa de um indicador de nulo? Como testar se o valor lido era nulo?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 Porque `NULL` não tem representação em uma variável COBOL comum. O **indicador de nulo** (`PIC S9(04) COMP`) informa se o valor veio como `NULL`. Se o indicador for **menor que zero**, o valor é nulo.
@@ -656,7 +656,7 @@ Porque `NULL` não tem representação em uma variável COBOL comum. O **indicad
 
 Explique a diferença entre processamento **batch** e **online**, com um exemplo de cada.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 **Batch:** processa grandes volumes sem interação com o usuário, normalmente agendado. Exemplo: fechamento mensal ou folha de pagamento.
@@ -669,7 +669,7 @@ Explique a diferença entre processamento **batch** e **online**, com um exemplo
 
 Qual é a diferença entre um dataset **sequencial** e um dataset **particionado (PDS)**? Como se indica um membro de um PDS?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 Um dataset **sequencial** é um conjunto único de registros. Um **PDS** é uma biblioteca com vários **membros**, cada um funcionando como um arquivo separado. O membro é indicado entre parênteses depois do nome, como `USUARIO.COBOL.FONTE(CLIENTES)`.
@@ -680,7 +680,7 @@ Um dataset **sequencial** é um conjunto único de registros. Um **PDS** é uma 
 
 Em que ferramenta se consulta a saída de um job e o seu código de retorno? Quais DDs normalmente se examinam primeiro em caso de erro?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 No **SDSF**. Em caso de erro, examinam-se `JESMSGLG`, `JESJCL` e a saída do programa (`SYSOUT` ou `SYSPRINT`).
@@ -691,7 +691,7 @@ No **SDSF**. Em caso de erro, examinam-se `JESMSGLG`, `JESJCL` e a saída do pro
 
 Qual é o tamanho máximo de um nome de dataset e de cada qualificador?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 O nome completo tem até **44 caracteres**, e cada qualificador tem até **8 caracteres**, separados por ponto.
@@ -706,7 +706,7 @@ O nome completo tem até **44 caracteres**, e cada qualificador tem até **8 car
 
 Escreva um JCL que execute o programa `CLIENTES` (módulo em `USUARIO.COBOL.LOAD`), com entrada em `USUARIO.CLIENTES.DADOS` (nome de DD `ENTRADA`) e saída direcionada para o spool no DD `SYSOUT`.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```jcl
@@ -724,7 +724,7 @@ Escreva um JCL que execute o programa `CLIENTES` (módulo em `USUARIO.COBOL.LOAD
 
 Complete o JCL para criar um novo dataset de saída `USUARIO.CLIENTES.RELAT`, com registros de 80 bytes de tamanho fixo em bloco, 5 trilhas de espaço primário e 5 de secundário, de modo que ele seja catalogado em caso de sucesso e apagado em caso de falha.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```jcl
@@ -740,7 +740,7 @@ Complete o JCL para criar um novo dataset de saída `USUARIO.CLIENTES.RELAT`, co
 
 Qual a função de cada um dos comandos `JOB`, `EXEC` e `DD`?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 - `JOB`: identifica e inicia o job.
@@ -753,7 +753,7 @@ Qual a função de cada um dos comandos `JOB`, `EXEC` e `DD`?
 
 Escreva um JCL com dois passos, em que o segundo (`PGM=RELATORIO`) só execute se o primeiro (`PGM=CLIENTES`) terminar com código de retorno `0`. Use `IF/THEN/ELSE`.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```jcl
@@ -765,8 +765,11 @@ Escreva um JCL com dois passos, em que o segundo (`PGM=RELATORIO`) só execute s
 //PASSO02    EXEC PGM=RELATORIO
 //STEPLIB    DD DSN=USUARIO.COBOL.LOAD,DISP=SHR
 //SYSOUT     DD SYSOUT=*
+//         ELSE
 //         ENDIF
 ```
+
+A cláusula `ELSE` fica vazia porque o enunciado não define uma ação para o caso de falha; nessa situação, o JCL ignora `PASSO02`.
 
 </details>
 
@@ -774,7 +777,7 @@ Escreva um JCL com dois passos, em que o segundo (`PGM=RELATORIO`) só execute s
 
 O que significam os erros `S806`, `S0C7` e `SB37`?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 - `S806`: módulo de carga não encontrado (confira `STEPLIB` ou `JOBLIB`).
@@ -793,7 +796,7 @@ No programa COBOL abaixo, qual deve ser o nome do DD no JCL?
 
 Escreva a linha de DD apontando para o dataset `USUARIO.VENDAS.MENSAL`.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 O nome do DD é o informado em `ASSIGN TO`, ou seja, `VENDAS`.
@@ -812,7 +815,7 @@ O nome do DD é o informado em `ASSIGN TO`, ou seja, `VENDAS`.
 
 Explique a diferença entre **transação**, **programa** e **tarefa** no CICS.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 - **Transação:** unidade de trabalho identificada por um código de até 4 caracteres (TRANSID).
@@ -825,7 +828,7 @@ Explique a diferença entre **transação**, **programa** e **tarefa** no CICS.
 
 Qual comando deve terminar um programa CICS, em vez de `STOP RUN`?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -839,7 +842,7 @@ Qual comando deve terminar um programa CICS, em vez de `STOP RUN`?
 
 Explique por que o modelo **pseudoconversacional** é preferido e qual o papel da COMMAREA nele.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 No modelo pseudoconversacional, a tarefa **termina** depois de enviar a tela e libera memória e outros recursos enquanto o usuário digita. Isso permite atender muito mais usuários ao mesmo tempo. A **COMMAREA** guarda as informações que o programa precisa lembrar entre uma interação e a seguinte, já que a tarefa anterior terminou.
@@ -850,7 +853,7 @@ No modelo pseudoconversacional, a tarefa **termina** depois de enviar a tela e l
 
 Como o programa descobre que é a **primeira execução** da transação? Escreva o teste em COBOL.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 Verificando o tamanho da COMMAREA recebida. Se for zero, é a primeira execução.
@@ -869,7 +872,7 @@ Verificando o tamanho da COMMAREA recebida. Se for zero, é a primeira execuçã
 
 Escreva o comando CICS que lê o registro do arquivo `CLIENTES` com chave `WS-CODIGO`, guardando o resultado em `WS-REG-CLIENTE`, e o trecho que trate `NOTFND`.
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 ```cobol
@@ -884,7 +887,7 @@ Escreva o comando CICS que lê o registro do arquivo `CLIENTES` com chave `WS-CO
                WHEN DFHRESP(NORMAL)
                    PERFORM EXIBE-CLIENTE
                WHEN DFHRESP(NOTFND)
-                   DISPLAY-MENSAGEM-NAO-ENCONTRADO
+                   PERFORM DISPLAY-MENSAGEM-NAO-ENCONTRADO
                WHEN OTHER
                    PERFORM TRATA-ERRO
            END-EVALUATE.
@@ -898,7 +901,7 @@ Em um programa real, no lugar de uma mensagem solta, o texto seria enviado ao us
 
 Qual a diferença entre `EXEC CICS LINK` e `EXEC CICS XCTL`?
 
-<details>
+<details markdown="1">
 <summary>Ver gabarito</summary>
 
 `LINK` chama outro programa e, quando ele termina, o controle **volta** ao chamador. `XCTL` **transfere** o controle ao outro programa, e o programa original não retoma a execução.

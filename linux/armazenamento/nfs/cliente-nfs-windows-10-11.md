@@ -146,7 +146,7 @@ mount.exe -o anon \\192.0.2.16\dados Z:
 Resultado esperado:
 
 ```text
-Z: agora está conectado a \\\192.0.2.16\dados
+Z: agora está conectado a \\192.0.2.16\dados
 
 O comando foi concluído com êxito.
 ```
@@ -257,7 +257,7 @@ Não deverá retornar nenhuma unidade.
 Montar:
 
 ```powershell
-mount.exe -o anon \\\192.0.2.16\dados Z:
+mount.exe -o anon \\192.0.2.16\dados Z:
 ```
 
 Desmontar:
@@ -365,7 +365,7 @@ Verifique no servidor:
 Monte novamente:
 
 ```powershell
-mount.exe -o anon \\\192.0.2.16\dados Z:
+mount.exe -o anon \\192.0.2.16\dados Z:
 ```
 
 ---

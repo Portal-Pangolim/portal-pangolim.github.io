@@ -226,11 +226,13 @@ Verifique:
 getenforce
 ```
 
-Caso esteja em **Enforcing**, execute:
+Consulte os valores atuais das permissões SELinux para NFS:
 
 ```bash
-setsebool -P nfs_export_all_rw on
+getsebool nfs_export_all_rw nfs_export_all_ro
 ```
+
+**Não habilite `nfs_export_all_rw` como correção genérica.** Esse booleano é global e permite ao NFS exportar qualquer arquivo ou diretório, não apenas `/dados`; no Rocky Linux 9/RHEL a política padrão pode deixá-lo habilitado. Antes de alterar um booleano global, inventarie todas as exportações e avalie o impacto em cada uma. Para uma negação SELinux, examine os registros AVC e configure o contexto SELinux adequado somente para o caminho autorizado, conforme a política e os requisitos de leitura/escrita. Consulte a [orientação da Red Hat sobre NFS e SELinux](https://access.redhat.com/articles/6964380).
 
 ---
 

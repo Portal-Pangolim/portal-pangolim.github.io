@@ -1134,10 +1134,12 @@ No → failure
 
 <p>Example:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-f</span> http://localhost:8080/health
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>test "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost:8080/health)" = "200"
 </code></pre></div></div>
 
-<p>If the command returns an error:</p>
+<p>This test exits successfully only when the response is exactly HTTP 200. Other HTTP codes and connection failures make it fail.</p>
+
+<p>If the test fails:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Deploy
   ↓
@@ -1316,7 +1318,8 @@ git push
 
 <h3 id="etapa-5--registry">Step 5 — Registry</h3>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker push registry.exemplo.com/minha-aplicacao:1.0
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker tag minha-aplicacao:1.0 registry.exemplo.com/minha-aplicacao:1.0
+docker push registry.exemplo.com/minha-aplicacao:1.0
 </code></pre></div></div>
 
 <h3 id="etapa-6--deploy">Step 6 — Deploy</h3>
@@ -2174,43 +2177,64 @@ Service
 
 <p>Example Deployment:</p>
 
-<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">apps/v1</span>
-<span class="na">kind</span><span class="pi">:</span> <span class="s">Deployment</span>
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code>apiVersion: apps/v1
+kind: Deployment
 
-<span class="na">metadata</span><span class="pi">:</span>
-  <span class="na">name</span><span class="pi">:</span> <span class="s">infra-linux-cicd</span>
+metadata:
+  name: infra-linux-cicd
 
-<span class="na">spec</span><span class="pi">:</span>
-  <span class="na">replicas</span><span class="pi">:</span> <span class="m">2</span>
+spec:
+  replicas: 2
 
-  <span class="na">selector</span><span class="pi">:</span>
-    <span class="na">matchLabels</span><span class="pi">:</span>
-      <span class="na">app</span><span class="pi">:</span> <span class="s">infra-linux-cicd</span>
+  selector:
+    matchLabels:
+      app: infra-linux-cicd
 
-  <span class="na">template</span><span class="pi">:</span>
-    <span class="na">metadata</span><span class="pi">:</span>
-      <span class="na">labels</span><span class="pi">:</span>
-        <span class="na">app</span><span class="pi">:</span> <span class="s">infra-linux-cicd</span>
+  template:
+    metadata:
+      labels:
+        app: infra-linux-cicd
 
-    <span class="na">spec</span><span class="pi">:</span>
-      <span class="na">containers</span><span class="pi">:</span>
-        <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
-          <span class="na">image</span><span class="pi">:</span> <span class="s">nginx:alpine</span>
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
 
-          <span class="na">ports</span><span class="pi">:</span>
-            <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">80</span>
+          ports:
+            - containerPort: 80
 </code></pre></div></div>
 
-<p>Apply:</p>
+<p>Example of an internal <code>ClusterIP</code> Service:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> deployment.yaml
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code>apiVersion: v1
+kind: Service
+
+metadata:
+  name: infra-linux-cicd
+
+spec:
+  type: ClusterIP
+  selector:
+    app: infra-linux-cicd
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+</code></pre></div></div>
+
+<p>Apply both manifests:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> deployment.yaml <span class="nt">-f</span> service.yaml
 </code></pre></div></div>
 
 <p>Check:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployment
 kubectl get pods
+kubectl get service infra-linux-cicd
 </code></pre></div></div>
+
+<p>This Service is reachable only from within the cluster. To expose the application externally, configure a Service type or an ingress resource that matches the architecture.</p>
 
 <hr>
 

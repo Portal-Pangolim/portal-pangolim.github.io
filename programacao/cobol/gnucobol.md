@@ -430,7 +430,7 @@ O GnuCOBOL não exige uma IDE: um editor de texto e o terminal bastam. Opções 
 | Módulo não encontrado ao usar `CALL` | `COB_LIBRARY_PATH` não definido ou módulo não compilado com `-m` | Compile o módulo e defina a variável |
 | Arquivo não encontrado ao abrir | Caminho incorreto ou `COB_FILE_PATH` mal definido | Confira o caminho e o diretório de execução |
 | Programa não encerra ou executa além do esperado | `STOP RUN` ou `GOBACK` ausente | Inclua o encerramento ao final da lógica |
-| Comportamento diferente do esperado após atualizar | Mais de uma versão do `cobc` instalada | Verifique `which cobc` e `cobc --version` |
+| Comportamento diferente do esperado após atualizar | Mais de uma versão do `cobc` instalada | Confira qual executável está no `PATH`: `command -v cobc` no Linux/macOS, `Get-Command cobc` no PowerShell ou `where.exe cobc` no Prompt de Comando; depois confira `cobc --version` |
 
 ---
 

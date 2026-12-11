@@ -93,11 +93,14 @@ dnf <span class="nb">install</span> <span class="nt">-y</span> curl wget vim git
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl disable <span class="nt">--now</span> firewalld
 </code></pre></div></div>
 
-<p>If you prefer to keep the firewall active, minimum ports:</p>
+<p>If you keep the firewall active, these are inbound Kubernetes component ports; the default NodePort range is needed only when that Service type is used:</p>
 <ul>
-  <li>Control plane: 6443, 2379-2380, 10250, 10259, 10257</li>
-  <li>Worker: 10250, 30000-32767</li>
+  <li>Control plane: TCP 6443, 2379-2380, 10250, 10259, and 10257</li>
+  <li>Worker: TCP 10250 and 10256</li>
+  <li>NodePort: TCP and UDP 30000-32767 on all nodes</li>
 </ul>
+
+<p>The CNI may also require node-to-node traffic depending on the encapsulation mode and enabled features. For example, Calico uses TCP 179 for BGP; IP-in-IP uses IP protocol 4 (not a TCP/UDP port); VXLAN uses UDP 4789; WireGuard may use UDP 51820 (IPv4) or 51821 (IPv6); and Typha uses TCP 5473 by default. These requirements are not all used at once. Check the exact CNI version and configuration, and allow only the necessary traffic between the relevant hosts.</p>
 
 <hr>
 

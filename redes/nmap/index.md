@@ -104,7 +104,7 @@ Scripts NSE, quando autorizados
 Validação no ativo e relatório
 ```
 
-Por padrão, o Nmap tenta descobrir hosts antes de varrer portas. Use `-sn` quando quiser somente descoberta; use `-Pn` apenas com justificativa, pois ele assume os alvos como ativos e pode ampliar a duração da execução.
+Por padrão, o Nmap tenta descobrir hosts antes de varrer portas. Use `-sn` quando quiser somente descoberta. `-Pn` ignora a descoberta de hosts e trata todos os endereços de destino como ativos para as varreduras solicitadas; isso pode ampliar a duração da execução. Use-o somente quando houver justificativa, como em redes nas quais a descoberta normal esteja bloqueada ([documentação oficial do Nmap](https://nmap.org/book/man-host-discovery.html)).
 
 ## 5. Estados de porta
 

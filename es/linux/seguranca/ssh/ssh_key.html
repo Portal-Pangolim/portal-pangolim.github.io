@@ -150,8 +150,10 @@ id_ed25519.pub   # Chave pública
 
 <p>Si funciona la autenticación mediante contraseña, puedes copiar la clave directamente desde PowerShell:</p>
 
-<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Content</span><span class="w"> </span><span class="nx">C:\Users\</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERNAME</span><span class="nx">\.ssh\id_ed25519.pub</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ssh</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">10.0.97.38</span><span class="w"> </span><span class="s2">"mkdir -p ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys"</span><span class="w">
-</span></code></pre></div></div>
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Get-Content C:\Users\$env:USERNAME\.ssh\id_ed25519.pub | ssh root@10.0.97.38 'umask 077; mkdir -p ~/.ssh; key=$(cat); grep -qxF -- "$key" ~/.ssh/authorized_keys 2&gt;/dev/null || printf "%s\n" "$key" &gt;&gt; ~/.ssh/authorized_keys'
+</code></pre></div></div>
+
+<p>El comando remoto compara la línea recibida con las claves instaladas y solo la añade si aún no existe. Por tanto, repetirlo no duplica la clave.</p>
 
 <p>En Rocky Linux, ajusta los permisos:</p>
 
@@ -261,28 +263,24 @@ authorizedkeysfile .ssh/authorized_keys
 
 <hr>
 
-<h2 id="7-remover-a-exigência-de-senha">7. Quitar el requisito de contraseña</h2>
+<h2 id="7-remover-a-exigência-de-senha">7. Revisar la política de autenticación</h2>
 
-<p>Edita el archivo:</p>
+<p><code class="language-plaintext highlighter-rouge">AuthenticationMethods</code> define los métodos que debe completar una sesión. <code class="language-plaintext highlighter-rouge">AuthenticationMethods password</code> exige autenticación por contraseña; mientras esa regla esté vigente, <code class="language-plaintext highlighter-rouge">PubkeyAuthentication yes</code> por sí solo no habilita el inicio de sesión con clave. <strong>No elimines la regla como solución genérica:</strong> puede representar la política aprobada del entorno.</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi /etc/ssh/sshd_config.d/99-local.conf
-</code></pre></div></div>
-
-<p>Quita:</p>
-
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AuthenticationMethods password
-</code></pre></div></div>
-
-<p>Conserva:</p>
+<p>Confirma la política con el equipo responsable antes de editar el archivo. Usa solo la configuración aprobada. Por ejemplo, si la política exige tanto una clave como una contraseña:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PubkeyAuthentication yes
+PasswordAuthentication yes
+AuthenticationMethods publickey,password
 </code></pre></div></div>
 
-<p>También puedes quitar la configuración directamente:</p>
+<p>Solo si se aprueba formalmente la autenticación exclusivamente con clave:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sed</span> <span class="nt">-i</span> <span class="s1">'/^AuthenticationMethods password$/d'</span> <span class="se">\</span>
-/etc/ssh/sshd_config.d/99-local.conf
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PubkeyAuthentication yes
+AuthenticationMethods publickey
 </code></pre></div></div>
+
+<p>Edita el archivo de configuración autorizado y conserva los demás controles. No uses una eliminación automática con <code class="language-plaintext highlighter-rouge">sed</code> que pueda borrar un requisito sin evaluar la política.</p>
 
 <hr>
 
@@ -300,16 +298,19 @@ authorizedkeysfile .ssh/authorized_keys
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sshd <span class="nt">-T</span> | <span class="nb">grep</span> <span class="nt">-Ei</span> <span class="s1">'^authenticationmethods|^pubkeyauthentication|^passwordauthentication'</span>
 </code></pre></div></div>
 
-<p>El resultado esperado es similar a:</p>
+<p>Compara el resultado con la política aprobada. Por ejemplo, una política de clave y contraseña puede mostrar:</p>
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pubkeyauthentication yes
-passwordauthentication yes
+authenticationmethods publickey,password
 </code></pre></div></div>
 
-<p>No debe aparecer:</p>
+<p>Una política de solo clave puede mostrar:</p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>authenticationmethods password
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pubkeyauthentication yes
+authenticationmethods publickey
 </code></pre></div></div>
+
+<p>No hay un único resultado esperado para todos los entornos. Si la configuración tiene bloques <code class="language-plaintext highlighter-rouge">Match</code>, valida también el contexto de conexión aplicable con las opciones <code class="language-plaintext highlighter-rouge">-C</code> de <code class="language-plaintext highlighter-rouge">sshd -T</code>.</p>
 
 <hr>
 

@@ -21,7 +21,7 @@ firebase --version
 firebase login
 firebase projects:list
 ```
-Em CI, use o método de autenticação recomendado e secrets protegidos. `firebase login:ci` pode emitir tokens duradouros; trate-os como segredo e prefira federação de identidade quando disponível.
+Em CI, configure Application Default Credentials (ADC) para uma conta de serviço do Google Cloud; a CLI detecta e usa essas credenciais. Para uma chave de conta de serviço, defina `GOOGLE_APPLICATION_CREDENTIALS` para o arquivo e armazene-o em um gerenciador de segredos, nunca no repositório. `firebase login:ci` está obsoleto; não o use em uma nova configuração de CI.
 
 <h2 id="projetos">Projetos</h2>
 Execute na raiz do projeto:

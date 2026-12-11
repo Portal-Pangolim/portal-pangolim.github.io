@@ -168,7 +168,7 @@ Normalmente o resultado será:
 main
 ```
 
-Também é possível listar todas as branches:
+Também é possível listar as branches locais:
 
 ```powershell
 git branch
@@ -186,13 +186,14 @@ O `*` indica a branch atual.
 
 ## 5. Atualize a main
 
-Antes de começar uma nova alteração, atualize a `main`:
+Antes de começar uma nova alteração, troque para a `main` e atualize-a:
 
 ```powershell
+git switch main
 git pull origin main
 ```
 
-Isso garante que você esteja trabalhando com a versão mais recente disponível no GitHub.
+`git pull origin main` busca e integra os commits remotos na branch atual. Com o comando `git switch main` executado antes, ele atualiza a `main` local; se você estiver em outra branch, integrará `origin/main` nela.
 
 > Se o projeto já teve outras branches mescladas e excluídas no GitHub, rode também `git fetch --prune` para limpar as referências locais de branches remotas que não existem mais.
 
@@ -281,7 +282,17 @@ Depois:
 git diff
 ```
 
-O `git diff` mostra exatamente as diferenças entre o conteúdo atual e o último commit.
+Sem opções, `git diff` compara a árvore de trabalho com o índice e mostra mudanças ainda não preparadas (unstaged). Para revisar as mudanças preparadas que entrarão no próximo commit, compare o índice com o último commit:
+
+```powershell
+git diff --cached
+```
+
+Para comparar as mudanças rastreadas da árvore de trabalho com o último commit, incluindo as preparadas e as não preparadas, use:
+
+```powershell
+git diff HEAD
+```
 
 Revise:
 
@@ -825,7 +836,7 @@ Pronto.
 | Clonar (SSH)                         | `git clone git@github.com:usuario/repo.git` |
 | Entrar no projeto                    | `cd pasta`                             |
 | Ver branch atual                     | `git branch --show-current`            |
-| Atualizar `main`                     | `git pull origin main`                 |
+| Integrar `origin/main` à branch atual (troque para `main` para atualizá-la) | `git pull origin main`                 |
 | Limpar referências remotas antigas   | `git fetch --prune`                    |
 | Criar branch                         | `git switch -c nome-da-branch`         |
 | Trocar de branch                     | `git switch nome-da-branch`            |

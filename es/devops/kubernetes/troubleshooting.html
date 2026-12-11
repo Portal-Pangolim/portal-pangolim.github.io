@@ -378,7 +378,7 @@ Restart Count
 
 <h2 id="livenessprobe-derrubando-o-container">Los fallos en la sonda de actividad reinician el contenedor</h2>
 
-<p>Cuando la comprobación de <code class="language-plaintext highlighter-rouge">livenessProbe</code> falla repetidamente y alcanza el umbral configurado, Kubernetes reinicia el contenedor.</p>
+<p>Cuando la <code class="language-plaintext highlighter-rouge">livenessProbe</code> falla de forma consecutiva el número de veces definido por <code class="language-plaintext highlighter-rouge">failureThreshold</code> (3 por defecto), kubelet considera que el contenedor no está saludable y lo reinicia.</p>
 
 <p>Comprueba:</p>
 
@@ -521,7 +521,6 @@ kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
   <li><code class="language-plaintext highlighter-rouge">targetPort</code> incorrecto</li>
   <li>la aplicación escucha en otro puerto</li>
   <li>nombre incorrecto para el puerto</li>
-  <li>la aplicación en el contenedor no escucha en el puerto esperado</li>
 </ul>
 
 <p>Ejemplo correcto:</p>
@@ -535,6 +534,8 @@ kubectl describe pod NOME_DO_POD <span class="nt">-n</span> default
 
 <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Puerto del Service 80 --&gt; Puerto del contenedor 8080
 </code></pre></div></div>
+
+<p>El campo <code class="language-plaintext highlighter-rouge">containerPort</code> del Pod es informativo y no es necesario declararlo para exponer un puerto numérico que ya está escuchando dentro del contenedor. Para un <code class="language-plaintext highlighter-rouge">targetPort</code> numérico, confirma que la aplicación realmente escucha en ese puerto; un <code class="language-plaintext highlighter-rouge">targetPort</code> con nombre debe coincidir con un nombre declarado en <code class="language-plaintext highlighter-rouge">containerPort</code> del Pod.</p>
 
 <hr>
 

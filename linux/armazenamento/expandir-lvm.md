@@ -1,6 +1,6 @@
 ---
 layout: default
-description: "Etapas para expandir armazenamento LVM e sistema de arquivos, com verificação dos volumes e do espaço disponível."
+description: "Etapas para criar e montar um novo volume LVM, configurar a montagem automática e verificar o resultado."
 title: LVM
 ---
 
@@ -167,8 +167,10 @@ Se tiver escolhido EXT4, substitua `xfs` por `ext4`.
 Testar:
 
 ```bash
-mount -a
+findmnt --verify --verbose
 ```
+
+O volume já está montado desde a etapa anterior. Por isso, `mount -a` pode ignorar esse filesystem e não comprovar que a nova entrada do `/etc/fstab` foi usada. `findmnt --verify --verbose` verifica as entradas do arquivo sem desmontar o volume. Para testar a montagem automática de ponta a ponta, programe uma janela segura, desmonte `/dados` e monte pelo ponto definido no `/etc/fstab` com `mount /dados`.
 
 ---
 
@@ -221,5 +223,5 @@ findmnt /dados
 
 blkid /dev/dados-vg/dados-lv
 
-mount -a
+findmnt --verify --verbose
 ```
