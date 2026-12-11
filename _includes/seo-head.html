@@ -1,0 +1,36 @@
+<meta name="description" content="{{ description | escape }}">
+<meta property="og:title" content="{{ seo_title | escape }}">
+<meta property="og:description" content="{{ description | escape }}">
+<meta property="og:type" content="{% if is_article %}article{% else %}website{% endif %}">
+<meta property="og:site_name" content="{{ site.title | escape }}">
+<meta property="og:locale" content="{{ language.og_locale | escape }}">
+{% assign social_image = site.social_image | default: '/images/pangolim.png' | absolute_url %}
+<meta property="og:image" content="{{ social_image | escape }}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="{{ t.social_image_alt | escape }}">
+{% if site.url and site.url != '' %}
+<link rel="canonical" href="{{ canonical_url | escape }}">
+<meta property="og:url" content="{{ canonical_url | escape }}">
+{% if source_page and translations.size > 0 %}
+<link rel="alternate" hreflang="{{ site.lang }}" href="{{ source_page.url | absolute_url | escape }}">
+<link rel="alternate" hreflang="x-default" href="{{ source_page.url | absolute_url | escape }}">
+{% for translation in translations %}
+<link rel="alternate" hreflang="{{ translation.lang | escape }}" href="{{ translation.url | absolute_url | escape }}">
+{% endfor %}
+{% endif %}
+{% endif %}
+{% if source_page and source_page.url != page.url %}
+  {% assign source_language = site.data.languages[site.lang] %}
+  {% if source_language.og_locale %}<meta property="og:locale:alternate" content="{{ source_language.og_locale | escape }}">{% endif %}
+{% endif %}
+{% for translation in translations %}
+  {% if translation.url != page.url %}
+    {% assign alternate_language = site.data.languages[translation.lang] %}
+    {% if alternate_language.og_locale %}<meta property="og:locale:alternate" content="{{ alternate_language.og_locale | escape }}">{% endif %}
+  {% endif %}
+{% endfor %}
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ seo_title | escape }}">
+<meta name="twitter:description" content="{{ description | escape }}">
+<meta name="twitter:image" content="{{ social_image | escape }}">
+<meta name="twitter:image:alt" content="{{ t.social_image_alt | escape }}">

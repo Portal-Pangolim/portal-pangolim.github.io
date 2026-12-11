@@ -35,6 +35,9 @@ export async function startDiagrams(strings) {
       try {
         const { svg, bindFunctions } = await mermaid.render(`diagram-${version}-${i}`, b.source);
         b.output.innerHTML = svg; // Saída da biblioteca com securityLevel strict; nunca contém a pesquisa.
+        if (dark) {
+          for (const label of b.output.querySelectorAll('.edgeLabel p')) label.style.setProperty('color', '#f5f5f5', 'important');
+        }
         b.output.dataset.theme = dark ? 'pangolim-dark' : 'pangolim';
         bindFunctions?.(b.output);
         b.details.open = false;

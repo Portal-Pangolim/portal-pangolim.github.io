@@ -1,0 +1,35 @@
+{%- assign website_id = '/#website' | absolute_url -%}
+{%- assign webpage_id = canonical_url | append: '#webpage' -%}
+{%- assign article_id = canonical_url | append: '#article' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": {{ website_id | jsonify }},
+      "url": {{ '/' | absolute_url | jsonify }},
+      "name": {{ site.title | jsonify }},
+      "inLanguage": {{ lang | jsonify }}
+    },
+    {
+      "@type": "WebPage",
+      "@id": {{ webpage_id | jsonify }},
+      "url": {{ canonical_url | jsonify }},
+      "name": {{ page_title | jsonify }},
+      "description": {{ description | jsonify }},
+      "inLanguage": {{ lang | jsonify }},
+      "isPartOf": { "@id": {{ website_id | jsonify }} }
+    }{% if is_article %},
+    {
+      "@type": "TechArticle",
+      "@id": {{ article_id | jsonify }},
+      "headline": {{ page_title | jsonify }},
+      "description": {{ description | jsonify }},
+      "inLanguage": {{ lang | jsonify }},
+      "mainEntityOfPage": { "@id": {{ webpage_id | jsonify }} },
+      "isPartOf": { "@id": {{ website_id | jsonify }} }
+    }{% endif %}
+  ]
+}
+</script>

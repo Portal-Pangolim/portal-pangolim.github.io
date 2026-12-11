@@ -5,6 +5,19 @@ const strings = JSON.parse(document.getElementById('portalStrings').textContent)
 const home = document.querySelector('.sidebar-home');
 initializeTheme(document, window, strings);
 initializeLanguage();
+initializeTaskListLabels();
+
+function initializeTaskListLabels() {
+  for (const item of document.querySelectorAll('main li.task-list-item')) {
+    const checkbox = item.querySelector(':scope > input.task-list-item-checkbox');
+    if (!checkbox || checkbox.labels?.length || checkbox.hasAttribute('aria-label') || checkbox.hasAttribute('aria-labelledby')) continue;
+    const visibleContent = item.cloneNode(true);
+    visibleContent.querySelector('input.task-list-item-checkbox')?.remove();
+    visibleContent.querySelectorAll(':scope > ul, :scope > ol').forEach(list => list.remove());
+    const label = visibleContent.textContent.replace(/\s+/g, ' ').trim();
+    if (label) checkbox.setAttribute('aria-label', label);
+  }
+}
 
 function initializeLanguage() {
   const selector = document.querySelector('.language-switch');
