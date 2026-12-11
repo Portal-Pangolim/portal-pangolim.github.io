@@ -4,9 +4,10 @@ import path from 'node:path';
 import { serve, launchBrowser, intercept } from '../test/browser-helpers.mjs';
 
 const argument=name=>{const i=process.argv.indexOf(name);return i<0?undefined:process.argv[i+1];};
-const siteDir = argument('--site-dir') || process.env.SITE_DIR || '.tmp/validation-site';
+const tempRoot = process.env.PORTAL_TEMP_ROOT || '.tmp';
+const siteDir = argument('--site-dir') || process.env.SITE_DIR || path.join(tempRoot,'validation-site');
 const baseurl = argument('--baseurl') || process.env.TEST_BASEURL || '';
-const artifactDir = argument('--artifact-dir') || '.tmp';
+const artifactDir = argument('--artifact-dir') || process.env.BROWSER_ARTIFACT_DIR || path.join(tempRoot,'browser-artifacts');
 fs.mkdirSync(artifactDir,{recursive:true});
 assert.ok(fs.existsSync(path.join(siteDir,'index.html')), 'Renderize primeiro: ruby tools/validate.rb --write .tmp/validation-site');
 const {server,origin} = await serve(siteDir,baseurl);
@@ -521,8 +522,8 @@ try {
  console.error(error);
  process.exitCode=1;
 } finally {
- fs.mkdirSync('.tmp',{recursive:true});
- fs.writeFileSync(argument('--report')||process.env.BROWSER_REPORT||'.tmp/browser-report.json',JSON.stringify(results,null,2));
+ fs.mkdirSync(tempRoot,{recursive:true});
+ fs.writeFileSync(argument('--report')||process.env.BROWSER_REPORT||path.join(tempRoot,'browser-report.json'),JSON.stringify(results,null,2));
  fs.writeFileSync(path.join(artifactDir,'touch-target-report.json'),JSON.stringify(touchTargetMeasurements,null,2));
  if(browser) await browser.close();
  await new Promise(resolve=>server.close(resolve));

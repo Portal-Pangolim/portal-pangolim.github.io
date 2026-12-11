@@ -5,11 +5,17 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Cancel older runs for the same PR or manually selected branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   validate:
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -19,31 +25,55 @@ jobs:
 
     env:
       BUNDLE_FROZEN: 'true'
+      PORTAL_TEMP_ROOT: .tmp/portal-ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.os }}
 
     steps:
       - name: Checkout do repositório
-        uses: actions/checkout@v4
+        # v7.0.1; signed release commit, Node.js 24 action runtime.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # No later workflow step needs authenticated Git operations.
+          persist-credentials: false
 
       - name: Configurar Ruby
-        uses: ruby/setup-ruby@v1
+        # v1.349.0; pinned release commit, Node.js 24 action runtime.
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973
         with:
           ruby-version: '3.3'
           bundler: '4.0.21'
           bundler-cache: true
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        # v7.1.0; Node.js 24 action runtime.
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
+          # This is the project runtime used by tests, separate from action runtimes.
           node-version: '24'
+          # There is no package-lock.json or npm install step to cache in this project.
+          package-manager-cache: false
 
-      - name: Testes de regressão e sintaxe
-        run: npm test
+      - name: Criar diretório temporário exclusivo
+        shell: pwsh
+        run: |
+          node tools/manage-ci-temp.mjs init --kind ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Renderização, links, fragmentos e metadados
-        run: ruby tools/validate.rb --write .tmp/validation-site --report .tmp/validation.json
+        shell: pwsh
+        run: |
+          ruby tools/validate.rb --write "$env:PORTAL_TEMP_ROOT/validation-site" --report "$env:PORTAL_TEMP_ROOT/validation.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Testes de regressão e sintaxe
+        env:
+          PORTAL_VALIDATION_SITE: ${{ env.PORTAL_TEMP_ROOT }}/validation-site
+        run: npm test
 
       - name: Caminho-base alternativo
-        run: ruby tools/validate.rb --baseurl /portal --write .tmp/validation-baseurl-site --report .tmp/baseurl.json
+        shell: pwsh
+        run: |
+          ruby tools/validate.rb --baseurl /portal --write "$env:PORTAL_TEMP_ROOT/validation-baseurl-site" --report "$env:PORTAL_TEMP_ROOT/baseurl.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Diagnóstico do navegador
         shell: pwsh
@@ -66,25 +96,40 @@ jobs:
           }
 
       - name: Navegador real com rede externa bloqueada
+        env:
+          SITE_DIR: ${{ env.PORTAL_TEMP_ROOT }}/validation-site
+          BROWSER_REPORT: ${{ env.PORTAL_TEMP_ROOT }}/browser-report.json
+          BROWSER_ARTIFACT_DIR: ${{ env.PORTAL_TEMP_ROOT }}/browser-artifacts
         run: npm run test:browser
 
       - name: Navegador em caminho-base alternativo
         env:
-          SITE_DIR: .tmp/validation-baseurl-site
+          SITE_DIR: ${{ env.PORTAL_TEMP_ROOT }}/validation-baseurl-site
           TEST_BASEURL: /portal
-          BROWSER_REPORT: .tmp/browser-baseurl-report.json
+          BROWSER_REPORT: ${{ env.PORTAL_TEMP_ROOT }}/browser-baseurl-report.json
+          BROWSER_ARTIFACT_DIR: ${{ env.PORTAL_TEMP_ROOT }}/browser-baseurl-artifacts
         run: npm run test:browser
 
       - name: Guardar evidências
         if: always()
-        uses: actions/upload-artifact@v4
+        # v7.0.2; Node.js 24 action runtime.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: qualidade-${{ matrix.os }}
           path: |
-            .tmp/validation.json
-            .tmp/baseurl.json
-            .tmp/browser-report.json
-            .tmp/browser-baseurl-report.json
-            .tmp/touch-target-report.json
+            ${{ env.PORTAL_TEMP_ROOT }}/validation.json
+            ${{ env.PORTAL_TEMP_ROOT }}/baseurl.json
+            ${{ env.PORTAL_TEMP_ROOT }}/browser-report.json
+            ${{ env.PORTAL_TEMP_ROOT }}/browser-baseurl-report.json
+            ${{ env.PORTAL_TEMP_ROOT }}/browser-artifacts/touch-target-report.json
+            ${{ env.PORTAL_TEMP_ROOT }}/browser-baseurl-artifacts/touch-target-report.json
           include-hidden-files: true
           retention-days: 7
+
+      - name: Limpar diretório temporário exclusivo
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          node tools/manage-ci-temp.mjs clean --path "$env:PORTAL_TEMP_ROOT" --apply
+          if ($LASTEXITCODE -ne 0) { Write-Warning "Temporários retidos para inspeção em $env:PORTAL_TEMP_ROOT" }
