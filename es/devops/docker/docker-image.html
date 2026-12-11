@@ -1,0 +1,454 @@
+---
+layout: default
+description: 'Gestión de imágenes Docker: descarga, listado, construcción y eliminación de imágenes.'
+title: Imágenes Docker
+lang: es
+translation_of: /devops/docker/docker-image.html
+permalink: /es/devops/docker/docker-image.html
+---
+<h1 class="no_toc" id="imagens-docker">Imágenes Docker</h1>
+
+<p>Este tutorial presenta los conceptos y comandos básicos para descargar, inspeccionar, construir, versionar y publicar imágenes Docker.</p>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#pr%C3%A9-requisitos" id="markdown-toc-pré-requisitos">Requisitos previos</a></li>
+  <li><a href="#1-o-que-%C3%A9-uma-imagem-docker" id="markdown-toc-1-o-que-é-uma-imagem-docker">1. ¿Qué es una imagen Docker?</a></li>
+  <li><a href="#2-rela%C3%A7%C3%A3o-entre-imagem-e-container" id="markdown-toc-2-relação-entre-imagem-e-container">2. Relación entre imagen y contenedor</a></li>
+  <li><a href="#3-estrutura-de-uma-imagem" id="markdown-toc-3-estrutura-de-uma-imagem">3. Estructura de una imagen</a></li>
+  <li><a href="#4-listar-imagens" id="markdown-toc-4-listar-imagens">4. Listar imágenes</a></li>
+  <li><a href="#5-baixar-uma-imagem" id="markdown-toc-5-baixar-uma-imagem">5. Descargar una imagen</a></li>
+  <li><a href="#6-inspecionar-uma-imagem" id="markdown-toc-6-inspecionar-uma-imagem">6. Inspeccionar una imagen</a></li>
+  <li><a href="#7-hist%C3%B3rico-de-uma-imagem" id="markdown-toc-7-histórico-de-uma-imagem">7. Historial de una imagen</a></li>
+  <li><a href="#8-criar-um-dockerfile" id="markdown-toc-8-criar-um-dockerfile">8. Crear un Dockerfile</a></li>
+  <li><a href="#9-construir-uma-imagem" id="markdown-toc-9-construir-uma-imagem">9. Construir una imagen</a></li>
+  <li><a href="#10-executar-a-imagem-constru%C3%ADda" id="markdown-toc-10-executar-a-imagem-construída">10. Ejecutar la imagen construida</a></li>
+  <li><a href="#11-criar-tags-para-a-imagem" id="markdown-toc-11-criar-tags-para-a-imagem">11. Crear etiquetas para la imagen</a></li>
+  <li><a href="#12-publicar-em-um-registry" id="markdown-toc-12-publicar-em-um-registry">12. Publicar en un registro</a></li>
+  <li><a href="#13-imagens-locais-e-registries" id="markdown-toc-13-imagens-locais-e-registries">13. Imágenes locales y registros</a></li>
+  <li><a href="#14-remover-imagens" id="markdown-toc-14-remover-imagens">14. Eliminar imágenes</a></li>
+  <li><a href="#15-limpar-imagens-n%C3%A3o-utilizadas" id="markdown-toc-15-limpar-imagens-não-utilizadas">15. Limpiar imágenes sin usar</a></li>
+  <li><a href="#16-exerc%C3%ADcio-pr%C3%A1tico" id="markdown-toc-16-exercício-prático">16. Ejercicio práctico</a></li>
+  <li><a href="#17-comandos-essenciais" id="markdown-toc-17-comandos-essenciais">17. Comandos esenciales</a></li>
+  <li><a href="#18-boas-pr%C3%A1ticas" id="markdown-toc-18-boas-práticas">18. Buenas prácticas</a></li>
+  <li><a href="#19-pr%C3%B3ximos-passos" id="markdown-toc-19-próximos-passos">19. Próximos pasos</a></li>
+</ul>
+
+<h2 id="pré-requisitos">Requisitos previos</h2>
+
+<ul>
+  <li>Docker Engine instalado;</li>
+  <li>acceso a la terminal;</li>
+  <li>un directorio para los archivos del proyecto;</li>
+  <li>acceso a un registro si es necesario publicar la imagen.</li>
+</ul>
+
+<p>Comprueba la instalación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nt">--version</span>
+docker info
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="1-o-que-é-uma-imagem-docker">1. ¿Qué es una imagen Docker?</h2>
+
+<p>Una imagen Docker es una plantilla de solo lectura que se utiliza para crear contenedores.</p>
+
+<p>Reúne la aplicación, sus dependencias, los archivos necesarios y las instrucciones para iniciar el proceso principal.</p>
+
+<p>Una misma imagen se puede utilizar para crear varios contenedores:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>		   Imagen nginx
+			   │
+	   ┌─────────┼─────────┐
+	   ▼         ▼         ▼
+   Contenedor Contenedor Contenedor
+	 nginx      nginx      nginx
+</code></pre></div></div>
+
+<p>Una imagen se puede crear localmente o descargar desde un registro, como Docker Hub, GitHub Container Registry o un registro privado.</p>
+
+<hr>
+
+<h2 id="2-relação-entre-imagem-e-container">2. Relación entre imagen y contenedor</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Imagen</th>
+      <th>Contenedor</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Plantilla utilizada para crear contenedores</td>
+      <td>Instancia creada a partir de una imagen</td>
+    </tr>
+    <tr>
+      <td>Normalmente es inmutable.</td>
+      <td>Tiene estado mientras se ejecuta</td>
+    </tr>
+    <tr>
+      <td>Se puede almacenar en un registro</td>
+      <td>Docker Engine la ejecuta</td>
+    </tr>
+    <tr>
+      <td>Puede generar varios contenedores</td>
+      <td>Se crea a partir de una imagen</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>De forma simplificada:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Imagen → docker run → Contenedor
+</code></pre></div></div>
+
+<p>Por ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run nginx
+</code></pre></div></div>
+
+<p>En ese comando, <code class="language-plaintext highlighter-rouge">nginx</code> es la imagen utilizada para crear el contenedor.</p>
+
+<hr>
+
+<h2 id="3-estrutura-de-uma-imagem">3. Estructura de una imagen</h2>
+
+<p>Las imágenes Docker se construyen en capas (<em>capas</em>). Cada capa representa un cambio en el sistema de archivos de la imagen.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>┌────────────────────────────────┐
+│ Aplicación / archivos finales  │
+├────────────────────────────────┤
+│          Dependencias          │
+├────────────────────────────────┤
+│          Bibliotecas           │
+├────────────────────────────────┤
+│    Sistema de archivos base    │
+└────────────────────────────────┘
+</code></pre></div></div>
+
+<p>Las capas se pueden reutilizar en distintas imágenes, lo que ahorra espacio en disco y reduce el tiempo de descarga o compilación.</p>
+
+<hr>
+
+<h2 id="4-listar-imagens">4. Listar imágenes</h2>
+
+<p>Lista las imágenes disponibles localmente:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker images
+</code></pre></div></div>
+
+<p>También se puede utilizar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image <span class="nb">ls</span>
+</code></pre></div></div>
+
+<p>Las columnas más importantes son:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">REPOSITORY</code>: nombre del repositorio;</li>
+  <li><code class="language-plaintext highlighter-rouge">TAG</code>: versión o identificador de la imagen;</li>
+  <li><code class="language-plaintext highlighter-rouge">IMAGE ID</code>: identificador de la imagen;</li>
+  <li><code class="language-plaintext highlighter-rouge">CREATED</code>: fecha de creación;</li>
+  <li><code class="language-plaintext highlighter-rouge">SIZE</code>: espacio utilizado;</li>
+</ul>
+
+<hr>
+
+<h2 id="5-baixar-uma-imagem">5. Descargar una imagen</h2>
+
+<p>Descarga una imagen desde el registro predeterminado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker pull nginx:1.28
+</code></pre></div></div>
+
+<p>Si no se especifica una etiqueta, Docker suele utilizar <code class="language-plaintext highlighter-rouge">latest</code>. En producción, es preferible especificar una versión de forma explícita.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker pull &lt;imagem&gt;:&lt;tag&gt;
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="6-inspecionar-uma-imagem">6. Inspeccionar una imagen</h2>
+
+<p>Para consultar los metadatos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image inspect nginx:1.28
+</code></pre></div></div>
+
+<p>También se puede consultar un campo específico:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image inspect nginx:1.28 <span class="nt">--format</span> <span class="s1">'&#123;&#123;.Architecture}}'</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-histórico-de-uma-imagem">7. Historial de una imagen</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">history </span>nginx:1.28
+</code></pre></div></div>
+
+<p>El comando muestra las capas e instrucciones utilizadas para construir la imagen.</p>
+
+<hr>
+
+<h2 id="8-criar-um-dockerfile">8. Crear un Dockerfile</h2>
+
+<p>Crea un directorio para el proyecto:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir </span>site-docker
+<span class="nb">cd </span>site-docker
+</code></pre></div></div>
+
+<p>Crea un archivo llamado <code class="language-plaintext highlighter-rouge">Dockerfile</code>:</p>
+
+<div class="language-dockerfile highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">FROM</span><span class="s"> nginx:alpine</span>
+
+<span class="k">COPY</span><span class="s"> index.html /usr/share/nginx/html/index.html</span>
+
+<span class="k">EXPOSE</span><span class="s"> 80</span>
+</code></pre></div></div>
+
+<p>Crea también un archivo <code class="language-plaintext highlighter-rouge">index.html</code>:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="nt">&lt;html</span> <span class="na">lang=</span><span class="s">"pt-BR"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;head&gt;</span>
+	<span class="nt">&lt;meta</span> <span class="na">charset=</span><span class="s">"UTF-8"</span><span class="nt">&gt;</span>
+	<span class="nt">&lt;title&gt;</span>Site Docker<span class="nt">&lt;/title&gt;</span>
+<span class="nt">&lt;/head&gt;</span>
+<span class="nt">&lt;body&gt;</span>
+	<span class="nt">&lt;h1&gt;</span>Imagem Docker funcionando<span class="nt">&lt;/h1&gt;</span>
+<span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p>El <code class="language-plaintext highlighter-rouge">Dockerfile</code> describe los pasos para construir la imagen.</p>
+
+<hr>
+
+<h2 id="9-construir-uma-imagem">9. Construir una imagen</h2>
+
+<p>En el directorio que contiene el <code class="language-plaintext highlighter-rouge">Dockerfile</code>, ejecuta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">-t</span> site-docker:1.0 <span class="nb">.</span>
+</code></pre></div></div>
+
+<p>El punto final indica que el contexto de compilación es el directorio actual.</p>
+
+<p>Comprueba la imagen creada:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker images site-docker
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="10-executar-a-imagem-construída">10. Ejecutar la imagen construida</h2>
+
+<p>Crea un contenedor a partir de la imagen:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">-d</span> <span class="nt">--name</span> site-docker <span class="nt">-p</span> 8080:80 site-docker:1.0
+</code></pre></div></div>
+
+<p>Prueba desde la terminal:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://localhost:8080
+</code></pre></div></div>
+
+<p>O ábrelo en el navegador:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://localhost:8080
+</code></pre></div></div>
+
+<p>Comprueba el contenedor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps
+docker logs site-docker
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-criar-tags-para-a-imagem">11. Crear etiquetas para la imagen</h2>
+
+<p>Una etiqueta ayuda a identificar la versión de la imagen:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker tag site-docker:1.0 site-docker:1.1
+</code></pre></div></div>
+
+<p>Para utilizar el nombre de un registro:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker tag site-docker:1.0 registry.exemplo.com/equipe/site-docker:1.0
+</code></pre></div></div>
+
+<p>También se puede utilizar el identificador de un commit:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker tag site-docker:1.0 site-docker:a81f93c
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="12-publicar-em-um-registry">12. Publicar en un registro</h2>
+
+<p>Inicia sesión en el registro:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker login registry.exemplo.com
+</code></pre></div></div>
+
+<p>Sube la imagen:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker push registry.exemplo.com/equipe/site-docker:1.0
+</code></pre></div></div>
+
+<p>En entornos reales, mantén las credenciales fuera del código y concede solo los permisos mínimos al usuario o al token del registro.</p>
+
+<hr>
+
+<h2 id="13-imagens-locais-e-registries">13. Imágenes locales y registros</h2>
+
+<p>Las imágenes pueden almacenarse localmente o en un registro.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Registro → docker pull → Imagen local → docker run → Contenedor
+</code></pre></div></div>
+
+<p>Algunos ejemplos de registros son Docker Hub, GitHub Container Registry y los registros privados.</p>
+
+<hr>
+
+<h2 id="14-remover-imagens">14. Eliminar imágenes</h2>
+
+<p>Elimina una imagen por nombre y etiqueta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker rmi site-docker:1.1
+</code></pre></div></div>
+
+<p>Si un contenedor está utilizando la imagen, primero elimina o detén el contenedor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stop site-docker
+docker <span class="nb">rm </span>site-docker
+docker rmi site-docker:1.0
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="15-limpar-imagens-não-utilizadas">15. Limpiar imágenes sin usar</h2>
+
+<p>Para eliminar las imágenes sin etiqueta que no estén en uso:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image prune
+</code></pre></div></div>
+
+<p>Para eliminar todas las imágenes que no utilice ningún contenedor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image prune <span class="nt">-a</span>
+</code></pre></div></div>
+
+<p>Comprueba el espacio en disco antes de limpiar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker system <span class="nb">df</span>
+</code></pre></div></div>
+
+<p>Utiliza los comandos de limpieza con cuidado, sobre todo en servidores compartidos.</p>
+
+<hr>
+
+<h2 id="16-exercício-prático">16. Ejercicio práctico</h2>
+
+<p>Ejecuta el flujo siguiente en orden:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir </span>site-docker
+<span class="nb">cd </span>site-docker
+</code></pre></div></div>
+
+<p>Crea el <code class="language-plaintext highlighter-rouge">Dockerfile</code> y el <code class="language-plaintext highlighter-rouge">index.html</code> que se muestran en este tutorial. Después:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">-t</span> site-docker:1.0 <span class="nb">.</span>
+docker run <span class="nt">-d</span> <span class="nt">--name</span> site-docker <span class="nt">-p</span> 8080:80 site-docker:1.0
+curl http://localhost:8080
+docker logs site-docker
+docker stop site-docker
+docker <span class="nb">rm </span>site-docker
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="17-comandos-essenciais">17. Comandos esenciales</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker images</code></td>
+      <td>Listar las imágenes locales</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker pull</code></td>
+      <td>Descargar una imagen</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker image inspect</code></td>
+      <td>Mostrar información detallada</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker history</code></td>
+      <td>Mostrar el historial y las capas</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker build</code></td>
+      <td>Construir una imagen</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker tag</code></td>
+      <td>Crear una etiqueta para la imagen</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker push</code></td>
+      <td>Publicar una imagen</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker rmi</code></td>
+      <td>Eliminar una imagen</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker image prune</code></td>
+      <td>Eliminar las imágenes sin usar</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker system df</code></td>
+      <td>Mostrar el espacio utilizado por Docker</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="18-boas-práticas">18. Buenas prácticas</h2>
+
+<ul>
+  <li>Utiliza etiquetas explícitas e inmutables en producción.</li>
+  <li>Prefiere imágenes oficiales o de fuentes confiables.</li>
+  <li>Utiliza imágenes base pequeñas siempre que esto no perjudique el funcionamiento.</li>
+  <li>Crea un <code class="language-plaintext highlighter-rouge">.dockerignore</code> para no enviar archivos innecesarios a la compilación.</li>
+  <li>No almacenes contraseñas, tokens ni claves privadas en la imagen.</li>
+  <li>Ejecuta los procesos con un usuario sin privilegios cuando sea posible.</li>
+  <li>Analiza las vulnerabilidades antes de publicar la imagen.</li>
+  <li>Elimina las capas y dependencias innecesarias.</li>
+  <li>Registra el origen de la imagen y el commit que la generó.</li>
+</ul>
+
+<hr>
+
+<h2 id="19-próximos-passos">19. Próximos pasos</h2>
+
+<p>Después de comprender las imágenes Docker, continúa con el estudio de los contenedores:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Imagen → docker run → Contenedor → logs / exec / inspect → docker rm
+</code></pre></div></div>
+
+<p>Consulta el tutorial sobre <a href="{{ "/es/devops/docker/docker-container.html" | relative_url }}">Contenedores</a>.</p>

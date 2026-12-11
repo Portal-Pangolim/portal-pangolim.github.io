@@ -1,0 +1,463 @@
+---
+layout: default
+title: Integración de Linux con Active Directory
+description: Procedimiento para unir un host Rocky Linux a Active Directory mediante realmd, SSSD y Kerberos.
+lang: es
+translation_of: /linux/seguranca/integracao-linux-active-directory.html
+permalink: /es/linux/seguranca/integracao-linux-active-directory.html
+---
+<h1 id="integração-de-servidor-linux-ao-active-directory">Unir un servidor Linux a Active Directory</h1>
+
+<blockquote>
+  <p><strong>Objetivo:</strong> unir un servidor Linux compatible a Active Directory (AD), habilitar la resolución de identidades y la autenticación de usuarios del dominio, conservar el acceso administrativo local y verificar la relación de confianza. Esta guía <strong>no</strong> abarca la creación de grupos, la creación o traslado de objetos, la delegación de permisos, la configuración de políticas de AD ni la definición de reglas de acceso SSH y sudo basadas en grupos.</p>
+<p><strong>Edición pública anonimizada:</strong> esta documentación se refiere a una PoC de un solo host. Los nombres de host, el dominio, las cuentas, los grupos, las OU y las rutas de copia de seguridad identificables se sustituyeron por ejemplos genéricos; se omitieron las direcciones IP y la huella digital del entorno real. Estos valores no son evidencias reales y no deben usarse para validar un servidor. Las evidencias originales deben conservarse en un almacenamiento restringido. Se preservaron los resultados de la PoC y los asuntos pendientes.</p>
+</blockquote>
+
+<h2 id="documentação-complementar-da-poc">Documentación complementaria de la PoC</h2>
+
+<p>La validación funcional abarca únicamente el host de la PoC, identificado en esta edición como <code class="language-plaintext highlighter-rouge">linux-poc01</code>. El procedimiento de reversión <strong>no se ha ejecutado ni validado</strong>. La integración de otros servidores es un paso futuro independiente.</p>
+
+<ul>
+  <li><a href="{{ "/es/linux/seguranca/integracao-linux-active-directory/relatorio-homologacao.html" | relative_url }}">Informe de validación</a> — resultados validados, límites y asuntos pendientes para producción.</li>
+  <li><a href="{{ "/es/linux/seguranca/integracao-linux-active-directory/procedimento-rollback.html" | relative_url }}">Plan de reversión</a> — referencia de recuperación de un procedimiento que <strong>no se ha ejecutado ni validado</strong>.</li>
+  <li><a href="{{ "/es/linux/seguranca/integracao-linux-active-directory/checklist-expansao.html" | relative_url }}">Lista de verificación para una futura expansión</a> — solo para planificación. <strong>La lista no se usó para integrar otros servidores</strong>.</li>
+</ul>
+
+<h2 id="1-escopo-e-cenário-utilizado">1. Alcance y entorno de la PoC</h2>
+
+<p>El procedimiento se validó en una prueba de concepto (PoC) con <strong>Rocky Linux 9.8</strong>, usando <strong>realmd, SSSD, adcli y Kerberos</strong>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parámetro</th>
+      <th>Ejemplo de PoC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sistema operativo</td>
+      <td>Rocky Linux 9.8</td>
+    </tr>
+    <tr>
+      <td>Host</td>
+      <td><code class="language-plaintext highlighter-rouge">linux-poc01</code></td>
+    </tr>
+    <tr>
+      <td>FQDN</td>
+      <td><code class="language-plaintext highlighter-rouge">linux-poc01.ad.example.com</code></td>
+    </tr>
+    <tr>
+      <td>Dominio DNS</td>
+      <td><code class="language-plaintext highlighter-rouge">ad.example.com</code></td>
+    </tr>
+    <tr>
+      <td>Realm de Kerberos</td>
+      <td><code class="language-plaintext highlighter-rouge">AD.EXAMPLE.COM</code></td>
+    </tr>
+    <tr>
+      <td>Cuenta para unir el dominio</td>
+      <td><code class="language-plaintext highlighter-rouge">svc-join-linux</code></td>
+    </tr>
+    <tr>
+      <td>Acceso de contingencia</td>
+      <td><code class="language-plaintext highlighter-rouge">root</code> local y acceso a la consola de la VM</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>Adaptación:</strong> sustituye los nombres y el dominio por los valores de tu entorno. El objeto de equipo y los permisos de la cuenta para unir el dominio <strong>deben prepararse y ser aprobados previamente por el equipo de AD</strong>. Esta preparación queda fuera del alcance de esta guía.</p>
+</blockquote>
+
+<h2 id="2-pré-requisitos">2. Requisitos previos</h2>
+
+<p>Antes de modificar el servidor, confirma lo siguiente:</p>
+
+<ul>
+  <li>Acceso administrativo (<code class="language-plaintext highlighter-rouge">root</code> o <code class="language-plaintext highlighter-rouge">sudo</code>) y disponibilidad de la <strong>consola de la VM</strong> para la recuperación.</li>
+  <li>Una segunda sesión SSH abierta, sin cerrar la sesión actual durante el cambio.</li>
+  <li>Nombre de host/FQDN definitivo y resolución DNS interna correcta.</li>
+  <li>Hora sincronizada con la infraestructura del dominio (NTP/chrony).</li>
+  <li>Comunicación con los controladores de dominio, en especial DNS (53), Kerberos (88), LDAP (389), SMB (445), cambio de contraseña de Kerberos (464) y catálogo global (3268), según la arquitectura adoptada. Comprueba también UDP/TCP y otros servicios que exijan las políticas locales.</li>
+  <li>Una cuenta autorizada para unir <strong>este</strong> equipo al dominio. Si el objeto de equipo ya existe, confirma que tengas permiso para reutilizarlo y restablecer su contraseña.</li>
+  <li>Una ventana de cambio acordada y un plan de reversión.</li>
+</ul>
+
+<h3 id="21-inventário-inicial">2.1. Inventario inicial</h3>
+
+<p>Ejecuta como <code class="language-plaintext highlighter-rouge">root</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hostnamectl
+<span class="nb">cat</span> /etc/os-release
+timedatectl
+ip <span class="nt">-br</span> addr
+<span class="nb">cat</span> /etc/resolv.conf
+</code></pre></div></div>
+
+<p>Comprueba la resolución del host y del dominio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts linux-poc01.ad.example.com
+getent hosts ad.example.com
+<span class="c"># Si el comando dig está instalado:</span>
+dig +short SRV _ldap._tcp.ad.example.com
+dig +short SRV _kerberos._tcp.ad.example.com
+</code></pre></div></div>
+
+<blockquote>
+  <p>En entornos con NetworkManager, no edites directamente <code class="language-plaintext highlighter-rouge">/etc/resolv.conf</code> hasta identificar qué componente administra la configuración de DNS.</p>
+</blockquote>
+
+<h3 id="22-estado-atual-de-autenticação">2.2. Estado actual de la autenticación</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>realm list
+authselect current
+systemctl is-active sssd
+sshd <span class="nt">-t</span> <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s1">'SSH: sintaxis correcta'</span>
+sshd <span class="nt">-T</span> | <span class="nb">grep</span> <span class="nt">-Ei</span> <span class="s1">'^(usepam|permitrootlogin|passwordauthentication|pubkeyauthentication) '</span>
+getent passwd root
+</code></pre></div></div>
+
+<p>En un host que aún no se ha unido al dominio, es normal que <code class="language-plaintext highlighter-rouge">realm list</code> no devuelva resultados y que el servicio SSSD esté inactivo. Registra cualquier integración previa antes de continuar.</p>
+
+<h3 id="23-conectividade">2.3. Conectividad</h3>
+
+<p>Confirma la resolución del controlador de dominio (DC) y prueba la conectividad de red sin modificar las políticas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts dc01.ad.example.com
+<span class="c"># Ejemplo de prueba TCP para un DC conocido (requiere bash):</span>
+<span class="k">for </span>porta <span class="k">in </span>88 389 445 464 3268<span class="p">;</span> <span class="k">do
+  </span><span class="nb">timeout </span>3 bash <span class="nt">-c</span> <span class="s2">"&lt;/dev/tcp/dc01.ad.example.com/</span><span class="nv">$porta</span><span class="s2">"</span> <span class="se">\</span>
+    <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s2">"TCP </span><span class="nv">$porta</span><span class="s2">: OK"</span> <span class="se">\</span>
+    <span class="o">||</span> <span class="nb">echo</span> <span class="s2">"TCP </span><span class="nv">$porta</span><span class="s2">: falló"</span>
+<span class="k">done</span>
+</code></pre></div></div>
+
+<p>La prueba TCP no sustituye la validación de DNS, UDP, Kerberos o LDAP. No continúes si hay problemas de DNS o de sincronización horaria.</p>
+
+<h2 id="3-backup-preventivo">3. Hacer una copia de seguridad antes de los cambios</h2>
+
+<p><strong>Haz una copia de seguridad del host antes de instalar o configurar la integración.</strong> Una copia de los archivos locales permite comparar los cambios y facilita la recuperación. Evita restaurar indiscriminadamente archivos de PAM/SSSD en un sistema en uso.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">BACKUP</span><span class="o">=</span><span class="s2">"/root/backup-pre-ad-</span><span class="si">$(</span><span class="nb">date</span> +%Y%m%d-%H%M%S<span class="si">)</span><span class="s2">"</span>
+<span class="nb">mkdir</span> <span class="nt">-m</span> 700 <span class="nt">-p</span> <span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span>
+
+<span class="nb">tar</span> <span class="nt">-czf</span> <span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">/configuracoes-autenticacao.tar.gz"</span> <span class="se">\</span>
+  <span class="nt">-C</span> / <span class="se">\</span>
+  etc/pam.d <span class="se">\</span>
+  etc/nsswitch.conf <span class="se">\</span>
+  etc/ssh <span class="se">\</span>
+  etc/sudoers <span class="se">\</span>
+  etc/sudoers.d <span class="se">\</span>
+  etc/krb5.conf <span class="se">\</span>
+  etc/security <span class="se">\</span>
+  etc/authselect <span class="se">\</span>
+  etc/sssd 2&gt;<span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">/avisos-tar.log"</span>
+
+<span class="nb">chmod </span>600 <span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">/configuracoes-autenticacao.tar.gz"</span>
+<span class="nb">gzip</span> <span class="nt">-t</span> <span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">/configuracoes-autenticacao.tar.gz"</span> <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s1">'Copia de seguridad íntegra'</span>
+<span class="nb">tar</span> <span class="nt">-tzf</span> <span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">/configuracoes-autenticacao.tar.gz"</span> | <span class="nb">head</span> <span class="nt">-n</span> 25
+<span class="nb">cat</span> <span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">/avisos-tar.log"</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>Si <code class="language-plaintext highlighter-rouge">tar</code> falla porque una ruta no existe, ajusta las rutas al host y vuelve a ejecutar la copia de seguridad. <strong>No</strong> consideres un archivo parcial como una copia completa. Mantén el directorio bajo <code class="language-plaintext highlighter-rouge">/root</code> con acceso restringido. Si existe un sistema corporativo de copias de seguridad, confirma también que puedas restaurar la VM.</p>
+</blockquote>
+
+<h2 id="4-instalar-as-dependências">4. Instalar las dependencias</h2>
+
+<p>En sistemas compatibles con Rocky Linux 9 o RHEL 9:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> <span class="se">\</span>
+  realmd <span class="se">\</span>
+  sssd <span class="se">\</span>
+  sssd-tools <span class="se">\</span>
+  adcli <span class="se">\</span>
+  oddjob <span class="se">\</span>
+  oddjob-mkhomedir <span class="se">\</span>
+  krb5-workstation <span class="se">\</span>
+  samba-common-tools
+</code></pre></div></div>
+
+<p>Confirma:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpm <span class="nt">-q</span> realmd sssd sssd-tools adcli oddjob oddjob-mkhomedir krb5-workstation samba-common-tools
+</code></pre></div></div>
+
+<p>La instalación puede actualizar dependencias del sistema. Revisa la transacción de <code class="language-plaintext highlighter-rouge">dnf</code> antes de ejecutarla en producción.</p>
+
+<h2 id="5-descobrir-o-domínio-e-testar-kerberos">5. Descubrir el dominio y probar Kerberos</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>realm discover ad.example.com
+realm list
+</code></pre></div></div>
+
+<p>Antes de unir el host al dominio, <code class="language-plaintext highlighter-rouge">realm discover</code> debería detectar Active Directory y SSSD, mientras que <code class="language-plaintext highlighter-rouge">realm list</code> normalmente seguirá sin mostrar resultados.</p>
+
+<p>Prueba la autenticación de la cuenta para unir el dominio <strong>sin incluir la contraseña en el comando</strong>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kinit svc-join-linux@AD.EXAMPLE.COM
+klist
+</code></pre></div></div>
+
+<p>El comando <code class="language-plaintext highlighter-rouge">kinit</code> solicita la contraseña en la terminal. Un ticket válido confirma que se aceptaron las credenciales, pero <strong>no</strong> demuestra que haya permiso para unir el host al dominio ni para reutilizar la cuenta de equipo en AD. No guardes ni compartas contraseñas en documentación o registros.</p>
+
+<h2 id="6-ingressar-o-servidor-no-ad">6. Unir el servidor a AD</h2>
+
+<p>Asegúrate de que:</p>
+
+<ol>
+  <li>El nombre de host es correcto.</li>
+  <li>El objeto de equipo existente, si lo hay, está autorizado para su uso.</li>
+  <li>La cuenta para unir el dominio tiene los permisos necesarios.</li>
+  <li>Siguen disponibles una sesión como <code class="language-plaintext highlighter-rouge">root</code> y la consola de la VM.</li>
+</ol>
+
+<p>Para una unión estándar al dominio, en la que el equipo de AD se encarga de ubicar el objeto de equipo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>realm <span class="nb">join</span> <span class="nt">--verbose</span> <span class="se">\</span>
+  <span class="nt">--user</span><span class="o">=</span>svc-join-linux <span class="se">\</span>
+  ad.example.com
+</code></pre></div></div>
+
+<p>Si el equipo de AD <strong>indica explícitamente</strong> la OU a la que debe pertenecer el objeto de equipo y la cuenta tiene los permisos correspondientes, puedes especificar <code class="language-plaintext highlighter-rouge">--computer-ou</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>realm <span class="nb">join</span> <span class="nt">--verbose</span> <span class="se">\</span>
+  <span class="nt">--user</span><span class="o">=</span>svc-join-linux <span class="se">\</span>
+  <span class="nt">--computer-ou</span><span class="o">=</span><span class="s1">'OU=Linux,OU=Laboratorio,DC=ad,DC=example,DC=com'</span> <span class="se">\</span>
+  ad.example.com
+</code></pre></div></div>
+
+<blockquote>
+  <p>La opción <code class="language-plaintext highlighter-rouge">--computer-ou</code> es <strong>opcional</strong> y el DN indicado se aplica solo a este ejemplo. No otorga permisos ni sustituye la autorización previa. Unir el equipo al dominio puede restablecer la contraseña de la cuenta de equipo existente en AD: no reutilices un objeto que siga activo en otro dispositivo.</p>
+</blockquote>
+
+<p>Durante la unión, realmd y adcli suelen realizar las siguientes acciones:</p>
+
+<ul>
+  <li>Establecen una contraseña para la <strong>cuenta de equipo</strong>, distinta de la contraseña de la cuenta para unir el dominio.</li>
+  <li>Crean <code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code> con las claves Kerberos del host.</li>
+  <li>Generan la configuración de SSSD e integran PAM/NSS mediante <code class="language-plaintext highlighter-rouge">authselect</code>.</li>
+  <li>Habilitan los servicios necesarios para la autenticación.</li>
+</ul>
+
+<p><strong>Resultado esperado:</strong> <code class="language-plaintext highlighter-rouge">Successfully enrolled machine in realm</code>.</p>
+
+<h3 id="61-possíveis-erros">6.1. Errores posibles</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mensaje</th>
+      <th>Interpretación / acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Cannot set computer password: Access denied</code></td>
+      <td>La cuenta para unir el dominio no puede restablecer la contraseña del objeto de equipo existente. Pide al equipo de AD que corrija los permisos antes de volver a intentarlo.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Insufficient permissions to join the domain</code></td>
+      <td>Revisa la autorización y delegación de la cuenta, así como el estado del objeto.</td>
+    </tr>
+    <tr>
+      <td>No se pudo detectar el dominio</td>
+      <td>Revisa DNS, los registros SRV, la conectividad y la sincronización horaria.</td>
+    </tr>
+    <tr>
+      <td>Advertencia al actualizar los tipos de cifrado del objeto</td>
+      <td>Es posible que la cuenta no tenga permiso para actualizar un atributo de AD. Valida el keytab y la relación de confianza aunque la unión se complete. Evita habilitar algoritmos heredados indiscriminadamente.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Importante:</strong> un fallo de <code class="language-plaintext highlighter-rouge">realm join</code> puede ocurrir antes o después de que se hayan aplicado cambios en el host o en AD. Inspecciona ambos antes de volver a intentarlo o de revertir los cambios.</p>
+
+<h2 id="7-validação-pós-ingresso">7. Validación posterior a la unión</h2>
+
+<h3 id="71-domínio-e-serviços">7.1. Dominio y servicios</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>realm list
+systemctl is-active sssd
+systemctl is-active oddjobd
+sssctl domain-status ad.example.com
+sssctl config-check
+authselect current
+authselect check
+sshd <span class="nt">-t</span> <span class="o">&amp;&amp;</span> <span class="nb">echo</span> <span class="s1">'SSH: sintaxis correcta'</span>
+</code></pre></div></div>
+
+<p>Comprueba que el dominio aparezca como <code class="language-plaintext highlighter-rouge">configured: kerberos-member</code>, que SSSD/oddjobd estén activos y que las validaciones no devuelvan errores.</p>
+
+<h3 id="72-keytab-e-relação-de-confiança">7.2. Keytab y relación de confianza</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>klist <span class="nt">-kte</span> /etc/krb5.keytab
+adcli testjoin <span class="nt">-v</span>
+<span class="nb">echo</span> <span class="s2">"Código de testjoin: </span><span class="nv">$?</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">adcli testjoin</code> debe finalizar correctamente con el estado <code class="language-plaintext highlighter-rouge">0</code>. En la PoC, el keytab contenía claves AES128 y AES256, y la prueba de confianza con AD se completó correctamente.</p>
+
+<blockquote>
+  <p>Protege <code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code>: contiene <strong>credenciales del equipo</strong>. No adjuntes el archivo al portal, no pegues su contenido en tickets de soporte y no concedas acceso indiscriminado.</p>
+</blockquote>
+
+<h3 id="73-resolução-de-usuários-e-grupos">7.3. Resolución de usuarios y grupos</h3>
+
+<p>Usa una <strong>cuenta de prueba autorizada</strong>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">id</span> <span class="s1">'usuario.teste@ad.example.com'</span>
+getent passwd <span class="s1">'usuario.teste@ad.example.com'</span>
+sssctl user-checks <span class="nt">-a</span> acct <span class="nt">-s</span> sshd <span class="s1">'usuario.teste@ad.example.com'</span>
+</code></pre></div></div>
+
+<p>El comando <code class="language-plaintext highlighter-rouge">id</code> debería mostrar el UID y el GID, y <code class="language-plaintext highlighter-rouge">getent</code> debería devolver la identidad del usuario. <code class="language-plaintext highlighter-rouge">pam_acct_mgmt: Success</code> indica que se aprobó la <strong>autorización de la cuenta</strong>. <strong>No</strong> demuestra que la contraseña sea correcta ni que el inicio de sesión SSH haya funcionado.</p>
+
+<h3 id="74-testar-login-ssh-real">7.4. Probar el inicio de sesión SSH real</h3>
+
+<p>En una <strong>nueva sesión del cliente</strong>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh <span class="nt">-l</span> <span class="s1">'usuario.teste@ad.example.com'</span> linux-poc01.ad.example.com
+</code></pre></div></div>
+
+<p>Dentro de la sesión:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">whoami
+id
+pwd
+ls</span> <span class="nt">-ld</span> <span class="s2">"</span><span class="nv">$HOME</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<p>El directorio personal puede crearse automáticamente si el perfil de <code class="language-plaintext highlighter-rouge">authselect</code> habilita <code class="language-plaintext highlighter-rouge">with-mkhomedir</code> y <code class="language-plaintext highlighter-rouge">oddjobd</code> está activo. Si SSH advierte que hay <strong>la misma clave de host en varios servidores</strong>, detente e investiga si hay claves duplicadas (algo común en clones de VM); verifica la huella digital antes de aceptar la conexión.</p>
+
+<h3 id="75-preservação-da-conta-local">7.5. Conservar la cuenta local</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">id </span>root
+getent passwd root
+sssctl user-checks <span class="nt">-a</span> acct <span class="nt">-s</span> sshd root
+</code></pre></div></div>
+
+<p>Una advertencia de SSSD que indique que no encuentra <code class="language-plaintext highlighter-rouge">root</code> en su base de datos no implica un fallo si PAM autoriza la cuenta local. Antes de cerrar las sesiones de contingencia, <strong>verifica también un nuevo inicio de sesión por consola o SSH</strong>, según la política de seguridad.</p>
+
+<h2 id="8-login-pelo-nome-curto-opcional">8. Iniciar sesión con un nombre corto (opcional)</h2>
+
+<p>Al principio, la PoC requería nombres completos, como <code class="language-plaintext highlighter-rouge">usuario.teste@ad.example.com</code>. Para permitir el nombre corto <code class="language-plaintext highlighter-rouge">usuario.teste</code>, usa el siguiente ajuste en la sección <code class="language-plaintext highlighter-rouge">[domain/ad.example.com]</code> de <code class="language-plaintext highlighter-rouge">/etc/sssd/sssd.conf</code>:</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="py">use_fully_qualified_names</span> <span class="p">=</span> <span class="s">False</span>
+</code></pre></div></div>
+
+<p><strong>Antes de cambiarlo:</strong> comprueba que no haya conflictos con nombres locales o de otros dominios. Guarda una copia de seguridad y evalúa cómo afectará el cambio a las aplicaciones, las reglas de sudo y los filtros que dependen del formato del nombre. Mantén disponible el acceso de contingencia.</p>
+
+<p>Después de editar y validar la configuración:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>600 /etc/sssd/sssd.conf
+sssctl config-check
+systemctl restart sssd
+systemctl is-active sssd
+<span class="nb">id </span>usuario.teste
+sssctl user-checks <span class="nt">-a</span> acct <span class="nt">-s</span> sshd usuario.teste
+</code></pre></div></div>
+
+<p>Prueba con una <strong>conexión nueva</strong>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh usuario.teste@linux-poc01.ad.example.com
+</code></pre></div></div>
+
+<blockquote>
+  <p>En el escenario validado, la identidad apareció como <code class="language-plaintext highlighter-rouge">usuario.admin</code>, con el mismo UID y el directorio personal existente. El nombre corto es opcional; no es un requisito para unir el host a AD.</p>
+</blockquote>
+
+<h2 id="9-problemas-frequentes-e-diagnóstico">9. Problemas frecuentes y diagnóstico</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Síntoma</th>
+      <th>Comprobaciones iniciales</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">sssctl: command not found</code></td>
+      <td>Instala o verifica el paquete <code class="language-plaintext highlighter-rouge">sssd-tools</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">realm list</code> vacío después del intento</td>
+      <td>Es posible que la unión no se haya completado; revisa los registros y la salida del comando.</td>
+    </tr>
+    <tr>
+      <td>SSSD inactivo</td>
+      <td><code class="language-plaintext highlighter-rouge">systemctl status sssd</code>, <code class="language-plaintext highlighter-rouge">journalctl -u sssd -b</code>, <code class="language-plaintext highlighter-rouge">sssctl config-check</code>.</td>
+    </tr>
+    <tr>
+      <td>No se resuelve el usuario de AD</td>
+      <td><code class="language-plaintext highlighter-rouge">sssctl domain-status</code>, <code class="language-plaintext highlighter-rouge">id</code>, DNS, conectividad y registros de SSSD.</td>
+    </tr>
+    <tr>
+      <td>Autorización de PAM denegada</td>
+      <td>Verifica las políticas de acceso de SSSD/AD; no des por hecho que la contraseña sea incorrecta.</td>
+    </tr>
+    <tr>
+      <td>Fallo de <code class="language-plaintext highlighter-rouge">adcli testjoin</code></td>
+      <td>Comprueba la clave del equipo, la conectividad con el DC y la relación de confianza; no elimines el keytab sin un diagnóstico.</td>
+    </tr>
+    <tr>
+      <td>La autenticación SSH falla aunque <code class="language-plaintext highlighter-rouge">id</code> funcione</td>
+      <td>Comprueba <code class="language-plaintext highlighter-rouge">sshd -t</code>, <code class="language-plaintext highlighter-rouge">sshd -T</code>, PAM, los registros SSH y las políticas de autorización.</td>
+    </tr>
+    <tr>
+      <td>La misma clave de host SSH aparece en otros hosts</td>
+      <td>Comprueba si hay hosts clonados con claves duplicadas. Planifica una rotación que mantenga la automatización.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Consultas útiles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> sssd <span class="nt">-b</span> <span class="nt">--no-pager</span> | <span class="nb">tail</span> <span class="nt">-n</span> 100
+journalctl <span class="nt">-u</span> sshd <span class="nt">-b</span> <span class="nt">--no-pager</span> | <span class="nb">tail</span> <span class="nt">-n</span> 100
+sssctl domain-status ad.example.com
+sssctl config-check
+</code></pre></div></div>
+
+<p>Evita publicar registros que revelen datos personales, detalles internos innecesarios o material de autenticación.</p>
+
+<h2 id="10-recuperação-e-rollback">10. Recuperación y reversión</h2>
+
+<p><strong>No ejecutes la reversión automáticamente.</strong> La acción depende del avance de la unión al dominio.</p>
+
+<ol>
+  <li><strong>Fallo antes de la unión:</strong> comprueba que <code class="language-plaintext highlighter-rouge">realm list</code> siga vacío, que SSSD no se haya configurado y que no se haya creado <code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code>. Corrige la causa antes de volver a intentarlo.</li>
+  <li><strong>Fallo después de cambios en el host:</strong> conserva el acceso a la consola y como root local; analiza <code class="language-plaintext highlighter-rouge">realm list</code>, <code class="language-plaintext highlighter-rouge">authselect current</code>, <code class="language-plaintext highlighter-rouge">sssctl config-check</code>, los servicios y los registros. Compara con la copia de seguridad.</li>
+  <li><strong>Salida planificada del dominio:</strong> <code class="language-plaintext highlighter-rouge">realm leave ad.example.com</code> puede quitar la configuración local y, según los permisos y las opciones, afectar el registro del equipo en AD. Ejecútalo solo con autorización y entendiendo el efecto en el entorno; después, valida el resultado.</li>
+  <li><strong>Restauración local:</strong> recupera <strong>solo</strong> los archivos necesarios desde una copia de seguridad validada, siguiendo un procedimiento específico para PAM/SSH/SSSD y probándolo desde la consola. No sobrescribas indiscriminadamente todos los archivos de autenticación.</li>
+  <li><strong>Nunca elimines</strong> <code class="language-plaintext highlighter-rouge">/var/lib/sss/db/</code>, el keytab ni objetos de AD como primera medida de diagnóstico.</li>
+</ol>
+
+<h2 id="11-checklist-de-aceite-do-ingresso">11. Lista de aceptación de la unión al dominio</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>DNS, sincronización horaria y conectividad con los controladores de dominio confirmadas.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Copia de seguridad de autenticación creada y validada.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Cuenta para unir el dominio autorizada para el equipo.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">realm join</code> completado sin errores que lo bloqueen.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">realm list</code> confirma la pertenencia al dominio.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>SSSD y oddjobd activos; <code class="language-plaintext highlighter-rouge">authselect check</code> válido.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">/etc/krb5.keytab</code> presente y protegido.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">adcli testjoin</code> ejecutado correctamente.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Usuario de AD resuelto mediante <code class="language-plaintext highlighter-rouge">id</code>/<code class="language-plaintext highlighter-rouge">getent</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Inicio de sesión SSH probado con un usuario autorizado.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Directorio personal del usuario verificado cuando corresponde.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Inicio de sesión local de contingencia probado.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Clave de host SSH única verificada.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Registros revisados y evidencias anotadas sin incluir contraseñas.</li>
+</ul>
+
+<h2 id="12-limites-deste-guia">12. Limitaciones de esta guía</h2>
+
+<p>Unirse a AD <strong>no establece automáticamente una política de autorización completa</strong>. La gestión de grupos de acceso, la separación entre SSH y sudo, las GPO, las reglas de acceso, MFA y los controles de auditoría se tratarán en documentación específica. Este procedimiento tampoco abarca servidores heredados incompatibles con SSSD/Realmd ni pruebas de autenticación sin conexión, que requieren planificación y criterios de aceptación propios.</p>
+
+<hr>
+
+<p><strong>Referencia de validación:</strong> PoC (identificadores anonimizados), <code class="language-plaintext highlighter-rouge">linux-poc01.ad.example.com</code>, Rocky Linux 9.8, 29/10/2026. La unión al dominio y la confianza Kerberos se confirmaron con <code class="language-plaintext highlighter-rouge">realm list</code> y <code class="language-plaintext highlighter-rouge">adcli testjoin</code>; la PoC también probó el inicio de sesión SSH con AD, la creación automática del directorio personal y la continuidad del acceso local como root. El acceso basado en grupos y la autorización de sudo probados en la PoC no forman parte de esta guía introductoria.</p>

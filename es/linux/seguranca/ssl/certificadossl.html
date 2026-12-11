@@ -1,0 +1,338 @@
+---
+layout: default
+description: Renovar el certificado SSL de Harbor y usar OpenSSL para inspeccionar el certificado, la clave privada y la cadena de certificados.
+title: Actualización del certificado SSL de Harbor
+lang: es
+translation_of: /linux/seguranca/ssl/certificadossl.html
+permalink: /es/linux/seguranca/ssl/certificadossl.html
+---
+<h1 class="no_toc" id="atualização-de-certificado-ssl-no-harbor-docker---rocky-linux">Actualizar el certificado SSL de Harbor en Rocky Linux (Docker)</h1>
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objetivo</a></li>
+  <li><a href="#ambiente" id="markdown-toc-ambiente">Entorno</a></li>
+  <li><a href="#1-identificar-os-certificados-configurados" id="markdown-toc-1-identificar-os-certificados-configurados">1. Identificar los certificados configurados</a></li>
+  <li><a href="#2-criar-backup-dos-certificados-atuais" id="markdown-toc-2-criar-backup-dos-certificados-atuais">2. Hacer una copia de seguridad de los certificados actuales</a></li>
+  <li><a href="#3-arquivos-recebidos" id="markdown-toc-3-arquivos-recebidos">3. Archivos recibidos</a></li>
+  <li><a href="#4-validar-o-certificado-do-site" id="markdown-toc-4-validar-o-certificado-do-site">4. Inspeccionar el certificado del sitio</a></li>
+  <li><a href="#5-validar-certificado-e-chave-privada" id="markdown-toc-5-validar-certificado-e-chave-privada">5. Comprobar que el certificado corresponde a la clave privada</a></li>
+  <li><a href="#6-criar-o-arquivo-pem-completo" id="markdown-toc-6-criar-o-arquivo-pem-completo">6. Crear el archivo PEM con la cadena completa</a></li>
+  <li><a href="#7-atualizar-os-certificados-do-sistema" id="markdown-toc-7-atualizar-os-certificados-do-sistema">7. Copiar el certificado y la clave a los directorios TLS del sistema</a></li>
+  <li><a href="#8-atualizar-certificados-utilizados-pelo-harbor" id="markdown-toc-8-atualizar-certificados-utilizados-pelo-harbor">8. Actualizar los certificados que usa Harbor</a></li>
+  <li><a href="#9-executar-o-prepare-do-harbor" id="markdown-toc-9-executar-o-prepare-do-harbor">9. Ejecutar el script prepare de Harbor</a></li>
+  <li><a href="#10-identificar-os-servi%C3%A7os-do-docker-compose" id="markdown-toc-10-identificar-os-serviços-do-docker-compose">10. Identificar los servicios de Docker Compose</a></li>
+  <li><a href="#11-recriar-o-servi%C3%A7o-proxy" id="markdown-toc-11-recriar-o-serviço-proxy">11. Recrear el servicio proxy</a></li>
+  <li><a href="#12-validar-a-configura%C3%A7%C3%A3o-do-nginx" id="markdown-toc-12-validar-a-configuração-do-nginx">12. Validar la configuración de Nginx</a></li>
+  <li><a href="#13-validar-o-certificado-publicado" id="markdown-toc-13-validar-o-certificado-publicado">13. Inspeccionar el certificado que sirve Harbor</a></li>
+  <li><a href="#14-teste-https" id="markdown-toc-14-teste-https">14. Probar HTTPS</a>    <ul>
+      <li><a href="#certificado-apresentado" id="markdown-toc-certificado-apresentado">Certificado presentado por el servidor</a></li>
+      <li><a href="#emissor" id="markdown-toc-emissor">Emisor</a></li>
+      <li><a href="#valida%C3%A7%C3%A3o-da-cadeia" id="markdown-toc-validação-da-cadeia">Verificación de la cadena de certificados</a></li>
+      <li><a href="#compatibilidade-do-host" id="markdown-toc-compatibilidade-do-host">Coincidencia del nombre de host</a></li>
+      <li><a href="#resposta-http" id="markdown-toc-resposta-http">Respuesta HTTP</a></li>
+    </ul>
+  </li>
+  <li><a href="#valida%C3%A7%C3%B5es-finais" id="markdown-toc-validações-finais">Verificaciones finales</a></li>
+  <li><a href="#li%C3%A7%C3%B5es-aprendidas" id="markdown-toc-lições-aprendidas">Lecciones aprendidas</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objetivo</h2>
+
+<p>Renueva el certificado SSL de Harbor, que se ejecuta en contenedores Docker. Después del reemplazo, comprueba la cadena de certificados, la clave privada y el servicio.</p>
+
+<hr>
+
+<h2 id="ambiente">Entorno</h2>
+
+<ul>
+  <li>Sistema operativo: Rocky Linux</li>
+  <li>Harbor: 2.13.2</li>
+  <li>Docker Compose</li>
+  <li>Nginx (proxy de Harbor)</li>
+  <li>Certificado comodín de GlobalSign</li>
+</ul>
+
+<p>Nombre de host:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>harbor.corp.example.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="1-identificar-os-certificados-configurados">1. Identificar los certificados configurados</h2>
+
+<p>Comprueba el archivo de configuración de Harbor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-A5</span> <span class="nt">-B2</span> <span class="s2">"https:"</span> harbor.yml
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">https</span><span class="pi">:</span>
+  <span class="na">port</span><span class="pi">:</span> <span class="m">443</span>
+  <span class="na">certificate</span><span class="pi">:</span> <span class="s">/etc/pki/tls/certs/corp.example.com.pem</span>
+  <span class="na">private_key</span><span class="pi">:</span> <span class="s">/etc/pki/tls/private/corp.example.com.key</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-criar-backup-dos-certificados-atuais">2. Hacer una copia de seguridad de los certificados actuales</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /root/bkp-cert-harbor-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>
+
+<span class="nb">cp</span> <span class="nt">-p</span> /etc/pki/tls/certs/corp.example.com.pem <span class="se">\</span>
+/root/bkp-cert-harbor-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>/
+
+<span class="nb">cp</span> <span class="nt">-p</span> /etc/pki/tls/private/corp.example.com.key <span class="se">\</span>
+/root/bkp-cert-harbor-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>/
+</code></pre></div></div>
+
+<p>Comprueba:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-lah</span> /root/bkp-cert-harbor-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>/
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-arquivos-recebidos">3. Archivos recibidos</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0_Empresa_Exemplo_OrganizationSSL_2026.cer
+cadeia_completa_globalsign.pem
+empresa_exemplo_certificado_2026.key
+</code></pre></div></div>
+
+<p>Copia los archivos a un directorio temporal:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /tmp/cert2026
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-validar-o-certificado-do-site">4. Inspeccionar el certificado del sitio</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl x509 <span class="nt">-in</span> 0_Empresa_Exemplo_OrganizationSSL_2026.cer <span class="se">\</span>
+<span class="nt">-noout</span> <span class="nt">-subject</span> <span class="nt">-issuer</span> <span class="nt">-dates</span>
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>subject=C=BR, ST=ESTADO EXEMPLO, L=CIDADE EXEMPLO, O=EMPRESA EXEMPLO, CN=*.corp.example.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-validar-certificado-e-chave-privada">5. Comprobar que el certificado corresponde a la clave privada</h2>
+
+<p>Certificado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl x509 <span class="nt">-noout</span> <span class="nt">-modulus</span> <span class="se">\</span>
+<span class="nt">-in</span> 0_Empresa_Exemplo_OrganizationSSL_2026.cer | <span class="nb">md5sum</span>
+</code></pre></div></div>
+
+<p>Clave:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl rsa <span class="nt">-noout</span> <span class="nt">-modulus</span> <span class="se">\</span>
+<span class="nt">-in</span> empresa_exemplo_certificado_2026.key | <span class="nb">md5sum</span>
+</code></pre></div></div>
+
+<p>Los hashes de los módulos RSA deben coincidir.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0123456789abcdef0123456789abcdef
+0123456789abcdef0123456789abcdef
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="6-criar-o-arquivo-pem-completo">6. Crear el archivo PEM con la cadena completa</h2>
+
+<p>Combina el certificado del sitio con la cadena de certificados de GlobalSign:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat </span>0_Empresa_Exemplo_OrganizationSSL_2026.cer <span class="o">&gt;</span> corp.example.com.pem
+
+<span class="nb">echo</span> <span class="s2">""</span> <span class="o">&gt;&gt;</span> corp.example.com.pem
+
+<span class="nb">cat </span>cadeia_completa_globalsign.pem <span class="o">&gt;&gt;</span> corp.example.com.pem
+</code></pre></div></div>
+
+<p>Inspecciona el certificado final del archivo PEM resultante:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl x509 <span class="nt">-in</span> corp.example.com.pem <span class="se">\</span>
+<span class="nt">-noout</span> <span class="nt">-subject</span> <span class="nt">-issuer</span> <span class="nt">-dates</span>
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CN=*.corp.example.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-atualizar-os-certificados-do-sistema">7. Copiar el certificado y la clave a los directorios TLS del sistema</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp </span>corp.example.com.pem <span class="se">\</span>
+/etc/pki/tls/certs/corp.example.com.pem
+
+<span class="nb">cp </span>empresa_exemplo_certificado_2026.key <span class="se">\</span>
+/etc/pki/tls/private/corp.example.com.key
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-atualizar-certificados-utilizados-pelo-harbor">8. Actualizar los certificados que usa Harbor</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp </span>corp.example.com.pem <span class="se">\</span>
+/data/secret/cert/server.crt
+
+<span class="nb">cp </span>empresa_exemplo_certificado_2026.key <span class="se">\</span>
+/data/secret/cert/server.key
+</code></pre></div></div>
+
+<p>Comprueba:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-lah</span> /data/secret/cert/
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-executar-o-prepare-do-harbor">9. Ejecutar el script prepare de Harbor</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> /root/harbor
+
+./prepare
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="10-identificar-os-serviços-do-docker-compose">10. Identificar los servicios de Docker Compose</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose config <span class="nt">--services</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>log
+postgresql
+redis
+registry
+core
+portal
+proxy
+jobservice
+registryctl
+</code></pre></div></div>
+
+<p>Nota:</p>
+
+<p>El servicio de Nginx en Compose se llama <strong>proxy</strong>.</p>
+
+<hr>
+
+<h2 id="11-recriar-o-serviço-proxy">11. Recrear el servicio proxy</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose up <span class="nt">-d</span> <span class="nt">--force-recreate</span> proxy
+</code></pre></div></div>
+
+<p>Comprueba:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="12-validar-a-configuração-do-nginx">12. Validar la configuración de Nginx</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec </span>nginx nginx <span class="nt">-t</span>
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx: configuration file /etc/nginx/nginx.conf test is successful
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="13-validar-o-certificado-publicado">13. Inspeccionar el certificado que sirve Harbor</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl s_client <span class="se">\</span>
+<span class="nt">-connect</span> harbor.corp.example.com:443 <span class="se">\</span>
+<span class="nt">-servername</span> harbor.corp.example.com <span class="se">\</span>
+&lt;/dev/null 2&gt;/dev/null <span class="se">\</span>
+| openssl x509 <span class="nt">-noout</span> <span class="nt">-subject</span> <span class="nt">-issuer</span> <span class="nt">-dates</span>
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>subject=C=BR, ST=ESTADO EXEMPLO, L=CIDADE EXEMPLO, O=EMPRESA EXEMPLO, CN=*.corp.example.com
+issuer=C=BE, O=GlobalSign nv-sa, CN=GlobalSign RSA OV SSL CA 2018
+notAfter=Dec 31 23:59:59 2026 GMT
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="14-teste-https">14. Probar HTTPS</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-Iv</span> https://harbor.corp.example.com
+</code></pre></div></div>
+
+<p>Comprueba estos elementos de la salida:</p>
+
+<h3 id="certificado-apresentado">Certificado presentado por el servidor</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>subject: CN=*.corp.example.com
+</code></pre></div></div>
+
+<h3 id="emissor">Emisor</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>issuer: GlobalSign RSA OV SSL CA 2018
+</code></pre></div></div>
+
+<h3 id="validação-da-cadeia">Verificación de la cadena de certificados</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SSL certificate verify ok.
+</code></pre></div></div>
+
+<h3 id="compatibilidade-do-host">Coincidencia del nombre de host</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>host "harbor.corp.example.com" matched cert's "*.corp.example.com"
+</code></pre></div></div>
+
+<h3 id="resposta-http">Respuesta HTTP</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTTP/1.1 200 OK
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="validações-finais">Verificaciones finales</h2>
+
+<p>Lista de verificación:</p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Copia de seguridad realizada</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Certificado verificado</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Clave privada verificada</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Hashes de los módulos RSA comparados</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Archivo PEM con la cadena completa creado</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Certificados copiados a la configuración de Harbor</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Script prepare de Harbor ejecutado</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Servicio proxy recreado</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Configuración de Nginx validada</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>HTTPS verificado</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled checked>Nuevo certificado activo en producción</li>
+</ul>
+
+<hr>
+
+<h2 id="lições-aprendidas">Lecciones aprendidas</h2>
+
+<ul>
+  <li>Usa el módulo para comprobar que un certificado RSA y su clave privada coinciden.</li>
+  <li>El nombre del contenedor puede ser distinto del nombre del servicio de Docker Compose.</li>
+  <li>Usa <code class="language-plaintext highlighter-rouge">curl -Iv</code> para verificar HTTPS e inspeccionar los encabezados de la respuesta.</li>
+  <li>Usa <code class="language-plaintext highlighter-rouge">openssl s_client</code> para inspeccionar el certificado que presenta el servidor.</li>
+  <li>Después de cambiar el certificado, el navegador podría mostrar información almacenada en caché.</li>
+  <li>Verifica siempre desde la línea de comandos y el navegador.</li>
+</ul>

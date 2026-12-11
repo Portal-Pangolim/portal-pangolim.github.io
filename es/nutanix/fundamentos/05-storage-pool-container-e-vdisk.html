@@ -1,0 +1,161 @@
+---
+layout: default
+description: "Relación entre los pools y contenedores de almacenamiento y los vDisks en Nutanix."
+title: "Storage Pool, Container y vDisk"
+lang: es
+translation_of: /nutanix/fundamentos/05-storage-pool-container-e-vdisk.html
+permalink: /es/nutanix/fundamentos/05-storage-pool-container-e-vdisk.html
+---
+<h1 class="no_toc" id="storage-pool-container-e-vdisk">Storage Pool, Container y vDisk</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#vis%C3%A3o-geral" id="markdown-toc-visão-geral">Descripción general</a></li>
+  <li><a href="#storage-pool" id="markdown-toc-storage-pool">Storage Pool</a></li>
+  <li><a href="#storage-container" id="markdown-toc-storage-container">Storage Container</a></li>
+  <li><a href="#vdisk" id="markdown-toc-vdisk">vDisk</a></li>
+  <li><a href="#compara%C3%A7%C3%A3o" id="markdown-toc-comparação">Comparación</a></li>
+  <li><a href="#exemplo-completo" id="markdown-toc-exemplo-completo">Ejemplo completo</a></li>
+  <li><a href="#capacidade-l%C3%B3gica-e-f%C3%ADsica" id="markdown-toc-capacidade-lógica-e-física">Capacidad lógica y física</a></li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Buenas prácticas</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+</ul>
+
+<hr>
+<h2 id="visão-geral">Descripción general</h2>
+
+<p>El almacenamiento de Nutanix se organiza en capas lógicas.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Discos físicos
+      ↓
+Storage Pool
+      ↓
+Storage Container
+      ↓
+vDisk
+      ↓
+Sistema operativo de la VM
+</code></pre></div></div>
+
+<h2 id="storage-pool">Storage Pool</h2>
+
+<p>Un <strong>pool de almacenamiento</strong> agrupa la capacidad física de los dispositivos de almacenamiento del clúster.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Storage Pool
+├── Discos del nodo 1
+├── Discos del nodo 2
+└── Discos del nodo 3
+</code></pre></div></div>
+
+<p>Representa la capacidad agregada disponible para AOS.</p>
+
+<h2 id="storage-container">Storage Container</h2>
+
+<p>Un <strong>contenedor de almacenamiento</strong> es una división lógica dentro de un pool de almacenamiento.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Storage Pool
+├── Container-Produção
+├── Container-Testes
+└── Container-Arquivos
+</code></pre></div></div>
+
+<p>El contenedor puede tener su propia configuración y sus propias políticas.</p>
+
+<p>No necesariamente representa un grupo independiente de discos físicos.</p>
+
+<h2 id="vdisk">vDisk</h2>
+
+<p>Un <strong>vDisk</strong> es un disco virtual asociado a una máquina virtual.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VM: servidor-app
+├── vDisk 1: sistema operativo
+└── vDisk 2: datos
+</code></pre></div></div>
+
+<p>Dentro del sistema operativo, el vDisk aparece como un disco común.</p>
+
+<p>Ejemplos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Windows:
+C:\
+D:\
+
+Linux:
+/dev/sda
+/dev/sdb
+</code></pre></div></div>
+
+<h2 id="comparação">Comparación</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Objeto</th>
+      <th>Qué representa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Disco físico</td>
+      <td>Dispositivo instalado en un nodo</td>
+    </tr>
+    <tr>
+      <td>Storage Pool</td>
+      <td>Capacidad física agregada</td>
+    </tr>
+    <tr>
+      <td>Storage Container</td>
+      <td>Organización lógica de la capacidad</td>
+    </tr>
+    <tr>
+      <td>vDisk</td>
+      <td>Disco virtual utilizado por una VM</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="exemplo-completo">Ejemplo completo</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Discos NVMe y SSD de los nodos
+          ↓
+Storage Pool 01
+          ↓
+Container-Produção
+          ↓
+vDisk de 500 GB
+          ↓
+VM de aplicación
+</code></pre></div></div>
+
+<h2 id="capacidade-lógica-e-física">Capacidad lógica y física</h2>
+
+<p>Un vDisk puede tener un tamaño lógico definido, mientras que el espacio físico que utiliza depende de factores como:</p>
+
+<ul>
+  <li>Datos realmente escritos;</li>
+  <li>replicación;</li>
+  <li>snapshots;</li>
+  <li>compresión;</li>
+  <li>deduplicación, cuando corresponda;</li>
+  <li>erasure coding, cuando corresponda;</li>
+  <li>metadatos;</li>
+  <li>reserva operativa.</li>
+</ul>
+
+<h2 id="boas-práticas">Buenas prácticas</h2>
+
+<ul>
+  <li>Supervisa el crecimiento de los contenedores de almacenamiento.</li>
+  <li>No evalúes la capacidad solo por el tamaño nominal de los vDisks.</li>
+  <li>Ten en cuenta los snapshots y las políticas de protección.</li>
+  <li>Mantén capacidad libre para las operaciones.</li>
+  <li>Investiga los crecimientos inesperados.</li>
+  <li>Evita crear containers sin una necesidad administrativa.</li>
+</ul>
+
+<h2 id="resumo">Resumen</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pool = capacidad física agregada
+Container = organización lógica
+vDisk = disco virtual de una VM
+</code></pre></div></div>

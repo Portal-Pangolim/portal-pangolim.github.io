@@ -1,0 +1,135 @@
+---
+layout: default
+title: Linux con AD — lista de verificación para futuras ampliaciones
+description: Criterios para una futura implementación host por host, aún pendiente y sujeta a aprobación.
+status: planned
+validation: pending-lab
+lang: es
+translation_of: /linux/seguranca/integracao-linux-active-directory/checklist-expansao.html
+permalink: /es/linux/seguranca/integracao-linux-active-directory/checklist-expansao.html
+---
+<h1 id="checklist--implantação-futura-de-linux-compatível-no-ad">Lista de verificación — futura integración de AD para hosts Linux compatibles</h1>
+
+<blockquote>
+  <p><strong>Edición pública anonimizada:</strong> Esta documentación describe una prueba de concepto (PoC) en un único host. Los ejemplos genéricos sustituyen los nombres identificables de hosts, el dominio, las cuentas, los grupos, las unidades organizativas (OU) y las rutas de respaldo. Se omitieron las direcciones IP y las huellas operativas. Estos valores son ilustrativos y no sirven para validar un servidor. Conserva las evidencias originales en un almacenamiento restringido. Se preservaron los resultados y los elementos pendientes de la PoC.</p>
+</blockquote>
+
+<p><strong>Base técnica:</strong> La PoC linux-poc01, con Rocky Linux 9.8, superó la validación funcional el 29 de octubre de 2026.<br>
+<strong>Estado:</strong> Referencia para un proyecto futuro. <strong>No autoriza cambios en otros hosts</strong>.<br>
+<strong>Alcance previsto:</strong> Solo hosts compatibles con realmd, SSSD y adcli. Después de la PoC, un proyecto independiente abordará los sistemas heredados.</p>
+
+<h2 id="1-governança-e-elegibilidade-antes-de-qualquer-mudança">1. Gobernanza y elegibilidad (antes de cualquier cambio)</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Aprueba el proyecto de ampliación y confirma al responsable técnico y la ventana de cambio para cada host.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Identifica el nombre de host, la IP, el sistema operativo y su versión, la criticidad, los servicios, los responsables, la autenticación actual, las dependencias del dominio y el método de recuperación.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Confirma la compatibilidad de la distribución y su versión, y verifica los paquetes <code class="language-plaintext highlighter-rouge">realmd</code>, <code class="language-plaintext highlighter-rouge">adcli</code>, <code class="language-plaintext highlighter-rouge">sssd</code>, <code class="language-plaintext highlighter-rouge">sssd-ad</code>, <code class="language-plaintext highlighter-rouge">oddjob</code>, <code class="language-plaintext highlighter-rouge">oddjob-mkhomedir</code>, <code class="language-plaintext highlighter-rouge">krb5-workstation</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Excluye los hosts heredados de este lote y regístralos para un proyecto futuro.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Comprueba si hay conflictos entre los nombres de usuarios y grupos locales y de AD. Evalúa el impacto de <code class="language-plaintext highlighter-rouge">use_fully_qualified_names = False</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Confirma la estrategia de OU para cada entorno (DSV/HML/PRD), la cuenta delegada para unir hosts al dominio, los grupos SSH/ADM y la autorización del equipo de AD.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Conserva y revisa los objetos de equipo existentes, y aprueba cómo gestionarlos; <strong>nunca los elimines ni los recrees automáticamente</strong>.</li>
+</ul>
+
+<h2 id="2-pré-requisitos-de-infraestrutura">2. Requisitos previos de infraestructura</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica que se pueda acceder a la consola remota o del hipervisor, y que la autenticación local o de root funcione independientemente de AD.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Mantén disponible una sesión administrativa de respaldo y asegúrate de que se conozca el plan de recuperación.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica que el DNS interno resuelva el dominio, los registros A y PTR, los registros SRV de LDAP y Kerberos, y los controladores de dominio correctos.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica que NTP/chrony haya sincronizado el reloj y que la zona horaria sea correcta.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica la conectividad que requiere la arquitectura con los controladores de dominio y los catálogos globales (DC/GC), por ejemplo Kerberos, LDAP, SMB/RPC según sea necesario para la unión, y LDAP GC. Prueba los puertos necesarios entre los orígenes y destinos autorizados, y mantén el acceso restringido.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Revisa las políticas de SELinux, SSH/PAM/NSS, el firewall, las herramientas de seguridad, la automatización, la monitorización y la configuración local de sudo.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Comprueba las claves SSH existentes (en especial en máquinas virtuales clonadas); planifica cómo corregir los duplicados y evalúa el impacto en <code class="language-plaintext highlighter-rouge">known_hosts</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Inspecciona <code class="language-plaintext highlighter-rouge">realm list</code>, <code class="language-plaintext highlighter-rouge">authselect current/check</code>, <code class="language-plaintext highlighter-rouge">sssd.conf</code>, <code class="language-plaintext highlighter-rouge">krb5.conf</code>, <code class="language-plaintext highlighter-rouge">nsswitch.conf</code>, <code class="language-plaintext highlighter-rouge">/etc/pam.d</code>, <code class="language-plaintext highlighter-rouge">sudoers</code>, <code class="language-plaintext highlighter-rouge">sshd -T</code> antes de realizar cambios.</li>
+</ul>
+
+<h2 id="3-backup-e-reversão">3. Copia de seguridad y reversión</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Antes del cambio, <strong>haz una copia de seguridad de</strong> PAM/NSS/SSH/Kerberos/SSSD/authselect/sudoers, y conserva los atributos y metadatos.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica los archivos GZIP/TAR, su contenido esencial y los permisos de las copias de seguridad.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Trata el keytab y las claves SSH como secretos. No los incluyas en Git, wikis ni tickets públicos.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Crea un runbook de reversión <strong>específico para el host</strong> que tenga en cuenta los enlaces simbólicos de authselect, los servicios dependientes, SELinux y los objetos AD existentes.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Planifica un ensayo de reversión en un clon o en un laboratorio aislado. Documenta qué pasos se ejecutaron y cuáles se omitieron.</li>
+</ul>
+
+<h2 id="4-integração-piloto-por-lote">4. Integración piloto por lotes</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Empieza en un entorno de menor riesgo y trabaja con <strong>un host a la vez</strong>. Repite la validación antes de ampliar el lote.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Confirma con el equipo de AD la autorización para la unión y la OU correcta. Registra la acción y las evidencias.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Valida <code class="language-plaintext highlighter-rouge">realm list</code>, <code class="language-plaintext highlighter-rouge">adcli testjoin</code> y <code class="language-plaintext highlighter-rouge">sssctl domain-status</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica que SSSD esté en línea, que <code class="language-plaintext highlighter-rouge">sssctl config-check</code> no informe errores y que el comando <code class="language-plaintext highlighter-rouge">authselect check</code> se complete correctamente. Comprueba el servicio <code class="language-plaintext highlighter-rouge">oddjobd</code>, confirma que el keytab esté protegido y verifica que los directorios personales cumplan la política.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Restringe el acceso SSH a un <strong>grupo de AD dedicado</strong>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Configura sudo para un <strong>grupo ADM de AD independiente</strong> y valida la sintaxis con <code class="language-plaintext highlighter-rouge">visudo -c</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Mantén disponibles el acceso de root y el acceso local, así como la consola, hasta completar todas las pruebas.</li>
+</ul>
+
+<h2 id="5-testes-obrigatórios-de-autorização">5. Pruebas obligatorias de autorización</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica el inicio de sesión SSH con una cuenta autorizada que pertenezca al grupo SSH correcto.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Confirma que SSH rechace una cuenta que no pertenezca al grupo SSH. Registra los logs.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica que un usuario que solo pertenezca al grupo SSH pueda iniciar sesión normalmente <strong>sin privilegios de sudo</strong>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica que un administrador que pertenezca a los grupos SSH y ADM pueda ejecutar <code class="language-plaintext highlighter-rouge">sudo -l</code> y <code class="language-plaintext highlighter-rouge">sudo id</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Comprueba que los logs identifiquen al usuario, la hora, la dirección IP y la sesión, y registra las operaciones de sudo permitidas y denegadas.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Prueba el comportamiento de la caché sin conexión en condiciones <strong>controladas</strong> y documenta los límites de la simulación. Desconecta sistemas de producción solo durante una ventana de cambio autorizada.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Prueba que el host vuelva a estar en línea y que SSH y SSSD sigan funcionando después de la recuperación.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica que el acceso de emergencia funcione independientemente de AD.</li>
+</ul>
+
+<h2 id="6-segurança-auditoria-e-aceite">6. Seguridad, auditoría y aceptación</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Revisa <code class="language-plaintext highlighter-rouge">permitrootlogin</code>, la autenticación mediante contraseña, las claves públicas, MFA, las políticas de contraseñas, la denegación y el tiempo de espera, sin bloquear las cuentas de recuperación.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Revisa la política corporativa sobre auditd/journald/rsyslog, centralización, retención, alertas y capacidad.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Prueba reglas temporales y mide el volumen de logs antes de aprobar reglas persistentes para monitorizar archivos críticos.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Verifica que <code class="language-plaintext highlighter-rouge">auditctl -s</code> no informe eventos perdidos; comprueba también los logs de SSH, PAM y sudo.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Crea una copia de seguridad <strong>posterior al cambio</strong> protegida, verifica su integridad y vincúlala al registro del cambio.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Registra los resultados, los responsables, las excepciones, los riesgos residuales y la autorización para continuar con el siguiente host o lote.</li>
+</ul>
+
+<h2 id="7-matriz-de-liberação-por-host">7. Matriz de aprobación por host</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hito</th>
+      <th>Requisito de aprobación</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Inventario</td>
+      <td>Elegibilidad y dependencias identificadas</td>
+    </tr>
+    <tr>
+      <td>Preparación</td>
+      <td>DNS, sincronización horaria, acceso local, copias de seguridad y reversión aprobados</td>
+    </tr>
+    <tr>
+      <td>Unión</td>
+      <td>Unido a la OU correcta, keytab intacto y SSSD en línea</td>
+    </tr>
+    <tr>
+      <td>Autorización</td>
+      <td>Acceso SSH permitido o denegado según la pertenencia al grupo SSH, y acceso a sudo según la pertenencia al grupo ADM</td>
+    </tr>
+    <tr>
+      <td>Seguridad</td>
+      <td>La auditoría básica y el acceso de emergencia funcionan</td>
+    </tr>
+    <tr>
+      <td>Conclusión</td>
+      <td>Evidencias archivadas, riesgos aceptados y aprobación formal obtenida</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="8-limites-da-poc-de-referência">8. Límites de la PoC de referencia</h2>
+
+<p>La PoC linux-poc01 demuestra que es viable, pero <strong>no valida</strong> otras versiones de Linux, el comportamiento de aplicaciones específicas, una interrupción total de un controlador de dominio o de la red, la ejecución de la reversión, el cumplimiento de la retención de logs ni MFA. Cada host futuro requiere su propia evaluación y aprobación. <strong>Esta lista de verificación no ha servido para integrar ningún otro host.</strong></p>
+
+<hr>
+
+<p><a href="{{ "/es/linux/seguranca/integracao-linux-active-directory.html" | relative_url }}">Volver a la integración de Linux con Active Directory</a></p>

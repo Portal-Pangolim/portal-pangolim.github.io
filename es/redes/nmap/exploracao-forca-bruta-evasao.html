@@ -1,0 +1,2562 @@
+---
+layout: default
+title: 'Explotación, fuerza bruta, evasión y denegación de servicio'
+description: 'Conceptos, indicadores, controles defensivos y ejemplos prácticos sobre explotación, ataques a credenciales, evasión y denegación de servicio.'
+lang: es
+translation_of: /redes/nmap/exploracao-forca-bruta-evasao.html
+permalink: /es/redes/nmap/exploracao-forca-bruta-evasao.html
+---
+<h1 class="no_toc" id="exploração-força-bruta-evasão-e-negação-de-serviço">Explotación, fuerza bruta, evasión y denegación de servicio</h1>
+
+<h3 class="no_toc" id="objetivos">Objetivos</h3>
+
+<p>Al terminar este artículo, podrás:</p>
+
+<ul>
+  <li>Distinguir entre vulnerabilidades, exploits y explotación</li>
+  <li>Identificar comportamientos asociados a ataques contra credenciales</li>
+  <li>Comprender cómo los intentos de evasión afectan los controles de seguridad</li>
+  <li>Reconocer indicadores de denegación de servicio</li>
+  <li>Aplicar controles defensivos en servidores, aplicaciones y redes</li>
+  <li>Planificar pruebas de seguridad autorizadas con bajo riesgo operativo</li>
+  <li>Crear reglas básicas para la supervisión y respuesta a incidentes</li>
+</ul>
+
+<blockquote>
+  <p><strong>Uso autorizado:</strong> Realiza pruebas únicamente en entornos propios, laboratorios aislados o sistemas para los que tengas autorización formal. En entornos corporativos, define el alcance, las personas responsables, la ventana de pruebas, los criterios de detención y el plan de reversión antes de iniciar cualquier actividad.</p>
+</blockquote>
+
+<hr>
+
+<ul id="markdown-toc">
+  <li><a href="#vis%C3%A3o-geral" id="markdown-toc-visão-geral">Resumen</a></li>
+  <li><a href="#1-explora%C3%A7%C3%A3o" id="markdown-toc-1-exploração">1. Explotación</a></li>
+  <li><a href="#2-vulnerabilidade-exploit-e-explora%C3%A7%C3%A3o" id="markdown-toc-2-vulnerabilidade-exploit-e-exploração">2. Vulnerabilidad, exploit y explotación</a></li>
+  <li><a href="#3-ciclo-de-explora%C3%A7%C3%A3o" id="markdown-toc-3-ciclo-de-exploração">3. Ciclo de explotación</a></li>
+  <li><a href="#4-tipos-comuns-de-explora%C3%A7%C3%A3o" id="markdown-toc-4-tipos-comuns-de-exploração">4. Tipos comunes de explotación</a></li>
+  <li><a href="#5-explora%C3%A7%C3%A3o-local-e-remota" id="markdown-toc-5-exploração-local-e-remota">5. Explotación local y remota</a></li>
+  <li><a href="#6-valida%C3%A7%C3%A3o-segura-de-vulnerabilidades" id="markdown-toc-6-validação-segura-de-vulnerabilidades">6. Validación segura de vulnerabilidades</a></li>
+  <li><a href="#7-for%C3%A7a-bruta" id="markdown-toc-7-força-bruta">7. Fuerza bruta</a></li>
+  <li><a href="#8-prote%C3%A7%C3%A3o-contra-ataques-de-credenciais" id="markdown-toc-8-proteção-contra-ataques-de-credenciais">8. Protección contra ataques de credenciales</a></li>
+  <li><a href="#9-for%C3%A7a-bruta-contra-hashes" id="markdown-toc-9-força-bruta-contra-hashes">9. Fuerza bruta contra hashes</a></li>
+  <li><a href="#10-evas%C3%A3o" id="markdown-toc-10-evasão">10. Evasión</a></li>
+  <li><a href="#11-evas%C3%A3o-em-redes" id="markdown-toc-11-evasão-em-redes">11. Evasión en redes</a></li>
+  <li><a href="#12-evas%C3%A3o-de-autentica%C3%A7%C3%A3o-e-autoriza%C3%A7%C3%A3o" id="markdown-toc-12-evasão-de-autenticação-e-autorização">12. Evasión de autenticación y autorización</a></li>
+  <li><a href="#13-evas%C3%A3o-e-ofusca%C3%A7%C3%A3o" id="markdown-toc-13-evasão-e-ofuscação">13. Evasión y ofuscación</a></li>
+  <li><a href="#14-como-detectar-evas%C3%A3o" id="markdown-toc-14-como-detectar-evasão">14. Cómo detectar la evasión</a></li>
+  <li><a href="#15-nega%C3%A7%C3%A3o-de-servi%C3%A7o" id="markdown-toc-15-negação-de-serviço">15. Denegación de servicio</a></li>
+  <li><a href="#16-camadas-afetadas-por-dos" id="markdown-toc-16-camadas-afetadas-por-dos">16. Capas afectadas por DoS</a></li>
+  <li><a href="#17-dos-l%C3%B3gico" id="markdown-toc-17-dos-lógico">17. DoS lógico</a></li>
+  <li><a href="#18-indicadores-de-dos" id="markdown-toc-18-indicadores-de-dos">18. Indicadores de DoS</a></li>
+  <li><a href="#19-prote%C3%A7%C3%A3o-contra-dos" id="markdown-toc-19-proteção-contra-dos">19. Protección contra DoS</a></li>
+  <li><a href="#20-arquitetura-defensiva" id="markdown-toc-20-arquitetura-defensiva">20. Arquitectura defensiva</a></li>
+  <li><a href="#21-rela%C3%A7%C3%A3o-entre-as-quatro-categorias" id="markdown-toc-21-relação-entre-as-quatro-categorias">21. Relación entre las cuatro categorías</a></li>
+  <li><a href="#22-mitre-attck" id="markdown-toc-22-mitre-attck">22. MITRE ATT&amp;CK</a></li>
+  <li><a href="#23-logging-e-monitoramento" id="markdown-toc-23-logging-e-monitoramento">23. Registro y monitoreo</a></li>
+  <li><a href="#24-siem-e-correla%C3%A7%C3%A3o" id="markdown-toc-24-siem-e-correlação">24. SIEM y correlación</a></li>
+  <li><a href="#25-exemplos-de-regras-de-detec%C3%A7%C3%A3o" id="markdown-toc-25-exemplos-de-regras-de-detecção">25. Ejemplos de reglas de detección</a></li>
+  <li><a href="#26-baseline" id="markdown-toc-26-baseline">26. Línea base</a></li>
+  <li><a href="#27-laborat%C3%B3rio-de-seguran%C3%A7a-autorizado" id="markdown-toc-27-laboratório-de-segurança-autorizado">27. Laboratorio de seguridad autorizado</a></li>
+  <li><a href="#28-metodologia-de-teste-autorizado" id="markdown-toc-28-metodologia-de-teste-autorizado">28. Metodología de pruebas autorizadas</a></li>
+  <li><a href="#29-controles-recomendados" id="markdown-toc-29-controles-recomendados">29. Controles recomendados</a></li>
+  <li><a href="#30-checklists" id="markdown-toc-30-checklists">30. Listas de verificación</a></li>
+  <li><a href="#31-resposta-a-incidentes" id="markdown-toc-31-resposta-a-incidentes">31. Respuesta a incidentes</a></li>
+  <li><a href="#32-erros-comuns" id="markdown-toc-32-erros-comuns">32. Errores comunes</a></li>
+  <li><a href="#33-seguran%C3%A7a-em-profundidade" id="markdown-toc-33-segurança-em-profundidade">33. Defensa en profundidad</a></li>
+  <li><a href="#34-resumo" id="markdown-toc-34-resumo">34. Resumen</a></li>
+  <li><a href="#35-conclus%C3%A3o" id="markdown-toc-35-conclusão">35. Conclusión</a></li>
+</ul>
+
+<h3 id="visão-geral">Resumen</h3>
+
+<p>En seguridad de la información, los ataques y los incidentes pueden afectar distintas propiedades de un entorno:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Propiedad</th>
+      <th>Objetivo de seguridad</th>
+      <th>Ejemplo de impacto</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Confidencialidad</td>
+      <td>Evitar el acceso no autorizado a la información</td>
+      <td>Exposición de datos internos</td>
+    </tr>
+    <tr>
+      <td>Integridad</td>
+      <td>Evitar cambios no autorizados</td>
+      <td>Cambios en registros o configuraciones</td>
+    </tr>
+    <tr>
+      <td>Disponibilidad</td>
+      <td>Mantener los servicios accesibles</td>
+      <td>Aplicación no disponible o lenta</td>
+    </tr>
+    <tr>
+      <td>Autenticidad</td>
+      <td>Garantizar una identidad confiable</td>
+      <td>Uso indebido de credenciales</td>
+    </tr>
+    <tr>
+      <td>Trazabilidad</td>
+      <td>Facilitar la investigación</td>
+      <td>Falta de registros durante un incidente</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Cuatro categorías aparecen con frecuencia en pruebas de seguridad, incidentes e investigaciones:</p>
+
+<ul>
+  <li><strong>Explotación:</strong> uso de una vulnerabilidad para provocar un comportamiento no previsto</li>
+  <li><strong>Fuerza bruta:</strong> intentos repetidos para descubrir contraseñas, PIN, tokens u otros secretos</li>
+  <li><strong>Evasión:</strong> intentos de evitar la detección, el bloqueo o la correlación por parte de los controles de seguridad</li>
+  <li><strong>Denegación de servicio:</strong> consumo o agotamiento de recursos para degradar o interrumpir un servicio</li>
+</ul>
+
+<p>Estas técnicas pueden ocurrir por separado o formar una cadena de ataque.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Reconocimiento
+      |
+      v
+Identificación del servicio
+      |
+      v
+Explotación o intentos de credenciales
+      |
+      v
+Acceso inicial
+      |
+      v
+Evasión de controles
+      |
+      v
+Persistencia, movimiento lateral o impacto
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="1-exploração">1. Explotación</h2>
+
+<h3 class="no_toc" id="11-conceito">1.1 Concepto</h3>
+
+<p>La explotación es el proceso de aprovechar una vulnerabilidad existente en un sistema, aplicación, servicio, protocolo o configuración para obtener un comportamiento que no debería permitirse.</p>
+
+<p>Este comportamiento puede causar:</p>
+
+<ul>
+  <li>Acceso no autorizado a la información</li>
+  <li>Modificación de datos</li>
+  <li>Elevación de privilegios</li>
+  <li>Ejecución de acciones no autorizadas</li>
+  <li>Elusión de la autenticación</li>
+  <li>Acceso a recursos de otros usuarios</li>
+  <li>Indisponibilidad parcial o total</li>
+  <li>Movimiento lateral dentro de la red</li>
+</ul>
+
+<blockquote>
+  <p>La explotación no implica necesariamente la ejecución remota de código. Una falla de autorización que permite ver datos de otro usuario también constituye explotación.</p>
+</blockquote>
+
+<h3 class="no_toc" id="12-onde-vulnerabilidades-podem-existir">1.2 Dónde pueden existir vulnerabilidades</h3>
+
+<p>Las vulnerabilidades pueden encontrarse en:</p>
+
+<ul>
+  <li>Aplicaciones web</li>
+  <li>API</li>
+  <li>Sistemas operativos</li>
+  <li>Servicios de red</li>
+  <li>Bibliotecas y dependencias</li>
+  <li>Componentes de terceros</li>
+  <li>Contenedores e imágenes de contenedor</li>
+  <li>Orquestadores como Kubernetes</li>
+  <li>Configuraciones de firewall</li>
+  <li>Reglas de proxy</li>
+  <li>Mecanismos de autenticación</li>
+  <li>Protocolos inseguros u obsoletos</li>
+  <li>Firmware de dispositivos</li>
+  <li>Servicios en la nube</li>
+  <li>Permisos excesivos</li>
+</ul>
+
+<h3 class="no_toc" id="13-exemplo-prático-autorização-inadequada">1.3 Ejemplo práctico: autorización inadecuada</h3>
+
+<p>Considera una aplicación que tiene URL para ver pedidos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[https://sistema.exemplo.local/pedido/1001](https://sistema.exemplo.local/pedido/1001)
+[https://sistema.exemplo.local/pedido/1002](https://sistema.exemplo.local/pedido/1002)
+[https://sistema.exemplo.local/pedido/1003](https://sistema.exemplo.local/pedido/1003)
+</code></pre></div></div>
+
+<p>Si el usuario autenticado puede cambiar el identificador del pedido y ver pedidos de otros clientes, es posible que el problema no sea de autenticación.</p>
+
+<p>El problema podría ser una falla de autorización.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuario autenticado
+      |
+      v
+Solicita el pedido de otro cliente
+      |
+      v
+La aplicación no valida la propiedad del recurso
+      |
+      v
+Datos expuestos sin autorización
+</code></pre></div></div>
+
+<p>Una aplicación segura debería validar cada solicitud:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuario autenticado
+      |
+      v
+Recurso solicitado
+      |
+      v
+¿Tiene permiso el usuario?
+      |
+      +-- Sí --&gt; Permitir el acceso
+      |
+      +-- No --&gt; Devolver acceso denegado
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-vulnerabilidade-exploit-e-exploração">2. Vulnerabilidad, exploit y explotación</h2>
+
+<p>Estos términos están relacionados, pero tienen significados distintos.</p>
+
+<h3 class="no_toc" id="21-vulnerabilidade">2.1 Vulnerabilidad</h3>
+
+<p>Una vulnerabilidad es una debilidad en el software, la configuración, un proceso o la arquitectura que puede permitir un comportamiento no deseado.</p>
+
+<p>Ejemplo conceptual:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Aplicación
+   |
+   +-- Entrada recibida del usuario
+             |
+             +-- Validación insuficiente
+                       |
+                       +-- Comportamiento inesperado
+</code></pre></div></div>
+
+<p>Ejemplos de vulnerabilidades:</p>
+
+<ul>
+  <li>Software desactualizado</li>
+  <li>Exposición innecesaria de servicios</li>
+  <li>Contraseña predeterminada habilitada</li>
+  <li>Permisos excesivos en directorios</li>
+  <li>API sin controles de autorización adecuados</li>
+  <li>Falta de validación de entradas</li>
+  <li>Claves de acceso expuestas en archivos o repositorios</li>
+  <li>Política de autenticación débil</li>
+</ul>
+
+<h3 class="no_toc" id="22-exploit">2.2 Exploit</h3>
+
+<p>Un exploit es una técnica, código, procedimiento o mecanismo utilizado para demostrar o aprovechar una vulnerabilidad.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerabilidad
+      |
+      v
+Técnica de explotación
+      |
+      v
+Comportamiento no previsto
+</code></pre></div></div>
+
+<h3 class="no_toc" id="23-exploração">2.3 Explotación</h3>
+
+<p>La explotación es el uso efectivo de una vulnerabilidad contra un objetivo.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerabilidad identificada
+            |
+            v
+Validación controlada
+            |
+            v
+Explotación autorizada
+            |
+            v
+Evidencia del impacto
+</code></pre></div></div>
+
+<h3 class="no_toc" id="24-exemplo-resumido">2.4 Ejemplo resumido</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Elemento</th>
+      <th>Ejemplo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Vulnerabilidad</td>
+      <td>Servicio que ejecuta una versión con una vulnerabilidad conocida</td>
+    </tr>
+    <tr>
+      <td>Exploit</td>
+      <td>Técnica capaz de demostrar la vulnerabilidad</td>
+    </tr>
+    <tr>
+      <td>Explotación</td>
+      <td>Uso controlado de la técnica contra el servicio autorizado</td>
+    </tr>
+    <tr>
+      <td>Impacto</td>
+      <td>Acceso no autorizado, interrupción del servicio o exposición de datos</td>
+    </tr>
+    <tr>
+      <td>Corrección</td>
+      <td>Actualización, endurecimiento o cambio de configuración</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="3-ciclo-de-exploração">3. Ciclo de explotación</h2>
+
+<p>En un escenario ofensivo, una cadena de explotación puede seguir este flujo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Reconocimiento
+      |
+      v
+Identificación de servicios
+      |
+      v
+Identificación de versiones
+      |
+      v
+Evaluación de vulnerabilidades
+      |
+      v
+Validación
+      |
+      v
+Explotación
+      |
+      v
+Impacto
+      |
+      v
+Pos-explotación
+</code></pre></div></div>
+
+<p>En una prueba profesional autorizada, el flujo debe incluir controles de riesgo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Definición del alcance
+        |
+        v
+Inventario y reconocimiento
+        |
+        v
+Validación de vulnerabilidades
+        |
+        v
+Prueba controlada
+        |
+        v
+Recopilación de evidencias
+        |
+        v
+Recomendación de corrección
+        |
+        v
+Nueva prueba
+</code></pre></div></div>
+
+<h3 class="no_toc" id="31-princípios-de-uma-validação-segura">3.1 Principios de una validación segura</h3>
+
+<p>Una validación profesional debería responder a estas preguntas:</p>
+
+<ul>
+  <li>¿La vulnerabilidad existe realmente?</li>
+  <li>¿Qué activo está afectado?</li>
+  <li>¿Qué versión o configuración interviene?</li>
+  <li>¿El impacto es teórico o reproducible?</li>
+  <li>¿Se exponen datos sensibles?</li>
+  <li>¿La explotación provoca indisponibilidad?</li>
+  <li>¿Hay una corrección disponible?</li>
+  <li>¿Un control compensatorio reduce el riesgo?</li>
+</ul>
+
+<p>No siempre es necesario obtener acceso completo ni modificar datos para demostrar el problema.</p>
+
+<hr>
+
+<h2 id="4-tipos-comuns-de-exploração">4. Tipos comunes de explotación</h2>
+
+<h3 class="no_toc" id="41-exploração-de-aplicações-web">4.1 Explotación de aplicaciones web</h3>
+
+<p>Entre las vulnerabilidades comunes de las aplicaciones están:</p>
+
+<ul>
+  <li>Inyección SQL</li>
+  <li>Secuencias de comandos entre sitios (Cross-Site Scripting, XSS)</li>
+  <li>Inyección de comandos</li>
+  <li>Traversal de rutas (Path Traversal)</li>
+  <li>Falsificación de solicitudes del lado del servidor (SSRF)</li>
+  <li>Carga de archivos insegura</li>
+  <li>Deserialización insegura</li>
+  <li>Fallos de autenticación</li>
+  <li>Fallos de autorización</li>
+  <li>Exposición de información sensible</li>
+  <li>Gestión inadecuada de sesiones</li>
+</ul>
+
+<h4 class="no_toc" id="exemplo-prático-path-traversal">Ejemplo práctico: Path Traversal</h4>
+
+<p>Una aplicación permite descargar documentos mediante una URL:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[https://portal.exemplo.local/download?arquivo=relatorio.pdf](https://portal.exemplo.local/download?arquivo=relatorio.pdf)
+</code></pre></div></div>
+
+<p>Si no hay una validación adecuada, la aplicación puede intentar acceder a rutas fuera del directorio permitido.</p>
+
+<p>La defensa debería:</p>
+
+<ul>
+  <li>Usar identificadores internos en lugar de rutas proporcionadas por el usuario</li>
+  <li>Normalizar y validar las rutas</li>
+  <li>Restringir el acceso al directorio de archivos permitido</li>
+  <li>Ejecutar el servicio con privilegios mínimos</li>
+  <li>Registrar los intentos no válidos</li>
+</ul>
+
+<p>Ejemplo de un evento que merece investigación:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>timestamp=2026-10-05T17:20:31-03:00
+source_ip=10.0.0.50
+application=portal
+endpoint=/download
+result=blocked
+reason=invalid_file_path
+user=joao
+</code></pre></div></div>
+
+<h3 class="no_toc" id="42-exploração-de-serviços-de-rede">4.2 Explotación de servicios de red</h3>
+
+<p>Los servicios de red pueden presentar riesgos debido a:</p>
+
+<ul>
+  <li>Versiones obsoletas</li>
+  <li>Configuraciones inseguras</li>
+  <li>Cifrado débil</li>
+  <li>Protocolos obsoletos</li>
+  <li>Políticas de autenticación débiles</li>
+  <li>Exposición innecesaria a Internet</li>
+  <li>Falta de segmentación</li>
+  <li>Contraseñas predeterminadas</li>
+  <li>Vulnerabilidades conocidas en componentes instalados</li>
+</ul>
+
+<p>Servicios que se evalúan con frecuencia:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SSH
+HTTP/HTTPS
+FTP
+SMB
+DNS
+SMTP
+LDAP
+RDP
+SNMP
+Bases de datos
+Servicios de contenedores
+APIs internas
+</code></pre></div></div>
+
+<h3 class="no_toc" id="43-exemplo-prático-serviço-ssh-exposto">4.3 Ejemplo práctico: servicio SSH expuesto</h3>
+
+<p>Un servidor SSH expuesto a Internet puede ser necesario, pero requiere controles.</p>
+
+<p>Comprobaciones defensivas útiles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>sshd <span class="nt">-T</span> | <span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'permitrootlogin|passwordauthentication|maxauthtries'</span>
+</code></pre></div></div>
+
+<p>La configuración recomendada depende del entorno, pero suele incluir:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries 3
+AllowUsers usuarios_autorizados
+</code></pre></div></div>
+
+<p>También es importante:</p>
+
+<ul>
+  <li>Exigir autenticación con claves cuando sea posible</li>
+  <li>Usar MFA para el acceso administrativo cuando sea compatible</li>
+  <li>Restringir el acceso a una VPN, un host bastión o una red administrativa</li>
+  <li>Supervisar los fallos de autenticación repetidos</li>
+  <li>Actualizar OpenSSH conforme a la política de parches</li>
+</ul>
+
+<hr>
+
+<h2 id="5-exploração-local-e-remota">5. Explotación local y remota</h2>
+
+<h3 class="no_toc" id="51-exploração-remota">5.1 Explotación remota</h3>
+
+<p>En la explotación remota, el atacante interactúa con el objetivo a través de la red.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[Origen]
+    |
+    | Red
+    v
+[Servicio vulnerable]
+</code></pre></div></div>
+
+<p>Ejemplos:</p>
+
+<ul>
+  <li>Aplicación web expuesta</li>
+  <li>API pública vulnerable</li>
+  <li>Servicio de acceso remoto con una vulnerabilidad conocida</li>
+  <li>Base de datos accesible externamente</li>
+  <li>Servicio obsoleto expuesto a Internet</li>
+</ul>
+
+<h3 class="no_toc" id="52-exploração-local">5.2 Explotación local</h3>
+
+<p>En la explotación local, el usuario o proceso ya tiene cierto nivel de acceso al sistema e intenta obtener más privilegios o acceder a recursos restringidos.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[Usuario con privilegios limitados]
+       |
+       v
+[Proceso o recurso vulnerable]
+       |
+       v
+[Mayores privilegios]
+</code></pre></div></div>
+
+<p>Ejemplos:</p>
+
+<ul>
+  <li>Permisos incorrectos en archivos sensibles</li>
+  <li>Servicio ejecutado con privilegios excesivos</li>
+  <li>Binario con permisos inadecuados</li>
+  <li>Credenciales expuestas en archivos de configuración</li>
+  <li>Token de acceso disponible en una variable de entorno</li>
+  <li>Cuenta de servicio con permisos excesivos</li>
+</ul>
+
+<h3 class="no_toc" id="53-exemplo-prático-permissões-inseguras">5.3 Ejemplo práctico: permisos inseguros</h3>
+
+<p>En Linux, una configuración sensible no debería permitir la lectura a cualquier usuario.</p>
+
+<p>Verificación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> /etc/arquivo-sensivel.conf
+</code></pre></div></div>
+
+<p>Ejemplo inadecuado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-rw-r--r-- 1 root root 1200 arquivo-sensivel.conf
+</code></pre></div></div>
+
+<p>Si el archivo contiene credenciales, otros usuarios locales podrían leerlo.</p>
+
+<p>Ejemplo más restrictivo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-rw------- 1 root root 1200 arquivo-sensivel.conf
+</code></pre></div></div>
+
+<p>La corrección depende del servicio, pero suele incluir:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo chown </span>root:root /etc/arquivo-sensivel.conf
+<span class="nb">sudo chmod </span>600 /etc/arquivo-sensivel.conf
+</code></pre></div></div>
+
+<blockquote>
+  <p>Antes de cambiar los permisos en producción, valida qué usuario o servicio necesita acceder al archivo.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="6-validação-segura-de-vulnerabilidades">6. Validación segura de vulnerabilidades</h2>
+
+<p>En muchos casos, no es necesario realizar una explotación completa.</p>
+
+<p>La evidencia puede incluir:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Activo: api-interna.exemplo.local
+Servicio: API HTTPS
+Componente: biblioteca X
+Versión identificada: X.Y.Z
+Estado: versión afectada por una vulnerabilidad conocida
+Evidencia: versión confirmada y comportamiento reproducido en un entorno controlado
+Impacto potencial: acceso no autorizado o interrupción del servicio
+Recomendación: actualizar el componente y volver a probarlo
+Estado: pendiente de corrección
+</code></pre></div></div>
+
+<h3 class="no_toc" id="61-modelo-de-evidência">6.1 Modelo de evidencia</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Identificador</td>
+      <td>Identificador del hallazgo</td>
+    </tr>
+    <tr>
+      <td>Activo afectado</td>
+      <td>Nombre de host, IP, aplicación o servicio</td>
+    </tr>
+    <tr>
+      <td>Severidad</td>
+      <td>Crítica, alta, media, baja o informativa</td>
+    </tr>
+    <tr>
+      <td>Evidencia</td>
+      <td>Registro, captura, configuración o resultado reproducible</td>
+    </tr>
+    <tr>
+      <td>Impacto</td>
+      <td>Consecuencia para el negocio y el entorno</td>
+    </tr>
+    <tr>
+      <td>Probabilidad</td>
+      <td>Facilidad de explotación o condiciones necesarias</td>
+    </tr>
+    <tr>
+      <td>Recomendación</td>
+      <td>Acción técnica sugerida</td>
+    </tr>
+    <tr>
+      <td>Responsable</td>
+      <td>Equipo o propietario del activo</td>
+    </tr>
+    <tr>
+      <td>Plazo de corrección</td>
+      <td>Fecha prevista para la mitigación</td>
+    </tr>
+    <tr>
+      <td>Nueva prueba</td>
+      <td>Resultado después de la corrección</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="7-força-bruta">7. Fuerza bruta</h2>
+
+<h3 class="no_toc" id="71-conceito">7.1 Concepto</h3>
+
+<p>La fuerza bruta es una técnica basada en múltiples intentos para descubrir un secreto.</p>
+
+<p>Puede utilizarse contra:</p>
+
+<ul>
+  <li>Contraseñas</li>
+  <li>PIN</li>
+  <li>Claves</li>
+  <li>Tokens</li>
+  <li>Códigos de recuperación</li>
+  <li>Hashes de contraseñas</li>
+  <li>Combinaciones de credenciales</li>
+  <li>Sesiones mal protegidas</li>
+</ul>
+
+<p>El funcionamiento conceptual es:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Candidato 1 --&gt; Intento
+Candidato 2 --&gt; Intento
+Candidato 3 --&gt; Intento
+...
+Candidato N --&gt; Intento
+</code></pre></div></div>
+
+<h3 class="no_toc" id="72-tipos-de-ataques-relacionados">7.2 Tipos de ataques relacionados</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Técnica</th>
+      <th>Descripción</th>
+      <th>Riesgo principal</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Brute force puro</td>
+      <td>Prueba combinaciones de forma sistemática</td>
+      <td>Contraseñas cortas o predecibles</td>
+    </tr>
+    <tr>
+      <td>Dictionary attack</td>
+      <td>Usa listas de contraseñas probables</td>
+      <td>Contraseñas comunes</td>
+    </tr>
+    <tr>
+      <td>Password spraying</td>
+      <td>Prueba unas pocas contraseñas en muchas cuentas</td>
+      <td>Puede evadir los bloqueos de cuentas</td>
+    </tr>
+    <tr>
+      <td>Credential stuffing</td>
+      <td>Reutiliza pares de credenciales filtrados</td>
+      <td>Reutilización de contraseñas</td>
+    </tr>
+    <tr>
+      <td>Ataque a hashes</td>
+      <td>Intenta recuperar contraseñas a partir de hashes</td>
+      <td>KDF débil o contraseña débil</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="73-brute-force-puro">7.3 Fuerza bruta pura</h3>
+
+<p>Ejemplo conceptual con un PIN de cuatro dígitos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0000
+0001
+0002
+0003
+...
+9999
+</code></pre></div></div>
+
+<p>Este método es sencillo, pero puede requerir muchos intentos.</p>
+
+<p>La protección debería incluir:</p>
+
+<ul>
+  <li>Límite de intentos</li>
+  <li>Bloqueo temporal</li>
+  <li>Retraso progresivo</li>
+  <li>MFA</li>
+  <li>Alertas</li>
+  <li>Detección de comportamiento automatizado</li>
+</ul>
+
+<h3 class="no_toc" id="74-dictionary-attack">7.4 Ataque de diccionario</h3>
+
+<p>Un ataque de diccionario utiliza contraseñas comunes o predecibles, incluidas las relacionadas con la organización.</p>
+
+<p>Ejemplos de patrones débiles:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>empresa2026
+senha123
+admin123
+nome-da-empresa
+usuario123
+</code></pre></div></div>
+
+<p>La defensa no debería depender únicamente de reglas simples de complejidad.</p>
+
+<p>Una contraseña larga y exclusiva suele ser más resistente que una contraseña corta con pocas sustituciones predecibles.</p>
+
+<p>Ejemplo de frase de contraseña:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ponte-Cacto-Livro-Estrela-72
+</code></pre></div></div>
+
+<h3 class="no_toc" id="75-password-spraying">7.5 Password spraying</h3>
+
+<p>En un ataque de password spraying, se prueba la misma contraseña o un pequeño conjunto de contraseñas contra varias cuentas.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Contraseña candidata
+      |
+      +-- usuario01
+      +-- usuario02
+      +-- usuario03
+      +-- usuario04
+      +-- usuario05
+</code></pre></div></div>
+
+<p>Esto puede ayudar a evadir los bloqueos que se activan tras varios fallos en una sola cuenta.</p>
+
+<p>Indicadores habituales:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Mismo origen
+      |
+      +-- muchas cuentas
+      +-- pocos intentos por cuenta
+      +-- intervalos similares
+      +-- fallos concentrados en un periodo breve
+</code></pre></div></div>
+
+<h3 class="no_toc" id="76-credential-stuffing">7.6 Credential stuffing</h3>
+
+<p>El credential stuffing utiliza credenciales que se habían expuesto en otros servicios.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Base de datos comprometida anteriormente
+             |
+             v
+Nombre de usuario + contraseña
+             |
+             v
+Intento en otro sistema
+</code></pre></div></div>
+
+<p>El riesgo aumenta cuando los usuarios reutilizan la misma contraseña en servicios personales, corporativos y externos.</p>
+
+<p>Controles importantes:</p>
+
+<ul>
+  <li>MFA</li>
+  <li>Contraseñas exclusivas</li>
+  <li>Detección de credenciales comprometidas</li>
+  <li>Detección de inicios de sesión anómalos</li>
+  <li>Bloqueo después de intentos de inicio de sesión sospechosos</li>
+  <li>Reautenticación después de eventos relacionados con riesgos</li>
+  <li>Análisis de ubicación, dispositivo y comportamiento</li>
+</ul>
+
+<hr>
+
+<h2 id="8-proteção-contra-ataques-de-credenciais">8. Protección contra ataques de credenciales</h2>
+
+<h3 class="no_toc" id="81-controles-principais">8.1 Controles principales</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Control</th>
+      <th>Propósito</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MFA</td>
+      <td>Reduce el impacto del compromiso de una contraseña</td>
+    </tr>
+    <tr>
+      <td>Limitación de tasa</td>
+      <td>Limita los intentos dentro de una ventana de tiempo</td>
+    </tr>
+    <tr>
+      <td>Bloqueo temporal</td>
+      <td>Detiene los intentos repetidos</td>
+    </tr>
+    <tr>
+      <td>Retraso progresivo</td>
+      <td>Reduce la eficacia de la automatización</td>
+    </tr>
+    <tr>
+      <td>CAPTCHA adaptativo</td>
+      <td>Dificulta la automatización en algunos escenarios</td>
+    </tr>
+    <tr>
+      <td>Contraseñas exclusivas</td>
+      <td>Reduce el riesgo de credential stuffing</td>
+    </tr>
+    <tr>
+      <td>Detección del comportamiento</td>
+      <td>Identifica patrones de acceso anómalos</td>
+    </tr>
+    <tr>
+      <td>Registros centralizados</td>
+      <td>Facilitan el análisis y la correlación</td>
+    </tr>
+    <tr>
+      <td>Supervisión de cuentas privilegiadas</td>
+      <td>Prioriza las identidades de mayor riesgo</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="82-exemplo-prático-rate-limiting-no-nginx">8.2 Ejemplo práctico: limitación de tasa (rate limiting) en Nginx</h3>
+
+<p>Ejemplo conceptual para limitar las solicitudes a un endpoint de autenticación por dirección IP de origen:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">http</span> <span class="p">&#123;</span>
+    <span class="kn">limit_req_zone</span> <span class="nv">$binary_remote_addr</span> <span class="s">zone=login_limit:10m</span> <span class="s">rate=5r/m</span><span class="p">;</span>
+
+    <span class="kn">server</span> <span class="p">&#123;</span>
+        <span class="kn">location</span> <span class="n">/login</span> <span class="p">&#123;</span>
+            <span class="kn">limit_req</span> <span class="s">zone=login_limit</span> <span class="s">burst=3</span> <span class="s">nodelay</span><span class="p">;</span>
+            <span class="kn">proxy_pass</span> <span class="s">http://aplicacao_backend</span><span class="p">;</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Este ejemplo establece una tasa de cinco solicitudes por minuto por dirección IP de origen, con una pequeña tolerancia para ráfagas.</p>
+
+<blockquote>
+  <p>Ajusta estos valores a la aplicación. Los límites demasiado estrictos pueden bloquear a usuarios legítimos, integraciones o dispositivos que comparten una dirección IP.</p>
+</blockquote>
+
+<h3 class="no_toc" id="83-exemplo-prático-análise-de-log-ssh">8.3 Ejemplo práctico: análisis de registros SSH</h3>
+
+<p>Ejemplo de fallos de autenticación:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Oct 05 17:20:31 servidor sshd[1024]: Failed password for invalid user admin from 203.0.113.10 port 40220 ssh2
+Oct 05 17:20:35 servidor sshd[1028]: Failed password for invalid user admin from 203.0.113.10 port 40224 ssh2
+Oct 05 17:20:39 servidor sshd[1031]: Failed password for invalid user admin from 203.0.113.10 port 40228 ssh2
+</code></pre></div></div>
+
+<p>Indicadores que se deben investigar:</p>
+
+<ul>
+  <li>La misma dirección IP de origen</li>
+  <li>El mismo nombre de usuario</li>
+  <li>Intervalo corto entre eventos</li>
+  <li>Puertos de origen diferentes</li>
+  <li>Cuentas inexistentes o privilegiadas</li>
+  <li>Volumen de fallos por encima de la línea base habitual</li>
+</ul>
+
+<p>Con <code class="language-plaintext highlighter-rouge">journalctl</code> para un análisis inicial:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>journalctl <span class="nt">-u</span> ssh <span class="nt">--since</span> <span class="s2">"1 hour ago"</span> | <span class="nb">grep</span> <span class="s2">"Failed password"</span>
+</code></pre></div></div>
+
+<p>En distribuciones que usan archivos de registro tradicionales:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo grep</span> <span class="s2">"Failed password"</span> /var/log/secure
+</code></pre></div></div>
+
+<p>o:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo grep</span> <span class="s2">"Failed password"</span> /var/log/auth.log
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-força-bruta-contra-hashes">9. Fuerza bruta contra hashes</h2>
+
+<p>Los sistemas no deberían almacenar contraseñas en texto plano.</p>
+
+<p>El flujo esperado es:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Contraseña del usuario
+      |
+      v
+Función de derivación de contraseñas
+      |
+      v
+Hash almacenado
+</code></pre></div></div>
+
+<p>Durante la autenticación:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Contraseña proporcionada
+      |
+      v
+La misma función de derivación
+      |
+      v
+Comparar con el hash almacenado
+</code></pre></div></div>
+
+<p>Los algoritmos modernos de derivación de contraseñas incluyen:</p>
+
+<ul>
+  <li>Argon2</li>
+  <li>bcrypt</li>
+  <li>scrypt</li>
+  <li>PBKDF2</li>
+</ul>
+
+<p>Estos mecanismos aumentan el costo de cada intento de adivinar la contraseña y dificultan los ataques a gran escala contra bases de datos de hashes comprometidas.</p>
+
+<h3 class="no_toc" id="91-boas-práticas-para-armazenamento-de-senha">9.1 Buenas prácticas para el almacenamiento de contraseñas</h3>
+
+<ul>
+  <li>Utilizar algoritmos diseñados para contraseñas, no hashes genéricos rápidos</li>
+  <li>Usar un salt individual para cada contraseña</li>
+  <li>Adoptar parámetros de costo adecuados</li>
+  <li>Revisar periódicamente los parámetros</li>
+  <li>Nunca registrar contraseñas en los logs</li>
+  <li>Nunca enviar contraseñas en texto plano</li>
+  <li>Nunca reutilizar secretos de aplicación como claves para almacenar contraseñas</li>
+  <li>Aplicar MFA a las cuentas importantes</li>
+</ul>
+
+<hr>
+
+<h2 id="10-evasão">10. Evasión</h2>
+
+<h3 class="no_toc" id="101-conceito">10.1 Concepto</h3>
+
+<p>La evasión intenta impedir o reducir la capacidad de los mecanismos de seguridad para detectar, bloquear o correlacionar actividades sospechosas.</p>
+
+<p>La evasión puede implicar:</p>
+
+<ul>
+  <li>IDS</li>
+  <li>IPS</li>
+  <li>WAF</li>
+  <li>EDR</li>
+  <li>Antivirus</li>
+  <li>Firewall</li>
+  <li>Proxy</li>
+  <li>Sistemas de autenticación</li>
+  <li>Sistemas de registro</li>
+  <li>SIEM</li>
+  <li>DLP</li>
+  <li>Controles de punto final</li>
+</ul>
+
+<p>En un contexto defensivo, estudiar la evasión ayuda a validar la calidad de los controles e identificar brechas de supervisión.</p>
+
+<h3 class="no_toc" id="102-como-um-controle-detecta-atividades">10.2 Cómo detecta las actividades un control</h3>
+
+<p>Los controles de seguridad pueden analizar:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Tráfico o evento
+      |
+      v
+[Sensor o agente]
+      |
+      +-- Firma
+      +-- Reputación
+      +-- Comportamiento
+      +-- Contexto
+      +-- Anomalía
+      |
+      v
+Alerta, bloqueo o registro
+</code></pre></div></div>
+
+<p>Un intento de evasión busca que la actividad parezca legítima, pase inadvertida o resulte menos visible para los sensores de seguridad.</p>
+
+<h3 class="no_toc" id="103-evasão-por-alteração-de-características">10.3 Evasión mediante cambios en las características</h3>
+
+<p>Un mecanismo basado únicamente en patrones conocidos puede buscar una firma específica:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Patrón conocido
+      |
+      v
+Alerta
+</code></pre></div></div>
+
+<p>Un cambio en la forma de presentación puede reducir la coincidencia con una firma simple:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Actividad original
+      |
+      v
+Cambio en la representación
+      |
+      v
+Actividad modificada
+</code></pre></div></div>
+
+<p>Por lo tanto, los controles modernos deben combinar:</p>
+
+<ul>
+  <li>Firmas</li>
+  <li>Análisis de comportamiento</li>
+  <li>Correlación de eventos</li>
+  <li>Reputación</li>
+  <li>Contexto de identidad</li>
+  <li>Inventario de activos</li>
+  <li>Telemetría de puntos finales</li>
+  <li>Inspección de protocolos</li>
+</ul>
+
+<hr>
+
+<h2 id="11-evasão-em-redes">11. Evasión en redes</h2>
+
+<h3 class="no_toc" id="111-fragmentação-e-ambiguidade">11.1 Fragmentación y ambigüedad</h3>
+
+<p>En las redes, un mensaje puede transmitirse en partes.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Mensaje original
+      |
+      +-- Parte A
+      +-- Parte B
+      +-- Parte C
+</code></pre></div></div>
+
+<p>Si el sensor de seguridad y el destino reconstruyen esas partes de manera diferente, puede haber una discrepancia de interpretación.</p>
+
+<p>Este escenario se conoce como evasión por ambigüedad.</p>
+
+<p>La defensa incluye:</p>
+
+<ul>
+  <li>Normalización del tráfico</li>
+  <li>Reconstrucción correcta de sesiones</li>
+  <li>Inspección coherente</li>
+  <li>Actualización de IDS e IPS</li>
+  <li>Validación de protocolos</li>
+  <li>Correlación entre sensores</li>
+  <li>Uso de registros de red y aplicación</li>
+</ul>
+
+<h3 class="no_toc" id="112-exemplo-prático-discrepância-entre-camadas">11.2 Ejemplo práctico: discrepancia entre capas</h3>
+
+<p>Una solicitud HTTP puede quedar registrada por el proxy, pero no por el WAF, o viceversa, según la arquitectura.</p>
+
+<p>Una investigación eficaz compara:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Firewall
+   |
+Proxy
+   |
+WAF
+   |
+Balanceador de carga
+   |
+Servidor web
+   |
+Aplicación
+</code></pre></div></div>
+
+<p>Si el proxy registra una solicitud, pero la aplicación no registra el evento correspondiente, esto puede indicar:</p>
+
+<ul>
+  <li>Bloqueo intermedio</li>
+  <li>Fallo de enrutamiento</li>
+  <li>Regla del WAF</li>
+  <li>Problema del balanceador de carga</li>
+  <li>Tiempo de espera agotado</li>
+  <li>Intento de solicitud no válida</li>
+  <li>Fallo de registro en una de las capas</li>
+</ul>
+
+<hr>
+
+<h2 id="12-evasão-de-autenticação-e-autorização">12. Evasión de autenticación y autorización</h2>
+
+<p>Los controles pueden eludirse cuando hay fallos en:</p>
+
+<ul>
+  <li>Validación de identidad</li>
+  <li>Gestión de sesiones</li>
+  <li>Autorización</li>
+  <li>Expiración de tokens</li>
+  <li>Revocación de sesiones</li>
+  <li>Integración entre servicios</li>
+  <li>Validación de la firma del token</li>
+  <li>Control de acceso a la API</li>
+  <li>Separación entre el usuario y la cuenta de servicio</li>
+</ul>
+
+<p>Flujo esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuario
+   |
+   v
+Autenticación
+   |
+   v
+Sesión o token
+   |
+   v
+Autorización
+   |
+   v
+Recurso solicitado
+</code></pre></div></div>
+
+<p>Cada etapa debe validar sus propios requisitos.</p>
+
+<p>La autenticación responde a:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>¿Quién es el usuario?
+</code></pre></div></div>
+
+<p>La autorización responde a:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>¿Puede el usuario realizar esta acción en este recurso?
+</code></pre></div></div>
+
+<h3 class="no_toc" id="121-exemplo-prático-api-com-autorização-insuficiente">12.1 Ejemplo práctico: API con autorización insuficiente</h3>
+
+<p>Considera una API interna:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET /api/v1/clientes/1234
+</code></pre></div></div>
+
+<p>La API debe verificar algo más que si el token es válido. También debe comprobar que el token conceda acceso al recurso del cliente específico.</p>
+
+<p>Una comprobación adecuada debe considerar:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>¿El token es válido?
+      |
+      +-- No --&gt; Devolver 401
+      |
+      +-- Sí
+             |
+             v
+¿Tiene el usuario permiso para acceder al recurso?
+      |
+      +-- No --&gt; Devolver 403
+      |
+      +-- Sí --&gt; Devolver los datos permitidos
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="13-evasão-e-ofuscação">13. Evasión y ofuscación</h2>
+
+<p>La evasión y la ofuscación son conceptos relacionados, pero no idénticos.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Concepto</th>
+      <th>Objetivo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Ofuscación</td>
+      <td>Dificulta la interpretación o el análisis</td>
+    </tr>
+    <tr>
+      <td>Evasión</td>
+      <td>Evita la detección, el bloqueo o la aplicación de un control</td>
+    </tr>
+    <tr>
+      <td>Cifrado</td>
+      <td>Protege la confidencialidad de la información</td>
+    </tr>
+    <tr>
+      <td>Codificación</td>
+      <td>Representa datos en otro formato sin proporcionar seguridad por sí sola</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Una técnica de ofuscación puede formar parte de una estrategia de evasión, pero la ofuscación no es necesariamente maliciosa.</p>
+
+<p>Los usos legítimos de la ofuscación incluyen:</p>
+
+<ul>
+  <li>Protección de la propiedad intelectual</li>
+  <li>Menor legibilidad del código distribuido</li>
+  <li>Ocultación de detalles de implementación en aplicaciones cliente</li>
+</ul>
+
+<hr>
+
+<h2 id="14-como-detectar-evasão">14. Cómo detectar la evasión</h2>
+
+<p>Las defensas más eficaces utilizan varias fuentes de datos.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Firewall
+   |
+IDS/IPS
+   |
+Proxy
+   |
+EDR
+   |
+Registros de autenticación
+   |
+Registros de la aplicación
+   |
+SIEM
+   |
+Correlación
+   |
+Alerta y respuesta
+</code></pre></div></div>
+
+<p>La correlación es importante porque una acción aislada puede parecer legítima.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Un único inicio de sesión fallido
+      |
+      +-- Puede ser un error de escritura
+
+Múltiples inicios de sesión fallidos
+      |
+      +-- Mismo origen
+      +-- Muchas cuentas
+      +-- Periodo breve
+      +-- Horario inusual
+      |
+      v
+Posible ataque contra credenciales
+</code></pre></div></div>
+
+<h3 class="no_toc" id="141-indicadores-de-possível-evasão">14.1 Indicadores de una posible evasión</h3>
+
+<ul>
+  <li>Eventos ausentes entre capas que deberían registrar la misma acción</li>
+  <li>Cambio inesperado en el formato de la solicitud</li>
+  <li>Aumentos repentinos de errores de análisis</li>
+  <li>Reducción repentina de la telemetría de endpoints</li>
+  <li>Agentes de seguridad desactualizados o desconectados</li>
+  <li>Registros de auditoría deshabilitados</li>
+  <li>Cambios no autorizados en reglas de firewall</li>
+  <li>Cambios no autorizados en reglas de proxy</li>
+  <li>Fallos recurrentes de recopilación en el SIEM</li>
+  <li>Conexiones a destinos inusuales</li>
+</ul>
+
+<hr>
+
+<h2 id="15-negação-de-serviço">15. Denegación de servicio</h2>
+
+<h3 class="no_toc" id="151-conceito">15.1 Concepto</h3>
+
+<p>La denegación de servicio (DoS) ocurre cuando los usuarios legítimos no pueden utilizar un servicio con normalidad.</p>
+
+<p>El objetivo puede ser agotar o sobrecargar recursos como:</p>
+
+<ul>
+  <li>CPU</li>
+  <li>Memoria</li>
+  <li>Conexiones</li>
+  <li>Ancho de banda</li>
+  <li>Almacenamiento</li>
+  <li>Hilos</li>
+  <li>Procesos</li>
+  <li>Descriptores de archivo</li>
+  <li>Tablas de estado</li>
+  <li>Base de datos</li>
+  <li>Colas</li>
+  <li>Servicios DNS</li>
+  <li>Recursos de aplicaciones</li>
+</ul>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Carga excesiva
+      |
+      v
+Agotamiento de recursos
+      |
+      v
+Latencia alta
+      |
+      v
+Errores y tiempos de espera agotados
+      |
+      v
+Interrupción del servicio
+</code></pre></div></div>
+
+<h3 class="no_toc" id="152-dos-e-ddos">15.2 DoS y DDoS</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Origen</th>
+      <th>Característica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>DoS</td>
+      <td>Una o pocas fuentes</td>
+      <td>Puede ser más fácil de bloquear</td>
+    </tr>
+    <tr>
+      <td>DDoS</td>
+      <td>Muchas fuentes distribuidas</td>
+      <td>Más difícil de bloquear mediante una dirección IP</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Representación simplificada de DoS:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[Origen]
+    |
+    v
+[Servidor]
+</code></pre></div></div>
+
+<p>Representación simplificada de DDoS:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>        [Origen A]
+             \
+[Origen B] ---&gt; [Objetivo]
+             /
+        [Origen C]
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="16-camadas-afetadas-por-dos">16. Capas afectadas por DoS</h2>
+
+<h3 class="no_toc" id="161-camada-de-rede">16.1 Capa de red</h3>
+
+<p>Puede implicar:</p>
+
+<ul>
+  <li>Saturación del ancho de banda</li>
+  <li>Volumen excesivo de paquetes</li>
+  <li>Sobrecarga de equipos perimetrales</li>
+  <li>Agotamiento de recursos de enrutamiento</li>
+  <li>Límites de firewalls y dispositivos perimetrales</li>
+</ul>
+
+<h3 class="no_toc" id="162-camada-de-transporte">16.2 Capa de transporte</h3>
+
+<p>Puede afectar:</p>
+
+<ul>
+  <li>Conexiones simultáneas</li>
+  <li>Tablas de estado</li>
+  <li>Puertos disponibles</li>
+  <li>Límites de sesiones</li>
+  <li>Tiempos de espera de conexión</li>
+</ul>
+
+<h3 class="no_toc" id="163-camada-de-aplicação">16.3 Capa de aplicación</h3>
+
+<p>Puede generar una carga excesiva en:</p>
+
+<ul>
+  <li>Endpoints de API</li>
+  <li>Consultas a bases de datos</li>
+  <li>Procesamiento de archivos</li>
+  <li>Generación de informes</li>
+  <li>Motores de búsqueda</li>
+  <li>Funciones de autenticación</li>
+  <li>Integraciones externas</li>
+  <li>Procesos de importación y exportación</li>
+</ul>
+
+<hr>
+
+<h2 id="17-dos-lógico">17. DoS lógico</h2>
+
+<p>No todos los incidentes de indisponibilidad dependen de un gran volumen de tráfico.</p>
+
+<p>Una solicitud aparentemente pequeña puede desencadenar un procesamiento costoso.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Solicitud pequeña
+      |
+      v
+Consulta o procesamiento costoso
+      |
+      v
+CPU, memoria o base de datos sobrecargadas
+      |
+      v
+Aplicación degradada
+</code></pre></div></div>
+
+<h3 class="no_toc" id="171-exemplo-prático-endpoint-caro">17.1 Ejemplo práctico: endpoint costoso</h3>
+
+<p>Considera una API de informes:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET /api/relatorios?periodo=anos
+</code></pre></div></div>
+
+<p>Si la solicitud activa consultas complejas, el procesamiento de millones de registros o la generación de archivos grandes, unas pocas llamadas simultáneas pueden degradar el servicio.</p>
+
+<p>Medidas defensivas:</p>
+
+<ul>
+  <li>Limitar el periodo máximo del informe</li>
+  <li>Exigir filtros obligatorios</li>
+  <li>Implementar paginación</li>
+  <li>Ejecutar informes pesados de forma asíncrona</li>
+  <li>Utilizar colas de procesamiento</li>
+  <li>Usar caché cuando corresponda</li>
+  <li>Definir tiempos de espera para las consultas a la base de datos</li>
+  <li>Supervisar el tiempo de respuesta de cada endpoint</li>
+  <li>Crear límites específicos para rutas costosas</li>
+</ul>
+
+<hr>
+
+<h2 id="18-indicadores-de-dos">18. Indicadores de DoS</h2>
+
+<p>Los indicadores habituales incluyen:</p>
+
+<ul>
+  <li>Aumento repentino de conexiones</li>
+  <li>Aumento de latencia</li>
+  <li>Uso elevado de CPU</li>
+  <li>Agotamiento de memoria</li>
+  <li>Crecimiento de colas</li>
+  <li>Errores HTTP 429, 500, 502, 503 o 504</li>
+  <li>Tiempos de espera agotados</li>
+  <li>Caída del rendimiento (throughput)</li>
+  <li>Saturación de interfaces de red</li>
+  <li>Reinicio de procesos</li>
+  <li>Agotamiento de descriptores de archivo</li>
+  <li>Fallos de la base de datos</li>
+  <li>Aumento de procesos en espera</li>
+</ul>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Situación normal
+
+CPU:       30%
+Memoria:   55%
+Latencia:  80 ms
+HTTP:      120 req/s
+Errores:     0,2%
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Durante un incidente
+
+CPU:       100%
+Memoria:   95%
+Latencia:  5000 ms
+HTTP:      9000 req/s
+Errores:     18%
+</code></pre></div></div>
+
+<h3 class="no_toc" id="181-exemplo-prático-análise-em-linux">18.1 Ejemplo práctico: análisis en Linux</h3>
+
+<p>Comprobación inicial de carga:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">uptime</span>
+</code></pre></div></div>
+
+<p>Uso de CPU y procesos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>top
+</code></pre></div></div>
+
+<p>o:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>htop
+</code></pre></div></div>
+
+<p>Memoria:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>free <span class="nt">-h</span>
+</code></pre></div></div>
+
+<p>Conexiones de red:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-s</span>
+</code></pre></div></div>
+
+<p>Conexiones a un puerto específico:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ss <span class="nt">-ant</span> sport <span class="o">=</span> :443
+</code></pre></div></div>
+
+<p>Uso del disco:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-h</span>
+</code></pre></div></div>
+
+<p>Inodos disponibles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-ih</span>
+</code></pre></div></div>
+
+<p>Registros del servicio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>journalctl <span class="nt">-u</span> nginx <span class="nt">--since</span> <span class="s2">"30 minutes ago"</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>Durante los incidentes, recopila evidencias antes de reiniciar los servicios, cuando sea operacionalmente posible.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="19-proteção-contra-dos">19. Protección contra DoS</h2>
+
+<p>La defensa debe aplicarse en varias capas.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Control</th>
+      <th>Objetivo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Limitación de tasa</td>
+      <td>Limitar solicitudes por origen, usuario o token</td>
+    </tr>
+    <tr>
+      <td>Tiempos de espera</td>
+      <td>Evitar que las conexiones o los procesos queden bloqueados</td>
+    </tr>
+    <tr>
+      <td>Límites de conexiones</td>
+      <td>Limitar las conexiones simultáneas</td>
+    </tr>
+    <tr>
+      <td>Caché</td>
+      <td>Reducir el procesamiento repetitivo</td>
+    </tr>
+    <tr>
+      <td>Colas</td>
+      <td>Controlar la concurrencia y absorber los picos</td>
+    </tr>
+    <tr>
+      <td>Balanceo de carga</td>
+      <td>Distribuir la carga entre servidores</td>
+    </tr>
+    <tr>
+      <td>CDN</td>
+      <td>Absorber y distribuir el tráfico público</td>
+    </tr>
+    <tr>
+      <td>WAF</td>
+      <td>Bloquear patrones de solicitudes anómalos</td>
+    </tr>
+    <tr>
+      <td>Protección contra DDoS</td>
+      <td>Mitigar ataques volumétricos</td>
+    </tr>
+    <tr>
+      <td>Escalado automático</td>
+      <td>Ajustar la capacidad a la demanda</td>
+    </tr>
+    <tr>
+      <td>Planificación de capacidad</td>
+      <td>Planificar recursos para el crecimiento y los picos de demanda</td>
+    </tr>
+    <tr>
+      <td>Supervisión</td>
+      <td>Detectar la degradación antes de que el servicio quede indisponible</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="191-exemplo-prático-limites-em-nginx">19.1 Ejemplo práctico: límites en Nginx</h3>
+
+<p>Ejemplo conceptual de un límite de conexiones:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">http</span> <span class="p">&#123;</span>
+    <span class="kn">limit_conn_zone</span> <span class="nv">$binary_remote_addr</span> <span class="s">zone=per_ip:10m</span><span class="p">;</span>
+
+    <span class="kn">server</span> <span class="p">&#123;</span>
+        <span class="kn">location</span> <span class="n">/</span> <span class="p">&#123;</span>
+            <span class="kn">limit_conn</span> <span class="s">per_ip</span> <span class="mi">20</span><span class="p">;</span>
+            <span class="kn">proxy_pass</span> <span class="s">http://backend</span><span class="p">;</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Este control limita las conexiones simultáneas por dirección IP de origen.</p>
+
+<p>La configuración ideal depende de:</p>
+
+<ul>
+  <li>Perfil de usuarios</li>
+  <li>Uso de NAT corporativo</li>
+  <li>Integraciones automatizadas</li>
+  <li>Tipo de aplicación</li>
+  <li>Capacidad del backend</li>
+  <li>Comportamiento esperado de los usuarios legítimos</li>
+</ul>
+
+<h3 class="no_toc" id="192-exemplo-prático-timeouts">19.2 Ejemplo práctico: tiempos de espera</h3>
+
+<p>Los tiempos de espera evitan que las conexiones lentas o bloqueadas consuman recursos durante demasiado tiempo.</p>
+
+<p>Ejemplo conceptual en Nginx:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">server</span> <span class="p">&#123;</span>
+    <span class="kn">client_header_timeout</span> <span class="s">10s</span><span class="p">;</span>
+    <span class="kn">client_body_timeout</span> <span class="s">10s</span><span class="p">;</span>
+    <span class="kn">send_timeout</span> <span class="s">15s</span><span class="p">;</span>
+
+    <span class="kn">location</span> <span class="n">/</span> <span class="p">&#123;</span>
+        <span class="kn">proxy_connect_timeout</span> <span class="s">5s</span><span class="p">;</span>
+        <span class="kn">proxy_read_timeout</span> <span class="s">30s</span><span class="p">;</span>
+        <span class="kn">proxy_send_timeout</span> <span class="s">30s</span><span class="p">;</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Ajusta los valores a la aplicación. Los tiempos de espera demasiado cortos pueden afectar las cargas de archivos, las integraciones o a los usuarios con conexiones lentas.</p>
+
+<hr>
+
+<h2 id="20-arquitetura-defensiva">20. Arquitectura defensiva</h2>
+
+<p>Una arquitectura resiliente puede combinar varias capas.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                    Internet
+                       |
+                       v
+                [Protección contra DDoS]
+                       |
+                       v
+                     [CDN]
+                       |
+                       v
+                     [WAF]
+                       |
+                       v
+               [Balanceador de carga]
+                  /         \
+                 v           v
+             [Aplicación 01]     [Aplicación 02]
+                 \           /
+                  \         /
+                   v       v
+                    [Caché]
+                       |
+                       v
+                 [Base de datos]
+</code></pre></div></div>
+
+<p>Cada capa tiene una responsabilidad diferente:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Capa</th>
+      <th>Función principal</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Protección contra DDoS</td>
+      <td>Mitigar el tráfico de alto volumen</td>
+    </tr>
+    <tr>
+      <td>CDN</td>
+      <td>Distribuir contenido y absorber la carga</td>
+    </tr>
+    <tr>
+      <td>WAF</td>
+      <td>Filtrar solicitudes sospechosas</td>
+    </tr>
+    <tr>
+      <td>Balanceador de carga</td>
+      <td>Distribuir el tráfico entre servidores</td>
+    </tr>
+    <tr>
+      <td>Aplicación</td>
+      <td>Procesar reglas de negocio</td>
+    </tr>
+    <tr>
+      <td>Caché</td>
+      <td>Reducir el procesamiento repetitivo</td>
+    </tr>
+    <tr>
+      <td>Base de datos</td>
+      <td>Almacenar y recuperar información</td>
+    </tr>
+    <tr>
+      <td>SIEM</td>
+      <td>Correlacionar eventos de seguridad</td>
+    </tr>
+    <tr>
+      <td>Supervisión</td>
+      <td>Detectar fallos y degradación</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="21-relação-entre-as-quatro-categorias">21. Relación entre las cuatro categorías</h2>
+
+<p>En un escenario real, distintas técnicas pueden formar una cadena.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Reconocimiento
+      |
+      v
+Identificación de un servicio expuesto
+      |
+      v
+Explotación de vulnerabilidades
+      |
+      v
+Acceso inicial
+      |
+      v
+Intentos de credenciales
+      |
+      v
+Elevación de privilegios
+      |
+      v
+Evasión de la detección
+      |
+      v
+Persistencia o impacto
+</code></pre></div></div>
+
+<p>Otro escenario puede centrarse únicamente en la disponibilidad:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Aumento anómalo de la carga
+      |
+      v
+Saturación de recursos
+      |
+      v
+Latencia alta
+      |
+      v
+Interrupción del servicio
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="22-mitre-attck">22. MITRE ATT&amp;CK</h2>
+
+<p>El marco MITRE ATT&amp;CK organiza los comportamientos observados en operaciones adversarias y ayuda a los equipos defensivos a relacionar técnicas, controles y detecciones.</p>
+
+<p>Las categorías tratadas en este contenido pueden relacionarse con tácticas como:</p>
+
+<ul>
+  <li>Acceso inicial</li>
+  <li>Ejecución</li>
+  <li>Persistencia</li>
+  <li>Elevación de privilegios</li>
+  <li>Evasión de defensas</li>
+  <li>Acceso a credenciales</li>
+  <li>Descubrimiento</li>
+  <li>Movimiento lateral</li>
+  <li>Recopilación</li>
+  <li>Mando y control</li>
+  <li>Exfiltración</li>
+  <li>Impacto</li>
+</ul>
+
+<p>El marco es útil para organizar la respuesta defensiva:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Comportamiento observado
+      |
+      v
+Técnica asociada
+      |
+      v
+Fuente de registros
+      |
+      v
+Regla de detección
+      |
+      v
+Control preventivo
+      |
+      v
+Procedimiento de respuesta
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="23-logging-e-monitoramento">23. Registro y monitoreo</h2>
+
+<p>Los registros son esenciales para detectar, investigar y responder a incidentes.</p>
+
+<p>Cuando corresponda, registra:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>timestamp
+source
+destination
+user
+service
+action
+result
+status
+device
+correlation_id
+request_id
+</code></pre></div></div>
+
+<p>Ejemplo de evento de autenticación:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>timestamp=2026-10-05T17:20:31-03:00
+source_ip=10.0.0.50
+user=admin
+service=ssh
+action=login
+result=failed
+reason=invalid_password
+</code></pre></div></div>
+
+<p>Ejemplo de evento de API:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>timestamp=2026-10-05T17:22:14-03:00
+source_ip=10.0.0.50
+user=joao
+application=portal
+endpoint=/api/v1/pedidos
+method=GET
+status=403
+request_id=7f31b2c9
+reason=authorization_denied
+</code></pre></div></div>
+
+<h3 class="no_toc" id="231-boas-práticas-de-logging">23.1 Buenas prácticas de registro</h3>
+
+<ul>
+  <li>Sincronizar la hora con un servidor NTP confiable</li>
+  <li>Usar UTC o incluir la zona horaria de forma explícita</li>
+  <li>Centralizar los registros importantes</li>
+  <li>Proteger los registros contra cambios no autorizados</li>
+  <li>Establecer una retención compatible con los requisitos legales y operativos</li>
+  <li>Evitar registrar contraseñas, tokens y datos sensibles</li>
+  <li>Usar identificadores de correlación</li>
+  <li>Supervisar fallos en la recopilación de registros</li>
+  <li>Revisar alertas basadas en incidentes reales</li>
+</ul>
+
+<hr>
+
+<h2 id="24-siem-e-correlação">24. SIEM y correlación</h2>
+
+<p>Un SIEM puede centralizar y correlacionar eventos de varias fuentes.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Firewall
+   |
+Servidor Linux
+   |
+Proxy
+   |
+WAF
+   |
+EDR
+   |
+Aplicación
+   |
+   v
+ SIEM
+   |
+   v
+Correlación
+   |
+   v
+Alerta
+</code></pre></div></div>
+
+<p>Un fallo de autenticación aislado puede ser irrelevante.</p>
+
+<p>Cientos de fallos consecutivos pueden indicar fuerza bruta.</p>
+
+<p>Un fallo de autorización seguido de solicitudes a varios recursos puede indicar un intento de acceso no autorizado.</p>
+
+<h3 class="no_toc" id="241-exemplo-de-correlação">24.1 Ejemplo de correlación</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Evento 1: múltiples fallos de SSH para la cuenta de administrador
+Evento 2: origen no visto anteriormente
+Evento 3: intentos fuera del horario habitual
+Evento 4: inicio de sesión correcto posterior
+Evento 5: ejecución de comandos administrativos
+</code></pre></div></div>
+
+<p>La combinación de eventos aumenta la prioridad de la alerta.</p>
+
+<hr>
+
+<h2 id="25-exemplos-de-regras-de-detecção">25. Ejemplos de reglas de detección</h2>
+
+<h3 class="no_toc" id="251-múltiplas-falhas-de-autenticação">25.1 Múltiples fallos de autenticación</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SI
+    falhas_login &gt; limite
+Y
+    intervalo &lt; janela_temporal
+ENTONCES
+    generar una alerta
+</code></pre></div></div>
+
+<p>Umbral de ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Más de 10 inicios de sesión fallidos
+Para el mismo usuario
+En menos de 5 minutos
+</code></pre></div></div>
+
+<h3 class="no_toc" id="252-password-spraying">25.2 Password spraying</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SI
+    mismo origen
+Y
+    muchos usuarios distintos
+Y
+    pocos intentos por usuario
+Y
+    intervalo breve
+ENTONCES
+    investigar un posible ataque de password spraying
+</code></pre></div></div>
+
+<h3 class="no_toc" id="253-possível-dos">25.3 Posible DoS</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SI
+    requisicoes_por_minuto &gt; baseline
+Y
+    latencia &gt; baseline
+Y
+    erros_http &gt; baseline
+ENTONCES
+    investigar el incidente de disponibilidad
+</code></pre></div></div>
+
+<h3 class="no_toc" id="254-possível-falha-de-autorização">25.4 Posible fallo de autorización</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SI
+    mismo usuario
+Y
+    muchas respuestas HTTP 403
+Y
+    varios identificadores de recursos
+Y
+    intervalo breve
+ENTONCES
+    investigar una posible enumeración o un intento de acceso no autorizado
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="26-baseline">26. Línea base</h2>
+
+<p>La detección mejora cuando el equipo conoce el comportamiento normal del entorno.</p>
+
+<p>Ejemplo de línea base:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CPU:          35%
+HTTP:         100 req/s
+DNS:          20 queries/s
+Latencia:     80 ms
+Errores HTTP:   0,5%
+</code></pre></div></div>
+
+<p>Durante una anomalía:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CPU:          98%
+HTTP:         9000 req/s
+DNS:          500 queries/s
+Latencia:     5000 ms
+Errores HTTP:   18%
+</code></pre></div></div>
+
+<p>La diferencia entre el comportamiento esperado y el observado puede generar una alerta útil.</p>
+
+<h3 class="no_toc" id="261-métricas-úteis-para-baseline">26.1 Métricas útiles para la línea base</h3>
+
+<ul>
+  <li>CPU por servicio</li>
+  <li>Memoria disponible</li>
+  <li>Latencia de endpoints</li>
+  <li>Solicitudes por segundo</li>
+  <li>Tasa de errores HTTP</li>
+  <li>Conexiones simultáneas</li>
+  <li>Uso del disco</li>
+  <li>Inodos disponibles</li>
+  <li>Consultas DNS por segundo</li>
+  <li>Autenticaciones correctas y fallidas</li>
+  <li>Uso de la base de datos</li>
+  <li>Tiempo de respuesta promedio</li>
+  <li>Volumen de tráfico entrante y saliente</li>
+</ul>
+
+<hr>
+
+<h2 id="27-laboratório-de-segurança-autorizado">27. Laboratorio de seguridad autorizado</h2>
+
+<p>Un laboratorio permite estudiar conceptos sin afectar servicios reales.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                 LABORATORIO
+                      |
+          +-----------+-----------+
+          |                       |
+       Cliente                 Objetivo
+          |                       |
+     Herramientas             Servicios
+          |                       |
+          +-----------+-----------+
+                      |
+                    Registros
+                      |
+                    SIEM
+</code></pre></div></div>
+
+<p>El entorno debería ser:</p>
+
+<ul>
+  <li>Aislado</li>
+  <li>Controlado</li>
+  <li>Supervisado</li>
+  <li>Reproducible</li>
+  <li>Desechable</li>
+  <li>Documentado</li>
+  <li>Autorizado</li>
+</ul>
+
+<h3 class="no_toc" id="271-sugestão-de-componentes">27.1 Componentes sugeridos</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Componente</th>
+      <th>Propósito</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Máquina cliente</td>
+      <td>Simular accesos y pruebas autorizados</td>
+    </tr>
+    <tr>
+      <td>Servidor Linux</td>
+      <td>Hospedar SSH, Nginx, registros y servicios de prueba</td>
+    </tr>
+    <tr>
+      <td>Aplicación intencionalmente vulnerable</td>
+      <td>Estudiar en un entorno aislado</td>
+    </tr>
+    <tr>
+      <td>Firewall o enrutador virtual</td>
+      <td>Aplicar reglas de red</td>
+    </tr>
+    <tr>
+      <td>WAF de laboratorio</td>
+      <td>Validar bloqueos y registros</td>
+    </tr>
+    <tr>
+      <td>SIEM o centralizador de registros</td>
+      <td>Correlacionar eventos</td>
+    </tr>
+    <tr>
+      <td>Supervisión</td>
+      <td>Seguir la CPU, la memoria, la red y la disponibilidad</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="28-metodologia-de-teste-autorizado">28. Metodología de pruebas autorizadas</h2>
+
+<h3 class="no_toc" id="281-definir-escopo">28.1 Definir el alcance</h3>
+
+<p>Documenta claramente lo siguiente:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Objetivos autorizados:
+IPs:
+Dominios:
+Servicios:
+Entornos:
+Ventana de pruebas:
+Personas responsables:
+Limitaciones:
+Criterios de detención:
+Plan de comunicación:
+</code></pre></div></div>
+
+<h3 class="no_toc" id="282-definir-impacto-aceitável">28.2 Definir el impacto aceptable</h3>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>No realices pruebas destructivas.
+No modifiques datos de producción.
+No interrumpas los servicios de producción.
+No realices pruebas de denegación de servicio en producción.
+No accedas a más datos personales de los necesarios para obtener evidencias.
+No realices acciones fuera del alcance aprobado.
+</code></pre></div></div>
+
+<h3 class="no_toc" id="283-coletar-evidências">28.3 Recopilar evidencias</h3>
+
+<p>Registra:</p>
+
+<ul>
+  <li>Hora</li>
+  <li>Origen</li>
+  <li>Objetivo</li>
+  <li>Técnica probada</li>
+  <li>Resultado</li>
+  <li>Evidencias</li>
+  <li>Registros</li>
+  <li>Capturas de pantalla</li>
+  <li>Configuración relevante</li>
+  <li>Impacto observado</li>
+  <li>Recomendación</li>
+</ul>
+
+<h3 class="no_toc" id="284-corrigir">28.4 Corregir</h3>
+
+<p>La corrección puede incluir:</p>
+
+<ul>
+  <li>Actualizaciones de software</li>
+  <li>Cambios de configuración</li>
+  <li>Restricción de permisos</li>
+  <li>Segmentación de red</li>
+  <li>Implementación de MFA</li>
+  <li>Limitación de tasa</li>
+  <li>Cambios en el código</li>
+  <li>Rotación de credenciales</li>
+  <li>Mejora del registro de eventos</li>
+  <li>Creación de alertas</li>
+</ul>
+
+<h3 class="no_toc" id="285-retestar">28.5 Volver a probar</h3>
+
+<p>Después de la corrección:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerabilidad identificada
+      |
+      v
+Corrección aplicada
+      |
+      v
+Nueva prueba realizada
+      |
+      +-- Corregida --&gt; Cerrar el hallazgo
+      |
+      +-- Sigue siendo vulnerable --&gt; Reabrir la acción correctiva
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="29-controles-recomendados">29. Controles recomendados</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Categoría</th>
+      <th>Controles principales</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Explotación</td>
+      <td>Gestión de parches, endurecimiento, validación de entradas, privilegio mínimo y segmentación</td>
+    </tr>
+    <tr>
+      <td>Fuerza bruta</td>
+      <td>MFA, limitación de tasa, bloqueo temporal, contraseñas exclusivas y supervisión</td>
+    </tr>
+    <tr>
+      <td>Evasión</td>
+      <td>EDR, IDS/IPS, normalización, registros centralizados, correlación de eventos y detección del comportamiento</td>
+    </tr>
+    <tr>
+      <td>DoS</td>
+      <td>Limitación de tasa, WAF, CDN, caché, colas, tiempos de espera, balanceo de carga y planificación de capacidad</td>
+    </tr>
+    <tr>
+      <td>Aplicaciones</td>
+      <td>Validación de entradas, autenticación sólida, autorización por recurso y registros de auditoría</td>
+    </tr>
+    <tr>
+      <td>Linux</td>
+      <td>Actualizaciones, acceso SSH restringido, permisos correctos, auditoría y supervisión</td>
+    </tr>
+    <tr>
+      <td>Redes</td>
+      <td>Segmentación, ACL, firewalls, DNS seguro, inventario y visibilidad</td>
+    </tr>
+    <tr>
+      <td>General</td>
+      <td>SIEM, respuesta a incidentes, gestión de vulnerabilidades, copias de seguridad y pruebas</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="30-checklists">30. Listas de verificación</h2>
+
+<h3 class="no_toc" id="301-checklist-de-exploração">30.1 Lista de verificación de explotación</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] Alcance autorizado
+[ ] Inventario actualizado
+[ ] Servicios identificados
+[ ] Versiones verificadas
+[ ] Vulnerabilidades evaluadas
+[ ] Impacto estimado
+[ ] Evidencias recopiladas
+[ ] Riesgo clasificado
+[ ] Corrección recomendada
+[ ] Responsable asignado
+[ ] Nueva prueba realizada
+</code></pre></div></div>
+
+<h3 class="no_toc" id="302-checklist-de-força-bruta">30.2 Lista de verificación de fuerza bruta</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] MFA habilitado
+[ ] Limitación de tasa configurada
+[ ] Bloqueo temporal evaluado
+[ ] Política de contraseñas adecuada
+[ ] Se desaconseja reutilizar contraseñas
+[ ] Registros de autenticación centralizados
+[ ] Alertas de fallos configuradas
+[ ] Protección contra credential stuffing
+[ ] Supervisión de cuentas privilegiadas
+[ ] Revisión del acceso administrativo
+</code></pre></div></div>
+
+<h3 class="no_toc" id="303-checklist-de-evasão">30.3 Lista de verificación de evasión</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] IDS/IPS actualizado
+[ ] EDR operativo
+[ ] Registros centralizados
+[ ] Recopilación de telemetría supervisada
+[ ] Normalización del tráfico aplicada
+[ ] Correlación de eventos configurada
+[ ] Alertas revisadas
+[ ] Cambios en los controles auditados
+[ ] Pruebas de detección autorizadas
+[ ] Línea base de comportamiento definida
+</code></pre></div></div>
+
+<h3 class="no_toc" id="304-checklist-de-dos">30.4 Lista de verificación de DoS</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] Línea base de tráfico definida
+[ ] Limitación de tasa configurada
+[ ] Tiempos de espera revisados
+[ ] Límites de conexiones definidos
+[ ] WAF configurado
+[ ] CDN evaluada cuando corresponda
+[ ] Balanceo de carga disponible
+[ ] Caché utilizada cuando corresponda
+[ ] Supervisión de CPU
+[ ] Supervisión de memoria
+[ ] Supervisión de red
+[ ] Supervisión de bases de datos
+[ ] Plan de respuesta documentado
+[ ] Prueba de capacidad realizada
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="31-resposta-a-incidentes">31. Respuesta a incidentes</h2>
+
+<p>Cuando se identifica una actividad sospechosa, una respuesta estructurada ayuda a reducir el impacto y preservar las evidencias.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Detección
+   |
+   v
+Triaje
+   |
+   v
+Clasificación
+   |
+   v
+Contención
+   |
+   v
+Erradicación
+   |
+   v
+Recuperación
+   |
+   v
+Lecciones aprendidas
+</code></pre></div></div>
+
+<h3 class="no_toc" id="311-triagem">31.1 Triaje</h3>
+
+<p>Durante el triaje, responde a estas preguntas:</p>
+
+<ul>
+  <li>¿La alerta es real?</li>
+  <li>¿Qué activo se vio afectado?</li>
+  <li>¿Cuál es el impacto actual?</li>
+  <li>¿Hay usuarios o datos involucrados?</li>
+  <li>¿El incidente sigue en curso?</li>
+  <li>¿Existe riesgo de propagación?</li>
+  <li>¿Hay evidencias suficientes para contenerlo?</li>
+  <li>¿A quién se debe notificar?</li>
+</ul>
+
+<h3 class="no_toc" id="312-contenção">31.2 Contención</h3>
+
+<p>La contención busca reducir el impacto sin destruir evidencias.</p>
+
+<p>Medidas posibles:</p>
+
+<ul>
+  <li>Bloquear el tráfico de un origen sospechoso</li>
+  <li>Aplicar una limitación temporal de tasa</li>
+  <li>Deshabilitar una cuenta comprometida</li>
+  <li>Revocar sesiones y tokens</li>
+  <li>Aislar un host</li>
+  <li>Restringir un servicio</li>
+  <li>Aplicar una regla temporal de firewall</li>
+  <li>Redirigir el tráfico a una infraestructura de protección</li>
+  <li>Poner la aplicación en un modo de mantenimiento controlado</li>
+</ul>
+
+<h3 class="no_toc" id="313-evidências">31.3 Evidencias</h3>
+
+<p>Durante una investigación, preserva lo siguiente cuando corresponda:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Registros
+PCAPs
+Alertas
+Procesos
+Conexiones
+Eventos del sistema
+Metadatos
+Marcas de tiempo
+Configuraciones
+Hashes de archivos
+Capturas de pantalla
+Cronologías
+</code></pre></div></div>
+
+<p>La sincronización horaria es esencial para construir una cronología confiable.</p>
+
+<p>Los entornos corporativos deberían usar mecanismos de sincronización confiables, como NTP.</p>
+
+<hr>
+
+<h2 id="32-erros-comuns">32. Errores comunes</h2>
+
+<h3 class="no_toc" id="confiar-apenas-em-antivírus">Confiar únicamente en el antivirus</h3>
+
+<p>Una solución de punto final es importante, pero no sustituye a:</p>
+
+<ul>
+  <li>Firewall</li>
+  <li>Segmentación</li>
+  <li>Endurecimiento</li>
+  <li>Gestión de parches</li>
+  <li>Registro de eventos</li>
+  <li>SIEM</li>
+  <li>Control de acceso</li>
+  <li>Copias de seguridad</li>
+  <li>Supervisión</li>
+</ul>
+
+<h3 class="no_toc" id="confiar-apenas-em-bloqueio-por-ip">Confiar únicamente en el bloqueo por IP</h3>
+
+<p>Las direcciones IP pueden cambiar, compartirse, estar detrás de NAT o distribuirse.</p>
+
+<p>La respuesta también debería considerar:</p>
+
+<ul>
+  <li>Usuario</li>
+  <li>Dispositivo</li>
+  <li>Token</li>
+  <li>Sesión</li>
+  <li>Comportamiento</li>
+  <li>Reputación</li>
+  <li>Tipo de solicitud</li>
+  <li>Hora del día</li>
+  <li>Geolocalización aproximada, cuando corresponda</li>
+</ul>
+
+<h3 class="no_toc" id="não-possuir-baseline">No contar con una línea base</h3>
+
+<p>Sin conocer el comportamiento normal, es más difícil distinguir un pico legítimo de un incidente.</p>
+
+<h3 class="no_toc" id="não-monitorar-autenticação">No supervisar la autenticación</h3>
+
+<p>Los ataques a contraseñas pueden pasar inadvertidos si los registros no están centralizados o no hay alertas.</p>
+
+<h3 class="no_toc" id="testar-indisponibilidade-em-produção">Probar la indisponibilidad en producción</h3>
+
+<p>Las pruebas de DoS o de carga agresiva pueden causar interrupciones reales.</p>
+
+<p>Estas pruebas deben contar con:</p>
+
+<ul>
+  <li>Entorno adecuado</li>
+  <li>Aprobación formal</li>
+  <li>Ventana de pruebas definida</li>
+  <li>Supervisión</li>
+  <li>Criterios claros de detención</li>
+  <li>Plan de reversión</li>
+</ul>
+
+<hr>
+
+<h2 id="33-segurança-em-profundidade">33. Defensa en profundidad</h2>
+
+<p>Una infraestructura madura no depende de una sola barrera.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>             Seguridad
+                 |
+      +----------+----------+
+      |          |          |
+  Identidad    Red      Punto final
+      |          |          |
+      +----------+----------+
+                 |
+             Aplicación
+                 |
+            Supervisión
+                 |
+         Respuesta a incidentes
+</code></pre></div></div>
+
+<p>Si una capa falla, otra debe reducir el impacto.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Contraseña comprometida
+      |
+      +-- MFA puede evitar el acceso no autorizado
+      |
+      +-- La limitación de tasa puede reducir los intentos automatizados
+      |
+      +-- El SIEM puede detectar inicios de sesión anómalos
+      |
+      +-- El EDR puede alertar sobre comportamientos sospechosos
+      |
+      +-- La segmentación puede limitar el movimiento lateral
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="34-resumo">34. Resumen</h2>
+
+<h3 class="no_toc" id="exploração">Explotación</h3>
+
+<p>Aprovecha una vulnerabilidad para provocar un comportamiento no previsto.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vulnerabilidad --&gt; Explotación --&gt; Impacto
+</code></pre></div></div>
+
+<h3 class="no_toc" id="força-bruta">Fuerza bruta</h3>
+
+<p>Consiste en realizar intentos repetidos para descubrir un secreto.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Intentos --&gt; Validación --&gt; Posible descubrimiento
+</code></pre></div></div>
+
+<h3 class="no_toc" id="evasão">Evasión</h3>
+
+<p>Busca reducir la capacidad de un control para detectar, bloquear o investigar una actividad.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Actividad --&gt; Modificación o elusión --&gt; Intento de evadir la detección
+</code></pre></div></div>
+
+<h3 class="no_toc" id="negação-de-serviço">Denegación de servicio</h3>
+
+<p>Aprovecha límites de capacidad o el comportamiento del sistema para perjudicar la disponibilidad.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Carga excesiva --&gt; Saturación --&gt; Degradación o interrupción
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="35-conclusão">35. Conclusión</h2>
+
+<p>La explotación, la fuerza bruta, la evasión y la denegación de servicio son categorías importantes de amenazas y técnicas de seguridad ofensiva.</p>
+
+<p>El estudio de estos temas resulta útil principalmente para mejorar:</p>
+
+<ul>
+  <li>Prevención</li>
+  <li>Endurecimiento</li>
+  <li>Detección</li>
+  <li>Registro de eventos</li>
+  <li>Supervisión</li>
+  <li>Correlación de eventos</li>
+  <li>Contención</li>
+  <li>Recuperación</li>
+  <li>Respuesta a incidentes</li>
+</ul>
+
+<p>El objetivo de una prueba de seguridad profesional no es solo demostrar que es posible obtener acceso. También es identificar riesgos de forma controlada, producir evidencias confiables, reducir el impacto operativo y ayudar a la organización a corregir las causas del problema.</p>
+
+<p>Una estrategia madura combina controles de identidad, privilegio mínimo, actualizaciones de sistemas, segmentación de red, controles de red, protección de puntos finales, seguridad de aplicaciones, supervisión continua, registros centralizados y respuesta a incidentes.</p>

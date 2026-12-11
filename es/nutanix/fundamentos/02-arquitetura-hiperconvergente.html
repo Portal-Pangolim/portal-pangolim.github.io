@@ -1,0 +1,169 @@
+---
+layout: default
+description: 'Arquitectura hiperconvergente: integración del cómputo y el almacenamiento distribuido en un clúster Nutanix.'
+title: Arquitectura hiperconvergente
+lang: es
+translation_of: /nutanix/fundamentos/02-arquitetura-hiperconvergente.html
+permalink: /es/nutanix/fundamentos/02-arquitetura-hiperconvergente.html
+---
+<h1 class="no_toc" id="arquitetura-hiperconvergente">Arquitectura hiperconvergente</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#infraestrutura-tradicional" id="markdown-toc-infraestrutura-tradicional">Infraestructura tradicional</a></li>
+  <li><a href="#infraestrutura-hiperconvergente" id="markdown-toc-infraestrutura-hiperconvergente">Infraestructura hiperconvergente</a></li>
+  <li><a href="#arquitetura-distribu%C3%ADda" id="markdown-toc-arquitetura-distribuída">Arquitectura distribuida</a></li>
+  <li><a href="#escalabilidade-horizontal" id="markdown-toc-escalabilidade-horizontal">Escalabilidad horizontal</a></li>
+  <li><a href="#separa%C3%A7%C3%A3o-l%C3%B3gica-das-camadas" id="markdown-toc-separação-lógica-das-camadas">Separación lógica de capas</a></li>
+  <li><a href="#benef%C3%ADcios-operacionais" id="markdown-toc-benefícios-operacionais">Beneficios operativos</a></li>
+  <li><a href="#ponto-de-aten%C3%A7%C3%A3o" id="markdown-toc-ponto-de-atenção">Consideraciones de planificación</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+</ul>
+
+<hr>
+<h2 id="infraestrutura-tradicional">Infraestructura tradicional</h2>
+
+<p>En una arquitectura tradicional, es común encontrar componentes separados:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidores
+    ↓
+Red de almacenamiento
+    ↓
+Almacenamiento centralizado
+</code></pre></div></div>
+
+<p>También puede haber herramientas distintas para:</p>
+
+<ul>
+  <li>Virtualización;</li>
+  <li>almacenamiento;</li>
+  <li>Red;</li>
+  <li>Supervisión;</li>
+  <li>Protección de datos.</li>
+</ul>
+
+<p>Esta separación puede aumentar la complejidad operativa.</p>
+
+<h2 id="infraestrutura-hiperconvergente">Infraestructura hiperconvergente</h2>
+
+<p>En HCI, cada nodo aporta recursos de cómputo, memoria y almacenamiento.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Clúster HCI
+├── Nodo 1: cómputo + almacenamiento
+├── Nodo 2: cómputo + almacenamiento
+└── Nodo 3: cómputo + almacenamiento
+</code></pre></div></div>
+
+<p>El software distribuye los datos y los servicios entre los nodos.</p>
+
+<h2 id="arquitetura-distribuída">Arquitectura distribuida</h2>
+
+<p>Un entorno Nutanix no depende de un único controlador central de almacenamiento. Las CVM de los nodos trabajan en conjunto.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CVM 1 ←→ CVM 2 ←→ CVM 3
+</code></pre></div></div>
+
+<p>Este enfoque ofrece:</p>
+
+<ul>
+  <li>escalabilidad horizontal;</li>
+  <li>distribución de carga;</li>
+  <li>tolerancia a fallos;</li>
+  <li>administración centralizada;</li>
+  <li>ampliación mediante la incorporación de nodos.</li>
+</ul>
+
+<h2 id="escalabilidade-horizontal">Escalabilidad horizontal</h2>
+
+<p>Cuando el entorno necesita más recursos, se pueden agregar nodos al clúster.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Clúster inicial
+├── Nodo 1
+├── Nodo 2
+└── Nodo 3
+
+Ampliación
+├── Nodo 1
+├── Nodo 2
+├── Nodo 3
+└── Nodo 4
+</code></pre></div></div>
+
+<p>Según la plataforma y la configuración, la ampliación puede aumentar:</p>
+
+<ul>
+  <li>CPU;</li>
+  <li>Memoria;</li>
+  <li>capacidad de almacenamiento;</li>
+  <li>rendimiento agregado.</li>
+</ul>
+
+<h2 id="separação-lógica-das-camadas">Separación lógica de capas</h2>
+
+<p>A pesar de la integración, las funciones siguen siendo distintas:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Capa</th>
+      <th>Responsabilidad</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hardware</td>
+      <td>CPU, memoria, discos y red</td>
+    </tr>
+    <tr>
+      <td>Hipervisor</td>
+      <td>Ejecución de máquinas virtuales</td>
+    </tr>
+    <tr>
+      <td>AOS</td>
+      <td>Almacenamiento y servicios distribuidos</td>
+    </tr>
+    <tr>
+      <td>Prism</td>
+      <td>Administración</td>
+    </tr>
+    <tr>
+      <td>Servicios de datos</td>
+      <td>Files, Volumes, Objects y otros</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="benefícios-operacionais">Beneficios operativos</h2>
+
+<p>La arquitectura hiperconvergente busca simplificar:</p>
+
+<ul>
+  <li>Implementación;</li>
+  <li>ampliación de capacidad;</li>
+  <li>Supervisión;</li>
+  <li>Actualizaciones;</li>
+  <li>Recuperación ante fallos;</li>
+  <li>administración diaria.</li>
+</ul>
+
+<h2 id="ponto-de-atenção">Consideraciones de planificación</h2>
+
+<p>La hiperconvergencia no elimina la necesidad de planificar. El entorno sigue dependiendo de:</p>
+
+<ul>
+  <li>capacidad adecuada;</li>
+  <li>una red dimensionada para la carga de trabajo;</li>
+  <li>DNS y NTP fiables;</li>
+  <li>políticas de resiliencia;</li>
+  <li>Supervisión;</li>
+  <li>procedimientos de copia de seguridad y recuperación.</li>
+</ul>
+
+<h2 id="resumo">Resumen</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Tradicional:
+servidor → SAN → almacenamiento
+
+Hiperconvergente:
+nodos con cómputo y almacenamiento → servicios distribuidos
+</code></pre></div></div>

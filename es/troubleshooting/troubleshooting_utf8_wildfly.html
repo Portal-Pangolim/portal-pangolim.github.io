@@ -1,0 +1,161 @@
+---
+layout: default
+description: "Problemas de codificación UTF-8 en WildFly y verificaciones de la configuración de Java."
+title: Diagnóstico de la aplicación de ejemplo
+lang: es
+translation_of: /troubleshooting/troubleshooting_utf8_wildfly.html
+permalink: /es/troubleshooting/troubleshooting_utf8_wildfly.html
+---
+<h1 class="no_toc" id="troubleshooting--correção-de-caracteres-especiais-utf-8-em-aplicação-wildfly-no-kubernetes">Solución de problemas: corrección de caracteres especiales (UTF-8) en una aplicación WildFly en Kubernetes</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#problema" id="markdown-toc-problema">Problema</a></li>
+  <li><a href="#ambiente" id="markdown-toc-ambiente">Entorno</a></li>
+  <li><a href="#diagn%C3%B3stico" id="markdown-toc-diagnóstico">Diagnóstico</a></li>
+  <li><a href="#solu%C3%A7%C3%A3o" id="markdown-toc-solução">Solución</a></li>
+  <li><a href="#valida%C3%A7%C3%A3o" id="markdown-toc-validação">Validación</a></li>
+  <li><a href="#conclus%C3%A3o" id="markdown-toc-conclusão">Conclusión</a></li>
+</ul>
+
+<hr>
+<h2 id="problema">Problema</h2>
+
+<p>La aplicación de ejemplo mostraba problemas con caracteres especiales (letras acentuadas y cedilla) en la interfaz web.</p>
+
+<p>Ejemplos:</p>
+
+<ul>
+  <li>Los caracteres se mostraban de forma incorrecta en la aplicación.</li>
+  <li>Al acceder al contenedor, los nombres de archivos y textos aparecían con caracteres no válidos o sustituidos por <code class="language-plaintext highlighter-rouge">???</code>.</li>
+</ul>
+
+<h2 id="ambiente">Entorno</h2>
+
+<ul>
+  <li>Kubernetes RKE2</li>
+  <li>WildFly ejecutándose en un contenedor</li>
+  <li>Espacio de nombres: <code class="language-plaintext highlighter-rouge">aplicacao-exemplo</code></li>
+  <li>Despliegue: <code class="language-plaintext highlighter-rouge">aplicacao-exemplo</code></li>
+  <li>Imagen: <code class="language-plaintext highlighter-rouge">harbor.corp.example.com/library/aplicacao-exemplo:v1.0.0</code></li>
+</ul>
+
+<hr>
+
+<h2 id="diagnóstico">Diagnóstico</h2>
+
+<h3 class="no_toc" id="verificação-do-locale-dentro-do-container">Comprobar la configuración regional (locale) dentro del contenedor</h3>
+
+<p>Conéctese al pod de la aplicación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> <span class="nt">-n</span> aplicacao-exemplo &lt;pod&gt; <span class="nt">--</span> sh
+</code></pre></div></div>
+
+<p>Verificación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>locale
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>LANG=
+LC_CTYPE="POSIX"
+LC_ALL=
+</code></pre></div></div>
+
+<p>Esto indica que el contenedor utilizaba la configuración regional predeterminada de POSIX, no UTF-8.</p>
+
+<hr>
+
+<h3 class="no_toc" id="verificação-da-jvm">Verificación de la JVM</h3>
+
+<p>Comando ejecutado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>java <span class="nt">-XshowSettings</span>:properties <span class="nt">-version</span> 2&gt;&amp;1 | <span class="nb">grep</span> <span class="nt">-i</span> encoding
+</code></pre></div></div>
+
+<p>Después de los ajustes, la JVM empezó a mostrar:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>file.encoding = UTF-8
+native.encoding = UTF-8
+sun.jnu.encoding = UTF-8
+</code></pre></div></div>
+
+<p>Esto confirmó que Java utilizaba UTF-8.</p>
+
+<hr>
+
+<h2 id="solução">Solución</h2>
+
+<p>Se añadieron variables de entorno UTF-8 directamente al Deployment de Kubernetes.</p>
+
+<h3 class="no_toc" id="comando-aplicado">Comando aplicado</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">set env </span>deployment/aplicacao-exemplo <span class="nt">-n</span> aplicacao-exemplo <span class="se">\</span>
+<span class="nv">LANG</span><span class="o">=</span>en_US.UTF-8 <span class="se">\</span>
+<span class="nv">LC_ALL</span><span class="o">=</span>en_US.UTF-8 <span class="se">\</span>
+<span class="nv">LC_CTYPE</span><span class="o">=</span>en_US.UTF-8
+</code></pre></div></div>
+
+<p>Kubernetes implementó automáticamente el Deployment y creó un pod nuevo.</p>
+
+<hr>
+
+<h2 id="validação">Validación</h2>
+
+<h3 class="no_toc" id="verificar-variáveis-de-ambiente">Comprobar las variables de entorno</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> <span class="nt">-n</span> aplicacao-exemplo &lt;pod&gt; <span class="nt">--</span> <span class="nb">env</span> | <span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'LANG|LC_'</span>
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>LANG=en_US.UTF-8
+LC_ALL=en_US.UTF-8
+LC_CTYPE=en_US.UTF-8
+</code></pre></div></div>
+
+<h3 class="no_toc" id="verificar-encoding-da-jvm">Comprobar la codificación de la JVM</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> <span class="nt">-n</span> aplicacao-exemplo &lt;pod&gt; <span class="nt">--</span> <span class="se">\</span>
+java <span class="nt">-XshowSettings</span>:properties <span class="nt">-version</span> 2&gt;&amp;1 | <span class="nb">grep</span> <span class="nt">-i</span> encoding
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>file.encoding = UTF-8
+native.encoding = UTF-8
+sun.jnu.encoding = UTF-8
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="conclusão">Conclusión</h2>
+
+<p>El problema se debía a la ausencia de una configuración regional UTF-8 explícita en el contenedor de la aplicación.</p>
+
+<p>La corrección consistió en definir las variables:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>LANG=en_US.UTF-8
+LC_ALL=en_US.UTF-8
+LC_CTYPE=en_US.UTF-8
+</code></pre></div></div>
+
+<p>en el Deployment de Kubernetes.</p>
+
+<p>Después de la implementación:</p>
+
+<ul>
+  <li>El contenedor empezó a utilizar UTF-8.</li>
+  <li>La JVM empezó a utilizar UTF-8.</li>
+  <li>El entorno pudo procesar y mostrar correctamente los caracteres especiales.</li>
+</ul>
+
+<p>Si la aplicación sigue mostrando caracteres incorrectos después de esta corrección, investigue los siguientes aspectos:</p>
+
+<ul>
+  <li>Configuración de la base de datos.</li>
+  <li>Configuración HTTP/Undertow de WildFly.</li>
+  <li>Páginas JSP/JSF/HTML.</li>
+  <li>Código de la aplicación responsable de la conversión de caracteres.</li>
+</ul>

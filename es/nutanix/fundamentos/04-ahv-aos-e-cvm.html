@@ -1,0 +1,157 @@
+---
+layout: default
+description: Funciones de AHV, AOS y CVM y cómo colaboran estos componentes en el clúster Nutanix.
+title: AHV, AOS y CVM
+lang: es
+translation_of: /nutanix/fundamentos/04-ahv-aos-e-cvm.html
+permalink: /es/nutanix/fundamentos/04-ahv-aos-e-cvm.html
+---
+<h1 class="no_toc" id="ahv-aos-e-cvm">AHV, AOS y CVM</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#ahv" id="markdown-toc-ahv">AHV</a></li>
+  <li><a href="#aos" id="markdown-toc-aos">AOS</a></li>
+  <li><a href="#cvm" id="markdown-toc-cvm">CVM</a></li>
+  <li><a href="#comunica%C3%A7%C3%A3o-entre-cvms" id="markdown-toc-comunicação-entre-cvms">Comunicación entre CVM</a></li>
+  <li><a href="#n%C3%A3o-confunda" id="markdown-toc-não-confunda">Funciones de los componentes</a></li>
+  <li><a href="#cuidados-com-a-cvm" id="markdown-toc-cuidados-com-a-cvm">Precauciones con la CVM</a></li>
+  <li><a href="#fluxo-simplificado" id="markdown-toc-fluxo-simplificado">Flujo simplificado</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+</ul>
+
+<hr>
+<h2 id="ahv">AHV</h2>
+
+<p><strong>AHV</strong> es el hipervisor nativo de Nutanix.</p>
+
+<p>Ejecuta y administra máquinas virtuales.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Hardware físico
+      ↓
+AHV
+      ↓
+Máquinas virtuales
+</code></pre></div></div>
+
+<p>Entre sus responsabilidades se incluyen:</p>
+
+<ul>
+  <li>CPU virtual;</li>
+  <li>memoria virtual;</li>
+  <li>interfaces de red virtuales;</li>
+  <li>inicio y apagado de las VM;</li>
+  <li>migración de VM;</li>
+  <li>alta disponibilidad;</li>
+  <li>conexión de discos virtuales al almacenamiento.</li>
+</ul>
+
+<h2 id="aos">AOS</h2>
+
+<p><strong>AOS</strong> proporciona los principales servicios distribuidos de almacenamiento y datos de la plataforma Nutanix.</p>
+
+<p>Entre sus funciones se encuentran:</p>
+
+<ul>
+  <li>administración de datos y metadatos;</li>
+  <li>replicación;</li>
+  <li>protección ante fallos;</li>
+  <li>distribución de datos;</li>
+  <li>eficiencia de almacenamiento;</li>
+  <li>reconstrucción de datos después de fallos;</li>
+  <li>integración con el hipervisor.</li>
+</ul>
+
+<h2 id="cvm">CVM</h2>
+
+<p>Una <strong>máquina virtual controladora</strong> (CVM, por sus siglas en inglés de Controller Virtual Machine) es una VM dedicada que se ejecuta en un nodo del clúster.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nodo físico
+├── AHV
+│   ├── VM de aplicación
+│   ├── VM de base de datos
+│   └── CVM
+└── Discos locales
+</code></pre></div></div>
+
+<p>La CVM ejecuta servicios esenciales de AOS.</p>
+
+<h2 id="comunicação-entre-cvms">Comunicación entre CVM</h2>
+
+<p>Las CVM colaboran en todo el clúster:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CVM 1 ←→ CVM 2 ←→ CVM 3
+</code></pre></div></div>
+
+<p>Esto permite al clúster distribuir:</p>
+
+<ul>
+  <li>operaciones de entrada/salida;</li>
+  <li>metadatos;</li>
+  <li>replicación;</li>
+  <li>reconstrucción;</li>
+  <li>supervisión.</li>
+</ul>
+
+<h2 id="não-confunda">Funciones de los componentes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Componente</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AHV</td>
+      <td>Virtualización</td>
+    </tr>
+    <tr>
+      <td>AOS</td>
+      <td>Almacenamiento y servicios de datos</td>
+    </tr>
+    <tr>
+      <td>CVM</td>
+      <td>VM dedicada que ejecuta servicios de Nutanix</td>
+    </tr>
+    <tr>
+      <td>Prism</td>
+      <td>Administración</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="cuidados-com-a-cvm">Precauciones con la CVM</h2>
+
+<p>La CVM no debe tratarse como una VM de propósito general.</p>
+
+<p>Evita:</p>
+
+<ul>
+  <li>apagarla sin seguir el procedimiento documentado;</li>
+  <li>cambiar arbitrariamente los recursos asignados;</li>
+  <li>modificar manualmente su configuración;</li>
+  <li>ejecutar comandos destructivos sin validación;</li>
+  <li>ejecutar aplicaciones de propósito general en ella.</li>
+</ul>
+
+<h2 id="fluxo-simplificado">Flujo simplificado</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VM
+ ↓
+AHV
+ ↓
+CVM
+ ↓
+AOS
+ ↓
+Discos del clúster
+</code></pre></div></div>
+
+<h2 id="resumo">Resumen</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AHV = ejecuta VM
+AOS = proporciona almacenamiento distribuido
+CVM = ejecuta servicios de Nutanix en el nodo
+</code></pre></div></div>

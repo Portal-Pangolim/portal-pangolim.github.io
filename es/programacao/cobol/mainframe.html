@@ -1,0 +1,475 @@
+---
+layout: default
+description: 'Conceptos de mainframe para estudiar COBOL: z/OS, TSO, ISPF, conjuntos de datos, jobs y SDSF.'
+title: Entorno mainframe
+lang: es
+translation_of: /programacao/cobol/mainframe.html
+permalink: /es/programacao/cobol/mainframe.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+    <path d="M8 7h8M8 11h8"></path>
+    <circle cx="9" cy="16" r="1"></circle>
+    <path d="M13 16h3"></path>
+  </svg>
+  Entorno mainframe
+</h1>
+
+<blockquote>
+  <p>Conceptos de mainframe, z/OS, TSO, ISPF, conjuntos de datos, jobs y SDSF.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="objetivos">Objetivos</h2>
+
+<p>Al terminar esta sección, podrás:</p>
+
+<ul>
+  <li>Explicar qué es un mainframe y por qué sigue utilizándose.</li>
+  <li>Reconocer los principales componentes de z/OS.</li>
+  <li>Navegar por TSO/ISPF y comprender los conjuntos de datos y sus miembros.</li>
+  <li>Distinguir el procesamiento por lotes del procesamiento en línea.</li>
+  <li>Supervisar la ejecución de un job en SDSF.</li>
+</ul>
+
+<hr>
+
+<h2 id="o-que-é-um-mainframe">Qué es un mainframe</h2>
+
+<p>Un <strong>mainframe</strong> es una computadora de gran tamaño diseñada para procesar enormes volúmenes de transacciones con alta disponibilidad, seguridad y confiabilidad. Los sistemas actuales de IBM pertenecen a la familia <strong>IBM Z</strong> y su principal sistema operativo es <strong>z/OS</strong>.</p>
+
+<p>Características principales:</p>
+
+<ul>
+  <li><strong>Alta disponibilidad:</strong> diseñada para funcionar de forma continua, con componentes redundantes.</li>
+  <li><strong>Alta capacidad de E/S:</strong> Procesa miles de transacciones por segundo.</li>
+  <li><strong>Seguridad:</strong> control de acceso centralizado, con productos como RACF.</li>
+  <li><strong>Compatibilidad:</strong> Los programas antiguos siguen ejecutándose en sistemas más recientes.</li>
+  <li><strong>Uso compartido:</strong> Muchos usuarios y cargas de trabajo se ejecutan en el mismo sistema, aislados entre sí.</li>
+</ul>
+
+<hr>
+
+<h2 id="zos">z/OS</h2>
+
+<p><strong>z/OS</strong> es el sistema operativo de 64 bits de IBM para mainframes. Algunos de sus componentes principales son:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Componente</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>JES</strong> (<em>Subsistema de entrada de jobs (Job Entry Subsystem)</em> )</td>
+      <td>Recibe jobs, administra la cola y gestiona su salida</td>
+    </tr>
+    <tr>
+      <td><strong>TSO/ISPF</strong></td>
+      <td>Interfaz de usuario interactiva</td>
+    </tr>
+    <tr>
+      <td><strong>SDSF</strong></td>
+      <td>Ver jobs, colas y salidas</td>
+    </tr>
+    <tr>
+      <td><strong>RACF</strong></td>
+      <td>Seguridad y control de acceso</td>
+    </tr>
+    <tr>
+      <td><strong>DFSMS</strong></td>
+      <td>Almacenamiento y administración de conjuntos de datos</td>
+    </tr>
+    <tr>
+      <td><strong>VTAM / TCP/IP</strong></td>
+      <td>Comunicación de red</td>
+    </tr>
+    <tr>
+      <td><strong>CICS, IMS, DB2</strong></td>
+      <td>Subsistemas de transacciones y bases de datos que se ejecutan en z/OS</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="batch-e-online">Procesamiento por lotes y en línea</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["Procesamiento por lotes&lt;br/&gt;JCL + programas COBOL"] --&gt; C["z/OS"]
+    B["Procesamiento en línea&lt;br/&gt;CICS, IMS"] --&gt; C
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Modo</th>
+      <th>Característica</th>
+      <th>Ejemplo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Por lotes</strong></td>
+      <td>Sin interacción del usuario; procesa grandes lotes de datos, normalmente en horarios programados</td>
+      <td>Cierre mensual, nómina</td>
+    </tr>
+    <tr>
+      <td><strong>En línea</strong></td>
+      <td>Interactivo, con respuesta en segundos</td>
+      <td>Consultar el saldo de una cuenta en un cajero automático</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Los programas COBOL se utilizan en ambos modos: se ejecutan por lotes mediante JCL y en línea, por ejemplo, con CICS.</p>
+
+<hr>
+
+<h2 id="tso-e-ispf">TSO e ISPF</h2>
+
+<p><strong>TSO</strong> (<em>Time Sharing Option</em>, opción de tiempo compartido) es el entorno para las sesiones interactivas de usuario en z/OS. <strong>ISPF</strong> (<em>Interactive System Productivity Facility</em>, facilidad interactiva de productividad del sistema) es el conjunto de menús de pantalla completa que se utiliza dentro de TSO para editar archivos, navegar por conjuntos de datos y enviar jobs.</p>
+
+<h3 id="opções-frequentes-do-menu-ispf">Opciones habituales del menú ISPF</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Opción</th>
+      <th>Nombre</th>
+      <th>Uso</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>Ver</td>
+      <td>Ver un conjunto de datos o un miembro</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2</code></td>
+      <td>Editar</td>
+      <td>Editar un conjunto de datos o un miembro</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">3</code></td>
+      <td>Utilidades</td>
+      <td>Utilidades como listar, copiar y eliminar conjuntos de datos (<code class="language-plaintext highlighter-rouge">3.2</code> y <code class="language-plaintext highlighter-rouge">3.4</code> )</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">6</code></td>
+      <td>Comando</td>
+      <td>Ejecutar comandos TSO</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">S</code></td>
+      <td>SDSF</td>
+      <td>Seguir jobs (si está disponible en el menú)</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+<p>Consejo: la pantalla 3.4 (<em>Data Set List</em>, lista de conjuntos de datos) es una de las opciones más utilizadas. Muestra los conjuntos de datos que empiezan con un prefijo y permite abrirlos.</p>
+</blockquote>
+
+<h3 id="comandos-úteis-no-editor">Comandos útiles del editor</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Efecto</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SUB</code> o <code class="language-plaintext highlighter-rouge">SUBMIT</code></td>
+      <td>Envía el contenido editado como un job</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SAVE</code></td>
+      <td>Guarda los cambios</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CANCEL</code></td>
+      <td>Sale sin guardar</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FIND texto</code></td>
+      <td>Buscar texto</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CHANGE a b ALL</code></td>
+      <td>Reemplaza <code class="language-plaintext highlighter-rouge">a</code> por <code class="language-plaintext highlighter-rouge">b</code> en todas las apariciones</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COLS</code></td>
+      <td>Mostrar la regla de columnas</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">I</code>, <code class="language-plaintext highlighter-rouge">D</code>, <code class="language-plaintext highlighter-rouge">C</code>, <code class="language-plaintext highlighter-rouge">M</code> en el área de numeración</td>
+      <td>Insertar, eliminar, copiar y mover líneas</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="datasets">Conjuntos de datos</h2>
+
+<p>En un mainframe, un <strong>conjunto de datos</strong> es el equivalente a un archivo. El nombre de un conjunto de datos puede tener hasta 44 caracteres, divididos en <strong>calificadores</strong> de hasta 8 caracteres separados por puntos. El primer calificador suele identificar al usuario o la aplicación.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>USUARIO.COBOL.FONTE
+USUARIO.COBOL.COPYLIB
+PROD.CLIENTES.MENSAL
+</code></pre></div></div>
+
+<h3 id="tipos-de-dataset">Tipos de conjuntos de datos</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Secuencial (PS)</strong></td>
+      <td>Registros almacenados en secuencia, como las líneas de un archivo de texto</td>
+    </tr>
+    <tr>
+      <td><strong>Particionado (PDS / PDSE)</strong></td>
+      <td>Una biblioteca de <strong>miembros</strong>, cada uno similar a un archivo; se utiliza para código fuente, copybooks y JCL</td>
+    </tr>
+    <tr>
+      <td><strong>VSAM</strong></td>
+      <td>Organización de datos que puede utilizar acceso por clave (KSDS), entre otros métodos</td>
+    </tr>
+    <tr>
+      <td><strong>GDG</strong></td>
+      <td><em>grupo de datos de generación (Generation Data Group)</em>: un conjunto de versiones numeradas del mismo conjunto de datos</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Un miembro de PDS se indica entre paréntesis:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>USUARIO.COBOL.FONTE(CLIENTES)
+</code></pre></div></div>
+
+<h3 id="atributos-importantes">Atributos importantes</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Atributo</th>
+      <th>Significado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RECFM</code></td>
+      <td>Formato de registro: <code class="language-plaintext highlighter-rouge">F</code> (fijo), <code class="language-plaintext highlighter-rouge">FB</code> (bloque fijo), <code class="language-plaintext highlighter-rouge">V</code> (variable), <code class="language-plaintext highlighter-rouge">VB</code> (bloque variable)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LRECL</code></td>
+      <td>Longitud lógica del registro</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BLKSIZE</code></td>
+      <td>Tamaño físico del bloque</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DSORG</code></td>
+      <td>Organización: <code class="language-plaintext highlighter-rouge">PS</code>, <code class="language-plaintext highlighter-rouge">PO</code> (particionado), o <code class="language-plaintext highlighter-rouge">VSAM</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Los archivos fuente de COBOL suelen almacenarse en conjuntos de datos con <code class="language-plaintext highlighter-rouge">RECFM=FB</code> y <code class="language-plaintext highlighter-rouge">LRECL=80</code>, que proporcionan las 80 columnas utilizadas por el código en formato fijo.</p>
+
+<hr>
+
+<h2 id="jobs">Jobs</h2>
+
+<p>Un <strong>job</strong> es una unidad de trabajo enviada al sistema y descrita mediante <strong>JCL</strong>. Su ciclo de vida es:</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["Envío&lt;br/&gt;SUBMIT"] --&gt; B["Cola de entrada&lt;br/&gt;JES"]
+    B --&gt; C["Ejecución&lt;br/&gt;iniciador"]
+    C --&gt; D["Salida&lt;br/&gt;SYSOUT"]
+</code></pre>
+
+<p>Cada job tiene un nombre, definido en la instrucción <code class="language-plaintext highlighter-rouge">JOB</code> y un número asignado por JES, como <code class="language-plaintext highlighter-rouge">JOB01234</code>. El nombre y el número identifican conjuntamente esa ejecución.</p>
+
+<hr>
+
+<h2 id="sdsf">SDSF</h2>
+
+<p><strong>SDSF</strong> (<em>System Display and Search Facility</em>, facilidad de visualización y búsqueda del sistema) muestra el estado de los jobs y permite leer sus salidas.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Pantalla</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ST</code></td>
+      <td>Estado: jobs en ejecución y en cola</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DA</code></td>
+      <td>Actividad activa del sistema</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">H</code></td>
+      <td>Salida retenida: salida que se ha conservado</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">I</code></td>
+      <td>Cola de entrada</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Comandos de línea más utilizados en la pantalla <code class="language-plaintext highlighter-rouge">ST</code>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Letra</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">S</code></td>
+      <td>Abrir (<em>seleccionar</em>) la salida del job</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">?</code></td>
+      <td>Listar los DD del job (conjuntos de salida)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">P</code></td>
+      <td>Descartar (<em>purgar</em>) el job</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C</code></td>
+      <td>Cancelar un job en ejecución</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>En la salida del job, los DD más importantes son <code class="language-plaintext highlighter-rouge">JESMSGLG</code> y <code class="language-plaintext highlighter-rouge">JESJCL</code> (mensajes del sistema y JCL expandido), junto con <code class="language-plaintext highlighter-rouge">SYSOUT</code> o <code class="language-plaintext highlighter-rouge">SYSPRINT</code> (salida del programa y del compilador). Allí puedes averiguar por qué falló un job.</p>
+
+<h3 id="código-de-retorno">Código de retorno</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Código de condición</th>
+      <th>Significado habitual</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0000</code></td>
+      <td>Ejecución correcta</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0004</code></td>
+      <td>Advertencias</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0008</code></td>
+      <td>Error</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0012</code></td>
+      <td>Error grave</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0016</code></td>
+      <td>Error severo</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ABEND</code></td>
+      <td>Terminación anormal (por ejemplo, <code class="language-plaintext highlighter-rouge">S0C7</code> por datos numéricos no válidos o <code class="language-plaintext highlighter-rouge">S806</code> cuando no se encuentra un módulo)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>El código de condición de un programa COBOL es el valor de <code class="language-plaintext highlighter-rouge">RETURN-CODE</code> cuando termina el programa.</p>
+
+<hr>
+
+<h2 id="ambiente-de-estudo">Entorno de estudio</h2>
+
+<p>Para practicar sin acceso a un mainframe corporativo, hay varias alternativas:</p>
+
+<ul>
+  <li><strong>Los emuladores</strong>, como Hercules, ejecutan sistemas IBM antiguos, como MVS 3.8j (gratuito).</li>
+  <li><strong>Los programas educativos</strong> de IBM y de organizaciones comunitarias ofrecen cuentas gratuitas para acceder a sistemas z/OS reales, como IBM Z Xplore.</li>
+  <li><strong>GnuCOBOL</strong> te permite practicar COBOL en un entorno local. Consulta la sección <a href="{{ "/es/programacao/cobol/gnucobol.html" | relative_url }}">GnuCOBOL</a> .</li>
+</ul>
+
+<blockquote>
+<p>Los programas y los requisitos de acceso cambian con el tiempo. Antes de empezar, consulta la información más reciente en el sitio web de cada programa.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="erros-comuns-de-iniciantes">Errores comunes de principiantes</h2>
+
+<ul>
+  <li>Confundir un <strong>conjunto de datos secuencial</strong> con un <strong>miembro de PDS</strong> al especificar un nombre de conjunto de datos en JCL.</li>
+  <li>Olvidar que los archivos fuente tienen 80 columnas y dejar texto en las columnas 73 a 80.</li>
+  <li>Enviar un job y no consultar su salida en SDSF.</li>
+  <li>Usar valores de <code>RECFM</code> y <code>LRECL</code> que no coincidan entre el programa y el conjunto de datos.</li>
+  <li>Editar un conjunto de datos en un modo que impide guardar porque otro usuario lo está usando.</li>
+</ul>
+
+<hr>
+
+<h2 id="resumo">Resumen</h2>
+
+<ul>
+  <li>Los mainframes son sistemas de gran tamaño y z/OS es el sistema operativo de IBM para ellos.</li>
+  <li>El trabajo se divide en <strong>procesamiento por lotes</strong> (JCL) y <strong>en línea</strong> (CICS, IMS).</li>
+  <li>Los usuarios interactúan con el sistema mediante <strong>TSO/ISPF</strong>, y los archivos se almacenan como <strong>conjuntos de datos</strong>, que pueden ser secuenciales, particionados o VSAM.</li>
+  <li><strong>JES</strong> administra los jobs, mientras que <strong>SDSF</strong> permite supervisar su estado y sus salidas.</li>
+  <li>El código de condición indica el resultado del job; <code class="language-plaintext highlighter-rouge">0000</code> indica que se completó correctamente.</li>
+</ul>
+
+<hr>
+
+<h2 id="próximos-passos">Siguientes pasos</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/es/programacao/cobol/jcl.html" | relative_url }}">
+    <span class="wiki-topic-title">Siguiente: JCL</span>
+    <span class="wiki-topic-description">Aprende a describir y ejecutar jobs por lotes.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/programacao/cobol/exercicios.html" | relative_url }}">
+    <span class="wiki-topic-title">Ejercicios</span>
+    <span class="wiki-topic-description">Practica lo que aprendiste en esta sección.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/programacao/cobol/" | relative_url }}">
+    <span class="wiki-topic-title">Volver a COBOL</span>
+    <span class="wiki-topic-description">Vuelve a la descripción general y a la ruta de estudio.</span>
+  </a>
+
+</div>

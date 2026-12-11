@@ -111,9 +111,12 @@ try {
   assert.equal(await evaluate("document.querySelector('.language-switch [data-preferred]').dataset.language"),'en');
   assert.equal(await evaluate("document.querySelector('.language-switch [aria-current]').dataset.language"),'es');
 
-  const fallback=await evaluate("document.querySelector('main a.wiki-topic').getAttribute('href')");
-  assert.equal(fallback,baseurl+'/devops/?fallback=es');
-  await go(fallback.slice(baseurl.length));
+  const translated=await evaluate("document.querySelector('main a.wiki-topic').getAttribute('href')");
+  assert.equal(translated,baseurl+'/es/devops/');
+  await go(translated.slice(baseurl.length));
+  assert.equal(await language(),'es');
+
+  await go('/devops/?fallback=es');
   assert.equal(await language(),'pt-BR');
   assert.equal(await evaluate("document.querySelector('#languageFallback > p:not([hidden])').lang"),'es');
   assert.equal(await evaluate("localStorage.getItem('portal-language')"),'en');

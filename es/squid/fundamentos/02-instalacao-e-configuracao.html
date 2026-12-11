@@ -1,0 +1,158 @@
+---
+layout: default
+title: "Instalación y configuración de Squid"
+description: "Instalación, configuración inicial y validación de Squid."
+lang: es
+translation_of: /squid/fundamentos/02-instalacao-e-configuracao.html
+permalink: /es/squid/fundamentos/02-instalacao-e-configuracao.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3v12"></path>
+    <path d="m7 10 5 5 5-5"></path>
+    <path d="M5 21h14"></path>
+  </svg>
+  Instalación y configuración
+</h1>
+
+<hr>
+
+<h2 id="instalação">Instalación</h2>
+
+<p>En sistemas basados en Red Hat, instale Squid con:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install </span>squid
+</code></pre></div></div>
+
+<p>Después de la instalación, verifique el servicio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status squid
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="inicialização-do-serviço">Inicialización del servicio</h2>
+
+<p>Para iniciar Squid:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl start squid
+</code></pre></div></div>
+
+<p>Para permitir que Squid se inicie automáticamente al arrancar el sistema:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable </span>squid
+</code></pre></div></div>
+
+<p>Para verificar que esté habilitado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-enabled squid
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="arquivo-principal">Archivo de configuración principal</h2>
+
+<p>El archivo de configuración principal suele ser:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/etc/squid/squid.conf
+</code></pre></div></div>
+
+<p>Antes de editar el archivo, se recomienda hacer una copia de seguridad:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp</span> /etc/squid/squid.conf /etc/squid/squid.conf.bak
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="validando-a-configuração">Validación de la configuración</h2>
+
+<p>Antes de aplicar un cambio, valide la configuración:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> parse
+</code></pre></div></div>
+
+<p>Cuando no hay errores de sintaxis, se puede aplicar la configuración.</p>
+
+<p>Esta validación es especialmente importante antes de ejecutar <code class="language-plaintext highlighter-rouge">squid -k reconfigure</code>, porque evita que se aplique una configuración no válida al servicio.</p>
+
+<hr>
+
+<h2 id="porta-do-proxy">Puerto del proxy</h2>
+
+<p>Un ejemplo simple de configuración:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">http_port</span> <span class="m">3128</span>
+</code></pre></div></div>
+
+<p>En este ejemplo, Squid escuchará en el puerto <code class="language-plaintext highlighter-rouge">3128</code>.</p>
+
+<p>Verifique el puerto de escucha con:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntp</span> | <span class="nb">grep </span>squid
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="configuração-básica-de-acesso">Configuración de acceso básico</h2>
+
+<p>Ejemplo:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">acl</span> <span class="n">rede_interna</span> <span class="n">src</span> <span class="m">10</span>.<span class="m">0</span>.<span class="m">0</span>.<span class="m">0</span>/<span class="m">8</span>
+
+<span class="n">http_access</span> <span class="n">allow</span> <span class="n">rede_interna</span>
+<span class="n">http_access</span> <span class="n">deny</span> <span class="n">all</span>
+</code></pre></div></div>
+
+<p>La primera regla permite el acceso a la red definida en la ACL.</p>
+
+<p>La segunda regla niega todo lo que antes no estaba permitido.</p>
+
+<hr>
+
+<h2 id="aplicando-alterações">Aplicación de cambios</h2>
+
+<p>Después de cambiar <code class="language-plaintext highlighter-rouge">squid.conf</code>, valide:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> parse
+</code></pre></div></div>
+
+<p>Si la configuración es correcta, aplique:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>squid <span class="nt">-k</span> reconfigure
+</code></pre></div></div>
+
+<p>El comando <code class="language-plaintext highlighter-rouge">reconfigure</code> permite a Squid recargar su configuración sin detener completamente el servicio.</p>
+
+<hr>
+
+<h2 id="verificando-o-serviço">Verificación del servicio</h2>
+
+<p>Luego de realizar el cambio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status squid
+</code></pre></div></div>
+
+<p>También es posible verificar mensajes recientes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> squid <span class="nt">-n</span> 50
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="checklist">Lista de verificación</h2>
+
+<p>Antes de considerar la configuración completa:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] Squid instalado
+[ ] Servicio iniciado
+[ ] Servicio habilitado
+[ ] squid.conf configurado
+[ ] squid -k parse ejecutado
+[ ] squid -k reconfigure ejecutado
+[ ] Puerto verificado
+[ ] Registros verificados
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Siguiente:</strong> <a href="{{ "/es/squid/fundamentos/03-acls-e-regras-de-acesso.html" | relative_url }}">ACL y reglas de acceso</a></p>
+</blockquote>

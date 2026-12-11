@@ -1,0 +1,562 @@
+---
+layout: default
+title: HSC MailInspector con Zabbix Agent 2
+description: 'Monitorización de HSC MailInspector con Zabbix Agent 2: la recopilación local y las consultas remotas se validaron. La configuración de ítems y las pruebas en Zabbix Web están pendientes.'
+lang: es
+translation_of: /monitoramento/zabbix/hsc-mailinspector.html
+permalink: /es/monitoramento/zabbix/hsc-mailinspector.html
+---
+<h1 class="no_toc" id="monitoramento-hsc-mailinspector-com-zabbix-agent-2">Monitorización de HSC MailInspector con Zabbix Agent 2</h1>
+
+<blockquote>
+  <p><strong>Entorno:</strong> Ejemplo anonimizado — Unidad A y Unidad B<br>
+<strong>Validación técnica original:</strong> 10 de noviembre de 2026 (entorno anonimizado)<br>
+<strong>Estado registrado:</strong> La recopilación local y las consultas remotas se validaron. La configuración de ítems y las pruebas en Zabbix Web están pendientes.</p>
+</blockquote>
+
+<div class="toc-title">Contenido</div>
+
+<ul>
+  <li>Contenido</li>
+</ul>
+
+<p>Documentación relacionada: <a href="{{ "/es/monitoramento/instalacao-zabbix-agent-linux.html" | relative_url }}">Instalación del agente Zabbix en Linux</a> y <a href="{{ "/es/monitoramento/instalacao-zabbix-server.html" | relative_url }}">Instalación del servidor Zabbix</a>.</p>
+
+<hr>
+
+<blockquote>
+  <p><strong>Nota de anonimización:</strong> los nombres de host, las direcciones IP y los identificadores de unidad de este documento son ejemplos ficticios. El bloque <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code> está reservado para documentación y debe sustituirse por los valores autorizados de tu entorno antes de ejecutar los comandos. Los resultados de validación proceden del documento fuente histórico y corresponden a pruebas realizadas en el entorno original.</p>
+</blockquote>
+
+<h2 id="1-objetivo">1. Objetivo</h2>
+<p>Documentar la monitorización de las colas de mensajes, las conexiones SMTP y los límites operativos de HSC MailInspector mediante Zabbix Agent 2. Este procedimiento abarca la configuración de ítems en Zabbix Web y la validación de la solución ya desplegada en servidores Linux.</p>
+
+<h2 id="2-ambiente">2. Entorno</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Equipo</th>
+      <th>Host</th>
+      <th>IP</th>
+      <th>Puerto del agente</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MailInspector — Unidad A</td>
+      <td><code class="language-plaintext highlighter-rouge">mailinspector-a.exemplo.invalid</code></td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.10</code></td>
+      <td>TCP <code class="language-plaintext highlighter-rouge">10052</code></td>
+    </tr>
+    <tr>
+      <td>MailInspector — Unidad B</td>
+      <td><code class="language-plaintext highlighter-rouge">mailinspector-b.exemplo.invalid</code></td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.20</code></td>
+      <td>TCP <code class="language-plaintext highlighter-rouge">10052</code></td>
+    </tr>
+    <tr>
+      <td>Servidor Zabbix usado en las pruebas</td>
+      <td><code class="language-plaintext highlighter-rouge">zabbix-server.exemplo.invalid</code></td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.30</code></td>
+      <td>Origen de las consultas</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>
+    <p><strong>Agente:</strong> Zabbix Agent 2, versión 6.2.9.</p>
+  </li>
+  <li>
+    <p><strong>Método:</strong> comprobaciones pasivas (<code class="language-plaintext highlighter-rouge">Zabbix agent</code>).</p>
+  </li>
+  <li>
+    <p><strong>Recopilación local:</strong> temporizador systemd, aproximadamente cada 60 segundos.</p>
+  </li>
+  <li>
+    <p><strong>Antigüedad máxima de la caché:</strong> 180 segundos.</p>
+  </li>
+  <li>
+    <p><strong>Puerto alternativo <code class="language-plaintext highlighter-rouge">10052</code>:</strong> los puertos <code class="language-plaintext highlighter-rouge">10050</code> y <code class="language-plaintext highlighter-rouge">10051</code> ya están en uso en el entorno Docker.</p>
+  </li>
+</ul>
+
+<h2 id="3-arquitetura">3. Arquitectura</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[HSC MailInspector - Docker y MySQL] --&gt; B[Colector Bash]
+    D[temporizador systemd - aproximadamente 60 s] --&gt; B
+    B --&gt; C[Caché local]
+    C --&gt; E[Zabbix Agent 2 - UserParameters]
+    F[Zabbix Server] --&gt;|TCP 10052| E
+    F --&gt; G[Zabbix Web - ítems, historial y alertas]
+
+</code></pre>
+
+<p>El colector consulta los datos periódicamente y escribe valores numéricos en la caché. Zabbix Agent 2 solo lee esta caché cuando recibe una consulta, lo que evita ejecutar operaciones de Docker y SQL con cada solicitud del servidor Zabbix.</p>
+
+<h2 id="4-métricas-disponíveis">4. Métricas disponibles</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Clave</th>
+      <th>Descripción</th>
+      <th>Origen</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mli.qtotal</code></td>
+      <td>Total de mensajes en la cola</td>
+      <td><code class="language-plaintext highlighter-rouge">mailqueue.sh total</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mli.qincoming</code></td>
+      <td>Mensajes en la cola de entrada</td>
+      <td><code class="language-plaintext highlighter-rouge">mailqueue.sh incoming</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mli.split</code></td>
+      <td>Métrica de la cola <code class="language-plaintext highlighter-rouge">split</code></td>
+      <td><code class="language-plaintext highlighter-rouge">mailqueue.sh split</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mli.proc</code></td>
+      <td>Métrica de la cola <code class="language-plaintext highlighter-rouge">proc</code></td>
+      <td><code class="language-plaintext highlighter-rouge">mailqueue.sh proc</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mli.smtpconnections</code></td>
+      <td>Conexiones SMTP informadas por MailInspector</td>
+      <td><code class="language-plaintext highlighter-rouge">mailqueue.sh connections</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mli.fluxcontrol</code></td>
+      <td>Registros que alcanzaron el límite de control de flujo</td>
+      <td>Consulta SQL de solo lectura en la base de datos <code class="language-plaintext highlighter-rouge">policyd</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mli.quotalimit</code></td>
+      <td>Registros que alcanzaron el límite de cuota</td>
+      <td>Consulta SQL de solo lectura en la base de datos <code class="language-plaintext highlighter-rouge">policyd</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Nota:</strong> el valor <code class="language-plaintext highlighter-rouge">0</code> es válido y no indica por sí mismo un fallo de recopilación. Las métricas <code class="language-plaintext highlighter-rouge">mli.fluxcontrol</code> y <code class="language-plaintext highlighter-rouge">mli.quotalimit</code> representan cantidades de registros que alcanzaron los límites consultados, no necesariamente eventos nuevos durante el último minuto.</p>
+
+<h2 id="5-configurar-o-zabbix-web">5. Configurar Zabbix Web</h2>
+<h3 id="51-localizar-os-hosts">5.1. Localizar los hosts</h3>
+<ol>
+  <li>
+    <p>Accede a Zabbix Web con permiso para configurar hosts e ítems.</p>
+  </li>
+  <li>
+    <p>En Zabbix 6.2, abre <strong>Configuration → Hosts</strong>. En versiones más recientes, el menú puede aparecer como <strong>Data collection → Hosts</strong>.</p>
+  </li>
+  <li>
+    <p>Localiza los hosts correspondientes a las unidades A y B.</p>
+  </li>
+  <li>
+    <p><strong>Reutiliza los hosts existentes</strong>; no crees duplicados sin necesidad.</p>
+  </li>
+</ol>
+
+<h3 id="52-configurar-a-interface-do-agente">5.2. Configurar la interfaz del agente</h3>
+<p>En la configuración de cada host, revisa la sección <strong>Interfaces</strong> y agrega una interfaz del tipo <strong>Agent</strong> si es necesario:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Unidad A</th>
+      <th>Unidad B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tipo</td>
+      <td><code class="language-plaintext highlighter-rouge">Agent</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Agent</code></td>
+    </tr>
+    <tr>
+      <td>Conectar a</td>
+      <td><code class="language-plaintext highlighter-rouge">IP</code></td>
+      <td><code class="language-plaintext highlighter-rouge">IP</code></td>
+    </tr>
+    <tr>
+      <td>Dirección IP</td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.10</code></td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.20</code></td>
+    </tr>
+    <tr>
+      <td>Puerto</td>
+      <td><code class="language-plaintext highlighter-rouge">10052</code></td>
+      <td><code class="language-plaintext highlighter-rouge">10052</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>No sustituyas las interfaces existentes</strong> que usan otros ítems. Si hay varias interfaces, selecciona explícitamente la del puerto <code class="language-plaintext highlighter-rouge">10052</code> para cada ítem nuevo.</p>
+
+<h3 id="53-criar-o-primeiro-item">5.3. Crear el primer ítem</h3>
+<ol>
+  <li>
+    <p>En la lista de hosts, haz clic en <strong>Items</strong> en el host de la Unidad A.</p>
+  </li>
+  <li>
+    <p>Haz clic en <strong>Create item</strong>.</p>
+  </li>
+  <li>
+    <p>Completa los campos siguientes.</p>
+  </li>
+  <li>
+    <p>Guarda el ítem.</p>
+  </li>
+</ol>
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Configuración</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nombre</td>
+      <td><code class="language-plaintext highlighter-rouge">MailInspector - Total de mensajes en la cola</code></td>
+    </tr>
+    <tr>
+      <td>Tipo</td>
+      <td><code class="language-plaintext highlighter-rouge">Zabbix agent</code></td>
+    </tr>
+    <tr>
+      <td>Clave</td>
+      <td><code class="language-plaintext highlighter-rouge">mli.qtotal</code></td>
+    </tr>
+    <tr>
+      <td>Tipo de información</td>
+      <td><code class="language-plaintext highlighter-rouge">Numeric (unsigned)</code></td>
+    </tr>
+    <tr>
+      <td>Interfaz del host</td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.10:10052</code></td>
+    </tr>
+    <tr>
+      <td>Unidades</td>
+      <td>En blanco</td>
+    </tr>
+    <tr>
+      <td>Intervalo de actualización</td>
+      <td><code class="language-plaintext highlighter-rouge">1m</code></td>
+    </tr>
+    <tr>
+      <td>Historial</td>
+      <td><code class="language-plaintext highlighter-rouge">30d</code> (sugerencia; seguir la política interna)</td>
+    </tr>
+    <tr>
+      <td>Tendencias</td>
+      <td><code class="language-plaintext highlighter-rouge">365d</code> (sugerencia; seguir la política interna)</td>
+    </tr>
+    <tr>
+      <td>Habilitado</td>
+      <td>Sí</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="54-criar-os-demais-itens">5.4. Crear los demás ítems</h3>
+<p>Repite el procedimiento para las siete claves en <strong>ambos hosts</strong>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nombre del ítem</th>
+      <th>Clave</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MailInspector - Total de mensajes en la cola</td>
+      <td><code class="language-plaintext highlighter-rouge">mli.qtotal</code></td>
+    </tr>
+    <tr>
+      <td>MailInspector - Cola de entrada</td>
+      <td><code class="language-plaintext highlighter-rouge">mli.qincoming</code></td>
+    </tr>
+    <tr>
+      <td>MailInspector - Cola split</td>
+      <td><code class="language-plaintext highlighter-rouge">mli.split</code></td>
+    </tr>
+    <tr>
+      <td>MailInspector - Cola proc</td>
+      <td><code class="language-plaintext highlighter-rouge">mli.proc</code></td>
+    </tr>
+    <tr>
+      <td>MailInspector - Conexiones SMTP</td>
+      <td><code class="language-plaintext highlighter-rouge">mli.smtpconnections</code></td>
+    </tr>
+    <tr>
+      <td>MailInspector - Límite de control de flujo</td>
+      <td><code class="language-plaintext highlighter-rouge">mli.fluxcontrol</code></td>
+    </tr>
+    <tr>
+      <td>MailInspector - Límite de cuota</td>
+      <td><code class="language-plaintext highlighter-rouge">mli.quotalimit</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Parámetros comunes:</strong> tipo <code class="language-plaintext highlighter-rouge">Zabbix agent</code>, tipo de información <code class="language-plaintext highlighter-rouge">Numeric (unsigned)</code>, intervalo de actualización <code class="language-plaintext highlighter-rouge">1m</code>, interfaz en el puerto TCP <code class="language-plaintext highlighter-rouge">10052</code> del host correspondiente.</p>
+
+<p>En la Unidad B, selecciona <code class="language-plaintext highlighter-rouge">192.0.2.20:10052</code>. En la Unidad A, selecciona <code class="language-plaintext highlighter-rouge">192.0.2.10:10052</code>.</p>
+
+<h2 id="6-validar-os-dados-no-zabbix-web">6. Validar los datos en Zabbix Web</h2>
+<ol>
+  <li>
+    <p>Abre <strong>Monitoring → Latest data</strong> (Datos recientes).</p>
+  </li>
+  <li>
+    <p>Filtra por el host de la Unidad A y busca <code class="language-plaintext highlighter-rouge">MailInspector</code>.</p>
+  </li>
+  <li>
+    <p>Confirma que los siete ítems reciben valores numéricos, tienen una hora de comprobación reciente y no aparecen como <strong>Not supported</strong>.</p>
+  </li>
+  <li>
+    <p>Repite la verificación en la Unidad B.</p>
+  </li>
+  <li>
+    <p>Abre el historial de cada ítem y confirma que hay muestras consecutivas.</p>
+  </li>
+</ol>
+
+<p><strong>Atención:</strong> un resultado correcto en <code class="language-plaintext highlighter-rouge">zabbix_get</code> confirma la consulta remota, pero <strong>no sustituye</strong> la validación del almacenamiento de datos en Zabbix Web.</p>
+
+<h2 id="7-testes-por-linha-de-comando">7. Pruebas desde la línea de comandos</h2>
+<h3 id="71-consultar-uma-métrica-remotamente">7.1. Consultar una métrica de forma remota</h3>
+<p>Ejecuta en el servidor Zabbix <code class="language-plaintext highlighter-rouge">zabbix-server.exemplo.invalid</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Unidad A</span>
+zabbix_get <span class="nt">-s</span> 192.0.2.10 <span class="nt">-p</span> 10052 <span class="nt">-k</span> mli.qtotal
+<span class="c"># Unidad B</span>
+zabbix_get <span class="nt">-s</span> 192.0.2.20 <span class="nt">-p</span> 10052 <span class="nt">-k</span> mli.qtotal
+
+</code></pre></div></div>
+
+<h3 id="72-consultar-todas-as-métricas-dos-dois-servidores">7.2. Consultar todas las métricas de ambos servidores</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for </span>host <span class="k">in </span>192.0.2.10 192.0.2.20<span class="p">;</span> <span class="k">do
+    </span><span class="nb">echo</span> <span class="s2">"===== </span><span class="nv">$host</span><span class="s2"> ====="</span>
+    <span class="k">for </span>key <span class="k">in</span> <span class="se">\</span>
+        mli.qtotal <span class="se">\</span>
+        mli.qincoming <span class="se">\</span>
+        mli.split <span class="se">\</span>
+        mli.proc <span class="se">\</span>
+        mli.smtpconnections <span class="se">\</span>
+        mli.fluxcontrol <span class="se">\</span>
+        mli.quotalimit
+    <span class="k">do
+        </span><span class="nb">printf</span> <span class="s1">'%-25s '</span> <span class="s2">"</span><span class="nv">$key</span><span class="s2">"</span>
+        zabbix_get <span class="nt">-s</span> <span class="s2">"</span><span class="nv">$host</span><span class="s2">"</span> <span class="nt">-p</span> 10052 <span class="nt">-k</span> <span class="s2">"</span><span class="nv">$key</span><span class="s2">"</span>
+    <span class="k">done
+done</span>
+
+</code></pre></div></div>
+
+<h3 id="73-verificar-serviços-e-logs-no-host-mailinspector">7.3. Verificar servicios y registros en el host MailInspector</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active zabbix-agent2
+systemctl is-active zabbix-mailinspector.timer
+systemctl list-timers <span class="nt">--all</span> <span class="nt">--no-pager</span> | <span class="nb">grep </span>zabbix-mailinspector
+journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="nt">-n</span> 20 <span class="nt">--no-pager</span>
+
+</code></pre></div></div>
+
+<h3 id="74-verificar-a-idade-do-cache">7.4. Verificar la antigüedad de la caché</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">CACHE</span><span class="o">=</span>/var/cache/zabbix-mailinspector
+<span class="nv">LAST</span><span class="o">=</span><span class="si">$(</span><span class="nb">cat</span> <span class="s2">"</span><span class="nv">$CACHE</span><span class="s2">/last_success"</span><span class="si">)</span>
+<span class="nb">echo</span> <span class="s2">"Antigüedad de la caché: </span><span class="k">$((</span> <span class="si">$(</span><span class="nb">date</span> +%s<span class="si">)</span> <span class="o">-</span> LAST <span class="k">))</span><span class="s2"> segundos"</span>
+
+</code></pre></div></div>
+
+<p>El lector rechaza los datos de la caché si tienen más de 180 segundos, son inválidos o no existen.</p>
+
+<h2 id="8-arquivos-da-implantação">8. Archivos de despliegue</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Ruta</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/usr/local/sbin/zabbix-mailinspector-collect</code></td>
+      <td>Recopila las siete métricas</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/usr/local/bin/zabbix-mailinspector-read</code></td>
+      <td>Lee y valida los valores de la caché</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc/zabbix/zabbix_agent2.d/mailinspector.conf</code></td>
+      <td>Define las siete entradas <code class="language-plaintext highlighter-rouge">UserParameter</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc/systemd/system/zabbix-mailinspector.service</code></td>
+      <td>Ejecuta la recopilación</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc/systemd/system/zabbix-mailinspector.timer</code></td>
+      <td>Programa la recopilación de datos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/var/cache/zabbix-mailinspector/</code></td>
+      <td>Almacena los valores y <code class="language-plaintext highlighter-rouge">last_success</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Ejemplo de parámetros personalizados:</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="py">UserParameter</span><span class="p">=</span><span class="s">mli.qtotal,/usr/local/bin/zabbix-mailinspector-read qtotal</span>
+<span class="py">UserParameter</span><span class="p">=</span><span class="s">mli.qincoming,/usr/local/bin/zabbix-mailinspector-read qincoming</span>
+<span class="py">UserParameter</span><span class="p">=</span><span class="s">mli.split,/usr/local/bin/zabbix-mailinspector-read split</span>
+<span class="py">UserParameter</span><span class="p">=</span><span class="s">mli.proc,/usr/local/bin/zabbix-mailinspector-read proc</span>
+<span class="py">UserParameter</span><span class="p">=</span><span class="s">mli.smtpconnections,/usr/local/bin/zabbix-mailinspector-read smtpconnections</span>
+<span class="py">UserParameter</span><span class="p">=</span><span class="s">mli.fluxcontrol,/usr/local/bin/zabbix-mailinspector-read fluxcontrol</span>
+<span class="py">UserParameter</span><span class="p">=</span><span class="s">mli.quotalimit,/usr/local/bin/zabbix-mailinspector-read quotalimit</span>
+
+</code></pre></div></div>
+
+<p>El colector ejecuta el <code class="language-plaintext highlighter-rouge">mailqueue.sh</code> en el contenedor HSC y realiza consultas SQL <strong>de solo lectura</strong>. No es necesario modificar el script original del fabricante.</p>
+
+<h2 id="9-solução-de-problemas">9. Solución de problemas</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Síntoma</th>
+      <th>Comprobaciones recomendadas</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Connection refused</code></td>
+      <td>Agente activo, dirección y puerto <code class="language-plaintext highlighter-rouge">10052</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Connection timed out</code></td>
+      <td>Rutas, firewall y conectividad entre el servidor Zabbix y el host</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ZBX_NOTSUPPORTED</code></td>
+      <td>Clave, <code class="language-plaintext highlighter-rouge">UserParameter</code>, permisos y validez de la caché</td>
+    </tr>
+    <tr>
+      <td>Caché caducada</td>
+      <td>Estado del temporizador y registros del servicio de recopilación</td>
+    </tr>
+    <tr>
+      <td>El ítem no tiene datos en Zabbix Web</td>
+      <td>Interfaz seleccionada, tipo de ítem, clave y disponibilidad del host</td>
+    </tr>
+    <tr>
+      <td>La recopilación falla cuando la cola está vacía</td>
+      <td>Tratamiento del resultado de <code class="language-plaintext highlighter-rouge">mailqueue.sh</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Comandos de diagnóstico <strong>no destructivos</strong>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntp</span> | <span class="nb">grep</span> <span class="s1">':10052'</span>
+<span class="nb">cat</span> /etc/zabbix/zabbix_agent2.d/mailinspector.conf
+zabbix_agent2 <span class="nt">-c</span> /etc/zabbix/zabbix_agent2.conf <span class="nt">-t</span> mli.qtotal
+journalctl <span class="nt">-u</span> zabbix-mailinspector.service <span class="nt">-p</span> err <span class="nt">--since</span> <span class="s1">'1 hour ago'</span> <span class="nt">--no-pager</span>
+
+</code></pre></div></div>
+
+<h3 id="observação-sobre-hostname">Nota sobre <code class="language-plaintext highlighter-rouge">Hostname</code></h3>
+<p>En la Unidad B, Zabbix Agent 2 se configuró con el valor literal <code class="language-plaintext highlighter-rouge">Hostname=systemc.hostname</code>. Esto no impidió las comprobaciones pasivas probadas, pero podría afectar las comprobaciones activas. <strong>No modifiques esta configuración sin consultar al equipo responsable.</strong></p>
+
+<h2 id="10-gráficos-e-alertas-sugeridos">10. Gráficos y alertas sugeridos</h2>
+<p>Después de confirmar el historial, considera gráficos de la evolución de la cola total, las colas individuales, las conexiones SMTP y la cantidad de registros que alcanzaron los límites.</p>
+
+<p>Alertas posibles, <strong>aún no configuradas</strong>:</p>
+
+<ul>
+  <li>
+    <p>Cola total por encima de un límite operativo durante un período sostenido.</p>
+  </li>
+  <li>
+    <p>Crecimiento continuo de la cola.</p>
+  </li>
+  <li>
+    <p>Registros que alcanzaron los límites de cuota o de control de flujo.</p>
+  </li>
+  <li>
+    <p>Ausencia de datos nuevos durante más de cinco minutos.</p>
+  </li>
+</ul>
+
+<p>Define los límites y la severidad con el equipo responsable, según el comportamiento normal del entorno. Evita umbrales arbitrarios.</p>
+
+<h2 id="11-resultado-da-validação-técnica--10112026">11. Resultado de la validación técnica — 10 de noviembre de 2026</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Verificación</th>
+      <th>Unidad A</th>
+      <th>Unidad B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Colector instalado y probado</td>
+      <td>Aprobado</td>
+      <td>Aprobado</td>
+    </tr>
+    <tr>
+      <td>Siete métricas locales</td>
+      <td>Aprobado</td>
+      <td>Aprobado</td>
+    </tr>
+    <tr>
+      <td>temporizador systemd</td>
+      <td>Activo</td>
+      <td>Activo</td>
+    </tr>
+    <tr>
+      <td>Zabbix Agent 2 en el puerto <code class="language-plaintext highlighter-rouge">10052</code></td>
+      <td>Validado</td>
+      <td>Validado</td>
+    </tr>
+    <tr>
+      <td>Consulta remota con <code class="language-plaintext highlighter-rouge">zabbix_get</code></td>
+      <td>Aprobado</td>
+      <td>Aprobado</td>
+    </tr>
+    <tr>
+      <td>Configuración de ítems en Zabbix Web</td>
+      <td>Pendiente</td>
+      <td>Pendiente</td>
+    </tr>
+    <tr>
+      <td>Historial y alertas en Zabbix Web</td>
+      <td>Pendiente</td>
+      <td>Pendiente</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>En la validación final de la Unidad A, <code class="language-plaintext highlighter-rouge">mli.qtotal</code> devolvió <code class="language-plaintext highlighter-rouge">62</code> y las demás métricas devolvieron <code class="language-plaintext highlighter-rouge">0</code>. En la prueba remota de la Unidad B, las siete métricas devolvieron <code class="language-plaintext highlighter-rouge">0</code>. Estos valores corresponden a las respectivas muestras de prueba, no a límites operativos.</p>
+
+<p><strong>Conclusión:</strong> se validó la infraestructura de recopilación en ambos servidores. Para completar la validación, configura los ítems en Zabbix Web, confirma que se almacena el historial y define las alertas con el equipo de monitorización.</p>
+
+<h2 id="12-referência">12. Referencia</h2>
+<ul>
+  <li><a href="https://www.zabbix.com/documentation/6.2/en/manual/config/items/item">Documentación oficial de Zabbix 6.2 — Ítems</a></li>
+</ul>

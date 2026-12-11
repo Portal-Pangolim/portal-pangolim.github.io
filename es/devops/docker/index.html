@@ -1,0 +1,188 @@
+---
+layout: default
+description: Índice de Docker con guías sobre imágenes y contenedores, e identificación de capítulos aún planificados.
+title: Docker
+lang: es
+translation_of: /devops/docker/
+permalink: /es/devops/docker/
+---
+<h1 class="no_toc" id="docker">Docker</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#introdu%C3%A7%C3%A3o" id="markdown-toc-introdução">Introducción</a></li>
+  <li><a href="#conte%C3%BAdo" id="markdown-toc-conteúdo">Contenido</a></li>
+  <li><a href="#comandos-de-consulta-r%C3%A1pida" id="markdown-toc-comandos-de-consulta-rápida">Comandos de consulta rápida</a>    <ul>
+      <li><a href="#containers" id="markdown-toc-containers">Contenedores</a></li>
+      <li><a href="#imagens" id="markdown-toc-imagens">Imágenes</a></li>
+      <li><a href="#logs-e-diagn%C3%B3stico" id="markdown-toc-logs-e-diagnóstico">Registros y solución de problemas</a></li>
+      <li><a href="#execu%C3%A7%C3%A3o-de-comandos" id="markdown-toc-execução-de-comandos">Ejecución de comandos</a></li>
+    </ul>
+  </li>
+  <li><a href="#fluxo-recomendado-de-estudo" id="markdown-toc-fluxo-recomendado-de-estudo">Ruta de aprendizaje recomendada</a>    <ul>
+      <li><a href="#progress%C3%A3o-pr%C3%A1tica" id="markdown-toc-progressão-prática">Progresión práctica</a></li>
+    </ul>
+  </li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Buenas prácticas</a></li>
+  <li><a href="#pr%C3%B3ximos-passos" id="markdown-toc-próximos-passos">Próximos pasos</a></li>
+</ul>
+
+<hr>
+
+<h2 id="introdução">Introducción</h2>
+
+<p>Docker es una plataforma para crear, empaquetar y ejecutar aplicaciones en <strong>contenedores</strong>.</p>
+
+<p>Ayuda a estandarizar los entornos, reducir las diferencias entre desarrollo y producción y facilitar la distribución de aplicaciones con sus dependencias.</p>
+
+<blockquote>
+  <p><strong>Precaución:</strong> antes de eliminar contenedores, imágenes o volúmenes, confirme el entorno y el recurso de destino. Los volúmenes pueden contener datos persistentes y quizá no sea sencillo recuperarlos.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="conteúdo">Contenido</h2>
+
+<p>Esta sección reúne los principales conceptos y procedimientos relacionados con Docker:</p>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/es/devops/docker/docker-image.html" | relative_url }}">
+    <span class="wiki-topic-title">Imágenes de Docker</span>
+    <span class="wiki-topic-description">Creación, administración y uso de imágenes de Docker.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/devops/docker/docker-container.html" | relative_url }}">
+    <span class="wiki-topic-title">Contenedores</span>
+    <span class="wiki-topic-description">Creación, ejecución y administración de contenedores, además del diagnóstico de problemas.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/devops/docker/dockerfile.html" | relative_url }}">
+    <span class="wiki-topic-title">Dockerfile (planificado)</span>
+    <span class="wiki-topic-description">Creación de imágenes de Docker mediante archivos Dockerfile.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/devops/docker/docker-volume.html" | relative_url }}">
+    <span class="wiki-topic-title">Volúmenes (planificado)</span>
+    <span class="wiki-topic-description">Persistencia y administración de los datos utilizados por los contenedores.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/devops/docker/docker-network.html" | relative_url }}">
+    <span class="wiki-topic-title">Redes Docker (planificado)</span>
+    <span class="wiki-topic-description">Configuración de la comunicación entre contenedores a través de las redes Docker.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/devops/docker/docker-compose.html" | relative_url }}">
+    <span class="wiki-topic-title">Docker Compose (planificado)</span>
+    <span class="wiki-topic-description">Definición y administración de aplicaciones con varios contenedores.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/devops/docker/docker-registry.html" | relative_url }}">
+    <span class="wiki-topic-title">Registros privados de imágenes (planificado)</span>
+    <span class="wiki-topic-description">Almacenamiento, administración y uso de imágenes en registros privados.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/devops/docker/docker-troubleshooting.html" | relative_url }}">
+    <span class="wiki-topic-title">Solución de problemas de contenedores (planificado)</span>
+    <span class="wiki-topic-description">Diagnóstico y resolución de problemas comunes en contenedores Docker.</span>
+  </a>
+
+</div>
+
+<hr>
+
+<h2 id="comandos-de-consulta-rápida">Comandos de consulta rápida</h2>
+
+<h3 id="containers">Contenedores</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>
+docker ps
+docker ps <span class="nt">-a</span>
+docker start nome-do-container
+docker stop nome-do-container
+docker restart nome-do-container
+docker <span class="nb">rm </span>nome-do-container
+</code></pre></div></div>
+
+<h3 id="imagens">Imágenes</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker images
+docker pull nome-da-imagem
+docker rmi nome-da-imagem
+</code></pre></div></div>
+
+<h3 id="logs-e-diagnóstico">Registros y solución de problemas</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker logs nome-do-container
+docker logs <span class="nt">-f</span> nome-do-container
+docker inspect nome-do-container
+docker stats
+</code></pre></div></div>
+
+<h3 id="execução-de-comandos">Ejecución de comandos</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> nome-do-container /bin/sh
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="fluxo-recomendado-de-estudo">Ruta de aprendizaje recomendada</h2>
+
+<p>La secuencia recomendada para estudiar Docker es:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Imágenes
+   ↓
+Contenedores
+   ↓
+Volúmenes
+   ↓
+Redes
+   ↓
+Docker Compose
+   ↓
+Registros de imágenes
+   ↓
+Solución de problemas
+</code></pre></div></div>
+
+<h3 id="progressão-prática">Progresión práctica</h3>
+
+<ol>
+  <li>Entender qué son las <strong>imágenes de Docker</strong>.</li>
+  <li>Crear, iniciar, detener y eliminar <strong>contenedores</strong>.</li>
+  <li>Trabajar con <strong>Dockerfile</strong> y construir imágenes.</li>
+  <li>Entender la persistencia de datos con <strong>volúmenes</strong>.</li>
+  <li>Configurar la comunicación entre contenedores mediante las <strong>redes Docker</strong>.</li>
+  <li>Orquestar aplicaciones con <strong>Docker Compose</strong>.</li>
+  <li>Trabajar con <strong>registros privados de imágenes</strong>.</li>
+  <li>Diagnosticar problemas en contenedores y servicios.</li>
+</ol>
+
+<hr>
+
+<h2 id="boas-práticas">Buenas prácticas</h2>
+
+<ul>
+  <li>Use etiquetas de imagen fijas en entornos de producción.</li>
+  <li>Evite ejecutar contenedores como <code class="language-plaintext highlighter-rouge">root</code> cuando sea posible.</li>
+  <li>Separe los datos persistentes mediante volúmenes.</li>
+  <li>Documente los puertos, las variables de entorno, los volúmenes y las dependencias.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">.dockerignore</code> para evitar enviar archivos innecesarios durante la compilación.</li>
+  <li>Procure que las imágenes sean lo más ligeras posible.</li>
+  <li>Elimine los contenedores y las imágenes que ya no se utilicen.</li>
+  <li>Evite almacenar credenciales directamente en imágenes o archivos bajo control de versiones.</li>
+  <li>Supervise los registros, el consumo de CPU, la memoria y el almacenamiento.</li>
+  <li>Antes de ejecutar comandos destructivos, confirme el contenedor, la imagen o el volumen de destino.</li>
+</ul>
+
+<hr>
+
+<h2 id="próximos-passos">Próximos pasos</h2>
+
+<p>Comience por estudiar las <strong>imágenes de Docker</strong> y luego continúe con:</p>
+
+<ul>
+  <li><a href="{{ "/es/devops/docker/docker-container.html" | relative_url }}">Contenedores</a></li>
+</ul>
+
+<p>Se recomienda seguir la secuencia indicada en esta página.</p>

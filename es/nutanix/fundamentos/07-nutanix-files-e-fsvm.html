@@ -1,0 +1,154 @@
+---
+layout: default
+description: "Descripción de Nutanix Files y las FSVM que proporcionan servicios de archivos en el clúster."
+title: "Nutanix Files y FSVM"
+lang: es
+translation_of: /nutanix/fundamentos/07-nutanix-files-e-fsvm.html
+permalink: /es/nutanix/fundamentos/07-nutanix-files-e-fsvm.html
+---
+<h1 class="no_toc" id="nutanix-files-e-fsvm">Nutanix Files y FSVM</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#o-que-%C3%A9-nutanix-files" id="markdown-toc-o-que-é-nutanix-files">¿Qué es Nutanix Files?</a></li>
+  <li><a href="#fsvm" id="markdown-toc-fsvm">FSVM</a></li>
+  <li><a href="#cvm-versus-fsvm" id="markdown-toc-cvm-versus-fsvm">CVM frente a FSVM</a></li>
+  <li><a href="#fluxo-de-acesso" id="markdown-toc-fluxo-de-acesso">Flujo de acceso</a></li>
+  <li><a href="#compartilhamento-smb" id="markdown-toc-compartilhamento-smb">Recurso compartido SMB</a></li>
+  <li><a href="#export-nfs" id="markdown-toc-export-nfs">Exportación NFS</a></li>
+  <li><a href="#alta-disponibilidade" id="markdown-toc-alta-disponibilidade">Alta disponibilidad</a></li>
+  <li><a href="#rela%C3%A7%C3%A3o-com-o-data-lens" id="markdown-toc-relação-com-o-data-lens">Cómo se relaciona Files con Data Lens</a></li>
+  <li><a href="#pontos-importantes-de-administra%C3%A7%C3%A3o" id="markdown-toc-pontos-importantes-de-administração">Lista de comprobación para la administración</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+</ul>
+
+<hr>
+<h2 id="o-que-é-nutanix-files">¿Qué es Nutanix Files?</h2>
+
+<p><strong>Nutanix Files</strong> es el servicio distribuido de almacenamiento de archivos de Nutanix.</p>
+
+<p>Permite acceder a los archivos mediante:</p>
+
+<ul>
+  <li>SMB;</li>
+  <li>NFS.</li>
+</ul>
+
+<p>Ejemplos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SMB:
+\\files01\financeiro
+
+NFS:
+files01:/dados
+</code></pre></div></div>
+
+<h2 id="fsvm">FSVM</h2>
+
+<p>Files utiliza máquinas virtuales especializadas llamadas <strong>File Server VMs</strong>, o FSVM.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nutanix Files
+├── FSVM 1
+├── FSVM 2
+└── FSVM 3
+</code></pre></div></div>
+
+<p>Las FSVM trabajan en conjunto para proporcionar servicios de archivos.</p>
+
+<h2 id="cvm-versus-fsvm">CVM frente a FSVM</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Componente</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CVM</td>
+      <td>Servicios de almacenamiento y datos del clúster</td>
+    </tr>
+    <tr>
+      <td>FSVM</td>
+      <td>Servicios de archivos SMB y NFS</td>
+    </tr>
+    <tr>
+      <td>VM de propósito general</td>
+      <td>Aplicación, base de datos u otro sistema</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="fluxo-de-acesso">Flujo de acceso</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuario o aplicación
+        ↓ SMB/NFS
+FSVM
+        ↓
+Almacenamiento de Files
+        ↓
+CVM y AOS
+        ↓
+Discos del clúster
+</code></pre></div></div>
+
+<h2 id="compartilhamento-smb">Recurso compartido SMB</h2>
+
+<p>Los clientes Windows suelen utilizar recursos compartidos SMB.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>\\files01.empresa.local\rh
+</code></pre></div></div>
+
+<p>Los recursos compartidos SMB pueden utilizar Active Directory para la autenticación y la autorización.</p>
+
+<h2 id="export-nfs">Exportación NFS</h2>
+
+<p>Los clientes Linux o Unix suelen utilizar exportaciones NFS.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>files01.empresa.local:/dados
+</code></pre></div></div>
+
+<p>Ejemplo de montaje:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount files01.empresa.local:/dados /mnt/dados
+</code></pre></div></div>
+
+<h2 id="alta-disponibilidade">Alta disponibilidad</h2>
+
+<p>Varias FSVM permiten distribuir la carga y seguir atendiendo a los clientes después de un fallo, dentro de los límites de la configuración.</p>
+
+<h2 id="relação-com-o-data-lens">Cómo se relaciona Files con Data Lens</h2>
+
+<p>Data Lens utiliza información y eventos relacionados con datos no estructurados para ofrecer funciones como:</p>
+
+<ul>
+  <li>Auditoría;</li>
+  <li>Visibilidad;</li>
+  <li>Detección de anomalías;</li>
+  <li>Análisis de permisos;</li>
+  <li>Investigación de riesgos;</li>
+  <li>Protección contra ransomware.</li>
+</ul>
+
+<h2 id="pontos-importantes-de-administração">Lista de comprobación para la administración</h2>
+
+<ul>
+  <li>Estado de las FSVM;</li>
+  <li>DNS;</li>
+  <li>NTP;</li>
+  <li>Integración con Active Directory;</li>
+  <li>Red de clientes;</li>
+  <li>Capacidad;</li>
+  <li>Rendimiento;</li>
+  <li>Eventos de auditoría;</li>
+  <li>Permisos;</li>
+  <li>Alertas.</li>
+</ul>
+
+<h2 id="resumo">Resumen</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nutanix Files = servicio distribuido de archivos
+FSVM = máquina virtual que proporciona SMB/NFS
+CVM = servicios de almacenamiento del clúster
+</code></pre></div></div>

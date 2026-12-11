@@ -1,0 +1,405 @@
+---
+layout: default
+description: Procedimientos de diagnóstico de la wiki, con comprobaciones de servicios, archivos y registros de errores.
+title: Diagnóstico de la wiki de la empresa de ejemplo
+lang: es
+translation_of: /troubleshooting/troubleshootingwiki.html
+permalink: /es/troubleshooting/troubleshootingwiki.html
+---
+<h1 class="no_toc" id="troubleshooting-completo--wiki-da-empresa-exemplo-indisponível-docker-wikijs-nginx-e-certificados">Guía completa de solución de problemas: caída de la wiki de la empresa de ejemplo (Docker, WikiJS, Nginx y certificados)</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objetivo</a></li>
+  <li><a href="#ambiente" id="markdown-toc-ambiente">Entorno</a></li>
+  <li><a href="#sintoma-inicial" id="markdown-toc-sintoma-inicial">Síntomas iniciales</a></li>
+  <li><a href="#etapa-1--validar-dns" id="markdown-toc-etapa-1--validar-dns">Etapa 1: validar DNS</a></li>
+  <li><a href="#etapa-2--validar-conectividade-https" id="markdown-toc-etapa-2--validar-conectividade-https">Etapa 2: comprobar la conectividad HTTPS</a></li>
+  <li><a href="#etapa-3--acessar-o-servidor-da-wiki" id="markdown-toc-etapa-3--acessar-o-servidor-da-wiki">Etapa 3: acceder al servidor de la wiki</a></li>
+  <li><a href="#etapa-4--verificar-portas-abertas" id="markdown-toc-etapa-4--verificar-portas-abertas">Etapa 4: comprobar los puertos abiertos</a></li>
+  <li><a href="#etapa-5--verificar-servi%C3%A7os-com-falha" id="markdown-toc-etapa-5--verificar-serviços-com-falha">Etapa 5: comprobar los servicios con fallos</a></li>
+  <li><a href="#etapa-6--verificar-status-do-docker" id="markdown-toc-etapa-6--verificar-status-do-docker">Etapa 6: comprobar el estado de Docker</a></li>
+  <li><a href="#etapa-7--verificar-m%C3%B3dulos-do-kernel" id="markdown-toc-etapa-7--verificar-módulos-do-kernel">Etapa 7: comprobar los módulos del kernel</a></li>
+  <li><a href="#etapa-8--verificar-kernel-instalado" id="markdown-toc-etapa-8--verificar-kernel-instalado">Etapa 8: comprobar el kernel instalado</a></li>
+  <li><a href="#etapa-9--reconstruir-depend%C3%AAncias-dos-m%C3%B3dulos" id="markdown-toc-etapa-9--reconstruir-dependências-dos-módulos">Etapa 9: reconstruir las dependencias de los módulos</a></li>
+  <li><a href="#etapa-10--carregar-m%C3%B3dulos-necess%C3%A1rios" id="markdown-toc-etapa-10--carregar-módulos-necessários">Etapa 10: cargar los módulos necesarios</a></li>
+  <li><a href="#etapa-11--reiniciar-docker" id="markdown-toc-etapa-11--reiniciar-docker">Etapa 11: reiniciar Docker</a></li>
+  <li><a href="#etapa-12--verificar-containers" id="markdown-toc-etapa-12--verificar-containers">Etapa 12: comprobar los contenedores</a></li>
+  <li><a href="#etapa-13--validar-aplica%C3%A7%C3%A3o" id="markdown-toc-etapa-13--validar-aplicação">Etapa 13: validar la aplicación</a></li>
+</ul>
+
+<hr>
+<h3 id="objetivo">Objetivo</h3>
+
+<p>Documentar el proceso de análisis, diagnóstico y corrección de la indisponibilidad de la wiki de la Empresa de Ejemplo.</p>
+
+<hr>
+
+<h2 id="ambiente">Entorno</h2>
+
+<p>Servidor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>srv-wiki01.corp.example.com
+</code></pre></div></div>
+
+<p>Aplicación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>WikiJS
+</code></pre></div></div>
+
+<p>Contenedores:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>wikijs_nginx
+wikijs
+wikijs_db
+</code></pre></div></div>
+
+<p>Servicios:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nginx
+WikiJS
+PostgreSQL
+Docker
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="sintoma-inicial">Síntomas iniciales</h2>
+
+<p>Los usuarios informaron que la wiki no estaba disponible:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://wiki.corp.example.com
+</code></pre></div></div>
+
+<p>Prueba realizada:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-I</span> https://wiki.corp.example.com
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl: (7) Failed to connect
+</code></pre></div></div>
+
+<p>También se observó:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connection refused
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="etapa-1--validar-dns">Etapa 1: validar DNS</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nslookup wiki.corp.example.com
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidor: dns01.corp.example.com
+Address: 192.0.2.53
+
+Nome: wiki.corp.example.com
+Address: 192.0.2.200
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão">Conclusión</h4>
+<p>DNS funciona correctamente.</p>
+
+<hr>
+
+<h2 id="etapa-2--validar-conectividade-https">Etapa 2: comprobar la conectividad HTTPS</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-I</span> https://wiki.corp.example.com
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl: (7) Failed to connect
+</code></pre></div></div>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>telnet wiki.corp.example.com 443
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connection refused
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-1">Conclusión</h4>
+<p>El puerto 443 no estaba disponible.</p>
+
+<hr>
+
+<h2 id="etapa-3--acessar-o-servidor-da-wiki">Etapa 3: acceder al servidor de la wiki</h2>
+
+<p>Conéctese al servidor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh admin@srv-wiki01
+</code></pre></div></div>
+
+<p>Compruebe el acceso local:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-I</span> https://localhost
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl: (7) Failed to connect to localhost port 443
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-2">Conclusión</h4>
+<p>El problema estaba en el propio servidor.</p>
+
+<hr>
+
+<h2 id="etapa-4--verificar-portas-abertas">Etapa 4: comprobar los puertos abiertos</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tulnp</span> | <span class="nb">grep</span> :443
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Sem retorno
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-3">Conclusión</h4>
+<p>Ningún servicio estaba escuchando en el puerto 443.</p>
+
+<hr>
+
+<h2 id="etapa-5--verificar-serviços-com-falha">Etapa 5: comprobar los servicios con fallos</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nt">--failed</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker.service failed
+docker.socket failed
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-4">Conclusión</h4>
+<p>Docker no estaba disponible.</p>
+
+<hr>
+
+<h2 id="etapa-6--verificar-status-do-docker">Etapa 6: comprobar el estado de Docker</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status docker <span class="nt">-l</span>
+</code></pre></div></div>
+
+<p>Se identificó un error relacionado con la creación de las reglas de red.</p>
+
+<p>También se observó:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nft <span class="nt">--version</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Unable to initialize Netlink socket
+Protocol not supported
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-5">Conclusión</h4>
+<p>El problema estaba relacionado con los módulos de red del kernel.</p>
+
+<hr>
+
+<h2 id="etapa-7--verificar-módulos-do-kernel">Etapa 7: comprobar los módulos del kernel</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>modprobe nf_tables
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FATAL: Module nf_tables not found
+</code></pre></div></div>
+
+<p>También:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>modprobe overlay
+modprobe ip_tables
+modprobe iptable_nat
+modprobe br_netfilter
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Module not found
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-6">Conclusión</h4>
+<p>Los módulos necesarios para el funcionamiento de Docker no estaban cargados.</p>
+
+<hr>
+
+<h2 id="etapa-8--verificar-kernel-instalado">Etapa 8: comprobar el kernel instalado</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">uname</span> <span class="nt">-r</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>5.14.0-000.00.0.el9_0.x86_64
+</code></pre></div></div>
+
+<p>Compruebe los paquetes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpm <span class="nt">-qa</span> | <span class="nb">grep </span>kernel | <span class="nb">sort</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kernel
+kernel-core
+kernel-modules
+kernel-modules-core
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-7">Conclusión</h4>
+<p>Los paquetes estaban instalados.</p>
+
+<hr>
+
+<h2 id="etapa-9--reconstruir-dependências-dos-módulos">Etapa 9: reconstruir las dependencias de los módulos</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>depmod <span class="nt">-a</span>
+</code></pre></div></div>
+
+<p>Espere a que finalice.</p>
+
+<p>Compruebe el código de salida:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="nv">$?</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-8">Conclusión</h4>
+<p>Se reconstruyeron los índices de los módulos.</p>
+
+<hr>
+
+<h2 id="etapa-10--carregar-módulos-necessários">Etapa 10: cargar los módulos necesarios</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>modprobe overlay
+modprobe nf_tables
+modprobe ip_tables
+modprobe iptable_nat
+modprobe br_netfilter
+</code></pre></div></div>
+
+<p>Valide:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="nv">$?</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-9">Conclusión</h4>
+<p>Los módulos se cargaron correctamente.</p>
+
+<hr>
+
+<h2 id="etapa-11--reiniciar-docker">Etapa 11: reiniciar Docker</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl reset-failed docker
+systemctl restart docker
+</code></pre></div></div>
+
+<p>Compruebe:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status docker
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Active: active (running)
+</code></pre></div></div>
+
+<p>También se observó:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker-proxy
+0.0.0.0:80
+0.0.0.0:443
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-10">Conclusión</h4>
+<p>Docker quedó restablecido.</p>
+
+<hr>
+
+<h2 id="etapa-12--verificar-containers">Etapa 12: comprobar los contenedores</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>wikijs_nginx
+wikijs
+wikijs_db
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-11">Conclusión</h4>
+<p>Los contenedores se iniciaron automáticamente.</p>
+
+<hr>
+
+<h2 id="etapa-13--validar-aplicação">Etapa 13: validar la aplicación</h2>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-kI</span> https://localhost
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTTP/1.1 200 OK
+</code></pre></div></div>
+
+<p>Ejecute:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-kI</span> https://wiki.corp.example.com
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTTP/1.1 200 OK
+</code></pre></div></div>
+
+<h4 class="no_toc" id="conclusão-12">Conclusión</h4>
+<p>La wiki quedó restablecida.</p>
+
+<hr>

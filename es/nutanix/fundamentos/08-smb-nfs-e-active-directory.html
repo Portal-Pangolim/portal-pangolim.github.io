@@ -1,0 +1,220 @@
+---
+layout: default
+description: "Conceptos de SMB, NFS y Active Directory aplicados al acceso y la identidad en Nutanix Files."
+title: "SMB, NFS y Active Directory"
+lang: es
+translation_of: /nutanix/fundamentos/08-smb-nfs-e-active-directory.html
+permalink: /es/nutanix/fundamentos/08-smb-nfs-e-active-directory.html
+---
+<h1 class="no_toc" id="smb-nfs-e-active-directory">SMB, NFS y Active Directory</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#smb" id="markdown-toc-smb">SMB</a></li>
+  <li><a href="#nfs" id="markdown-toc-nfs">NFS</a></li>
+  <li><a href="#compara%C3%A7%C3%A3o" id="markdown-toc-comparação">Comparación</a></li>
+  <li><a href="#active-directory" id="markdown-toc-active-directory">Active Directory</a></li>
+  <li><a href="#autentica%C3%A7%C3%A3o-e-autoriza%C3%A7%C3%A3o" id="markdown-toc-autenticação-e-autorização">Autenticación y autorización</a>    <ul>
+      <li><a href="#autentica%C3%A7%C3%A3o" id="markdown-toc-autenticação">Autenticación</a></li>
+      <li><a href="#autoriza%C3%A7%C3%A3o" id="markdown-toc-autorização">Autorización</a></li>
+    </ul>
+  </li>
+  <li><a href="#integra%C3%A7%C3%A3o-do-files-com-o-ad" id="markdown-toc-integração-do-files-com-o-ad">Integración de Nutanix Files con AD</a></li>
+  <li><a href="#depend%C3%AAncias-importantes" id="markdown-toc-dependências-importantes">Dependencias importantes</a>    <ul>
+      <li><a href="#dns" id="markdown-toc-dns">DNS</a></li>
+      <li><a href="#ntp" id="markdown-toc-ntp">NTP</a></li>
+      <li><a href="#rede" id="markdown-toc-rede">Red</a></li>
+    </ul>
+  </li>
+  <li><a href="#diagn%C3%B3stico-de-acesso-negado" id="markdown-toc-diagnóstico-de-acesso-negado">Diagnóstico del acceso denegado</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+</ul>
+
+<hr>
+<h2 id="smb">SMB</h2>
+
+<p><strong>SMB</strong>, o <em>Server Message Block</em>, se utiliza ampliamente en entornos Windows.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>\\files01\financeiro
+</code></pre></div></div>
+
+<p>También puedes asignar el recurso compartido como una unidad:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>F:\
+</code></pre></div></div>
+
+<p>SMB puede utilizar:</p>
+
+<ul>
+  <li>Active Directory;</li>
+  <li>usuarios y grupos;</li>
+  <li>ACLs;</li>
+  <li>Kerberos;</li>
+  <li>NTLM, según el entorno;</li>
+  <li>permisos del recurso compartido;</li>
+  <li>permisos de archivos y carpetas.</li>
+</ul>
+
+<h2 id="nfs">NFS</h2>
+
+<p><strong>NFS</strong>, o <em>Network File System</em>, se utiliza ampliamente en entornos Linux y Unix.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>files01:/dados
+</code></pre></div></div>
+
+<p>Ejemplo de montaje:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount files01:/dados /mnt/dados
+</code></pre></div></div>
+
+<p>NFS puede utilizar:</p>
+
+<ul>
+  <li>UID y GID;</li>
+  <li>permisos POSIX;</li>
+  <li>ACLs;</li>
+  <li>redes o clientes autorizados;</li>
+  <li>Kerberos, cuando está configurado;</li>
+  <li>opciones de exportación.</li>
+</ul>
+
+<h2 id="comparação">Comparación</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Característica</th>
+      <th>SMB</th>
+      <th>NFS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Entorno habitual</td>
+      <td>Windows</td>
+      <td>Linux y Unix</td>
+    </tr>
+    <tr>
+      <td>Ruta</td>
+      <td><code class="language-plaintext highlighter-rouge">\\servidor\share</code></td>
+      <td><code class="language-plaintext highlighter-rouge">servidor:/export</code></td>
+    </tr>
+    <tr>
+      <td>Nombre del recurso</td>
+      <td>Recurso compartido</td>
+      <td>Exportación</td>
+    </tr>
+    <tr>
+      <td>Mecanismo de identidad habitual</td>
+      <td>Active Directory</td>
+      <td>UID/GID o Kerberos</td>
+    </tr>
+    <tr>
+      <td>Permisos</td>
+      <td>ACL de Windows</td>
+      <td>POSIX/ACL</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="active-directory">Active Directory</h2>
+
+<p><strong>Active Directory</strong> (AD) centraliza las identidades y los recursos.</p>
+
+<p>Puede almacenar:</p>
+
+<ul>
+  <li>usuarios;</li>
+  <li>grupos;</li>
+  <li>equipos;</li>
+  <li>servidores;</li>
+  <li>cuentas de servicio;</li>
+  <li>unidades organizativas;</li>
+  <li>políticas.</li>
+</ul>
+
+<h2 id="autenticação-e-autorização">Autenticación y autorización</h2>
+
+<h3 id="autenticação">Autenticación</h3>
+
+<p>Responde a esta pregunta:</p>
+
+<blockquote>
+  <p>¿Quién eres?</p>
+</blockquote>
+
+<h3 id="autorização">Autorización</h3>
+
+<p>Responde a esta pregunta:</p>
+
+<blockquote>
+  <p>¿Qué puedes hacer?</p>
+</blockquote>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuario: maria.oliveira
+        ↓ pertenece al grupo
+GG-RH-Alteracao
+        ↓ recibe permiso
+\\files01\rh
+</code></pre></div></div>
+
+<h2 id="integração-do-files-com-o-ad">Integración de Nutanix Files con AD</h2>
+
+<p>En una implementación SMB, Nutanix Files puede unirse al dominio.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Active Directory
+      ↓ autentica a los usuarios
+Nutanix Files
+      ↓ aplica permisos
+Recurso compartido SMB
+</code></pre></div></div>
+
+<h2 id="dependências-importantes">Dependencias importantes</h2>
+
+<h3 id="dns">DNS</h3>
+
+<p>Files debe resolver correctamente los siguientes nombres y registros:</p>
+
+<ul>
+  <li>nombre del dominio;</li>
+  <li>controladores de dominio;</li>
+  <li>registros DNS necesarios;</li>
+  <li>nombre del propio servicio de archivos.</li>
+</ul>
+
+<h3 id="ntp">NTP</h3>
+
+<p>La sincronización horaria es esencial, sobre todo en entornos Kerberos.</p>
+
+<h3 id="rede">Red</h3>
+
+<p>Permite el tráfico por los puertos necesarios entre Files, DNS y los controladores de dominio.</p>
+
+<h2 id="diagnóstico-de-acesso-negado">Diagnóstico del acceso denegado</h2>
+
+<p>Si la autenticación se realiza correctamente, pero el usuario no puede acceder a la carpeta:</p>
+
+<ol>
+  <li>Confirma con qué cuenta inició sesión el usuario.</li>
+  <li>Comprueba a qué grupos pertenece el usuario.</li>
+  <li>Comprueba los permisos del recurso compartido.</li>
+  <li>Comprueba las ACL de la carpeta.</li>
+  <li>Busca entradas de denegación explícita.</li>
+  <li>Actualiza las credenciales del usuario.</li>
+  <li>Analiza los eventos de auditoría.</li>
+</ol>
+
+<h2 id="resumo">Resumen</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SMB = recurso compartido habitual en Windows
+NFS = exportación habitual en Linux/Unix
+AD = identidades y grupos
+Autenticación = quién es el usuario
+Autorización = qué puede hacer
+</code></pre></div></div>

@@ -1,0 +1,849 @@
+---
+layout: default
+description: Guía sobre Deployments de Kubernetes, gestión de réplicas, actualizaciones, reversión de cambios y solución de problemas.
+title: Deployments
+lang: es
+translation_of: /devops/kubernetes/deployments.html
+permalink: /es/devops/kubernetes/deployments.html
+---
+<h1 class="no_toc" id="deployments-no-kubernetes">Deployments en Kubernetes</h1>
+
+<p>Un <strong>Deployment</strong> en Kubernetes es el recurso que se usa para crear, actualizar y mantener aplicaciones en ejecución en Pods.</p>
+
+<p>Controla la cantidad de réplicas, realiza actualizaciones sin detener todo a la vez y permite volver a una versión anterior si algo sale mal.</p>
+
+<p>En la práctica, un Deployment administra un <strong>ReplicaSet</strong>, y el ReplicaSet mantiene la cantidad deseada de <strong>Pods</strong>.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Deployment
+└── ReplicaSet
+    ├── Pod
+    ├── Pod
+    └── Pod
+</code></pre></div></div>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#pr%C3%A9-requisitos" id="markdown-toc-pré-requisitos">Requisitos previos</a></li>
+  <li><a href="#quando-usar-um-deployment" id="markdown-toc-quando-usar-um-deployment">¿Cuándo usar un Deployment?</a></li>
+  <li><a href="#estrutura-b%C3%A1sica-de-um-deployment" id="markdown-toc-estrutura-básica-de-um-deployment">Estructura básica de un Deployment</a></li>
+  <li><a href="#explicando-o-yaml" id="markdown-toc-explicando-o-yaml">Explicación del YAML</a>    <ul>
+      <li><a href="#apiversion" id="markdown-toc-apiversion">apiVersion</a></li>
+      <li><a href="#kind" id="markdown-toc-kind">kind</a></li>
+      <li><a href="#metadata" id="markdown-toc-metadata">metadata</a></li>
+      <li><a href="#replicas" id="markdown-toc-replicas">replicas</a></li>
+      <li><a href="#selector" id="markdown-toc-selector">selector</a></li>
+      <li><a href="#template" id="markdown-toc-template">template</a></li>
+      <li><a href="#containers" id="markdown-toc-containers">containers</a></li>
+    </ul>
+  </li>
+  <li><a href="#aplicando-o-deployment" id="markdown-toc-aplicando-o-deployment">Aplicar el Deployment</a></li>
+  <li><a href="#verificando-logs" id="markdown-toc-verificando-logs">Comprobar los registros</a></li>
+  <li><a href="#atualizando-a-imagem" id="markdown-toc-atualizando-a-imagem">Actualizar la imagen</a></li>
+  <li><a href="#hist%C3%B3rico-de-vers%C3%B5es" id="markdown-toc-histórico-de-versões">Historial de versiones</a></li>
+  <li><a href="#rollback" id="markdown-toc-rollback">Rollback</a></li>
+  <li><a href="#pausar-e-retomar-rollout" id="markdown-toc-pausar-e-retomar-rollout">Pausar y reanudar el rollout</a></li>
+  <li><a href="#escalando-r%C3%A9plicas" id="markdown-toc-escalando-réplicas">Escalar réplicas</a></li>
+  <li><a href="#removendo-o-deployment" id="markdown-toc-removendo-o-deployment">Eliminar el Deployment</a></li>
+  <li><a href="#exemplo-mais-completo" id="markdown-toc-exemplo-mais-completo">Ejemplo más completo</a>    <ul>
+      <li><a href="#deployment-completo" id="markdown-toc-deployment-completo">Deployment completo</a></li>
+      <li><a href="#service" id="markdown-toc-service">Service</a></li>
+      <li><a href="#ingress" id="markdown-toc-ingress">Ingress</a></li>
+    </ul>
+  </li>
+  <li><a href="#arquivo-%C3%BAnico-com-deployment-service-e-ingress" id="markdown-toc-arquivo-único-com-deployment-service-e-ingress">Archivo único con Deployment, Service e Ingress</a></li>
+  <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Comandos útiles</a>    <ul>
+      <li><a href="#listar-recursos" id="markdown-toc-listar-recursos">Listar recursos</a></li>
+      <li><a href="#listar-tudo-no-namespace" id="markdown-toc-listar-tudo-no-namespace">Listar todo en el espacio de nombres</a></li>
+      <li><a href="#ver-detalhes-de-um-pod" id="markdown-toc-ver-detalhes-de-um-pod">Ver detalles de un Pod</a></li>
+      <li><a href="#ver-eventos-do-namespace" id="markdown-toc-ver-eventos-do-namespace">Ver eventos del espacio de nombres</a></li>
+      <li><a href="#acessar-shell-dentro-do-pod" id="markdown-toc-acessar-shell-dentro-do-pod">Abrir una shell dentro de un Pod</a></li>
+    </ul>
+  </li>
+  <li><a href="#checklist-antes-de-aplicar-em-produ%C3%A7%C3%A3o" id="markdown-toc-checklist-antes-de-aplicar-em-produção">Lista de verificación antes de aplicar en producción</a></li>
+  <li><a href="#problemas-comuns" id="markdown-toc-problemas-comuns">Problemas comunes</a>    <ul>
+      <li><a href="#pods-n%C3%A3o-sobem" id="markdown-toc-pods-não-sobem">Los Pods no se inician</a></li>
+      <li><a href="#imagepullbackoff" id="markdown-toc-imagepullbackoff">ImagePullBackOff</a></li>
+      <li><a href="#crashloopbackoff" id="markdown-toc-crashloopbackoff">CrashLoopBackOff</a></li>
+      <li><a href="#service-n%C3%A3o-acessa-o-pod" id="markdown-toc-service-não-acessa-o-pod">El Service no puede acceder al Pod</a></li>
+      <li><a href="#ingress-n%C3%A3o-funciona" id="markdown-toc-ingress-não-funciona">Ingress no funciona</a></li>
+    </ul>
+  </li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Buenas prácticas</a></li>
+  <li><a href="#fluxo-recomendado-de-deploy" id="markdown-toc-fluxo-recomendado-de-deploy">Flujo recomendado de despliegue</a></li>
+  <li><a href="#exemplo-com-namespace-separado" id="markdown-toc-exemplo-com-namespace-separado">Ejemplo con un espacio de nombres separado</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+</ul>
+
+<hr>
+<h2 id="pré-requisitos">Requisitos previos</h2>
+
+<p>Antes de aplicar un Deployment, comprueba que <code class="language-plaintext highlighter-rouge">kubectl</code> apunta al clúster correcto:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl config current-context
+</code></pre></div></div>
+
+<p>Comprueba si existe el espacio de nombres:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ns
+</code></pre></div></div>
+
+<p>Si vas a usar imágenes privadas, confirma que existe el Secret para descargar la imagen:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get secret <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="quando-usar-um-deployment">¿Cuándo usar un Deployment?</h2>
+
+<p>Usa un Deployment cuando necesites ejecutar una aplicación de forma continua, por ejemplo:</p>
+
+<ul>
+  <li>APIs</li>
+  <li>aplicaciones web</li>
+  <li>microservicios</li>
+  <li>servicios de backend</li>
+  <li>procesos de trabajo</li>
+  <li>aplicaciones sin estado</li>
+</ul>
+
+<p>Ejemplos comunes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx
+apache
+tomcat
+nodejs
+spring boot
+python flask
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="estrutura-básica-de-um-deployment">Estructura básica de un Deployment</h2>
+
+<p>Ejemplo sencillo con Nginx:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">apps/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Deployment</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-deployment</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">replicas</span><span class="pi">:</span> <span class="m">2</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">matchLabels</span><span class="pi">:</span>
+      <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">strategy</span><span class="pi">:</span>
+    <span class="na">type</span><span class="pi">:</span> <span class="s">RollingUpdate</span>
+  <span class="na">template</span><span class="pi">:</span>
+    <span class="na">metadata</span><span class="pi">:</span>
+      <span class="na">labels</span><span class="pi">:</span>
+        <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">spec</span><span class="pi">:</span>
+      <span class="na">containers</span><span class="pi">:</span>
+        <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+          <span class="na">image</span><span class="pi">:</span> <span class="s">nginx:latest</span>
+          <span class="na">ports</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="explicando-o-yaml">Explicación del YAML</h2>
+
+<h3 id="apiversion">apiVersion</h3>
+
+<p>Define la versión de la API que utiliza el recurso.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">apps/v1</span>
+</code></pre></div></div>
+
+<p>Para un Deployment, normalmente usamos:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">apps/v1</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="kind">kind</h3>
+
+<p>Define el tipo de recurso de Kubernetes.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">kind</span><span class="pi">:</span> <span class="s">Deployment</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="metadata">metadata</h3>
+
+<p>Contiene información para identificar el recurso.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-deployment</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">name</code>: nombre del Deployment</li>
+  <li><code class="language-plaintext highlighter-rouge">namespace</code>: espacio de nombres donde se creará el recurso</li>
+</ul>
+
+<hr>
+
+<h3 id="replicas">replicas</h3>
+
+<p>Define cuántos Pods deben estar en ejecución.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">replicas</span><span class="pi">:</span> <span class="m">2</span>
+</code></pre></div></div>
+
+<p>En este ejemplo, Kubernetes intentará mantener siempre 2 Pods activos.</p>
+
+<hr>
+
+<h3 id="selector">selector</h3>
+
+<p>Define qué Pods pertenecen a este Deployment.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">selector</span><span class="pi">:</span>
+  <span class="na">matchLabels</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+</code></pre></div></div>
+
+<p>El <code class="language-plaintext highlighter-rouge">selector</code> debe coincidir con las etiquetas definidas en la plantilla del Pod.</p>
+
+<hr>
+
+<h3 id="template">template</h3>
+
+<p>Define cómo se crearán los Pods.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">template</span><span class="pi">:</span>
+  <span class="na">metadata</span><span class="pi">:</span>
+    <span class="na">labels</span><span class="pi">:</span>
+      <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+</code></pre></div></div>
+
+<p>El Deployment usará esta etiqueta; también puede usarla un Service.</p>
+
+<hr>
+
+<h3 id="containers">containers</h3>
+
+<p>Define los contenedores que se ejecutarán dentro del Pod.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">containers</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">image</span><span class="pi">:</span> <span class="s">nginx:latest</span>
+    <span class="na">ports</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">name</code>: nombre del contenedor</li>
+  <li><code class="language-plaintext highlighter-rouge">image</code>: Imagen utilizada</li>
+  <li><code class="language-plaintext highlighter-rouge">containerPort</code>: puerto expuesto dentro del contenedor</li>
+</ul>
+
+<hr>
+
+<h2 id="aplicando-o-deployment">Aplicar el Deployment</h2>
+
+<p>Guarda el archivo como:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>deployment-nginx.yaml
+</code></pre></div></div>
+
+<p>Aplícalo en el clúster:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> deployment-nginx.yaml
+</code></pre></div></div>
+
+<p>Para validar el manifiesto antes de aplicarlo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> deployment-nginx.yaml <span class="nt">--dry-run</span><span class="o">=</span>client
+</code></pre></div></div>
+
+<p>Comprueba que se haya creado el Deployment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployment
+</code></pre></div></div>
+
+<p>Comprueba los Pods:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods
+</code></pre></div></div>
+
+<p>Consulta más detalles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe deployment nginx-deployment
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificando-logs">Comprobar los registros</h2>
+
+<p>Para ver los registros de un Pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs nome-do-pod
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs nginx-deployment-xxxxxxxxxx-yyyyy
+</code></pre></div></div>
+
+<p>Para seguir los registros en tiempo real:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs <span class="nt">-f</span> nome-do-pod
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="atualizando-a-imagem">Actualizar la imagen</h2>
+
+<p>Para cambiar la imagen directamente con un comando:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">set </span>image deployment/nginx-deployment <span class="nv">nginx</span><span class="o">=</span>nginx:1.25
+</code></pre></div></div>
+
+<p>Comprueba el progreso del rollout:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout status deployment/nginx-deployment
+</code></pre></div></div>
+
+<p>Para reiniciar los Pods sin cambiar la imagen:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout restart deployment/nginx-deployment
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="histórico-de-versões">Historial de versiones</h2>
+
+<p>Consulta el historial del Deployment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout <span class="nb">history </span>deployment/nginx-deployment
+</code></pre></div></div>
+
+<p>Para ver los detalles de una revisión:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout <span class="nb">history </span>deployment/nginx-deployment <span class="nt">--revision</span><span class="o">=</span>2
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="rollback">Rollback</h2>
+
+<p>Si la nueva versión presenta un problema, vuelve a la versión anterior:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout undo deployment/nginx-deployment
+</code></pre></div></div>
+
+<p>Para volver a una revisión específica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout undo deployment/nginx-deployment <span class="nt">--to-revision</span><span class="o">=</span>2
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="pausar-e-retomar-rollout">Pausar y reanudar el rollout</h2>
+
+<p>En cambios grandes, puedes pausar el rollout antes de continuar con la actualización:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout pause deployment/nginx-deployment
+</code></pre></div></div>
+
+<p>Reanudar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout resume deployment/nginx-deployment
+</code></pre></div></div>
+
+<p>Comprobar el estado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout status deployment/nginx-deployment
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="escalando-réplicas">Escalar réplicas</h2>
+
+<p>Para aumentar o reducir el número de Pods:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl scale deployment nginx-deployment <span class="nt">--replicas</span><span class="o">=</span>4
+</code></pre></div></div>
+
+<p>Comprueba:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="removendo-o-deployment">Eliminar el Deployment</h2>
+
+<p>Para eliminarlo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete deployment nginx-deployment
+</code></pre></div></div>
+
+<p>O, si se creó a partir de un archivo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete <span class="nt">-f</span> deployment-nginx.yaml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="exemplo-mais-completo">Ejemplo más completo</h2>
+
+<p>A continuación, un ejemplo más cercano a un entorno real, que utiliza:</p>
+
+<ul>
+  <li>Deployment</li>
+  <li>Service</li>
+  <li>recursos de CPU y memoria</li>
+  <li>sondas de salud</li>
+  <li>variable de entorno</li>
+</ul>
+
+<hr>
+
+<h3 id="deployment-completo">Deployment completo</h3>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">apps/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Deployment</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+  <span class="na">labels</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">replicas</span><span class="pi">:</span> <span class="m">2</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">matchLabels</span><span class="pi">:</span>
+      <span class="na">app</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+  <span class="na">strategy</span><span class="pi">:</span>
+    <span class="na">type</span><span class="pi">:</span> <span class="s">RollingUpdate</span>
+    <span class="na">rollingUpdate</span><span class="pi">:</span>
+      <span class="na">maxSurge</span><span class="pi">:</span> <span class="m">1</span>
+      <span class="na">maxUnavailable</span><span class="pi">:</span> <span class="m">0</span>
+  <span class="na">template</span><span class="pi">:</span>
+    <span class="na">metadata</span><span class="pi">:</span>
+      <span class="na">labels</span><span class="pi">:</span>
+        <span class="na">app</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+    <span class="na">spec</span><span class="pi">:</span>
+      <span class="na">containers</span><span class="pi">:</span>
+        <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+          <span class="na">image</span><span class="pi">:</span> <span class="s">nginx:1.25</span>
+          <span class="na">imagePullPolicy</span><span class="pi">:</span> <span class="s">IfNotPresent</span>
+          <span class="na">ports</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">80</span>
+
+          <span class="na">env</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">AMBIENTE</span>
+              <span class="na">value</span><span class="pi">:</span> <span class="s2">"</span><span class="s">homologacao"</span>
+
+          <span class="na">resources</span><span class="pi">:</span>
+            <span class="na">requests</span><span class="pi">:</span>
+              <span class="na">cpu</span><span class="pi">:</span> <span class="s2">"</span><span class="s">100m"</span>
+              <span class="na">memory</span><span class="pi">:</span> <span class="s2">"</span><span class="s">128Mi"</span>
+            <span class="na">limits</span><span class="pi">:</span>
+              <span class="na">cpu</span><span class="pi">:</span> <span class="s2">"</span><span class="s">500m"</span>
+              <span class="na">memory</span><span class="pi">:</span> <span class="s2">"</span><span class="s">512Mi"</span>
+
+          <span class="na">readinessProbe</span><span class="pi">:</span>
+            <span class="na">httpGet</span><span class="pi">:</span>
+              <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+              <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+            <span class="na">initialDelaySeconds</span><span class="pi">:</span> <span class="m">5</span>
+            <span class="na">periodSeconds</span><span class="pi">:</span> <span class="m">10</span>
+
+          <span class="na">livenessProbe</span><span class="pi">:</span>
+            <span class="na">httpGet</span><span class="pi">:</span>
+              <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+              <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+            <span class="na">initialDelaySeconds</span><span class="pi">:</span> <span class="m">15</span>
+            <span class="na">periodSeconds</span><span class="pi">:</span> <span class="m">20</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="service">Service</h3>
+
+<p>El Deployment crea Pods, pero el acceso interno normalmente se realiza mediante un Service.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Service</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">minha-aplicacao-service</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">type</span><span class="pi">:</span> <span class="s">ClusterIP</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+  <span class="na">ports</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">targetPort</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">protocol</span><span class="pi">:</span> <span class="s">TCP</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="ingress">Ingress</h3>
+
+<p>Si el clúster tiene un controlador Ingress configurado, puedes exponer la aplicación mediante una URL.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">networking.k8s.io/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Ingress</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">minha-aplicacao-ingress</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">rules</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">minha-aplicacao.exemplo.com.br</span>
+      <span class="na">http</span><span class="pi">:</span>
+        <span class="na">paths</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">minha-aplicacao-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="arquivo-único-com-deployment-service-e-ingress">Archivo único con Deployment, Service e Ingress</h2>
+
+<p>También puedes colocar todo en un único archivo YAML y separar los recursos con <code class="language-plaintext highlighter-rouge">---</code>.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">apps/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Deployment</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+  <span class="na">labels</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">replicas</span><span class="pi">:</span> <span class="m">2</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">matchLabels</span><span class="pi">:</span>
+      <span class="na">app</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+  <span class="na">template</span><span class="pi">:</span>
+    <span class="na">metadata</span><span class="pi">:</span>
+      <span class="na">labels</span><span class="pi">:</span>
+        <span class="na">app</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+    <span class="na">spec</span><span class="pi">:</span>
+      <span class="na">containers</span><span class="pi">:</span>
+        <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+          <span class="na">image</span><span class="pi">:</span> <span class="s">nginx:1.25</span>
+          <span class="na">ports</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">80</span>
+<span class="nn">---</span>
+<span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Service</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">minha-aplicacao-service</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">type</span><span class="pi">:</span> <span class="s">ClusterIP</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+  <span class="na">ports</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">targetPort</span><span class="pi">:</span> <span class="m">80</span>
+<span class="nn">---</span>
+<span class="na">apiVersion</span><span class="pi">:</span> <span class="s">networking.k8s.io/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Ingress</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">minha-aplicacao-ingress</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">rules</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">minha-aplicacao.exemplo.com.br</span>
+      <span class="na">http</span><span class="pi">:</span>
+        <span class="na">paths</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">minha-aplicacao-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<p>Aplicar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> minha-aplicacao.yaml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="comandos-úteis">Comandos útiles</h2>
+
+<h3 id="listar-recursos">Listar recursos</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployments
+kubectl get pods
+kubectl get svc
+kubectl get ingress
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="listar-tudo-no-namespace">Listar todo en el espacio de nombres</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get all <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="ver-detalhes-de-um-pod">Ver detalles de un Pod</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod nome-do-pod
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="ver-eventos-do-namespace">Ver eventos del espacio de nombres</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get events <span class="nt">-n</span> default <span class="nt">--sort-by</span><span class="o">=</span>.metadata.creationTimestamp
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="acessar-shell-dentro-do-pod">Abrir una shell dentro de un Pod</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> nome-do-pod <span class="nt">--</span> /bin/bash
+</code></pre></div></div>
+
+<p>Si la imagen no incluye bash:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> nome-do-pod <span class="nt">--</span> /bin/sh
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="checklist-antes-de-aplicar-em-produção">Lista de verificación antes de aplicar en producción</h2>
+
+<p>Antes de aplicar un Deployment en producción, comprueba lo siguiente:</p>
+
+<ul>
+  <li>¿El espacio de nombres es correcto?</li>
+  <li>¿La imagen usa una etiqueta fija en lugar de <code class="language-plaintext highlighter-rouge">latest</code>?</li>
+  <li>¿El número de réplicas es adecuado?</li>
+  <li>¿Se definieron solicitudes y límites de CPU y memoria?</li>
+  <li>¿El Service selecciona la etiqueta correcta?</li>
+  <li>¿Ingress apunta al Service correcto?</li>
+  <li>¿Las variables de entorno son correctas?</li>
+  <li>¿Existen los Secrets y ConfigMaps?</li>
+  <li>¿Están configuradas las sondas?</li>
+  <li>¿Se validó el rollout?</li>
+  <li>¿Hay un plan para volver a la versión anterior?</li>
+</ul>
+
+<hr>
+
+<h2 id="problemas-comuns">Problemas comunes</h2>
+
+<h3 id="pods-não-sobem">Los Pods no se inician</h3>
+
+<p>Comprueba:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods
+kubectl describe pod nome-do-pod
+kubectl logs nome-do-pod
+</code></pre></div></div>
+
+<p>Causas comunes:</p>
+
+<ul>
+  <li>imagen incorrecta</li>
+  <li>error de autenticación en el registro</li>
+  <li>falta un Secret</li>
+  <li>error en la aplicación</li>
+  <li>falta de CPU o memoria</li>
+  <li>espacio de nombres incorrecto</li>
+</ul>
+
+<hr>
+
+<h3 id="imagepullbackoff">ImagePullBackOff</h3>
+
+<p>Este error indica un problema al descargar la imagen.</p>
+
+<p>Comprueba:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod nome-do-pod
+</code></pre></div></div>
+
+<p>Causas comunes:</p>
+
+<ul>
+  <li>nombre de imagen incorrecto</li>
+  <li>etiqueta inexistente</li>
+  <li>registro privado sin Secret</li>
+  <li>problema de red</li>
+  <li>el proxy bloquea el acceso</li>
+</ul>
+
+<hr>
+
+<h3 id="crashloopbackoff">CrashLoopBackOff</h3>
+
+<p>Este error indica que el contenedor se inicia y luego se detiene repetidamente.</p>
+
+<p>Comprueba los registros:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs nome-do-pod
+</code></pre></div></div>
+
+<p>Comprueba también la descripción del Pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod nome-do-pod
+</code></pre></div></div>
+
+<p>Causas comunes:</p>
+
+<ul>
+  <li>error en la aplicación</li>
+  <li>falta una variable de entorno</li>
+  <li>base de datos no disponible</li>
+  <li>el endpoint de una dependencia no está disponible</li>
+  <li>comando de inicio incorrecto</li>
+</ul>
+
+<hr>
+
+<h3 id="service-não-acessa-o-pod">El Service no puede acceder al Pod</h3>
+
+<p>Comprueba que el selector del Service coincida con la etiqueta del Pod.</p>
+
+<p>Service:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">selector</span><span class="pi">:</span>
+  <span class="na">app</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+</code></pre></div></div>
+
+<p>Pod:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">labels</span><span class="pi">:</span>
+  <span class="na">app</span><span class="pi">:</span> <span class="s">minha-aplicacao</span>
+</code></pre></div></div>
+
+<p>Si las etiquetas son diferentes, el Service no encontrará los Pods.</p>
+
+<hr>
+
+<h3 id="ingress-não-funciona">Ingress no funciona</h3>
+
+<p>Comprueba:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingress
+kubectl describe ingress minha-aplicacao-ingress
+</code></pre></div></div>
+
+<p>Posibles causas:</p>
+
+<ul>
+  <li>falta el controlador Ingress</li>
+  <li>DNS no apunta al clúster</li>
+  <li>Service incorrecto</li>
+  <li>puerto incorrecto</li>
+  <li>regla de host incorrecta</li>
+  <li>falta el certificado TLS o no es válido</li>
+</ul>
+
+<hr>
+
+<h2 id="boas-práticas">Buenas prácticas</h2>
+
+<ul>
+  <li>Evita usar <code class="language-plaintext highlighter-rouge">latest</code> en producción.</li>
+  <li>Usa etiquetas de imagen fijas.</li>
+  <li>Configura solicitudes y límites de recursos.</li>
+  <li>Configura readinessProbe y livenessProbe.</li>
+  <li>Usa ConfigMap para los ajustes no confidenciales.</li>
+  <li>Usa Secret para contraseñas, tokens y claves.</li>
+  <li>Separa los entornos por espacio de nombres.</li>
+  <li>Valida el rollout después del despliegue.</li>
+  <li>Ten un plan para volver a la versión anterior.</li>
+  <li>Documenta el nombre de la imagen, el espacio de nombres, el puerto y la URL de la aplicación.</li>
+</ul>
+
+<hr>
+
+<h2 id="fluxo-recomendado-de-deploy">Flujo recomendado de despliegue</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 1. Validar contexto atual</span>
+kubectl config current-context
+
+<span class="c"># 2. Validar namespace</span>
+kubectl get ns
+
+<span class="c"># 3. Aplicar manifesto</span>
+kubectl apply <span class="nt">-f</span> minha-aplicacao.yaml
+
+<span class="c"># 4. Acompanhar rollout</span>
+kubectl rollout status deployment/minha-aplicacao <span class="nt">-n</span> default
+
+<span class="c"># 5. Conferir Pods</span>
+kubectl get pods <span class="nt">-n</span> default
+
+<span class="c"># 6. Verificar Service</span>
+kubectl get svc <span class="nt">-n</span> default
+
+<span class="c"># 7. Verificar Ingress</span>
+kubectl get ingress <span class="nt">-n</span> default
+
+<span class="c"># 8. Testar aplicação</span>
+curl http://minha-aplicacao.exemplo.com.br
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="exemplo-com-namespace-separado">Ejemplo con un espacio de nombres separado</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl create namespace homologacao
+</code></pre></div></div>
+
+<p>Aplicar en el espacio de nombres:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> minha-aplicacao.yaml <span class="nt">-n</span> homologacao
+</code></pre></div></div>
+
+<p>Comprobar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get all <span class="nt">-n</span> homologacao
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="resumo">Resumen</h2>
+
+<p>El Deployment es uno de los recursos más importantes de Kubernetes.</p>
+
+<p>Permite:</p>
+
+<ul>
+  <li>mantener Pods en ejecución</li>
+  <li>controlar las réplicas</li>
+  <li>actualizar aplicaciones</li>
+  <li>supervisar los rollouts</li>
+  <li>revertir a la versión anterior</li>
+  <li>estandarizar los despliegues</li>
+</ul>
+
+<p>En entornos empresariales, normalmente se usa junto con:</p>
+
+<ul>
+  <li>Service</li>
+  <li>Ingress</li>
+  <li>ConfigMap</li>
+  <li>Secret</li>
+  <li>HPA</li>
+  <li>pipeline CI/CD</li>
+</ul>

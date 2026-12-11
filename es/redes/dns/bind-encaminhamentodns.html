@@ -1,0 +1,669 @@
+---
+layout: default
+description: "Reenvío de consultas DNS con BIND: configuración, validación y diagnóstico del resolvedor."
+title: "BIND: guía completa de reenvío condicional"
+lang: es
+translation_of: /redes/dns/bind-encaminhamentodns.html
+permalink: /es/redes/dns/bind-encaminhamentodns.html
+---
+
+<blockquote>
+  <p><strong>Ejemplo ficticio: nombres</strong> en example.com y direcciones reservadas para documentación; adaptar y validar en laboratorio antes de su uso. Estas direcciones no son destinos de prueba de Internet.</p>
+</blockquote>
+
+<h1 class="no_toc" id="bind-guia-completo-de-encaminhamento-condicional-conditional-forwarding">BIND: Guía completa de reenvío condicional</h1>
+
+<blockquote>
+  <p>Material de estudio y operaciones sobre reenvío condicional en BIND 9 (<code class="language-plaintext highlighter-rouge">named</code>), cubriendo sus conceptos, cómo funciona, configuración, validación, resolución de problemas y ejercicios.</p>
+</blockquote>
+
+<p>Cómo utilizar esta guía: las secciones 1 a 4 explican la teoría; las secciones 5 a 8 cubren el procedimiento práctico; las secciones 9 a 10 cubren la solución de problemas y la seguridad; y las secciones 11 y 12 cubren el material de revisión (la lista de verificación, el glosario y las preguntas de revisión).</p>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#1-conceitos-b%C3%A1sicos" id="markdown-toc-1-conceitos-básicos">1. Conceptos básicos</a>    <ul>
+      <li><a href="#11-como-o-bind-resolve-nomes-normalmente" id="markdown-toc-11-como-o-bind-resolve-nomes-normalmente">1.1 Cómo BIND resuelve nombres normalmente</a></li>
+      <li><a href="#12-o-que-%C3%A9-encaminhamento-forwarding" id="markdown-toc-12-o-que-é-encaminhamento-forwarding">1.2 Qué es el reenvío</a></li>
+      <li><a href="#13-o-que-%C3%A9-encaminhamento-condicional" id="markdown-toc-13-o-que-é-encaminhamento-condicional">1.3 Qué es el reenvío condicional</a></li>
+    </ul>
+  </li>
+  <li><a href="#2-quando-usar" id="markdown-toc-2-quando-usar">2. Cuándo usar</a></li>
+  <li><a href="#3-comparativo-tr%C3%AAs-formas-de-resolver" id="markdown-toc-3-comparativo-três-formas-de-resolver">3. Comparación: tres formas de resolver nombres</a></li>
+  <li><a href="#4-anatomia-da-diretiva" id="markdown-toc-4-anatomia-da-diretiva">4. Anatomía de la Directiva</a>    <ul>
+      <li><a href="#forward-only-ou-forward-first" id="markdown-toc-forward-only-ou-forward-first"><code class="language-plaintext highlighter-rouge">forward only</code> o <code class="language-plaintext highlighter-rouge">forward first</code>?</a></li>
+      <li><a href="#detalhes-importantes" id="markdown-toc-detalhes-importantes">Detalles importantes</a></li>
+    </ul>
+  </li>
+  <li><a href="#5-organiza%C3%A7%C3%A3o-dos-arquivos" id="markdown-toc-5-organização-dos-arquivos">5. Organización de archivos</a></li>
+  <li><a href="#6-caso-pr%C3%A1tico-servfail-em-sangforcom" id="markdown-toc-6-caso-prático-servfail-em-sangforcom">6. Caso práctico: <code class="language-plaintext highlighter-rouge">SERVFAIL</code> al resolver <code class="language-plaintext highlighter-rouge">sangfor.com</code></a>    <ul>
+      <li><a href="#sintoma" id="markdown-toc-sintoma">Síntomas</a></li>
+      <li><a href="#investiga%C3%A7%C3%A3o-do-mais-simples-ao-mais-detalhado" id="markdown-toc-investigação-do-mais-simples-ao-mais-detalhado">Investigación (desde el más simple al más detallado)</a></li>
+      <li><a href="#ferramentas-de-diagn%C3%B3stico-%C3%BAteis" id="markdown-toc-ferramentas-de-diagnóstico-úteis">Herramientas de diagnóstico útiles</a></li>
+    </ul>
+  </li>
+  <li><a href="#7-procedimento-operacional-passo-a-passo" id="markdown-toc-7-procedimento-operacional-passo-a-passo">7. Procedimiento operativo paso a paso</a>    <ul>
+      <li><a href="#passo-1-confirmar-que-o-servi%C3%A7o-%C3%A9-bind-e-ver-os-arquivos-em-uso" id="markdown-toc-passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Paso 1: confirme que el servicio es BIND y vea los archivos en uso</a></li>
+      <li><a href="#passo-2-backup-com-timestamp" id="markdown-toc-passo-2-backup-com-timestamp">Paso 2: cree una copia de seguridad con marca de tiempo</a></li>
+      <li><a href="#passo-3-adicionar-a-zona-em-etcnamedconditionalconf" id="markdown-toc-passo-3-adicionar-a-zona-em-etcnamedconditionalconf">Paso 3: agregar la zona a <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code></a></li>
+      <li><a href="#passo-4-validar-a-sintaxe-obrigat%C3%B3rio" id="markdown-toc-passo-4-validar-a-sintaxe-obrigatório">Paso 4: validar la sintaxis (obligatorio)</a></li>
+      <li><a href="#passo-5-recarregar" id="markdown-toc-passo-5-recarregar">Paso 5: recargar BIND</a></li>
+      <li><a href="#passo-6-limpar-o-cache-do-nome-problem%C3%A1tico" id="markdown-toc-passo-6-limpar-o-cache-do-nome-problemático">Paso 6: borre el caché del nombre problemático</a></li>
+      <li><a href="#passo-7-validar" id="markdown-toc-passo-7-validar">Paso 7: verifique los resultados</a></li>
+    </ul>
+  </li>
+  <li><a href="#8-rollback-e-erros-comuns" id="markdown-toc-8-rollback-e-erros-comuns">8. Reversión y errores comunes</a>    <ul>
+      <li><a href="#erros-de-sintaxe" id="markdown-toc-erros-de-sintaxe">Errores de sintaxis</a></li>
+      <li><a href="#rollback" id="markdown-toc-rollback">Reversión</a></li>
+    </ul>
+  </li>
+  <li><a href="#9-troubleshooting-e-se-continuar-falhando" id="markdown-toc-9-troubleshooting-e-se-continuar-falhando">9. Solución de problemas: ¿qué pasa si todavía falla?</a></li>
+  <li><a href="#10-boas-pr%C3%A1ticas-e-seguran%C3%A7a" id="markdown-toc-10-boas-práticas-e-segurança">10. Mejores prácticas y seguridad</a></li>
+  <li><a href="#11-checklist-r%C3%A1pido" id="markdown-toc-11-checklist-rápido">11. Lista de verificación rápida</a></li>
+  <li><a href="#12-gloss%C3%A1rio" id="markdown-toc-12-glossário">12. Glosario</a></li>
+  <li><a href="#13-perguntas-de-fixa%C3%A7%C3%A3o" id="markdown-toc-13-perguntas-de-fixação">13. Preguntas de revisión</a></li>
+</ul>
+
+<h2 id="1-conceitos-básicos">1. Conceptos básicos</h2>
+
+<h3 id="11-como-o-bind-resolve-nomes-normalmente">1.1 Cómo BIND resuelve nombres normalmente</h3>
+
+<p>Un servidor recursivo DNS recibe una consulta de un cliente y encuentra la respuesta. De forma predeterminada, sigue la jerarquía DNS:</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  C[Cliente] --&gt; R[Resolvedor recursivo BIND]
+  R --&gt; ROOT[Servidores raíz]
+  ROOT --&gt; TLD[Servidores del TLD .com]
+  TLD --&gt; AUT[Servidores autoritativos del dominio]
+  AUT --&gt; R
+  R --&gt; C
+</code></pre>
+
+<p>Si algún vínculo de esta cadena falla (por ejemplo, si no se puede acceder a un servidor autoritativo, un firewall filtra el tráfico o un registro NS no tiene una dirección que se pueda resolver), el cliente recibe <code class="language-plaintext highlighter-rouge">SERVFAIL</code>.</p>
+
+<h3 id="12-o-que-é-encaminhamento-forwarding">1.2 Qué es el reenvío</h3>
+
+<p>En lugar de seguir la jerarquía, BIND reenvía la consulta a otro resolvedor (el reenviador), que la resuelve y devuelve la respuesta completa. El servidor local BIND almacena en caché la respuesta y la devuelve al cliente.</p>
+
+<h3 id="13-o-que-é-encaminhamento-condicional">1.3 ¿Qué es el reenvío condicional?</h3>
+
+<p>El reenvío condicional se aplica sólo a dominios específicos. La decisión se basa en el nombre consultado: si pertenece a la zona configurada (o a uno de sus subdominios), la consulta se envía a los reenviadores configurados; todas las demás consultas continúan hasta su resolución normal.</p>
+
+<p>Analogía: Es como un operador telefónico con una lista de excepciones. La mayoría de las llamadas se conectan directamente, pero las llamadas con el prefijo “sucursal X” siempre se transfieren a otra extensión.</p>
+
+<hr>
+
+<h2 id="2-quando-usar">2. Cuándo utilizar</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Situación</th>
+      <th>Ejemplo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Fallo de resolución en un dominio específico</strong></td>
+      <td>Un dominio externo devuelve <code class="language-plaintext highlighter-rouge">SERVFAIL</code> durante la recursión normal, pero se resuelve mediante un servidor DNS público.</td>
+    </tr>
+    <tr>
+      <td>Entorno híbrido o multinube</td>
+      <td>Las consultas de <code class="language-plaintext highlighter-rouge">corp.local</code> deben reenviarse al DNS de Active Directory; las de <code class="language-plaintext highlighter-rouge">internal.aws</code>, al resolvedor de la VPC.</td>
+    </tr>
+    <tr>
+      <td>Integración entre organizaciones o sucursales (VPN)</td>
+      <td>El servidor DNS del socio, accesible a través del túnel, resuelve su dominio.</td>
+    </tr>
+    <tr>
+      <td><strong>DNS dividido (Split DNS)</strong></td>
+      <td>El mismo dominio tiene distintas vistas según la red; un servidor específico responde por la versión interna.</td>
+    </tr>
+    <tr>
+      <td>Aislar el cambio</td>
+      <td>Se modifica un solo dominio, sin afectar la política global de DNS.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Cuándo no usarlo: si el problema afecta a muchos dominios, la causa probablemente sea la recursividad en su conjunto (enrutamiento, firewall, MTU o DNSSEC). Investigue la causa raíz en lugar de crear excepciones.</p>
+
+<hr>
+
+<h2 id="3-comparativo-três-formas-de-resolver">3. Comparación: tres formas de resolver nombres</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Aspecto</th>
+      <th>Recursividad predeterminada</th>
+      <th>Reenvío global</th>
+      <th>Reenvío condicional</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Dónde configurar</strong></td>
+      <td>Comportamiento predeterminado de BIND (sin reenviadores)</td>
+      <td><code class="language-plaintext highlighter-rouge">options &#123; forwarders &#123; ... }; };</code></td>
+      <td>Bloque <code class="language-plaintext highlighter-rouge">zone "dominio" &#123; type forward; ... };</code></td>
+    </tr>
+    <tr>
+      <td><strong>Alcance</strong></td>
+      <td>Todos los dominios</td>
+      <td>Todos los dominios no locales</td>
+      <td>Solo el dominio configurado y sus subdominios</td>
+    </tr>
+    <tr>
+      <td><strong>Ruta</strong></td>
+      <td>Raíz → TLD → servidor autoritativo</td>
+      <td>Todas las consultas van a los reenviadores</td>
+      <td>Solo las consultas de la zona especificada se envían a los reenviadores</td>
+    </tr>
+    <tr>
+      <td><strong>Dependencia externa</strong></td>
+      <td>Internet/raíz</td>
+      <td>Reenviadores para todo</td>
+      <td>Reenviadores solo para esa zona</td>
+    </tr>
+    <tr>
+      <td><strong>Riesgo de cambio</strong></td>
+      <td>Ninguno</td>
+      <td>Alto (afecta a toda la resolución)</td>
+      <td>Bajo (afecta a un dominio)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Regla de precedencia: una configuración <code class="language-plaintext highlighter-rouge">zone</code> tiene prioridad sobre la configuración <code class="language-plaintext highlighter-rouge">options</code> para los nombres en esa zona.</p>
+
+<hr>
+
+<h2 id="4-anatomia-da-diretiva">4. Anatomía de la directiva</h2>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">zone</span> <span class="s2">"sangfor.com"</span> <span class="n">IN</span> &#123;
+        <span class="n">type</span> <span class="n">forward</span>;
+        <span class="n">forward</span> <span class="n">only</span>;
+        <span class="n">forwarders</span> &#123;
+                <span class="m">8</span>.<span class="m">8</span>.<span class="m">8</span>.<span class="m">8</span>;
+                <span class="m">8</span>.<span class="m">8</span>.<span class="m">4</span>.<span class="m">4</span>;
+        };
+};
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Elemento</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">zone "sangfor.com" IN</code></td>
+      <td>Dominio de destino. Se aplica a <code class="language-plaintext highlighter-rouge">sangfor.com</code> y a todos sus subdominios (<code class="language-plaintext highlighter-rouge">www.sangfor.com</code>, <code class="language-plaintext highlighter-rouge">mail.sangfor.com</code>, etc.) sin requerir entradas individuales. Clase <code class="language-plaintext highlighter-rouge">IN</code> (Internet) es el valor predeterminado y se puede omitir.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">type forward;</code></td>
+      <td>Indica que el servidor no es autoritativo para la zona; solo reenvía consultas. No se necesita ningún archivo de zona.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">forward only;</code></td>
+      <td>Utilice únicamente los reenviadores configurados. Si todos fallan, la respuesta es <code class="language-plaintext highlighter-rouge">SERVFAIL</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">forward first;</code></td>
+      <td>Pruebe los reenviadores y luego vuelva a la recursividad normal si no responden.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">forwarders &#123; ... };</code></td>
+      <td>Lista de direcciones IP de resolución de destino, consultadas en orden o por turnos. Termine cada dirección IP con un punto y coma.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="forward-only-ou-forward-first"><code class="language-plaintext highlighter-rouge">forward only</code> o <code class="language-plaintext highlighter-rouge">forward first</code>?</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th><code class="language-plaintext highlighter-rouge">forward only</code></th>
+      <th><code class="language-plaintext highlighter-rouge">forward first</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Comportamiento si falla el reenviador</td>
+      <td>Fallo inmediato (<code class="language-plaintext highlighter-rouge">SERVFAIL</code>)</td>
+      <td>Pruebe la recursión normal</td>
+    </tr>
+    <tr>
+      <td>Ventaja</td>
+      <td>Predecible; garantiza que las consultas nunca tomen otra ruta</td>
+      <td>Más resistente</td>
+    </tr>
+    <tr>
+      <td>Desventaja</td>
+      <td>Depende al 100 % de los reenviadores</td>
+      <td>Puede enmascarar problemas y usar la ruta que desea evitar</td>
+    </tr>
+    <tr>
+      <td>Úselo cuando</td>
+      <td>Zonas privadas/internas, aislamiento estricto</td>
+      <td>Dominios públicos donde el reenviador es solo una optimización o solución alternativa</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>Consejo: para dominios internos conocidos solo por el DNS de un socio, use <code class="language-plaintext highlighter-rouge">forward only</code>. La recursividad normal no los resolvería, por lo que recurrir a ella no ayudaría.</p>
+</blockquote>
+
+<h3 id="detalhes-importantes">Detalles importantes</h3>
+
+<ul>
+  <li>Los subdominios pueden tener sus propias reglas. BIND utiliza la zona más específica que coincide con el nombre (coincidencia más larga). Si están configuradas <code class="language-plaintext highlighter-rouge">zone "sangfor.com"</code> y <code class="language-plaintext highlighter-rouge">zone "vpn.sangfor.com"</code>, la segunda tiene prioridad para <code class="language-plaintext highlighter-rouge">vpn.sangfor.com</code> y sus subdominios.</li>
+  <li>Para deshabilitar el reenvío de una zona: dentro de una zona de <code class="language-plaintext highlighter-rouge">type forward</code>, una lista vacía de <code class="language-plaintext highlighter-rouge">forwarders &#123; };</code> hace que BIND resuelva ese dominio mediante recursividad normal. Esto resulta útil para crear una excepción cuando se definen reenviadores globales en <code class="language-plaintext highlighter-rouge">options</code>.</li>
+  <li>El orden de los bloques no importa. La correspondencia siempre se basa en la especificidad.</li>
+  <li>Las zonas de reenvío no aparecen en <code class="language-plaintext highlighter-rouge">rndc zonestatus</code> porque no cargan un archivo de zona.</li>
+</ul>
+
+<hr>
+
+<h2 id="5-organização-dos-arquivos">5. Organización de archivos</h2>
+
+<p>Mantenga las reglas condicionales en un archivo separado. Esto hace que sea más fácil revisarlos, realizar copias de seguridad y revertirlos.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/etc/
+├── named.conf
+└── named/
+    └── conditional.conf
+</code></pre></div></div>
+
+<p>Al final de las directivas <code class="language-plaintext highlighter-rouge">include</code> de zona en <code class="language-plaintext highlighter-rouge">/etc/named.conf</code>:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">include</span> <span class="s2">"/etc/named.rfc1912.zones"</span>;
+<span class="n">include</span> <span class="s2">"/etc/named.root.key"</span>;
+<span class="n">include</span> <span class="s2">"/etc/named/conditional.conf"</span>;
+</code></pre></div></div>
+
+<p>En <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code>:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code>// <span class="n">Encaminhamento</span> <span class="n">condicional</span> <span class="n">para</span> <span class="n">hikvision</span>.<span class="n">com</span>
+<span class="n">zone</span> <span class="s2">"hikvision.com"</span> <span class="n">IN</span> &#123;
+        <span class="n">type</span> <span class="n">forward</span>;
+        <span class="n">forward</span> <span class="n">only</span>;
+        <span class="n">forwarders</span> &#123;
+                <span class="m">8</span>.<span class="m">8</span>.<span class="m">8</span>.<span class="m">8</span>;
+                <span class="m">8</span>.<span class="m">8</span>.<span class="m">4</span>.<span class="m">4</span>;
+        };
+};
+
+// <span class="n">Encaminhamento</span> <span class="n">condicional</span> <span class="n">para</span> <span class="n">sangfor</span>.<span class="n">com</span>
+<span class="n">zone</span> <span class="s2">"sangfor.com"</span> <span class="n">IN</span> &#123;
+        <span class="n">type</span> <span class="n">forward</span>;
+        <span class="n">forward</span> <span class="n">only</span>;
+        <span class="n">forwarders</span> &#123;
+                <span class="m">8</span>.<span class="m">8</span>.<span class="m">8</span>.<span class="m">8</span>;
+                <span class="m">8</span>.<span class="m">8</span>.<span class="m">4</span>.<span class="m">4</span>;
+        };
+};
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Variación según la distribución:</strong> las rutas anteriores corresponden a RHEL/CentOS/Rocky/Alma (servicio <code class="language-plaintext highlighter-rouge">named</code>). En Debian/Ubuntu, el servicio es <code class="language-plaintext highlighter-rouge">bind9</code> y la configuración está en <code class="language-plaintext highlighter-rouge">/etc/bind/</code>; <code class="language-plaintext highlighter-rouge">named.conf.local</code> es la ubicación habitual para las zonas locales.</p>
+</blockquote>
+
+<p><strong>Permisos:</strong> el archivo debe poder leerlo el usuario de BIND. En sistemas con SELinux, créelo en una ubicación adecuada o ejecute <code class="language-plaintext highlighter-rouge">restorecon -v /etc/named/conditional.conf</code>.</p>
+
+<hr>
+
+<h2 id="6-caso-prático-servfail-em-sangforcom">6. Estudio de caso: <code class="language-plaintext highlighter-rouge">SERVFAIL</code> para <code class="language-plaintext highlighter-rouge">sangfor.com</code></h2>
+
+<h3 id="sintoma">Síntomas</h3>
+
+<p>El servidor DNS interno (<code class="language-plaintext highlighter-rouge">203.0.113.10</code>) no resuelve el dominio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig sangfor.com @203.0.113.10
+<span class="c"># ;; -&gt;&gt;HEADER&lt;&lt;- ... status: SERVFAIL</span>
+</code></pre></div></div>
+
+<h3 id="investigação-do-mais-simples-ao-mais-detalhado">Investigación (desde la más simple hasta la más detallada)</h3>
+
+<p><strong>Paso 1: ¿Existe el dominio y se resuelve en otro resolvedor?</strong></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig www.sangfor.com @8.8.8.8
+<span class="c"># status: NOERROR  (retorna CNAME e IPs da Cloudflare)</span>
+</code></pre></div></div>
+
+<p>Conclusión: el dominio está sano en Internet. El problema radica en algún lugar de la ruta desde el servidor interno, no en el dominio en sí.</p>
+
+<p>Paso 2: ¿dónde se rompe la cadena?</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig www.sangfor.com +trace
+</code></pre></div></div>
+
+<p>El seguimiento mostró:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>couldn't get address for 'ns3.dnsv2.com': not found
+</code></pre></div></div>
+
+<p>La salida de <code class="language-plaintext highlighter-rouge">+trace</code> sigue la jerarquía desde la raíz. Los registros NS de la zona (<code class="language-plaintext highlighter-rouge">*.dnsv2.com</code>) pertenecen a otro dominio. Para seguirlos, primero hay que resolver sus direcciones; este paso falló en este entorno. El problema es la resolución de los servidores autoritativos, no el contenido de la zona.</p>
+
+<p>Paso 3: decida. Como el resolvedor público obtiene una respuesta y el interno no, configure el reenvío condicional solo para este dominio.</p>
+
+<h3 id="ferramentas-de-diagnóstico-úteis">Herramientas de diagnóstico útiles</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Propósito</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dig dominio @servidor</code></td>
+      <td>Consultar un servidor específico y verificar el estado (<code class="language-plaintext highlighter-rouge">NOERROR</code>, <code class="language-plaintext highlighter-rouge">NXDOMAIN</code>, <code class="language-plaintext highlighter-rouge">SERVFAIL</code> o <code class="language-plaintext highlighter-rouge">REFUSED</code>).</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dig dominio +trace</code></td>
+      <td>Sigue la jerarquía desde la raíz hasta el TLD y el servidor autoritativo.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dig dominio NS +short</code></td>
+      <td>Enumera los servidores autoritativos.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dig dominio @servidor +norecurse</code></td>
+      <td>Consulta solo lo que el servidor tiene en su caché o sirve con autoridad.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dig dominio @servidor +tcp</code></td>
+      <td>Prueba una consulta a través de TCP (útil para comprobaciones de firewall o respuestas grandes).</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">rndc querylog on</code></td>
+      <td>Habilite el registro de consultas en BIND (desactívelo después).</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="7-procedimento-operacional-passo-a-passo">7. Procedimiento operativo paso a paso</h2>
+
+<h3 id="passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Paso 1: confirme que el servicio es BIND y verifique qué archivos de configuración están en uso</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps <span class="nt">-ef</span> | <span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'[n]amed|[b]ind'</span>
+<span class="nb">grep</span> <span class="nt">-nE</span> <span class="s1">'^(options|zone|forward|forwarders|include)'</span> /etc/named.conf
+</code></pre></div></div>
+
+<h3 id="passo-2-backup-com-timestamp">Paso 2: cree una copia de seguridad con marca de tiempo</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp</span> /etc/named/conditional.conf /etc/named/conditional.conf.<span class="si">$(</span><span class="nb">date</span> +%Y%m%d-%H%M%S<span class="si">)</span>.bak
+</code></pre></div></div>
+
+<p>Escriba el nombre exacto de la copia de seguridad; lo necesitará para revertir el cambio.</p>
+
+<h3 id="passo-3-adicionar-a-zona-em-etcnamedconditionalconf">Paso 3: agregue la zona a <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code></h3>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">zone</span> <span class="s2">"sangfor.com"</span> <span class="n">IN</span> &#123;
+        <span class="n">type</span> <span class="n">forward</span>;
+        <span class="n">forward</span> <span class="n">only</span>;
+        <span class="n">forwarders</span> &#123;
+                <span class="m">8</span>.<span class="m">8</span>.<span class="m">8</span>.<span class="m">8</span>;
+                <span class="m">8</span>.<span class="m">8</span>.<span class="m">4</span>.<span class="m">4</span>;
+        };
+};
+</code></pre></div></div>
+
+<h3 id="passo-4-validar-a-sintaxe-obrigatório">Paso 4: valide la sintaxis (obligatorio)</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>named-checkconf
+</code></pre></div></div>
+
+<p>Si no hay salida, la sintaxis es válida. Nunca recargue sin completar este paso.</p>
+
+<h3 id="passo-5-recarregar">Paso 5: recargar BIND</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rndc reload
+<span class="c"># server reload successful</span>
+</code></pre></div></div>
+
+<p>La recarga aplica la configuración sin detener el servicio ni borrar su caché.</p>
+
+<h3 id="passo-6-limpar-o-cache-do-nome-problemático">Paso 6: borre el caché del nombre problemático</h3>
+
+<p>Las fallas se almacenan en caché por un breve período. Sin borrar el caché, es posible que siga viendo <code class="language-plaintext highlighter-rouge">SERVFAIL</code> incluso después de corregir la configuración.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rndc flushtree sangfor.com
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">flushtree</code> elimina el nombre y <strong>todos los subdominios</strong> (<code class="language-plaintext highlighter-rouge">rndc flushname</code> elimina solo el nombre exacto).</p>
+
+<h3 id="passo-7-validar">Paso 7: verifique los resultados</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig www.sangfor.com @203.0.113.10
+<span class="c"># status: NOERROR</span>
+</code></pre></div></div>
+
+<p>Pruebe también el dominio raíz de la zona y un dominio no relacionado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig sangfor.com @203.0.113.10
+dig www.google.com @203.0.113.10
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-rollback-e-erros-comuns">8. Reversión y errores comunes</h2>
+
+<h3 id="erros-de-sintaxe">Errores de sintaxis</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/etc/named/conditional.conf:9: unknown option 'i'
+/etc/named/conditional.conf:9: unexpected token near '}'
+</code></pre></div></div>
+
+<p>Acción: no ejecute <code class="language-plaintext highlighter-rouge">rndc reload</code>. Abra el archivo en la línea indicada, elimine los caracteres no válidos y ejecute <code class="language-plaintext highlighter-rouge">named-checkconf</code> nuevamente. Causas típicas:</p>
+
+<ul>
+  <li>Falta <code class="language-plaintext highlighter-rouge">;</code> al final de una línea o falta <code class="language-plaintext highlighter-rouge">};</code> al final de un bloque</li>
+  <li>Llaves desequilibradas <code class="language-plaintext highlighter-rouge">&#123; }</code></li>
+  <li>Caracteres pegados de páginas web (comillas tipográficas, enlaces en Markdown, espacios especiales)</li>
+  <li>Bloques <code class="language-plaintext highlighter-rouge">zone</code> duplicados para el mismo dominio</li>
+</ul>
+
+<h3 id="rollback">Revertir</h3>
+
+<p>Utilice el <strong>nombre exacto de la copia de seguridad</strong> creado en el paso 2:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp</span> /etc/named/conditional.conf.AAAAMMDD-HHMMSS.bak /etc/named/conditional.conf
+named-checkconf
+rndc reload
+rndc flushtree sangfor.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-troubleshooting-e-se-continuar-falhando">9. Solución de problemas: ¿qué pasa si todavía falla?</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Síntomas</th>
+      <th>Causa probable</th>
+      <th>Qué verificar</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SERVFAIL</code> persiste</td>
+      <td>Caché obsoleto</td>
+      <td><code class="language-plaintext highlighter-rouge">rndc flushtree dominio</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SERVFAIL</code> solo con <code class="language-plaintext highlighter-rouge">forward only</code></td>
+      <td>El servidor no puede comunicarse con el reenviador</td>
+      <td>Desde el servidor BIND, ejecute <code class="language-plaintext highlighter-rouge">dig dominio @8.8.8.8</code>; verifique las reglas de firewall saliente para el puerto UDP/TCP 53.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">REFUSED</code></td>
+      <td>El reenviador no acepta consultas desde su IP</td>
+      <td>Común en DNS corporativos o de socios: solicite que autoricen su dirección IP (ACL).</td>
+    </tr>
+    <tr>
+      <td>Respuesta obsoleta o respuesta de una vista DNS diferente</td>
+      <td>El cliente utiliza un resolvedor diferente</td>
+      <td>Confirme qué DNS utiliza el cliente (<code class="language-plaintext highlighter-rouge">resolvectl</code>, <code class="language-plaintext highlighter-rouge">nslookup</code>, <code class="language-plaintext highlighter-rouge">/etc/resolv.conf</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">named-checkconf</code> tiene éxito, pero no hay ningún efecto.</td>
+      <td>Archivo no incluido</td>
+      <td>Compruebe que la directiva <code class="language-plaintext highlighter-rouge">include</code> de <code class="language-plaintext highlighter-rouge">named.conf</code> incluya el archivo.</td>
+    </tr>
+    <tr>
+      <td>Las consultas fallan solo con respuestas grandes</td>
+      <td>TCP/EDNS está bloqueado</td>
+      <td><code class="language-plaintext highlighter-rouge">dig dominio @forwarder +tcp</code></td>
+    </tr>
+    <tr>
+      <td>Error de validación de DNSSEC</td>
+      <td>El reenviador o la ruta de red interrumpe la cadena DNSSEC</td>
+      <td>Busque mensajes de validación de <code class="language-plaintext highlighter-rouge">DNSSEC</code> en la salida de <code class="language-plaintext highlighter-rouge">journalctl -u named</code>.</td>
+    </tr>
+    <tr>
+      <td>Fallo después del reinicio</td>
+      <td>Problema de permisos o de SELinux</td>
+      <td><code class="language-plaintext highlighter-rouge">journalctl -u named</code>, <code class="language-plaintext highlighter-rouge">restorecon</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Registros útiles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> named <span class="nt">--since</span> <span class="s2">"10 min ago"</span>
+rndc querylog on     <span class="c"># ative, reproduza o problema, desative</span>
+rndc status
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="10-boas-práticas-e-segurança">10. Mejores prácticas y seguridad</h2>
+
+<ul>
+  <li>Los reenviadores públicos exponen consultas. Google y Cloudflare pueden ver los nombres que se consultan. Para dominios confidenciales, utilice los resolvedores propios de su organización.</li>
+  <li>Nunca reenvíe zonas internas a servidores DNS públicos. Los nombres privados, como <code class="language-plaintext highlighter-rouge">corp.local</code> e <code class="language-plaintext highlighter-rouge">intranet.empresa.com</code>, no existen allí y exponerían la topología de su red. Reenvíe esas consultas al servidor DNS interno correspondiente.</li>
+  <li>Utilice al menos dos reenviadores por zona para garantizar la redundancia.</li>
+  <li>Documente cada zona con su propósito, fecha, propietario y ticket. Las excepciones sin propietario se convierten en deuda técnica.</li>
+  <li>Revise la configuración periódicamente. Si el problema original se ha solucionado, elimine la excepción.</li>
+  <li>Restrinja quién puede consultar el servidor (<code class="language-plaintext highlighter-rouge">allow-recursion</code>/<code class="language-plaintext highlighter-rouge">allow-query</code>) para evitar que se convierta en un resolvedor abierto.</li>
+  <li>Pruebe en un entorno de preproducción cuando sea posible y ejecute siempre <code class="language-plaintext highlighter-rouge">named-checkconf</code> antes de <code class="language-plaintext highlighter-rouge">rndc reload</code>.</li>
+</ul>
+
+<hr>
+
+<h2 id="11-checklist-rápido">11. Lista de verificación rápida</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Confirmé que el servicio es BIND (<code class="language-plaintext highlighter-rouge">named</code>/<code class="language-plaintext highlighter-rouge">bind9</code>).</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Diagnostiqué el problema con <code class="language-plaintext highlighter-rouge">dig</code> (interno frente a externo) y <code class="language-plaintext highlighter-rouge">+trace</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>El archivo <code class="language-plaintext highlighter-rouge">/etc/named/conditional.conf</code> existe y está incluido en <code class="language-plaintext highlighter-rouge">named.conf</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Creé una copia de seguridad con marca de tiempo y registré su nombre.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>El bloque <code class="language-plaintext highlighter-rouge">zone</code> contiene <code class="language-plaintext highlighter-rouge">type forward;</code>, <code class="language-plaintext highlighter-rouge">forward only;</code> (<code class="language-plaintext highlighter-rouge">forward first;</code>) y <code class="language-plaintext highlighter-rouge">forwarders</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">named-checkconf</code> se completa sin errores.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">rndc reload</code> se completa con éxito.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Ejecuté <code class="language-plaintext highlighter-rouge">rndc flushtree dominio</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled><code class="language-plaintext highlighter-rouge">dig dominio @IPDNSLOCAL</code> devuelve <code class="language-plaintext highlighter-rouge">NOERROR</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Otros dominios internos y externos aún se resuelven correctamente.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Registré el cambio y su motivo.</li>
+</ul>
+
+<hr>
+
+<h2 id="12-glossário">12. Glosario</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Término</th>
+      <th>Significado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Resolvedor recursivo</strong></td>
+      <td>Un servidor que resuelve nombres en nombre de un cliente siguiendo la jerarquía DNS.</td>
+    </tr>
+    <tr>
+      <td><strong>Servidor autoritativo</strong></td>
+      <td>Un servidor que contiene los registros oficiales de una zona.</td>
+    </tr>
+    <tr>
+      <td><strong>Reenviador</strong></td>
+      <td>Servidor DNS al que otro servidor reenvía consultas.</td>
+    </tr>
+    <tr>
+      <td><strong>Zona</strong></td>
+      <td>Una parte del espacio de nombres DNS administrado por una organización.</td>
+    </tr>
+    <tr>
+      <td><strong><code class="language-plaintext highlighter-rouge">SERVFAIL</code></strong></td>
+      <td>El servidor no pudo completar la resolución.</td>
+    </tr>
+    <tr>
+      <td><strong><code class="language-plaintext highlighter-rouge">NXDOMAIN</code></strong></td>
+      <td>El nombre no existe.</td>
+    </tr>
+    <tr>
+      <td><strong><code class="language-plaintext highlighter-rouge">NOERROR</code></strong></td>
+      <td>Consulta exitosa.</td>
+    </tr>
+    <tr>
+      <td><strong><code class="language-plaintext highlighter-rouge">REFUSED</code></strong></td>
+      <td>El servidor se negó a responder (política/ACL).</td>
+    </tr>
+    <tr>
+      <td><strong>Caché</strong></td>
+      <td>Almacenamiento temporal de respuestas por tiempo limitado (TTL).</td>
+    </tr>
+    <tr>
+      <td><strong>DNS dividido (Split DNS)</strong></td>
+      <td>Responde de forma diferente según el origen de la consulta.</td>
+    </tr>
+    <tr>
+      <td><strong><code class="language-plaintext highlighter-rouge">rndc</code></strong></td>
+      <td>Herramienta para controlar el proceso <code class="language-plaintext highlighter-rouge">named</code> en ejecución.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="13-perguntas-de-fixação">13. Preguntas de revisión</h2>
+
+<ol>
+  <li>¿Cuál es la diferencia entre <code class="language-plaintext highlighter-rouge">options &#123; forwarders &#123; ... }; }</code> y <code class="language-plaintext highlighter-rouge">zone ... &#123; type forward; }</code>?</li>
+  <li>¿Por qué <code class="language-plaintext highlighter-rouge">zone "sangfor.com"</code> también resuelve <code class="language-plaintext highlighter-rouge">mail.sangfor.com</code>?</li>
+  <li>¿Cuándo <code class="language-plaintext highlighter-rouge">forward first</code> ocultaría un problema que <code class="language-plaintext highlighter-rouge">forward only</code> revelaría?</li>
+  <li>¿Por qué podría aparecer <code class="language-plaintext highlighter-rouge">SERVFAIL</code> después de una configuración correcta? ¿Qué comando borra el error almacenado en caché?</li>
+  <li>¿Debería un dominio interno (<code class="language-plaintext highlighter-rouge">corp.local</code>) utilizar <code class="language-plaintext highlighter-rouge">forward only</code> o <code class="language-plaintext highlighter-rouge">forward first</code>? Explique por qué.</li>
+  <li>Si existen tanto <code class="language-plaintext highlighter-rouge">zone "empresa.com"</code> como <code class="language-plaintext highlighter-rouge">zone "vpn.empresa.com"</code> , ¿qué regla se aplica a <code class="language-plaintext highlighter-rouge">host.vpn.empresa.com</code>?</li>
+  <li>¿Qué comando valida la sintaxis y por qué se debe ejecutar antes de <code class="language-plaintext highlighter-rouge">rndc reload</code>?</li>
+</ol>
+
+<details>
+<summary>Respuestas</summary>
+
+<ol>
+  <li>La configuración global <code>options</code> reenvía todos los dominios; un bloque <code>zone</code> reenvía solo el dominio especificado.</li>
+  <li>Una zona cubre todos los nombres debajo de ella, incluidos sus subdominios.</li>
+  <li>Cuando falla un reenviador, <code>forward first</code> vuelve silenciosamente a la recursividad normal, que puede estar interrumpida o puede utilizar una ruta no deseada. <code>forward only</code> devuelve un error inmediatamente.</li>
+  <li>Es posible que aún se conserve en caché un error. Ejecute <code>rndc flushtree dominio</code> para borrarlo.</li>
+  <li>Utilice <code>forward only</code>: solo el servidor DNS interno conoce el dominio, por lo que la alternativa de recurrir a la recursión normal no sirve y podría filtrarse la consulta.</li>
+  <li>La zona <code>vpn.empresa.com</code> se aplica porque es la coincidencia más específica.</li>
+  <li>Ejecute <code>named-checkconf</code> antes de recargar; evita que una configuración no válida se vuelva a cargar en producción.</li>
+</ol>
+
+</details>

@@ -1,0 +1,1535 @@
+---
+layout: default
+title: "Tablas en Markdown"
+description: "Guía completa de tablas en Markdown."
+lang: es
+translation_of: /programacao/markdown/tabelas.html
+permalink: /es/programacao/markdown/tabelas.html
+---
+<h1 class="no_toc" id="tabelas-em-markdown">Tablas en Markdown</h1>
+
+<p>Las tablas Markdown organizan información en filas y columnas de una manera sencilla y legible. Se utilizan ampliamente en documentación técnica, archivos README, wikis, Jekyll y GitHub Pages.</p>
+
+<blockquote>
+  <p><strong>Nota:</strong> Las tablas no forman parte de la especificación original Markdown. Son una extensión popular introducida por <strong>GitHub Flavored Markdown (GFM)</strong> y también son compatibles con Kramdown (utilizado por Jekyll), Pandoc, MkDocs y otras herramientas. El comportamiento puede variar ligeramente entre renderizadores.</p>
+</blockquote>
+
+<ul id="markdown-toc">
+  <li><a href="#1-estrutura-b%C3%A1sica" id="markdown-toc-1-estrutura-básica">1. Estructura básica</a></li>
+  <li><a href="#2-cabe%C3%A7alho-separador-e-barras-verticais" id="markdown-toc-2-cabeçalho-separador-e-barras-verticais">2. Encabezado, separador y barras verticales</a></li>
+  <li><a href="#3-alinhamento" id="markdown-toc-3-alinhamento">3. Alineación</a></li>
+  <li><a href="#4-formata%C3%A7%C3%A3o-dentro-das-c%C3%A9lulas" id="markdown-toc-4-formatação-dentro-das-células">4. Formato dentro de celdas</a></li>
+  <li><a href="#5-caracteres-especiais-e-barra-vertical" id="markdown-toc-5-caracteres-especiais-e-barra-vertical">5. Caracteres especiales y barras verticales</a></li>
+  <li><a href="#6-texto-longo-quebra-de-linha-html-e-listas" id="markdown-toc-6-texto-longo-quebra-de-linha-html-e-listas">6. Texto largo, ajuste de línea, HTML y listas</a></li>
+  <li><a href="#7-c%C3%A9lulas-vazias-e-s%C3%ADmbolos-de-status" id="markdown-toc-7-células-vazias-e-símbolos-de-status">7. Celdas vacías y símbolos de estado</a></li>
+  <li><a href="#8-limita%C3%A7%C3%B5es-das-tabelas-markdown" id="markdown-toc-8-limitações-das-tabelas-markdown">8. Limitaciones de las tablas Markdown</a></li>
+  <li><a href="#9-exemplos-pr%C3%A1ticos" id="markdown-toc-9-exemplos-práticos">9. Ejemplos prácticos</a></li>
+  <li><a href="#10-tabelas-no-github-e-no-jekyll" id="markdown-toc-10-tabelas-no-github-e-no-jekyll">10. Tablas en GitHub y Jekyll</a></li>
+  <li><a href="#11-boas-pr%C3%A1ticas" id="markdown-toc-11-boas-práticas">11. Mejores prácticas</a></li>
+  <li><a href="#12-erros-comuns" id="markdown-toc-12-erros-comuns">12. Errores comunes</a></li>
+  <li><a href="#13-modelos-para-copiar" id="markdown-toc-13-modelos-para-copiar">13. Plantillas para copiar</a></li>
+  <li><a href="#14-checklist" id="markdown-toc-14-checklist">14. Lista de verificación</a></li>
+  <li><a href="#15-refer%C3%AAncia-r%C3%A1pida" id="markdown-toc-15-referência-rápida">15. Referencia rápida</a></li>
+  <li><a href="#exemplo-completo" id="markdown-toc-exemplo-completo">Ejemplo completo</a></li>
+  <li><a href="#conclus%C3%A3o" id="markdown-toc-conclusão">Conclusión</a></li>
+</ul>
+
+<hr>
+
+<h2 id="1-estrutura-básica">1. Estructura básica</h2>
+
+<p>Una tabla de Markdown tiene:</p>
+
+<ol>
+  <li>Una <strong>fila de encabezado</strong>.</li>
+  <li>Una <strong>fila separadora</strong>.</li>
+  <li>Una o más <strong>filas de datos</strong>.</li>
+</ol>
+
+<p>Ejemplo:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Idade | Cidade |
+| --- | --- | --- |
+| João | 35 | Brasília |
+| Maria | 29 | São Paulo |
+| Pedro | 41 | Salvador |
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Edad</th>
+      <th>Ciudad</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>John</td>
+      <td>35</td>
+      <td>Brasilia</td>
+    </tr>
+    <tr>
+      <td>Maria</td>
+      <td>29</td>
+      <td>São Paulo</td>
+    </tr>
+    <tr>
+      <td>Peter</td>
+      <td>41</td>
+      <td>Salvador</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>Importante:</strong> Deje siempre una línea en blanco <strong>antes de la tabla</strong>. Sin ella, muchos renderizadores (incluido Kramdown) pueden tratar la tabla como parte del párrafo anterior y no mostrarla correctamente.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="2-cabeçalho-separador-e-barras-verticais">2. Encabezado, separador y barras verticales</h2>
+
+<h3 class="no_toc" id="21-cabeçalho">2.1 Encabezado</h3>
+<p>La primera fila define los nombres de las columnas:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Idade | Cidade |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="22-linha-separadora">2.2 Línea separadora</h3>
+<p>La segunda fila separa el encabezado de los datos. Cada columna necesita <strong>al menos tres guiones</strong>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| --- | --- | --- |
+</code></pre></div></div>
+
+<p>No es necesario que el número de guiones sea el mismo en todas las columnas:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Cidade |
+| ----------- | ------------- |
+| João | Brasília |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="23-barras-verticais">2.3 Barras verticales</h3>
+<p>Las barras verticales (<code class="language-plaintext highlighter-rouge">|</code>) separan columnas. Muchos renderizadores le permiten omitir la primera y la última barra:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nome | Cargo | Setor
+--- | --- | ---
+João | Analista | Infraestrutura
+</code></pre></div></div>
+
+<p>Sin embargo, se recomienda usar las barras exteriores porque hacen que la fuente sea más fácil de leer y ayudan a evitar problemas de compatibilidad:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Cargo | Setor |
+| --- | --- | --- |
+| João | Analista | Infraestrutura |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="24-espaços-não-importam">2.4 Los espacios no importan</h3>
+<p>Los espacios utilizados para alinear visualmente el código fuente no cambian el resultado. Las dos tablas siguientes son equivalentes:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Idade |
+| --- | --- |
+| João | 35 |
+</code></pre></div></div>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome   | Idade |
+|--------|------:|
+| João   |    35 |
+</code></pre></div></div>
+
+<p>La segunda sólo está más organizada en el código fuente. Los editores como VS Code (con extensiones Markdown) pueden formatear esto automáticamente.</p>
+
+<hr>
+
+<h2 id="3-alinhamento">3. Alineación</h2>
+
+<p>La alineación de cada columna está establecida por los <strong>dos puntos</strong> en la fila separadora:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Sintaxis</th>
+      <th style="text-align: left">Alineación</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">---</code></td>
+      <td style="text-align: left">Predeterminado (generalmente a la izquierda)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">:---</code></td>
+      <td style="text-align: left">Izquierda</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">---:</code></td>
+      <td style="text-align: left">Derecha</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">:---:</code></td>
+      <td style="text-align: left">Centro</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="31-esquerda">3.1 Izquierda</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Cargo |
+| :--- | :--- |
+| João | Analista |
+| Maria | Técnica |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Nombre</th>
+      <th style="text-align: left">Rol</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Juan</td>
+      <td style="text-align: left">Analista</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Maria</td>
+      <td style="text-align: left">Técnico</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="32-direita">3.2 Derecha</h3>
+<p>Ideal para <strong>Valores numéricos</strong>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Produto | Preço |
+| :--- | ---: |
+| Teclado | R$ 120,00 |
+| Mouse | R$ 80,00 |
+| Monitor | R$ 900,00 |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Producto</th>
+      <th style="text-align: right">Precio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Teclado</td>
+      <td style="text-align: right">R$ 120,00</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Ratón</td>
+      <td style="text-align: right">R$ 80,00</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Monitor</td>
+      <td style="text-align: right">R$ 900,00</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="33-centralizado">3.3 Centro</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Status | Código |
+| :---: | :---: |
+| OK | 200 |
+| Erro | 500 |
+| Não encontrado | 404 |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: center">Estado</th>
+      <th style="text-align: center">Código</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: center">OK</td>
+      <td style="text-align: center">200</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">ERROR</td>
+      <td style="text-align: center">500</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">No encontrado</td>
+      <td style="text-align: center">404</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="34-misturando-alinhamentos">3.4 Mezcla de alineaciones</h3>
+<p>Cada columna puede tener su propia alineación:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Item | Quantidade | Preço | Status |
+| :--- | ---: | ---: | :---: |
+| Teclado | 2 | R$ 120,00 | OK |
+| Mouse | 5 | R$ 80,00 | OK |
+| Monitor | 1 | R$ 900,00 | Pendente |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Artículo</th>
+      <th style="text-align: right">Cantidad</th>
+      <th style="text-align: right">Precio</th>
+      <th style="text-align: center">Estado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Teclado</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">R$ 120,00</td>
+      <td style="text-align: center">OK</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Ratón</td>
+      <td style="text-align: right">5</td>
+      <td style="text-align: right">R$ 80,00</td>
+      <td style="text-align: center">OK</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Monitor</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">R$ 900,00</td>
+      <td style="text-align: center">Pendiente</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>Consejo:</strong> la alineación del encabezado sigue la alineación de las columnas.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="4-formatação-dentro-das-células">4. Formato dentro de las celdas</h2>
+
+<p>Markdown <em>El formato en línea</em> funciona dentro de las celdas de la tabla. Elementos de bloque (encabezados, listas y bloques de código delimitados) <strong>no funcionan</strong>.</p>
+
+<h3 class="no_toc" id="41-negrito-itálico-e-tachado">4.1 Negrita, cursiva y tachado</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Estilo | Exemplo |
+| :--- | :--- |
+| Negrito | <span class="gs">**srv01**</span> |
+| Itálico | <span class="ge">*Servidor principal*</span> |
+| Tachado | ~~Desativado~~ |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Estilo</th>
+      <th style="text-align: left">Ejemplo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Negrita</td>
+      <td style="text-align: left"><strong>srv01</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Cursiva</td>
+      <td style="text-align: left"><em>Servidor principal</em></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Tachado</td>
+      <td style="text-align: left"><del>Deshabilitado</del></td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>La sintaxis de tachado (<code class="language-plaintext highlighter-rouge">~~texto~~</code>) es una extensión GFM y es posible que no funcione en todos los procesadores.</p>
+</blockquote>
+
+<h3 class="no_toc" id="42-código-inline">4.2 Código en línea</h3>
+<p>Utilice comillas invertidas para comandos, nombres de archivos, puertos y valores técnicos:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Serviço | Porta |
+| :--- | ---: |
+| SSH | <span class="sb">`22`</span> |
+| HTTP | <span class="sb">`80`</span> |
+| HTTPS | <span class="sb">`443`</span> |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Servicio</th>
+      <th style="text-align: right">Puerto</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">SSH</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">22</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">HTTP</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">80</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">HTTPS</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">443</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="43-links">4.3 Enlaces</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Sistema | Site |
+| :--- | :--- |
+| GitHub | <span class="p">[</span><span class="nv">github.com</span><span class="p">](</span><span class="sx">https://github.com/</span><span class="p">)</span> |
+| Jekyll | <span class="p">[</span><span class="nv">jekyllrb.com</span><span class="p">](</span><span class="sx">https://jekyllrb.com/</span><span class="p">)</span> |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Sistema</th>
+      <th style="text-align: left">Sitio web</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">GitHub</td>
+      <td style="text-align: left"><a href="https://github.com/">GitHub.com</a></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Jekyll</td>
+      <td style="text-align: left"><a href="https://jekyllrb.com/">Jekyllrb.com</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="44-imagens">4.4 Imágenes</h3>
+<p>También se pueden utilizar imágenes, pero ampliando la tabla. Prefiere imágenes pequeñas:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Logo | Nome |
+| :---: | :--- |
+| !<span class="p">[</span><span class="nv">Jekyll</span><span class="p">](</span><span class="sx">/assets/img/jekyll.png</span><span class="p">)</span> | Jekyll |
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-caracteres-especiais-e-barra-vertical">5. Caracteres especiales y barras verticales</h2>
+
+<p>El carácter <code class="language-plaintext highlighter-rouge">|</code> separa columnas. Si aparece en una celda, puede romper la tabla, <strong>incluso dentro de comillas invertidas</strong>, dependiendo del renderizador.</p>
+
+<p>Ejemplo de problema:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Comando | Descrição |
+| --- | --- |
+| <span class="sb">`A | B`</span> | Operador lógico |
+</code></pre></div></div>
+
+<p>Solución 1: escape con una barra invertida (funciona en GitHub y la mayoría de los renderizadores):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Comando | Descrição |
+| --- | --- |
+| <span class="sb">`A \| B`</span> | Operador lógico |
+</code></pre></div></div>
+
+<p>Solución 2: usa la entidad HTML <code class="language-plaintext highlighter-rouge">&amp;#124;</code> (más portátil, aunque no funciona dentro de las comillas invertidas):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Comando | Descrição |
+| --- | --- |
+| A <span class="ni">&amp;#124;</span> B | Operador lógico |
+</code></pre></div></div>
+
+<p>Otros caracteres que merecen atención:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: center">Carácter</th>
+      <th style="text-align: left">Problema</th>
+      <th style="text-align: left">Solución</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">\|</code></td>
+      <td style="text-align: left">Columnas separadas</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">\|</code> o <code class="language-plaintext highlighter-rouge">&amp;#124;</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">&lt;</code> y <code class="language-plaintext highlighter-rouge">&gt;</code></td>
+      <td style="text-align: left">Se pueden leer como HTML</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">&amp;lt;</code> y <code class="language-plaintext highlighter-rouge">&amp;gt;</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">*</code> y <code class="language-plaintext highlighter-rouge">_</code></td>
+      <td style="text-align: left">Pueden activar formato en cursiva o negrita</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">\*</code> y <code class="language-plaintext highlighter-rouge">\_</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">&#123;</code> y <code class="language-plaintext highlighter-rouge">}</code></td>
+      <td style="text-align: left">Pueden ser leídos por Liquid en Jekyll</td>
+      <td style="text-align: left">Ver sección 10</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="6-texto-longo-quebra-de-linha-html-e-listas">6. Texto largo, ajuste de línea, HTML y listas</h2>
+
+<h3 class="no_toc" id="61-texto-longo">6.1 Texto largo</h3>
+<p>Markdown no tiene una forma integrada de establecer anchos de columna. El navegador los ajusta automáticamente:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Servidor | Descrição |
+| --- | --- |
+| srv01 | Servidor usado para hospedar aplicações internas e serviços corporativos. |
+</code></pre></div></div>
+
+<p>Si el texto es demasiado largo, considere dividir la información en más columnas, acortarla o usar otra estructura (como una lista o secciones separadas).</p>
+
+<h3 class="no_toc" id="62-quebra-de-linha-dentro-da-célula">6.2 Salto de línea dentro de la celda</h3>
+<p>Cada fila de la tabla debe estar en <strong>una sola línea</strong> en el archivo fuente. Para insertar un salto de línea dentro de una celda, use <code class="language-plaintext highlighter-rouge">&lt;br&gt;</code>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Item | Descrição |
+| --- | --- |
+| Serviço | Primeira linha<span class="nt">&lt;br&gt;</span>Segunda linha |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Artículo</th>
+      <th>Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Servicio</td>
+      <td>Primera línea<br>Segunda línea</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="63-html-dentro-de-tabelas">6.3 HTML dentro de tablas</h3>
+<p>Dependiendo del renderizador, se acepta HTML:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Status | Resultado |
+| --- | --- |
+| <span class="nt">&lt;strong&gt;</span>OK<span class="nt">&lt;/strong&gt;</span> | Operação concluída |
+</code></pre></div></div>
+
+<p>Para documentación portátil, prefiera Markdown siempre que sea posible. Si necesita HTML, escriba la tabla completa con el elemento <code class="language-plaintext highlighter-rouge">&lt;table&gt;</code>; esto le permite fusionar celdas con <code class="language-plaintext highlighter-rouge">colspan</code> y <code class="language-plaintext highlighter-rouge">rowspan</code>.</p>
+
+<h3 class="no_toc" id="64-listas-dentro-de-células">6.4 Listas dentro de celdas</h3>
+<p>Las listas de Markdown <strong>no funcionan</strong> dentro de las celdas. Las alternativas incluyen:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Servidor | Serviços |
+| --- | --- |
+| srv01 | SSH, HTTP, DNS |
+| srv02 | SSH<span class="nt">&lt;br&gt;</span>HTTPS<span class="nt">&lt;br&gt;</span>Banco de dados |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Servidor</th>
+      <th>Servicios</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>srv01</td>
+      <td>SSH, HTTP, DNS</td>
+    </tr>
+    <tr>
+      <td>srv02</td>
+      <td>SSH<br>HTTPS<br>Base de datos</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="7-células-vazias-e-símbolos-de-status">7. Celdas vacías y símbolos de estado</h2>
+
+<h3 class="no_toc" id="71-células-vazias">7.1 Celdas vacías</h3>
+<p>Se puede dejar una celda vacía:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Cargo | Telefone |
+| :--- | :--- | :--- |
+| João | Analista | |
+| Maria | Técnica | 99999-9999 |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Nombre</th>
+      <th style="text-align: left">Rol</th>
+      <th style="text-align: left">Teléfono</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Juan</td>
+      <td style="text-align: left">Analista</td>
+      <td style="text-align: left"> </td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Maria</td>
+      <td style="text-align: left">Técnico</td>
+      <td style="text-align: left">99999-9999</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Para dejar claro que el campo está vacío intencionalmente, utilice un guión (<code class="language-plaintext highlighter-rouge">—</code>) o <code class="language-plaintext highlighter-rouge">N/A</code>.</p>
+
+<h3 class="no_toc" id="72-símbolos-de-status">7.2 Símbolos de estado</h3>
+<p>Los emojis facilitan la lectura de las tablas de estado:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Serviço | Status | Observação |
+| :--- | :---: | :--- |
+| Nginx | ✅ OK | Funcionando |
+| DNS | ✅ OK | Funcionando |
+| Banco | ⚠️ Atenção | Alta utilização |
+| Backup | ❌ Erro | Última execução falhou |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Servicio</th>
+      <th style="text-align: center">Estado</th>
+      <th style="text-align: left">Comentarios</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Nginx</td>
+      <td style="text-align: center">✅ OK</td>
+      <td style="text-align: left">Trabajando</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">DNS</td>
+      <td style="text-align: center">✅ OK</td>
+      <td style="text-align: left">Trabajando</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Base de datos</td>
+      <td style="text-align: center">⚠️ Atención</td>
+      <td style="text-align: left">Uso elevado</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Copia de seguridad</td>
+      <td style="text-align: center">❌ Error</td>
+      <td style="text-align: left">Última ejecución fallida</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>Accesibilidad:</strong> No confíes únicamente en el color o los emoji para indicar el estado. Incluye también etiquetas de texto (<code class="language-plaintext highlighter-rouge">OK</code>, <code class="language-plaintext highlighter-rouge">Atención</code>, <code class="language-plaintext highlighter-rouge">Error</code>) para que el estado siga siendo comprensible para quienes usan lectores de pantalla y en impresiones en blanco y negro.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="8-limitações-das-tabelas-markdown">8. Limitaciones de las tablas Markdown</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Característica</th>
+      <th style="text-align: center">Soporte</th>
+      <th style="text-align: left">Alternativa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Se requiere fila de encabezado</td>
+      <td style="text-align: center">Sí</td>
+      <td style="text-align: left">Usar un encabezado con celdas vacías</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Combinar celdas (colspan/rowspan)</td>
+      <td style="text-align: center">No</td>
+      <td style="text-align: left">HTML tabla</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Varias líneas por celda</td>
+      <td style="text-align: center">No</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">&lt;br&gt;</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Listas y bloques de código en celdas</td>
+      <td style="text-align: center">No</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">&lt;br&gt;</code> o HTML</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Ancho de columna</td>
+      <td style="text-align: center">No</td>
+      <td style="text-align: left">CSS o HTML</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Leyenda</td>
+      <td style="text-align: center">No</td>
+      <td style="text-align: left">Texto antes o después de la tabla</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Tabla sin encabezado</td>
+      <td style="text-align: center">No</td>
+      <td style="text-align: left">Encabezado en blanco (ver abajo)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Ejemplo de tabla con encabezado vacío (el encabezado sigue existiendo pero sin texto):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| | |
+| :--- | :--- |
+| <span class="gs">**Servidor**</span> | <span class="sb">`srv01`</span> |
+| <span class="gs">**IP**</span> | <span class="sb">`10.0.10.10`</span> |
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-exemplos-práticos">9. Ejemplos prácticos</h2>
+
+<h3 class="no_toc" id="91-documentação-de-servidores">9.1 Documentación del servidor</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Servidor | IP | Sistema | Função |
+| :--- | :--- | :--- | :--- |
+| srv-web01 | <span class="sb">`10.0.10.10`</span> | Rocky Linux 9 | Web |
+| srv-db01 | <span class="sb">`10.0.10.20`</span> | Rocky Linux 9 | Banco de dados |
+| srv-dns01 | <span class="sb">`10.0.10.30`</span> | Debian 13 | DNS |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Servidor</th>
+      <th style="text-align: left">IP</th>
+      <th style="text-align: left">Sistema</th>
+      <th style="text-align: left">Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">srv-web01</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10.0.10.10</code></td>
+      <td style="text-align: left">Rocky Linux 9</td>
+      <td style="text-align: left">Web</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">srv-db01</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10.0.10.20</code></td>
+      <td style="text-align: left">Rocky Linux 9</td>
+      <td style="text-align: left">Base de datos</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">srv-dns01</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10.0.10.30</code></td>
+      <td style="text-align: left">Debian 13</td>
+      <td style="text-align: left">DNS</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="92-portas-de-rede">9.2 Puertos de red</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Porta | Protocolo | Serviço | Descrição |
+| ---: | :---: | :--- | :--- |
+| 22 | TCP | SSH | Acesso remoto |
+| 53 | TCP/UDP | DNS | Resolução de nomes |
+| 80 | TCP | HTTP | Web |
+| 443 | TCP | HTTPS | Web segura |
+| 8080 | TCP | Proxy | Proxy HTTP |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: right">Puerto</th>
+      <th style="text-align: center">Protocolo</th>
+      <th style="text-align: left">Servicio</th>
+      <th style="text-align: left">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: right">22</td>
+      <td style="text-align: center">TCP</td>
+      <td style="text-align: left">SSH</td>
+      <td style="text-align: left">Acceso remoto</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">53</td>
+      <td style="text-align: center">TCP/UDP</td>
+      <td style="text-align: left">DNS</td>
+      <td style="text-align: left">Resolución de nombre</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">80</td>
+      <td style="text-align: center">TCP</td>
+      <td style="text-align: left">HTTP</td>
+      <td style="text-align: left">Web</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">443</td>
+      <td style="text-align: center">TCP</td>
+      <td style="text-align: left">HTTPS</td>
+      <td style="text-align: left">Web segura</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">8080</td>
+      <td style="text-align: center">TCP</td>
+      <td style="text-align: left">Proxy</td>
+      <td style="text-align: left">Proxy HTTP</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="93-referência-de-comandos">9.3 Referencia de comando</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Comando | Função |
+| :--- | :--- |
+| <span class="sb">`ls`</span> | Lista arquivos |
+| <span class="sb">`cd`</span> | Muda de diretório |
+| <span class="sb">`pwd`</span> | Mostra o diretório atual |
+| <span class="sb">`df -h`</span> | Mostra espaço em disco |
+| <span class="sb">`free -h`</span> | Mostra memória |
+| <span class="sb">`systemctl status nginx`</span> | Verifica o serviço |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Comando</th>
+      <th style="text-align: left">Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">ls</code></td>
+      <td style="text-align: left">Listar archivos</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">cd</code></td>
+      <td style="text-align: left">Cambiar directorio</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">pwd</code></td>
+      <td style="text-align: left">Mostrar el directorio actual</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">df -h</code></td>
+      <td style="text-align: left">Mostrar espacio en disco</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">free -h</code></td>
+      <td style="text-align: left">Mostrar memoria</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">systemctl status nginx</code></td>
+      <td style="text-align: left">Verificar el servicio</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="94-troubleshooting">9.4 Solución de problemas</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Problema | Verificação | Solução |
+| :--- | :--- | :--- |
+| Serviço parado | <span class="sb">`systemctl status nginx`</span> | <span class="sb">`systemctl start nginx`</span> |
+| Disco cheio | <span class="sb">`df -h`</span> | Liberar espaço |
+| Porta fechada | <span class="sb">`ss -lntp`</span> | Verificar serviço/firewall |
+| DNS falhando | <span class="sb">`dig exemplo.com`</span> | Verificar DNS |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Problema</th>
+      <th style="text-align: left">Verificación</th>
+      <th style="text-align: left">Solución</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Servicio detenido</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">systemctl status nginx</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">systemctl start nginx</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Disco lleno</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">df -h</code></td>
+      <td style="text-align: left">Limpiar espacio</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Puerto cerrado</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">ss -lntp</code></td>
+      <td style="text-align: left">Comprobar servicio/firewall</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Fallo de DNS</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">dig exemplo.com</code></td>
+      <td style="text-align: left">Comprobar DNS</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="95-inventário">9.5 Inventario</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Hostname | IP | SO | CPU | RAM | Ambiente |
+| :--- | :--- | :--- | ---: | ---: | :--- |
+| srv-web01 | <span class="sb">`10.0.10.10`</span> | Rocky Linux 9 | 4 | 8 GB | Produção |
+| srv-web02 | <span class="sb">`10.0.10.11`</span> | Rocky Linux 9 | 8 | 16 GB | Produção |
+| srv-dev01 | <span class="sb">`10.0.20.10`</span> | Debian 13 | 4 | 8 GB | Desenvolvimento |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Nombre de host</th>
+      <th style="text-align: left">IP</th>
+      <th style="text-align: left">SO</th>
+      <th style="text-align: right">CPU</th>
+      <th style="text-align: right">RAM</th>
+      <th style="text-align: left">Entorno</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">srv-web01</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10.0.10.10</code></td>
+      <td style="text-align: left">Rocky Linux 9</td>
+      <td style="text-align: right">4</td>
+      <td style="text-align: right">8 GB</td>
+      <td style="text-align: left">Producción</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">srv-web02</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10.0.10.11</code></td>
+      <td style="text-align: left">Rocky Linux 9</td>
+      <td style="text-align: right">8</td>
+      <td style="text-align: right">16 GB</td>
+      <td style="text-align: left">Producción</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">srv-dev01</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10.0.20.10</code></td>
+      <td style="text-align: left">Debian 13</td>
+      <td style="text-align: right">4</td>
+      <td style="text-align: right">8 GB</td>
+      <td style="text-align: left">Desarrollo</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="96-comparação-de-tecnologias">9.6 Comparación de tecnologías</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Característica | Docker | Podman |
+| :--- | :---: | :---: |
+| Containers | Sim | Sim |
+| Daemon obrigatório | Sim | Não |
+| Rootless | Sim | Sim |
+| Compatibilidade com Docker | Alta | Alta |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Característica</th>
+      <th style="text-align: center">Docker</th>
+      <th style="text-align: center">Podman</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Contenedores</td>
+      <td style="text-align: center">Sí</td>
+      <td style="text-align: center">Sí</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Se requiere demonio</td>
+      <td style="text-align: center">Sí</td>
+      <td style="text-align: center">No</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Sin raíz</td>
+      <td style="text-align: center">Sí</td>
+      <td style="text-align: center">Sí</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Compatibilidad con Docker</td>
+      <td style="text-align: center">Alto</td>
+      <td style="text-align: center">Alto</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="97-valores-numéricos">9.7 Valores numéricos</h3>
+<p>Para los números, usa la alineación a la derecha y mantén un formato uniforme (decimales y unidades):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Produto | Quantidade | Valor |
+| :--- | ---: | ---: |
+| Teclado | 2 | R$ 120,00 |
+| Mouse | 3 | R$ 80,00 |
+| Monitor | 1 | R$ 900,00 |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Producto</th>
+      <th style="text-align: right">Cantidad</th>
+      <th style="text-align: right">Valor</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Teclado</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">R$ 120,00</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Ratón</td>
+      <td style="text-align: right">3</td>
+      <td style="text-align: right">R$ 80,00</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Monitor</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">R$ 900,00</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="98-códigos-http">9.8 Códigos HTTP</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Código | Categoria | Significado |
+| ---: | :---: | :--- |
+| 200 | 2xx | OK |
+| 301 | 3xx | Redirecionamento permanente |
+| 400 | 4xx | Requisição inválida |
+| 401 | 4xx | Não autorizado |
+| 403 | 4xx | Acesso proibido |
+| 404 | 4xx | Não encontrado |
+| 500 | 5xx | Erro interno |
+| 502 | 5xx | Bad Gateway |
+| 503 | 5xx | Serviço indisponível |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: right">Código</th>
+      <th style="text-align: center">Categoría</th>
+      <th style="text-align: left">Significado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: right">200</td>
+      <td style="text-align: center">2xx</td>
+      <td style="text-align: left">OK</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">301</td>
+      <td style="text-align: center">3xx</td>
+      <td style="text-align: left">Redirección permanente</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">400</td>
+      <td style="text-align: center">4xx</td>
+      <td style="text-align: left">Solicitud no válida</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">401</td>
+      <td style="text-align: center">4xx</td>
+      <td style="text-align: left">No autorizado</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">403</td>
+      <td style="text-align: center">4xx</td>
+      <td style="text-align: left">Prohibido</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">404</td>
+      <td style="text-align: center">4xx</td>
+      <td style="text-align: left">No encontrado</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">500</td>
+      <td style="text-align: center">5xx</td>
+      <td style="text-align: left">Error interno</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">502</td>
+      <td style="text-align: center">5xx</td>
+      <td style="text-align: left">Puerta de enlace defectuosa</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">503</td>
+      <td style="text-align: center">5xx</td>
+      <td style="text-align: left">Servicio no disponible</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="99-documentação-de-apis">9.9 Documentación API</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Método | Endpoint | Descrição |
+| :---: | :--- | :--- |
+| <span class="sb">`GET`</span> | <span class="sb">`/users`</span> | Lista usuários |
+| <span class="sb">`GET`</span> | <span class="sb">`/users/&#123;id}`</span> | Consulta usuário |
+| <span class="sb">`POST`</span> | <span class="sb">`/users`</span> | Cria usuário |
+| <span class="sb">`PUT`</span> | <span class="sb">`/users/&#123;id}`</span> | Atualiza usuário |
+| <span class="sb">`DELETE`</span> | <span class="sb">`/users/&#123;id}`</span> | Remove usuário |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: center">Método</th>
+      <th style="text-align: left">Punto final</th>
+      <th style="text-align: left">Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">GET</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">/users</code></td>
+      <td style="text-align: left">Lista de usuarios</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">GET</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">/users/&#123;id}</code></td>
+      <td style="text-align: left">Recuperar un usuario</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">POST</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">/users</code></td>
+      <td style="text-align: left">Crear usuario</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">PUT</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">/users/&#123;id}</code></td>
+      <td style="text-align: left">Actualizar usuario</td>
+    </tr>
+    <tr>
+      <td style="text-align: center"><code class="language-plaintext highlighter-rouge">DELETE</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">/users/&#123;id}</code></td>
+      <td style="text-align: left">Eliminar un usuario</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="910-tabelas-de-credenciais-cuidado">9.10 Tablas de credenciales (precaución)</h3>
+<p>Las tablas pueden documentar el acceso información, pero <strong>no almacene contraseñas reales en archivos Markdown</strong>.</p>
+
+<p>Evite:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Usuário | Senha |
+| --- | --- |
+| root | minhaSenha123 |
+</code></pre></div></div>
+
+<p>Prefiera indicar dónde se almacenan las credenciales:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Usuário | Credencial |
+| :--- | :--- |
+| <span class="sb">`root`</span> | Armazenada no cofre de credenciais |
+| <span class="sb">`backup`</span> | <span class="sb">`vault/servidor01/backup`</span> |
+</code></pre></div></div>
+
+<p>Esto reduce el riesgo de exponer las credenciales en Git, GitHub, copias de seguridad o historial de confirmaciones. Recuerde: incluso si elimina la contraseña más tarde, permanecerá en el historial del repositorio.</p>
+
+<hr>
+
+<h2 id="10-tabelas-no-github-e-no-jekyll">10. Tablas en GitHub y Jekyll</h2>
+
+<h3 class="no_toc" id="101-github">10.1 GitHub</h3>
+<p>GitHub tiene un excelente soporte para tablas en archivos README, problemas, solicitudes de extracción y wikis:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Arquivo | Descrição |
+| :--- | :--- |
+| <span class="sb">`README.md`</span> | Documentação principal |
+| <span class="sb">`_config.yml`</span> | Configuração do Jekyll |
+| <span class="sb">`index.md`</span> | Página inicial |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="102-jekyll">10.2 Jekyll</h3>
+<p>Las tablas Markdown funcionan en páginas Jekyll. Jekyll convierte Markdown a HTML cuando construye el sitio:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Servidores</span>
+<span class="nn">---</span>
+
+<span class="gh"># Servidores</span>
+&#123;:.no_toc}
+| Servidor | IP | Sistema |
+| :--- | :--- | :--- |
+| srv01 | <span class="sb">`10.0.10.10`</span> | Rocky Linux 9 |
+| srv02 | <span class="sb">`10.0.10.11`</span> | Debian 13 |
+</code></pre></div></div>
+
+<p>Cosas a tener en cuenta al usar Jekyll:</p>
+
+<ul>
+  <li><strong>La línea en blanco antes de la tabla</strong> es obligatoria (consulte la sección 1).</li>
+  <li><strong>Liquid:</strong> Jekyll procesa el contenido con Liquid antes de convertir Markdown. El texto que contiene llaves dobles o una llave seguida de un signo de porcentaje (como en los ejemplos de plantillas de Ansible, Helm o Jinja) puede interpretarse como código Liquid y romper la página. Para mostrarlo literalmente, envuélvelo en un bloque <code class="language-plaintext highlighter-rouge">raw</code> de Liquid.</li>
+  <li><strong>Clases CSS en Kramdown:</strong> Puede aplicar una clase a una tabla colocando una línea con <code class="language-plaintext highlighter-rouge">&#123;: .nome-da-classe }</code> inmediatamente después:</li>
+</ul>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Servidor | IP |
+| :--- | :--- |
+| srv01 | <span class="sb">`10.0.10.10`</span> |
+&#123;: .tabela-servidores }
+</code></pre></div></div>
+
+<h3 class="no_toc" id="103-tabelas-largas-em-telas-pequenas">10.3 Tablas grandes en pantallas pequeñas</h3>
+<p>Las tablas con muchas columnas pueden desbordar la página en las pantallas móviles. Una solución simple CSS es permitir el desplazamiento horizontal:</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">table</span> <span class="p">&#123;</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="nb">block</span><span class="p">;</span>
+  <span class="nl">max-width</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span>
+  <span class="nl">overflow-x</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+  <span class="nl">border-collapse</span><span class="p">:</span> <span class="nb">collapse</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">th</span><span class="o">,</span> <span class="nt">td</span> <span class="p">&#123;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="m">0.4rem</span> <span class="m">0.8rem</span><span class="p">;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="m">#444</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">th</span> <span class="p">&#123;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="n">rgba</span><span class="p">(</span><span class="m">255</span><span class="p">,</span> <span class="m">255</span><span class="p">,</span> <span class="m">255</span><span class="p">,</span> <span class="m">0.08</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nt">tbody</span> <span class="nt">tr</span><span class="nd">:nth-child</span><span class="o">(</span><span class="nt">even</span><span class="o">)</span> <span class="p">&#123;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="n">rgba</span><span class="p">(</span><span class="m">255</span><span class="p">,</span> <span class="m">255</span><span class="p">,</span> <span class="m">255</span><span class="p">,</span> <span class="m">0.04</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Ajuste los colores según el tema del sitio (claro u oscuro).</p>
+
+<hr>
+
+<h2 id="11-boas-práticas">11. Mejores prácticas</h2>
+
+<ul>
+  <li>Mantenga las tablas <strong>simples, consistentes y fáciles de leer</strong> tanto en el código fuente como en el HTML generado.</li>
+  <li>Utilice <strong>alineación derecha</strong> para números y <strong>alineación central</strong> para estado y códigos cortos.</li>
+  <li>Incluya comandos <strong>, direcciones IP, puertos y nombres de archivos entre comillas invertidas</strong>.</li>
+  <li>Prefiera <strong>pocas columnas</strong> (idealmente hasta 5 o 6). Muchas columnas son ilegibles en pantallas pequeñas.</li>
+  <li>Utilice <strong>nombres de encabezado cortos y claros</strong>.</li>
+  <li>Mantenga el formato <strong>consistente</strong> dentro de cada columna (por ejemplo, use <code class="language-plaintext highlighter-rouge">8 GB</code> en todas partes; no mezcle <code class="language-plaintext highlighter-rouge">8GB</code> y <code class="language-plaintext highlighter-rouge">8 gb</code>).</li>
+  <li>Si una tabla se vuelve demasiado grande o compleja, considera <strong>dividirla</strong> en varias tablas temáticas.</li>
+  <li>No uses tablas solo para <strong>maquetar la página</strong>; utilízalas para presentar datos.</li>
+  <li>Para tablas grandes, usa un <strong>generador</strong> o un editor compatible (como Tables Generator o una extensión de VS Code), o convierte archivos CSV con herramientas como <code class="language-plaintext highlighter-rouge">csvlook</code> (csvkit) o Pandoc.</li>
+</ul>
+
+<hr>
+
+<h2 id="12-erros-comuns">12. Errores comunes</h2>
+
+<h3 class="no_toc" id="121-esquecer-a-linha-separadora">12.1 Falta la fila separadora</h3>
+<p>Incorrecto:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Idade |
+| João | 35 |
+</code></pre></div></div>
+
+<p>Correcto:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Idade |
+| --- | --- |
+| João | 35 |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="122-esquecer-a-linha-em-branco-antes-da-tabela">12.2 Falta una línea en blanco antes de la tabla</h3>
+<p>Incorrecto (la tabla puede no representarse):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Veja a tabela abaixo:
+| Nome | Idade |
+| --- | --- |
+| João | 35 |
+</code></pre></div></div>
+
+<p>Correcto:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Veja a tabela abaixo:
+
+| Nome | Idade |
+| --- | --- |
+| João | 35 |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="123-quantidade-inconsistente-de-colunas">12.3 Número inconsistente de columnas</h3>
+<p>Evite:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Idade | Cidade |
+| --- | --- | --- |
+| João | 35 |
+</code></pre></div></div>
+
+<p>Lo ideal es:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Nome | Idade | Cidade |
+| --- | --- | --- |
+| João | 35 | Brasília |
+</code></pre></div></div>
+
+<p>Si una fila tiene <strong>más columnas</strong> que el encabezado, las celdas adicionales pueden descartarse. Si tiene <strong>menos</strong>, las celdas restantes se dejan vacías.</p>
+
+<h3 class="no_toc" id="124-usar--sem-escapar">12.4 Usar <code class="language-plaintext highlighter-rouge">|</code> sin escapar de él</h3>
+<p>Problema:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Comando | Resultado |
+| --- | --- |
+| <span class="sb">`A | B`</span> | Resultado |
+</code></pre></div></div>
+
+<p>Mejor:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Comando | Resultado |
+| --- | --- |
+| <span class="sb">`A \| B`</span> | Resultado |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="125-quebrar-a-linha-da-tabela-no-código-fonte">12.5 Romper línea de tabla en el código fuente</h3>
+<p>Incorrecto (la línea se dividió en dos):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Servidor | Descrição |
+| --- | --- |
+| srv01 | Servidor de
+aplicações internas |
+</code></pre></div></div>
+
+<p>Correcto (una línea de origen por fila de la tabla, con <code class="language-plaintext highlighter-rouge">&lt;br&gt;</code> si necesita un salto de línea visual):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Servidor | Descrição |
+| --- | --- |
+| srv01 | Servidor de<span class="nt">&lt;br&gt;</span>aplicações internas |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="126-separador-com-menos-de-três-hífens">12.6 Usar un separador con menos de tres guiones</h3>
+<p>Algunos renderizadores aceptan menos guiones, pero otros no. Utilice siempre <code class="language-plaintext highlighter-rouge">---</code> o más.</p>
+
+<hr>
+
+<h2 id="13-modelos-para-copiar">13. Plantillas copiables</h2>
+
+<h3 class="no_toc" id="131-tabela-simples">13.1 Tabla simple</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Coluna 1 | Coluna 2 | Coluna 3 |
+| :--- | :--- | :--- |
+| Valor | Valor | Valor |
+| Valor | Valor | Valor |
+| Valor | Valor | Valor |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="132-documentação-técnica-chave-e-valor">13.2 Documentación técnica (pares clave-valor)</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Item | Valor |
+| :--- | :--- |
+| <span class="gs">**Servidor**</span> | <span class="sb">`srv01`</span> |
+| <span class="gs">**IP**</span> | <span class="sb">`10.0.10.10`</span> |
+| <span class="gs">**Sistema operacional**</span> | Rocky Linux 9 |
+| <span class="gs">**Função**</span> | Servidor Web |
+| <span class="gs">**Porta**</span> | <span class="sb">`443/TCP`</span> |
+| <span class="gs">**Status**</span> | Ativo |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="133-serviços">13.3 Servicios</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Serviço | Host | Porta | Status |
+| :--- | :--- | ---: | :---: |
+| SSH | <span class="sb">`srv01`</span> | 22 | OK |
+| HTTP | <span class="sb">`srv01`</span> | 80 | OK |
+| HTTPS | <span class="sb">`srv01`</span> | 443 | OK |
+| DNS | <span class="sb">`srv02`</span> | 53 | OK |
+</code></pre></div></div>
+
+<h3 class="no_toc" id="134-troubleshooting">13.4 Solución de problemas</h3>
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Problema | Comando | Resultado esperado | Ação |
+| :--- | :--- | :--- | :--- |
+| Serviço parado | <span class="sb">`systemctl status nginx`</span> | <span class="sb">`active (running)`</span> | Iniciar serviço |
+| Porta fechada | <span class="sb">`ss -lntp`</span> | Porta em <span class="sb">`LISTEN`</span> | Verificar serviço |
+| DNS falhando | <span class="sb">`dig exemplo.com`</span> | Resposta DNS | Verificar DNS |
+| Disco cheio | <span class="sb">`df -h`</span> | Uso abaixo de 90% | Liberar espaço |
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="14-checklist">14. Lista de verificación</h2>
+
+<p>Antes de finalizar una tabla Markdown, verifique que:</p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Hay una línea en blanco antes de la tabla.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Hay una línea de encabezado.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Hay una línea separadora con al menos tres guiones por columna.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Las columnas están separadas por <code class="language-plaintext highlighter-rouge">|</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Cada fila tiene la cantidad esperada de columnas.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Cada fila de la tabla está en una sola línea de código fuente.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>La alineación es correcta (números a la derecha).</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Los comandos, las direcciones IP y los puertos están entre comillas invertidas.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Las URL y los enlaces son correctos.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Los caracteres <code class="language-plaintext highlighter-rouge">|</code> dentro de las celdas se escaparon cuando fue necesario.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>No se exponen datos sensibles (contraseñas, tokens ni claves).</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>La tabla sigue siendo legible en pantallas más pequeñas.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>El renderizador admite las funciones utilizadas.</li>
+</ul>
+
+<hr>
+
+<h2 id="15-referência-rápida">15. Referencia rápida</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Sintaxis</th>
+      <th style="text-align: left">Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">---</code></td>
+      <td style="text-align: left">Columna con alineación estándar (línea separadora)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">:---</code></td>
+      <td style="text-align: left">Alineación izquierda</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">---:</code></td>
+      <td style="text-align: left">Alineación derecha</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">:---:</code></td>
+      <td style="text-align: left">Alineación central</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">`texto`</code></td>
+      <td style="text-align: left">Código en línea</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">**texto**</code></td>
+      <td style="text-align: left">Negrita</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">*texto*</code></td>
+      <td style="text-align: left">Cursiva</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">~~texto~~</code></td>
+      <td style="text-align: left">Tachado (GFM)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">[texto](URL)</code></td>
+      <td style="text-align: left">Enlace</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">&lt;br&gt;</code></td>
+      <td style="text-align: left">Salto de línea dentro de la celda</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">\|</code></td>
+      <td style="text-align: left">Barra vertical literal</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">&amp;#124;</code></td>
+      <td style="text-align: left">Barra vertical literal (entidad HTML)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">&#123;: .classe }</code></td>
+      <td style="text-align: left">Clase CSS en tabla (Kramdown)</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="exemplo-completo">Ejemplo completo</h2>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># Servidores</span>
+
+| Servidor | IP | Sistema | Porta | Função | Status |
+| :--- | :--- | :--- | ---: | :--- | :---: |
+| <span class="sb">`srv-web01`</span> | <span class="sb">`10.0.10.10`</span> | Rocky Linux 9 | 443 | Web | OK |
+| <span class="sb">`srv-db01`</span> | <span class="sb">`10.0.10.20`</span> | Rocky Linux 9 | 3306 | Banco | OK |
+| <span class="sb">`srv-dns01`</span> | <span class="sb">`10.0.10.30`</span> | Debian 13 | 53 | DNS | OK |
+| <span class="sb">`srv-proxy01`</span> | <span class="sb">`10.0.10.40`</span> | Rocky Linux 9 | 8080 | Proxy | ATENÇÃO |
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Servidor</th>
+      <th style="text-align: left">IP</th>
+      <th style="text-align: left">Sistema</th>
+      <th style="text-align: right">Puerto</th>
+      <th style="text-align: left">Función</th>
+      <th style="text-align: center">Estado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">srv-web01</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10.0.10.10</code></td>
+      <td style="text-align: left">Rocky Linux 9</td>
+      <td style="text-align: right">443</td>
+      <td style="text-align: left">Web</td>
+      <td style="text-align: center">OK</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">srv-db01</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10.0.10.20</code></td>
+      <td style="text-align: left">Rocky Linux 9</td>
+      <td style="text-align: right">3306</td>
+      <td style="text-align: left">Base de datos</td>
+      <td style="text-align: center">OK</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">srv-dns01</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10.0.10.30</code></td>
+      <td style="text-align: left">Debian 13</td>
+      <td style="text-align: right">53</td>
+      <td style="text-align: left">DNS</td>
+      <td style="text-align: center">OK</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">srv-proxy01</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">10.0.10.40</code></td>
+      <td style="text-align: left">Rocky Linux 9</td>
+      <td style="text-align: right">8080</td>
+      <td style="text-align: left">Proxy</td>
+      <td style="text-align: center">Atención</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="conclusão">Conclusión</h2>
+
+<p>Las tablas Markdown son simples pero muy útiles para la documentación técnica.</p>
+
+<p>La estructura fundamental es:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Cabeçalho 1 | Cabeçalho 2 |
+| :--- | :--- |
+| Valor 1 | Valor 2 |
+</code></pre></div></div>
+
+<p>Las características principales son:</p>
+
+<ul>
+  <li>definición de columnas y alineación;</li>
+  <li>formato de texto, código en línea y enlaces;</li>
+  <li>documentación de servidores, redes y API;</li>
+  <li>solución de problemas e inventarios;</li>
+  <li>comparación de tecnologías;</li>
+  <li>uso en archivos README, sitios Jekyll y GitHub Pages.</li>
+</ul>
+
+<p>Para la documentación técnica, prefiere tablas sencillas, coherentes y fáciles de leer tanto en el código fuente como en el HTML generado. Cuando necesites funciones que Markdown no ofrece (celdas combinadas, anchos fijos o varias líneas), usa una tabla HTML.</p>

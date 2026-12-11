@@ -1,0 +1,437 @@
+---
+layout: default
+validation: pending-lab
+description: Configuración y diagnóstico del cliente NFS en Windows 10 y 11, con atención
+  al mapeo de identidad.
+title: Cliente NFS en Windows 10/11
+lang: es
+translation_of: /linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
+permalink: /es/linux/armazenamento/nfs/cliente-nfs-windows-10-11.html
+---
+<blockquote>
+  <p><strong>Ejemplo ficticio:</strong> los nombres de ejemplo usan example.com y las direcciones IP están reservadas para documentación. Adapta y valida la configuración en un laboratorio antes de usarla. Estas direcciones no son adecuadas para pruebas en Internet.</p>
+</blockquote>
+
+<h1 class="no_toc" id="cliente-nfs-no-windows-1011">Cliente NFS en Windows 10/11</h1>
+
+<blockquote>
+  <p>Tutorial para instalar y configurar un cliente NFS en Windows 10 y Windows 11.</p>
+</blockquote>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objetivo</a></li>
+  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Escenario</a></li>
+  <li><a href="#pr%C3%A9-requisitos" id="markdown-toc-pré-requisitos">Requisitos previos</a></li>
+  <li><a href="#verificar-conectividade" id="markdown-toc-verificar-conectividade">Verificar la conectividad</a></li>
+  <li><a href="#instalar-o-cliente-nfs" id="markdown-toc-instalar-o-cliente-nfs">Instalar el cliente NFS</a></li>
+  <li><a href="#reiniciar-o-windows" id="markdown-toc-reiniciar-o-windows">Reiniciar Windows</a></li>
+  <li><a href="#confirmar-a-instala%C3%A7%C3%A3o" id="markdown-toc-confirmar-a-instalação">Confirmar la instalación</a></li>
+  <li><a href="#verificar-o-servi%C3%A7o" id="markdown-toc-verificar-o-serviço">Verificar el servicio</a></li>
+  <li><a href="#montar-o-compartilhamento" id="markdown-toc-montar-o-compartilhamento">Montar el recurso compartido</a></li>
+  <li><a href="#confirmar-a-montagem" id="markdown-toc-confirmar-a-montagem">Confirmar el montaje</a></li>
+  <li><a href="#ler-arquivos" id="markdown-toc-ler-arquivos">Leer archivos</a></li>
+  <li><a href="#criar-um-arquivo" id="markdown-toc-criar-um-arquivo">Crear un archivo</a></li>
+  <li><a href="#criar-um-diret%C3%B3rio" id="markdown-toc-criar-um-diretório">Crear un directorio</a></li>
+  <li><a href="#remover-um-arquivo" id="markdown-toc-remover-um-arquivo">Eliminar un archivo</a></li>
+  <li><a href="#desmontar-o-compartilhamento" id="markdown-toc-desmontar-o-compartilhamento">Desmontar el recurso compartido</a></li>
+  <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Comandos útiles</a></li>
+  <li><a href="#solu%C3%A7%C3%A3o-de-problemas" id="markdown-toc-solução-de-problemas">Solución de problemas</a>    <ul>
+      <li><a href="#a-porta-do-nfs-n%C3%A3o-responde" id="markdown-toc-a-porta-do-nfs-não-responde">El puerto NFS no responde</a></li>
+      <li><a href="#erro" id="markdown-toc-erro">Error:</a></li>
+      <li><a href="#erro-1" id="markdown-toc-erro-1">Error:</a></li>
+      <li><a href="#erro-2" id="markdown-toc-erro-2">Error:</a></li>
+      <li><a href="#unidade-z-n%C3%A3o-existe" id="markdown-toc-unidade-z-não-existe">La unidad Z: no existe</a></li>
+    </ul>
+  </li>
+  <li><a href="#estrutura-final" id="markdown-toc-estrutura-final">Estructura final</a></li>
+  <li><a href="#pr%C3%B3ximos-passos" id="markdown-toc-próximos-passos">Próximos pasos</a></li>
+  <li><a href="#escrita-e-mapeamento-de-identidade" id="markdown-toc-escrita-e-mapeamento-de-identidade">Escritura y mapeo de identidad</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objetivo</h2>
+
+<p>Al finalizar este tutorial, Windows podrá acceder a un recurso NFS exportado por un servidor Rocky Linux.</p>
+
+<p>En esta guía se configurará:</p>
+
+<ul>
+  <li>Cliente NFS de Windows</li>
+  <li>Montaje manual del recurso compartido</li>
+  <li>Pruebas de lectura y escritura</li>
+  <li>Desmontaje del recurso compartido</li>
+</ul>
+
+<blockquote>
+  <p>Este tutorial presupone que el servidor NFS ya está configurado.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="cenário">Escenario</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Equipo</th>
+      <th>IP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Servidor NFS</td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.16</code></td>
+    </tr>
+    <tr>
+      <td>Cliente Windows</td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.57</code></td>
+    </tr>
+    <tr>
+      <td>Recurso compartido</td>
+      <td><code class="language-plaintext highlighter-rouge">/dados</code></td>
+    </tr>
+    <tr>
+      <td>Unidad de red</td>
+      <td><code class="language-plaintext highlighter-rouge">Z:</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="pré-requisitos">Requisitos previos</h2>
+
+<ul>
+  <li>Windows 10 Pro, Enterprise o Education</li>
+  <li>Windows 11 Pro, Enterprise o Education</li>
+  <li>Acceso administrativo al equipo</li>
+  <li>Conectividad con el servidor NFS</li>
+</ul>
+
+<hr>
+
+<h2 id="verificar-conectividade">Verificar la conectividad</h2>
+
+<p>Abre PowerShell y prueba la comunicación con el servidor:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Test-NetConnection</span><span class="w"> </span><span class="nx">192.0.2.16</span><span class="w"> </span><span class="nt">-Port</span><span class="w"> </span><span class="nx">2049</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>TcpTestSucceeded : True
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="instalar-o-cliente-nfs">Instalar el cliente NFS</h2>
+
+<p>Abre <strong>PowerShell como administrador</strong>.</p>
+
+<p>Instala la característica:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Enable-WindowsOptionalFeature</span><span class="w"> </span><span class="nt">-Online</span><span class="w"> </span><span class="nt">-FeatureName</span><span class="w"> </span><span class="nx">ServicesForNFS-ClientOnly</span><span class="w"> </span><span class="nt">-All</span><span class="w">
+</span></code></pre></div></div>
+
+<p>También puedes instalarla desde la interfaz gráfica:</p>
+
+<ol>
+  <li>Panel de control</li>
+  <li>Programas y características</li>
+  <li>Activar o desactivar las características de Windows</li>
+  <li>Selecciona <strong>Servicios para NFS</strong></li>
+  <li>Haz clic en <strong>Aceptar</strong></li>
+</ol>
+
+<hr>
+
+<h2 id="reiniciar-o-windows">Reiniciar Windows</h2>
+
+<p>Después de la instalación, reinicia el equipo.</p>
+
+<hr>
+
+<h2 id="confirmar-a-instalação">Confirmar la instalación</h2>
+
+<p>En PowerShell:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-WindowsOptionalFeature</span><span class="w"> </span><span class="nt">-Online</span><span class="w"> </span><span class="nt">-FeatureName</span><span class="w"> </span><span class="nx">ServicesForNFS-ClientOnly</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>State : Enabled
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-o-serviço">Verificar el servicio</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Service</span><span class="w"> </span><span class="nx">NfsClnt</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Status : Running
+</code></pre></div></div>
+
+<p>Si el servicio está detenido:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Start-Service</span><span class="w"> </span><span class="nx">NfsClnt</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="montar-o-compartilhamento">Montar el recurso compartido</h2>
+
+<p>Abre una sesión de PowerShell; no se requieren privilegios de administrador.</p>
+
+<p>Monta el recurso compartido:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Z: agora está conectado a \\192.0.2.16\dados
+
+O comando foi concluído com êxito.
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="confirmar-a-montagem">Confirmar el montaje</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-PSDrive</span><span class="w"> </span><span class="nx">Z</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Name Used (GB) Free (GB) Provider
+---- --------- --------- --------
+Z      ...       ...     FileSystem
+</code></pre></div></div>
+
+<p>También puedes listar el contenido:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ChildItem</span><span class="w"> </span><span class="nx">Z:\</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>arquivo1.txt
+arquivo2.txt
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="ler-arquivos">Leer archivos</h2>
+
+<p>Muestra un archivo:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Content</span><span class="w"> </span><span class="nx">Z:\arquivo1.txt</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Arquivo 1
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="criar-um-arquivo">Crear un archivo</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s2">"Arquivo criado pelo Windows"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Out-File</span><span class="w"> </span><span class="nx">Z:\windows.txt</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Después, comprueba el archivo:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Content</span><span class="w"> </span><span class="nx">Z:\windows.txt</span><span class="w">
+</span></code></pre></div></div>
+
+<blockquote>
+  <p>Si recibes el mensaje <strong>Access Denied</strong>, comprueba los permisos configurados en el servidor NFS.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="criar-um-diretório">Crear un directorio</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">New-Item</span><span class="w"> </span><span class="nx">Z:\NovaPasta</span><span class="w"> </span><span class="nt">-ItemType</span><span class="w"> </span><span class="nx">Directory</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="remover-um-arquivo">Eliminar un archivo</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Remove-Item</span><span class="w"> </span><span class="nx">Z:\windows.txt</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="desmontar-o-compartilhamento">Desmontar el recurso compartido</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">umount.exe</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Desconectando Z:
+</code></pre></div></div>
+
+<p>Confirma:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-PSDrive</span><span class="w"> </span><span class="nx">Z</span><span class="w">
+</span></code></pre></div></div>
+
+<p>El comando debería indicar que la unidad no existe.</p>
+
+<hr>
+
+<h2 id="comandos-úteis">Comandos útiles</h2>
+
+<p>Montar:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Desmontar:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">umount.exe</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Verifica la unidad:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-PSDrive</span><span class="w"> </span><span class="nx">Z</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Lista los archivos:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ChildItem</span><span class="w"> </span><span class="nx">Z:\</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Lee un archivo:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Content</span><span class="w"> </span><span class="nx">Z:\arquivo1.txt</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="solução-de-problemas">Solución de problemas</h2>
+
+<h3 id="a-porta-do-nfs-não-responde">El puerto NFS no responde</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Test-NetConnection</span><span class="w"> </span><span class="nx">192.0.2.16</span><span class="w"> </span><span class="nt">-Port</span><span class="w"> </span><span class="nx">2049</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Si el comando devuelve:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>TcpTestSucceeded : False
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<ul>
+  <li>Firewall del servidor</li>
+  <li>El servicio <code class="language-plaintext highlighter-rouge">nfs-server</code></li>
+  <li>Conectividad de red</li>
+</ul>
+
+<hr>
+
+<h3 id="erro">Error:</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount.exe não é reconhecido
+</code></pre></div></div>
+
+<p>Verifica si está instalado <strong>Servicios para NFS</strong>:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-WindowsOptionalFeature</span><span class="w"> </span><span class="nt">-Online</span><span class="w"> </span><span class="nt">-FeatureName</span><span class="w"> </span><span class="nx">ServicesForNFS-ClientOnly</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h3 id="erro-1">Error:</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Client for NFS não inicia
+</code></pre></div></div>
+
+<p>Verifica el servicio:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Service</span><span class="w"> </span><span class="nx">NfsClnt</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Si es necesario:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Start-Service</span><span class="w"> </span><span class="nx">NfsClnt</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Si el servicio sigue sin iniciarse, reinicia Windows.</p>
+
+<hr>
+
+<h3 id="erro-2">Error:</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Access is denied
+</code></pre></div></div>
+
+<p>Verifica en el servidor:</p>
+
+<ul>
+  <li>Permisos del directorio exportado</li>
+  <li>UID/GID</li>
+  <li><code class="language-plaintext highlighter-rouge">root_squash</code></li>
+  <li><code class="language-plaintext highlighter-rouge">anonuid</code></li>
+  <li><code class="language-plaintext highlighter-rouge">anongid</code></li>
+</ul>
+
+<hr>
+
+<h3 id="unidade-z-não-existe">La unidad Z: no existe</h3>
+
+<p>Vuelve a montar el recurso:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="estrutura-final">Estructura final</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidor Rocky Linux
+192.0.2.16
+        │
+        │ NFS
+        ▼
+Windows 10/11
+        │
+        ▼
+Unidad Z:
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="próximos-passos">Próximos pasos</h2>
+
+<p>Al finalizar este tutorial, se recomienda estudiar:</p>
+
+<ol>
+  <li>Permisos POSIX</li>
+  <li>UID y GID</li>
+  <li><code class="language-plaintext highlighter-rouge">root_squash</code></li>
+  <li><code class="language-plaintext highlighter-rouge">no_root_squash</code></li>
+  <li><code class="language-plaintext highlighter-rouge">anonuid</code></li>
+  <li><code class="language-plaintext highlighter-rouge">anongid</code></li>
+  <li>Mapeo de identidad</li>
+  <li>NFSv3 frente a NFSv4</li>
+  <li>Seguridad en entornos NFS</li>
+</ol>
+
+<h2 id="escrita-e-mapeamento-de-identidade">Escritura y mapeo de identidad</h2>
+
+<p><code class="language-plaintext highlighter-rouge">rw</code> no sustituye los permisos del servidor. Comprueba los UID/GID numéricos, la pertenencia a grupos, la umask y las ACL antes de dar por hecho que se puede escribir. Ejecuta los ejemplos de creación de archivos como la identidad autorizada; root remoto sigue sujeto a <code class="language-plaintext highlighter-rouge">root_squash</code>. En Windows, confirma qué funciones están disponibles en la edición instalada y cómo el cliente NFS mapea las identidades. La identidad anónima no equivale automáticamente a la del usuario autorizado. No habilites <code class="language-plaintext highlighter-rouge">no_root_squash</code> como solución genérica.</p>
+
+<p>Consulta <a href="{{ "/es/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html" | relative_url }}#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita">identidades y autorización en el servidor</a>. Las pruebas de aceptación y denegación en clientes Linux y Windows siguen pendientes de laboratorio.</p>

@@ -1,0 +1,215 @@
+---
+layout: default
+description: Guía de instalación de Zabbix Server y los componentes necesarios para la monitorización.
+title: Instalación de Zabbix Server con PostgreSQL en Rocky Linux 9
+lang: es
+translation_of: /monitoramento/instalacao-zabbix-server.html
+permalink: /es/monitoramento/instalacao-zabbix-server.html
+---
+<h1 class="no_toc" id="instalação-do-zabbix-server-com-postgresql-no-rocky-linux-9">Instalación de Zabbix Server con PostgreSQL en Rocky Linux 9</h1>
+
+<p>Este tutorial muestra una instalación básica de Zabbix Server con PostgreSQL como base de datos.</p>
+
+<p>Para monitorizar otros servidores, consulta también:</p>
+
+<ul>
+  <li><a href="{{ "/es/monitoramento/instalacao-zabbix-agent-linux.html" | relative_url }}">Instalación del agente Zabbix en Linux</a></li>
+  <li><a href="{{ "/es/monitoramento/instalacao-zabbix-agent-windows.html" | relative_url }}">Instalación del agente Zabbix en Windows</a></li>
+</ul>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#adicionar-o-reposit%C3%B3rio-do-zabbix" id="markdown-toc-adicionar-o-repositório-do-zabbix">Agregar el repositorio de Zabbix</a></li>
+  <li><a href="#instalar-os-pacotes" id="markdown-toc-instalar-os-pacotes">Instalar los paquetes</a></li>
+  <li><a href="#instalar-postgresql" id="markdown-toc-instalar-postgresql">Instalar PostgreSQL</a></li>
+  <li><a href="#criar-banco-de-dados" id="markdown-toc-criar-banco-de-dados">Crear la base de datos</a></li>
+  <li><a href="#importar-o-schema-do-zabbix" id="markdown-toc-importar-o-schema-do-zabbix">Importar el esquema de Zabbix</a></li>
+  <li><a href="#configurar-o-zabbix-server" id="markdown-toc-configurar-o-zabbix-server">Configurar Zabbix Server</a></li>
+  <li><a href="#iniciar-servi%C3%A7os" id="markdown-toc-iniciar-serviços">Iniciar los servicios</a></li>
+  <li><a href="#liberar-firewall" id="markdown-toc-liberar-firewall">Permitir HTTP en el firewall</a></li>
+  <li><a href="#acessar-interface-web" id="markdown-toc-acessar-interface-web">Acceder a la interfaz web</a></li>
+  <li><a href="#login-padr%C3%A3o" id="markdown-toc-login-padrão">Inicio de sesión predeterminado</a></li>
+  <li><a href="#verifica%C3%A7%C3%B5es-%C3%BAteis" id="markdown-toc-verificações-úteis">Comprobaciones útiles</a></li>
+  <li><a href="#servi%C3%A7os-principais" id="markdown-toc-serviços-principais">Servicios principales</a></li>
+</ul>
+
+<hr>
+<h2 id="adicionar-o-repositório-do-zabbix">Agregar el repositorio de Zabbix</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpm <span class="nt">-Uvh</span> https://repo.zabbix.com/zabbix/7.0/rhel/9/x86_64/zabbix-release-latest-7.0.el9.noarch.rpm
+
+dnf clean all
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="instalar-os-pacotes">Instalar los paquetes</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> <span class="se">\</span>
+zabbix-server-pgsql <span class="se">\</span>
+zabbix-web-pgsql <span class="se">\</span>
+zabbix-nginx-conf <span class="se">\</span>
+zabbix-sql-scripts <span class="se">\</span>
+zabbix-selinux-policy <span class="se">\</span>
+zabbix-agent
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="instalar-postgresql">Instalar PostgreSQL</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> postgresql-server
+</code></pre></div></div>
+
+<p>Inicializa la base de datos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>postgresql-setup <span class="nt">--initdb</span>
+</code></pre></div></div>
+
+<p>Habilita el servicio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable</span> <span class="nt">--now</span> postgresql
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status postgresql
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="criar-banco-de-dados">Crear la base de datos</h2>
+
+<p>Accede a PostgreSQL:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-u</span> postgres psql
+</code></pre></div></div>
+
+<p>Crea el usuario:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">USER</span> <span class="n">zabbix</span> <span class="k">WITH</span> <span class="n">PASSWORD</span> <span class="s1">'SUBSTITUA_POR_SENHA_PROPRIA'</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Crea la base de datos:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">DATABASE</span> <span class="n">zabbix</span> <span class="k">OWNER</span> <span class="n">zabbix</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Concede los permisos:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">GRANT</span> <span class="k">ALL</span> <span class="k">PRIVILEGES</span> <span class="k">ON</span> <span class="k">DATABASE</span> <span class="n">zabbix</span> <span class="k">TO</span> <span class="n">zabbix</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Sal:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">\</span><span class="n">q</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="importar-o-schema-do-zabbix">Importar el esquema de Zabbix</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>zcat /usr/share/zabbix/sql-scripts/postgresql/server.sql.gz | <span class="se">\</span>
+<span class="nv">PGPASSWORD</span><span class="o">=</span><span class="s1">'SUBSTITUA_POR_SENHA_PROPRIA'</span> psql <span class="nt">-U</span> zabbix <span class="nt">-d</span> zabbix
+</code></pre></div></div>
+
+<p>La importación puede tardar unos minutos.</p>
+
+<hr>
+
+<h2 id="configurar-o-zabbix-server">Configurar Zabbix Server</h2>
+
+<p>Edita:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi /etc/zabbix/zabbix_server.conf
+</code></pre></div></div>
+
+<p>Busca:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DBPassword=
+</code></pre></div></div>
+
+<p>Cambia:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DBPassword=SUBSTITUA_POR_SENHA_PROPRIA
+</code></pre></div></div>
+
+<p>Guarda el archivo.</p>
+
+<hr>
+
+<h2 id="iniciar-serviços">Iniciar los servicios</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable</span> <span class="nt">--now</span> zabbix-server
+systemctl <span class="nb">enable</span> <span class="nt">--now</span> zabbix-agent
+systemctl <span class="nb">enable</span> <span class="nt">--now</span> nginx
+systemctl <span class="nb">enable</span> <span class="nt">--now</span> php-fpm
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status zabbix-server
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="liberar-firewall">Permitir HTTP en el firewall</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-service</span><span class="o">=</span>http
+
+firewall-cmd <span class="nt">--reload</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="acessar-interface-web">Acceder a la interfaz web</h2>
+
+<p>Abre en el navegador:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://IP_DO_SERVIDOR
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://192.0.2.35
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="login-padrão">Inicio de sesión predeterminado</h2>
+
+<p>Cambia la contraseña predeterminada en el primer inicio de sesión. Las contraseñas de este tutorial son ejemplos; sustitúyelas por credenciales propias, seguras y exclusivas. No guardes secretos en repositorios públicos ni copies comandos con contraseñas en historiales de shell o registros compartidos.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuario: Admin
+Contraseña: zabbix
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificações-úteis">Comprobaciones útiles</h2>
+
+<p>Consulta los registros del servidor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tail</span> <span class="nt">-f</span> /var/log/zabbix/zabbix_server.log
+</code></pre></div></div>
+
+<p>Verifica el puerto:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tulpn</span> | <span class="nb">grep </span>10051
+</code></pre></div></div>
+
+<p>Verifica el acceso a la base de datos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-u</span> postgres psql
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="serviços-principais">Servicios principales</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status zabbix-server
+systemctl status zabbix-agent
+systemctl status postgresql
+systemctl status nginx
+systemctl status php-fpm
+</code></pre></div></div>

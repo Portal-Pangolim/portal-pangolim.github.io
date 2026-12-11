@@ -1,0 +1,178 @@
+---
+layout: default
+sanitization: review-required
+description: "Recopilación de registros y generación de un paquete de diagnóstico para WatchGuard NDR Collection Agent."
+title: "Recopilación de registros de WatchGuard NDR Collection Agent (Linux)"
+lang: es
+translation_of: /watchguard/watchguardndrcollectionagent.html
+permalink: /es/watchguard/watchguardndrcollectionagent.html
+---
+<h1 class="no_toc" id="coleta-de-logs-do-watchguard-ndr-collection-agent-linux">Recopilación de registros de WatchGuard NDR Collection Agent (Linux)</h1>
+
+<blockquote>
+  <p><strong>Ejemplos ficticios:</strong> utilice un host autorizado en lugar de <code class="language-plaintext highlighter-rouge">collector.example.com</code> y sustituya <code class="language-plaintext highlighter-rouge">&lt;ARQUIVO-DIAGNOSTICO&gt;</code> por el nombre real del archivo generado. La captura operativa se retiró de la versión actual; el bloque siguiente es solo ilustrativo.</p>
+</blockquote>
+
+<p>Este procedimiento explica cómo generar el paquete oficial de diagnóstico para <strong>WatchGuard NDR Collection Agent</strong> en servidores Linux. El soporte de WatchGuard utiliza el paquete para investigar fallas de comunicación, problemas de Heartbeat, captura de flujos y conectividad.</p>
+
+<blockquote>
+  <p><strong>Importante</strong></p>
+
+  <p>El script <strong>no recopila registros de una fecha específica</strong>. Genera un paquete con el estado actual del Collection Agent, incluidos los registros y la configuración existentes, las pruebas de conectividad y una captura temporal de red.<br> <br></p>
+</blockquote>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#1-acessar-o-servidor" id="markdown-toc-1-acessar-o-servidor">1. Acceder al servidor</a></li>
+  <li><a href="#3-gerar-o-pacote-de-diagn%C3%B3stico" id="markdown-toc-3-gerar-o-pacote-de-diagnóstico">3. Generar el paquete de diagnóstico</a></li>
+  <li><a href="#4-localizar-o-pacote-gerado" id="markdown-toc-4-localizar-o-pacote-gerado">4. Localice el paquete generado</a></li>
+  <li><a href="#5-baixar-o-arquivo-para-o-computador" id="markdown-toc-5-baixar-o-arquivo-para-o-computador">5. Descargar el archivo al equipo</a></li>
+  <li><a href="#verifica%C3%A7%C3%B5es-opcionais" id="markdown-toc-verificações-opcionais">Verificaciones opcionales</a> <ul>
+      <li><a href="#verificar-os-processos-do-collection-agent" id="markdown-toc-verificar-os-processos-do-collection-agent">Verificar los procesos del Collection Agent:</a></li>
+      <li><a href="#verificar-o-heartbeat" id="markdown-toc-verificar-o-heartbeat">Verificar el Heartbeat</a></li>
+      <li><a href="#procurar-erros-de-heartbeat" id="markdown-toc-procurar-erros-de-heartbeat">Buscar errores en los registros de Heartbeat</a></li>
+      <li><a href="#verificar-os-logs-dispon%C3%ADveis" id="markdown-toc-verificar-os-logs-disponíveis">Verificar los registros disponibles</a></li>
+    </ul></li>
+  <li><a href="#checklist" id="markdown-toc-checklist">Lista de verificación</a></li>
+  <li><a href="#refer%C3%AAncias" id="markdown-toc-referências">Referencias</a></li>
+</ul>
+
+<hr>
+<h2 id="1-acessar-o-servidor">1. Acceder al servidor</h2>
+
+<p>Conéctese al servidor a través de SSH.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh root@collector.example.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-gerar-o-pacote-de-diagnóstico">3. Generar el paquete de diagnóstico</h2>
+
+<p>Ejecutar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> /opt/collector/scripts/collectorDiagnostics.sh
+</code></pre></div></div>
+
+<p>El script realiza automáticamente las siguientes tareas:</p>
+
+<ul>
+  <li>Verificación del firewall</li>
+  <li>Verificación de los servicios Nfcapd y Sfcapd</li>
+  <li>Prueba de conectividad con WatchGuard</li>
+  <li>Captura temporal de paquetes (<code class="language-plaintext highlighter-rouge">tcpdump</code>)</li>
+  <li>Recopilación de registros del Collection Agent</li>
+  <li>Generación del paquete oficial de diagnóstico</li>
+</ul>
+
+<p>Salida:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SALIDA ILUSTRATIVA - NO ES UNA CAPTURA DE UN ENTORNO
+collector.example.com
+sudo /opt/collector/scripts/collectorDiagnostics.sh
+Paquete generado: /opt/collector/staging/&lt;ARQUIVO-DIAGNOSTICO&gt;.lzo
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-localizar-o-pacote-gerado">4. Localizar el paquete generado</h2>
+
+<p>Liste los archivos más recientes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-lht</span> /opt/collector/staging/ | <span class="nb">head</span>
+</code></pre></div></div>
+
+<p>El archivo será similar a:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;ARQUIVO-DIAGNOSTICO&gt;.lzo
+</code></pre></div></div>
+
+<p>Envíe este archivo al soporte de WatchGuard.</p>
+
+<hr>
+
+<h2 id="5-baixar-o-arquivo-para-o-computador">5. Descargar el archivo al equipo</h2>
+
+<p>En Windows PowerShell, ejecute:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">scp</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">collector.example.com:/opt/collector/staging/</span><span class="err">&lt;</span><span class="nx">ARQUIVO-DIAGNOSTICO</span><span class="err">&gt;</span><span class="o">.</span><span class="nf">lzo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERPROFILE</span><span class="s2">\Downloads\"</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="verificações-opcionais">Verificaciones opcionales</h2>
+
+<h3 id="verificar-os-processos-do-collection-agent">Verificar los procesos del Collection Agent:</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps <span class="nt">-ef</span> | <span class="nb">grep</span> <span class="nt">-Ei</span> <span class="s1">'nfcapd|sfcapd|ndr_'</span> | <span class="nb">grep</span> <span class="nt">-v</span> <span class="nb">grep</span>
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/opt/collector/bin/nfcapd
+/opt/collector/bin/sfcapd
+/opt/collector/bin/ndr_nf_aggregator
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="verificar-o-heartbeat">Verificar el Heartbeat</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tail</span> <span class="nt">-50</span> /opt/collector/logs/ndr_heartbeat.log
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Sending Heartbeat
+heartbeat upload status 0
+</code></pre></div></div>
+
+<p>Un código de estado de <strong>0</strong> indica que el Heartbeat se envió correctamente.</p>
+
+<hr>
+
+<h3 id="procurar-erros-de-heartbeat">Buscar errores en los registros de Heartbeat</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-nEi</span> <span class="s1">'status [^0]$|error|fail|timeout|unable|refused'</span> <span class="se">\</span>
+/opt/collector/logs/ndr_heartbeat.log
+</code></pre></div></div>
+
+<p>Si el comando no devuelve ningún resultado, no se encontraron errores en el registro de Heartbeat.</p>
+
+<hr>
+
+<h3 id="verificar-os-logs-disponíveis">Verificar los registros disponibles</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-lht</span> /opt/collector/logs/
+</code></pre></div></div>
+
+<p>Los principales archivos de registro son:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">ndr_heartbeat.log</code></li>
+  <li><code class="language-plaintext highlighter-rouge">ndr_nf_aggregator.log</code></li>
+  <li><code class="language-plaintext highlighter-rouge">ndr_s3upload.log</code></li>
+  <li><code class="language-plaintext highlighter-rouge">collection.log</code></li>
+  <li><code class="language-plaintext highlighter-rouge">ndr_monitor_capture.log</code></li>
+  <li><code class="language-plaintext highlighter-rouge">syslog_cross_check.log</code></li>
+</ul>
+
+<hr>
+
+<h2 id="checklist">Lista de verificación</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Conectarse al servidor mediante SSH.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled> Ejecute <code class="language-plaintext highlighter-rouge">collectorDiagnostics.sh</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Localizar el archivo en <code class="language-plaintext highlighter-rouge">/opt/collector/staging/</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Descargar el archivo mediante <code class="language-plaintext highlighter-rouge">scp</code>.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Adjunte el archivo <code class="language-plaintext highlighter-rouge">.lzo</code> al ticket de soporte WatchGuard.</li>
+</ul>
+
+<hr>
+
+<h2 id="referências">Referencias</h2>
+
+<ul>
+  <li>WatchGuard NDR Collection Agent for Linux</li>
+  <li>WatchGuard Support — Troubleshooting the Collection Agent</li>
+  <li>Documentación oficial WatchGuard NDR</li>
+</ul>

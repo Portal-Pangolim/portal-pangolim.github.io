@@ -1,0 +1,801 @@
+---
+layout: default
+title: Guía práctica de Jekyll
+description: "Jekyll: una guía clara y completa, con ejemplos prácticos."
+lang: es
+translation_of: /programacao/jekyll/jekyll.html
+permalink: /es/programacao/jekyll/jekyll.html
+---
+<h1 class="no_toc" id="jekyll--guia-completo-e-didático">Jekyll — Guía clara y completa</h1>
+
+<blockquote>
+  <p>Guía práctica para aprender Jekyll y aplicar lo aprendido al <strong>Pangolim</strong> proyecto.</p>
+</blockquote>
+
+<hr>
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#1-o-que-%C3%A9-jekyll" id="markdown-toc-1-o-que-é-jekyll">1. ¿Qué es Jekyll?</a></li>
+  <li><a href="#2-jekyll-%C3%A9-um-framework" id="markdown-toc-2-jekyll-é-um-framework">2. ¿Jekyll es un framework?</a></li>
+  <li><a href="#3-jekyll-e-github-pages" id="markdown-toc-3-jekyll-e-github-pages">3. Jekyll y GitHub Pages</a></li>
+  <li><a href="#4-estrutura-b%C3%A1sica" id="markdown-toc-4-estrutura-básica">4. Estructura básica</a></li>
+  <li><a href="#5-_configyml" id="markdown-toc-5-_configyml">5. <code class="language-plaintext highlighter-rouge">_config.yml</code></a></li>
+  <li><a href="#6-front-matter" id="markdown-toc-6-front-matter">6. Front Matter</a></li>
+  <li><a href="#7-campos-do-front-matter" id="markdown-toc-7-campos-do-front-matter">7. Campos de Front Matter</a></li>
+  <li><a href="#8-markdown-dentro-do-jekyll" id="markdown-toc-8-markdown-dentro-do-jekyll">8. Markdown en Jekyll</a></li>
+  <li><a href="#9-markdown--jekyll" id="markdown-toc-9-markdown--jekyll">9. Markdown + Jekyll</a></li>
+  <li><a href="#10-layouts" id="markdown-toc-10-layouts">10. Layouts</a></li>
+  <li><a href="#11-como--content--funciona" id="markdown-toc-11-como--content--funciona">11. C&#243;mo <code class="language-plaintext highlighter-rouge">&#123;&#123; content }}</code> funciona</a></li>
+  <li><a href="#12-fluxo-de-processamento" id="markdown-toc-12-fluxo-de-processamento">12. Flujo de procesamiento</a></li>
+  <li><a href="#13-includes" id="markdown-toc-13-includes">13. Includes</a></li>
+  <li><a href="#14-por-que-usar-includes" id="markdown-toc-14-por-que-usar-includes">14. ¿Por qué usar includes?</a></li>
+  <li><a href="#15-liquid" id="markdown-toc-15-liquid">15. Liquid</a></li>
+  <li><a href="#16-vari%C3%A1veis-site-e-page" id="markdown-toc-16-variáveis-site-e-page">16. <code class="language-plaintext highlighter-rouge">site</code> y <code class="language-plaintext highlighter-rouge">page</code> variables</a></li>
+  <li><a href="#17-condicionais" id="markdown-toc-17-condicionais">17. Condicionales</a></li>
+  <li><a href="#18-loops-e-_data" id="markdown-toc-18-loops-e-_data">18. Bucles y <code class="language-plaintext highlighter-rouge">_data</code></a></li>
+  <li><a href="#19-collections" id="markdown-toc-19-collections">19. Colecciones</a></li>
+  <li><a href="#20-posts-assets-e-links" id="markdown-toc-20-posts-assets-e-links">20. Publicaciones, recursos y enlaces</a></li>
+  <li><a href="#21-permalinks-e-layouts-hier%C3%A1rquicos" id="markdown-toc-21-permalinks-e-layouts-hierárquicos">21. Enlaces permanentes y layouts anidados</a></li>
+  <li><a href="#22-navega%C3%A7%C3%A3o-e-%C3%ADndice-autom%C3%A1tico" id="markdown-toc-22-navegação-e-índice-automático">22. Navegación e índice automático</a></li>
+  <li><a href="#23-plugins-e-github-pages" id="markdown-toc-23-plugins-e-github-pages">23. Plugins y GitHub Pages</a></li>
+  <li><a href="#24-gemfile-e-bundler" id="markdown-toc-24-gemfile-e-bundler">24. Gemfile y Bundler</a></li>
+  <li><a href="#25-desenvolvimento-local" id="markdown-toc-25-desenvolvimento-local">25. Desarrollo local</a></li>
+  <li><a href="#26-estrutura-recomendada" id="markdown-toc-26-estrutura-recomendada">26. Estructura recomendada</a></li>
+  <li><a href="#27-exemplo-de-p%C3%A1gina-completa" id="markdown-toc-27-exemplo-de-página-completa">27. Ejemplo de página completa</a></li>
+  <li><a href="#28-_site-e-gitignore" id="markdown-toc-28-_site-e-gitignore">28. <code class="language-plaintext highlighter-rouge">_site</code> y <code class="language-plaintext highlighter-rouge">.gitignore</code></a></li>
+  <li><a href="#29-erros-comuns" id="markdown-toc-29-erros-comuns">29. Errores comunes</a></li>
+  <li><a href="#30-como-investigar-erros" id="markdown-toc-30-como-investigar-erros">30. Cómo investigar errores</a></li>
+  <li><a href="#31-git--jekyll" id="markdown-toc-31-git--jekyll">31. Git + Jekyll</a></li>
+  <li><a href="#32-ordem-de-estudo" id="markdown-toc-32-ordem-de-estudo">32. Orden de estudio</a></li>
+  <li><a href="#33-exerc%C3%ADcios-pr%C3%A1ticos" id="markdown-toc-33-exercícios-práticos">33. Ejercicios pr&#225;cticos</a></li>
+  <li><a href="#34-arquitetura-mental" id="markdown-toc-34-arquitetura-mental">34. Modelo mental</a></li>
+  <li><a href="#35-pr%C3%B3xima-etapa-recomendada" id="markdown-toc-35-próxima-etapa-recomendada">35. Próximos pasos recomendados</a></li>
+</ul>
+
+<h2 id="1-o-que-é-jekyll">1. ¿Qué es Jekyll?</h2>
+
+<p><strong>Jekyll</strong> es un generador de sitios estáticos escrito en Ruby. Convierte Markdown, HTML, CSS, JavaScript, imágenes, datos y plantillas en archivos HTML listos para publicar.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Arquivos do projeto
+        ↓
+      Jekyll
+        ↓
+   HTML estático
+        ↓
+    Navegador
+</code></pre></div></div>
+
+<p>Por ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pagina.md
+   ↓
+Jekyll + Layout + Liquid
+   ↓
+pagina.html
+</code></pre></div></div>
+
+<p>El navegador no ejecuta Ruby ni Jekyll: recibe únicamente el HTML, CSS, JavaScript e imágenes ya generados.</p>
+
+<h2 id="2-jekyll-é-um-framework">2. ¿Jekyll es un framework?</h2>
+
+<p>No exactamente. Jekyll es principalmente un generador de sitios estáticos (SSG): genera las páginas antes de servirlas.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Aplicação tradicional:
+Navegador → Servidor → Aplicação → Banco de dados → HTML
+
+Jekyll:
+Markdown → Jekyll → HTML → Servidor web → Navegador
+</code></pre></div></div>
+
+<p>Es adecuado para documentación, blogs, sitios personales, portales técnicos, bases de conocimiento y GitHub Pages.</p>
+
+<h2 id="3-jekyll-e-github-pages">3. Jekyll y GitHub Pages</h2>
+
+<p>GitHub Pages admite sitios Jekyll. En el proyecto Pangolim, el flujo de publicación puede ser así:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GitHub → Portal-Pangolim/portal-pangolim.github.io → GitHub Pages → Jekyll → Site publicado
+</code></pre></div></div>
+
+<p>GitHub Pages compila el sitio y publica el resultado.</p>
+
+<h2 id="4-estrutura-básica">4. Estructura básica</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>meu-site/
+├── _config.yml
+├── _layouts/
+├── _includes/
+├── _posts/
+├── _data/
+├── _sass/
+├── assets/
+├── images/
+├── index.md
+├── sobre.md
+└── Gemfile
+</code></pre></div></div>
+
+<p>Cada directorio tiene una funci&#243;n espec&#237;fica.</p>
+
+<h2 id="5-_configyml">5. <code class="language-plaintext highlighter-rouge">_config.yml</code></h2>
+
+<p><code class="language-plaintext highlighter-rouge">_config.yml</code> es el archivo principal de configuraci&#243;n de Jekyll.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">title</span><span class="pi">:</span> <span class="s">Pangolim</span>
+<span class="na">description</span><span class="pi">:</span> <span class="s">Base de conhecimento sobre Linux e infraestrutura</span>
+<span class="na">url</span><span class="pi">:</span> <span class="s2">"</span><span class="s">https://portal-pangolim.github.io"</span>
+</code></pre></div></div>
+
+<p>Puedes acceder a estos valores con Liquid:</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">site</span><span class="p">.</span><span class="nv">title</span><span class="w"> </span><span class="p">}}</span>
+<span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">site</span><span class="p">.</span><span class="nv">description</span><span class="w"> </span><span class="p">}}</span>
+</code></pre></div></div>
+
+<h2 id="6-front-matter">6. Front Matter</h2>
+
+<p>Front Matter es el bloque YAML al inicio de una página. Define los metadatos que se usan al generar el sitio.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Ansible</span>
+<span class="na">description</span><span class="pi">:</span> <span class="s">Guia de Ansible</span>
+<span class="nn">---</span>
+</code></pre></div></div>
+
+<p>Ejemplo completo:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Ansible</span>
+<span class="na">description</span><span class="pi">:</span> <span class="s">Guia de Ansible</span>
+<span class="nn">---</span>
+
+<span class="gh"># Ansible</span>
+
+Conteúdo da página.
+</code></pre></div></div>
+
+<h2 id="7-campos-do-front-matter">7. Campos de Front Matter</h2>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">layout</code>: define el layout, por ejemplo, <code class="language-plaintext highlighter-rouge">layout: default</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">title</code>: define el título de la página; puedes acceder a él con <code class="language-plaintext highlighter-rouge">&#123;&#123; page.title }}</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">description</code>: define la descripción de la página; puedes acceder a ella con <code class="language-plaintext highlighter-rouge">&#123;&#123; page.description }}</code>.</li>
+  <li>Variables personalizadas, como <code class="language-plaintext highlighter-rouge">categoria: DevOps</code> y <code class="language-plaintext highlighter-rouge">nivel: intermediário</code>.</li>
+</ul>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Ansible</span>
+<span class="na">categoria</span><span class="pi">:</span> <span class="s">DevOps</span>
+<span class="na">nivel</span><span class="pi">:</span> <span class="s">intermediário</span>
+<span class="nn">---</span>
+</code></pre></div></div>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">categoria</span><span class="w"> </span><span class="p">}}</span>
+</code></pre></div></div>
+
+<h2 id="8-markdown-dentro-do-jekyll">8. Markdown en Jekyll</h2>
+
+<p>Jekyll funciona bien con Markdown:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># Ansible</span>
+
+<span class="gu">## Introdução</span>
+
+O Ansible é uma ferramenta de automação.
+
+<span class="gu">## Comando básico</span>
+
+<span class="p">```</span><span class="nl">bash
+</span>ansible <span class="nt">--version</span>
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p>Jekyll convierte este contenido a HTML, por ejemplo, <code class="language-plaintext highlighter-rouge">&lt;h1&gt;Ansible&lt;/h1&gt;</code> y <code class="language-plaintext highlighter-rouge">&lt;h2&gt;Introdução&lt;/h2&gt;</code>.</p>
+
+<h2 id="9-markdown--jekyll">9. Markdown + Jekyll</h2>
+
+<p>Una página típica puede ser <code class="language-plaintext highlighter-rouge">ansible-playbooks.md</code>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Ansible - Playbooks</span>
+<span class="na">description</span><span class="pi">:</span> <span class="s">Guia de Playbooks do Ansible.</span>
+<span class="nn">---</span>
+
+<span class="gh"># Playbooks</span>
+
+<span class="gu">## Estrutura</span>
+
+<span class="p">```</span><span class="nl">yaml
+</span><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Teste</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">all</span>
+  <span class="na">tasks</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar hostname</span>
+      <span class="na">command</span><span class="pi">:</span> <span class="s">hostname</span>
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p>Jekyll combina Front Matter, Markdown, layouts y Liquid para producir HTML.</p>
+
+<h2 id="10-layouts">10. Layouts</h2>
+
+<p>Los layouts son plantillas reutilizables y suelen guardarse en <code class="language-plaintext highlighter-rouge">_layouts/</code>. Un layout sencillo en <code class="language-plaintext highlighter-rouge">_layouts/default.html</code> podr&#237;a verse as&#237;:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="nt">&lt;html</span> <span class="na">lang=</span><span class="s">"pt-BR"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;head&gt;</span>
+  <span class="nt">&lt;title&gt;</span>&#123;&#123; page.title }}<span class="nt">&lt;/title&gt;</span>
+<span class="nt">&lt;/head&gt;</span>
+<span class="nt">&lt;body&gt;</span>
+  <span class="nt">&lt;header&gt;</span>
+    <span class="nt">&lt;h1&gt;</span>Pangolim<span class="nt">&lt;/h1&gt;</span>
+  <span class="nt">&lt;/header&gt;</span>
+  <span class="nt">&lt;main&gt;</span>
+    &#123;&#123; content }}
+  <span class="nt">&lt;/main&gt;</span>
+<span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">&#123;&#123; content }}</code> representa el contenido de la página procesada.</p>
+
+<h2 id="11-como--content--funciona">11. C&#243;mo <code class="language-plaintext highlighter-rouge">&#123;&#123; content }}</code> funciona</h2>
+
+<p>Para esta p&#225;gina:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Linux</span>
+<span class="nn">---</span>
+
+<span class="gh"># Linux</span>
+
+Estudo de Linux.
+</code></pre></div></div>
+
+<p>Jekyll reemplaza <code class="language-plaintext highlighter-rouge">&#123;&#123; content }}</code> por el HTML generado a partir del Markdown.</p>
+
+<h2 id="12-fluxo-de-processamento">12. Flujo de procesamiento</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>linux.md
+   │
+   ├── Front Matter
+   ├── Markdown
+   ▼
+ Jekyll
+   ├── Layout
+   ├── Liquid
+   ├── Configuração
+   └── Assets
+   ▼
+ HTML
+</code></pre></div></div>
+
+<h2 id="13-includes">13. Includes</h2>
+
+<p>Los includes son fragmentos HTML reutilizables que suelen guardarse en <code class="language-plaintext highlighter-rouge">_includes/</code>.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">&lt;!-- _includes/header.html --&gt;</span>
+<span class="nt">&lt;header&gt;</span>
+  <span class="nt">&lt;h1&gt;</span>Pangolim<span class="nt">&lt;/h1&gt;</span>
+<span class="nt">&lt;/header&gt;</span>
+</code></pre></div></div>
+
+<p>Para insertar el componente, usa:</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="nt">include</span><span class="w"> </span>header.html<span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<h2 id="14-por-que-usar-includes">14. ¿Por qué usar includes?</h2>
+
+<p>Usa includes para encabezados, menús, pies de página, búsquedas y otros componentes repetidos. Así reduces la duplicación y facilitas el mantenimiento.</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;body&gt;
+  <span class="p">&#123;%</span><span class="w"> </span><span class="nt">include</span><span class="w"> </span>header.html<span class="w"> </span><span class="p">%}</span>
+  <span class="p">&#123;%</span><span class="w"> </span><span class="nt">include</span><span class="w"> </span>navigation.html<span class="w"> </span><span class="p">%}</span>
+  &lt;main&gt;<span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">content</span><span class="w"> </span><span class="p">}}</span>&lt;/main&gt;
+  <span class="p">&#123;%</span><span class="w"> </span><span class="nt">include</span><span class="w"> </span>footer.html<span class="w"> </span><span class="p">%}</span>
+&lt;/body&gt;
+</code></pre></div></div>
+
+<h2 id="15-liquid">15. Liquid</h2>
+
+<p>Liquid es el lenguaje de plantillas que usa Jekyll. Accede a los datos y ejecuta l&#243;gica durante la compilaci&#243;n.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">&#123;&#123; }}</code>: muestra un valor.</li>
+  <li><code class="language-plaintext highlighter-rouge">&#123;% %}</code>: ejecuta una etiqueta o lógica.</li>
+  <li>Los comentarios de Liquid usan <code class="language-plaintext highlighter-rouge">&#123;% comment %}</code> y <code class="language-plaintext highlighter-rouge">&#123;% endcomment %}</code>.</li>
+</ul>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="nt">comment</span><span class="w"> </span><span class="p">%}</span><span class="c">
+Comentário que não aparece no HTML gerado.
+</span><span class="p">&#123;%</span><span class="w"> </span><span class="nt">endcomment</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<blockquote>
+   <p><code class="language-plaintext highlighter-rouge">&#123;# #}</code> no es la sintaxis de comentario est&#225;ndar de Liquid.</p>
+</blockquote>
+
+<h2 id="16-variáveis-site-e-page">16. <code class="language-plaintext highlighter-rouge">site</code> y <code class="language-plaintext highlighter-rouge">page</code> variables</h2>
+
+<p><code class="language-plaintext highlighter-rouge">site</code> representa la informaci&#243;n global, mientras que <code class="language-plaintext highlighter-rouge">page</code> representa la p&#225;gina actual.</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">site</span><span class="p">.</span><span class="nv">title</span><span class="w"> </span><span class="p">}}</span>
+<span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">title</span><span class="w"> </span><span class="p">}}</span>
+</code></pre></div></div>
+
+<p>Si <code class="language-plaintext highlighter-rouge">_config.yml</code> define <code class="language-plaintext highlighter-rouge">title: Pangolim</code> y la p&#225;gina define <code class="language-plaintext highlighter-rouge">title: Ansible</code>, los resultados son <code class="language-plaintext highlighter-rouge">Pangolim</code> y <code class="language-plaintext highlighter-rouge">Ansible</code>, respectivamente.</p>
+
+<h2 id="17-condicionais">17. Condicionales</h2>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="kr">if</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">toc</span><span class="w"> </span><span class="p">%}</span>
+  &lt;div id="toc"&gt;Índice&lt;/div&gt;
+<span class="p">&#123;%</span><span class="w"> </span><span class="kr">endif</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<p>El bloque solo se genera si el Front Matter contiene <code class="language-plaintext highlighter-rouge">toc: true</code>.</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="kr">if</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">categoria</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"Linux"</span><span class="w"> </span><span class="p">%}</span>
+  &lt;p&gt;Documento Linux.&lt;/p&gt;
+<span class="p">&#123;%</span><span class="w"> </span><span class="kr">else</span><span class="w"> </span><span class="p">%}</span>
+  &lt;p&gt;Outro documento.&lt;/p&gt;
+<span class="p">&#123;%</span><span class="w"> </span><span class="kr">endif</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<h2 id="18-loops-e-_data">18. Bucles y <code class="language-plaintext highlighter-rouge">_data</code></h2>
+
+<p>Liquid puede recorrer listas:</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="nt">for</span><span class="w"> </span><span class="nv">item</span><span class="w"> </span><span class="nt">in</span><span class="w"> </span><span class="nv">site.data.comandos</span><span class="w"> </span><span class="p">%}</span>
+  &lt;p&gt;<span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">item</span><span class="w"> </span><span class="p">}}</span>&lt;/p&gt;
+<span class="p">&#123;%</span><span class="w"> </span><span class="nt">endfor</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<p>Los archivos de <code class="language-plaintext highlighter-rouge">_data/</code> guardan datos estructurados. Por ejemplo, <code class="language-plaintext highlighter-rouge">_data/categorias.yml</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">nome</span><span class="pi">:</span> <span class="s">Linux</span>
+  <span class="na">url</span><span class="pi">:</span> <span class="s">/linux/</span>
+<span class="pi">-</span> <span class="na">nome</span><span class="pi">:</span> <span class="s">DevOps</span>
+  <span class="na">url</span><span class="pi">:</span> <span class="s">/devops/</span>
+<span class="pi">-</span> <span class="na">nome</span><span class="pi">:</span> <span class="s">Redes</span>
+  <span class="na">url</span><span class="pi">:</span> <span class="s">/redes/</span>
+</code></pre></div></div>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="nt">for</span><span class="w"> </span><span class="nv">categoria</span><span class="w"> </span><span class="nt">in</span><span class="w"> </span><span class="nv">site.data.categorias</span><span class="w"> </span><span class="p">%}</span>
+  &lt;a href="<span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">categoria</span><span class="p">.</span><span class="nv">url</span><span class="w"> </span><span class="p">}}</span>"&gt;<span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">categoria</span><span class="p">.</span><span class="nv">nome</span><span class="w"> </span><span class="p">}}</span>&lt;/a&gt;
+<span class="p">&#123;%</span><span class="w"> </span><span class="nt">endfor</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<h2 id="19-collections">19. Colecciones</h2>
+
+<p>Las colecciones organizan grupos de documentos relacionados. Por ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>_ansible/
+├── playbooks.md
+├── inventarios.md
+├── modulos.md
+└── variaveis.md
+</code></pre></div></div>
+
+<p>En <code class="language-plaintext highlighter-rouge">_config.yml</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">collections</span><span class="pi">:</span>
+  <span class="na">ansible</span><span class="pi">:</span>
+    <span class="na">output</span><span class="pi">:</span> <span class="no">true</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">output: true</code> indica a Jekyll que genere páginas para los documentos de la colección. Las colecciones son útiles cuando la documentación crece en áreas como Linux, Ansible, Docker, Kubernetes, redes y resolución de problemas.</p>
+
+<h2 id="20-posts-assets-e-links">20. Publicaciones, recursos y enlaces</h2>
+
+<p>Las publicaciones se guardan en <code class="language-plaintext highlighter-rouge">_posts/</code> y siguen el patr&#243;n de nombres <code class="language-plaintext highlighter-rouge">YYYY-MM-DD-titulo.md</code>. Son útiles para blogs, noticias, registros de cambios y otros contenidos cronológicos.</p>
+
+<p>Los archivos est&#225;ticos pueden guardarse en <code class="language-plaintext highlighter-rouge">assets/</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>assets/
+├── css/style.css
+└── js/script.js
+</code></pre></div></div>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"/assets/css/style.css"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;script </span><span class="na">src=</span><span class="s">"/assets/js/script.js"</span><span class="nt">&gt;&lt;/script&gt;</span>
+</code></pre></div></div>
+
+<p>Enlaces Markdown:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">[</span><span class="nv">Linux</span><span class="p">](</span><span class="sx">https://www.linux.org/</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Los enlaces internos pueden usar <code class="language-plaintext highlighter-rouge">site.baseurl</code>:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;a</span> <span class="na">href=</span><span class="s">"&#123;&#123; site.baseurl }}/linux/"</span><span class="nt">&gt;</span>Linux<span class="nt">&lt;/a&gt;</span>
+</code></pre></div></div>
+
+<p>Puedes construir una URL completa con <code class="language-plaintext highlighter-rouge">&#123;&#123; site.url }}&#123;&#123; site.baseurl }}/linux/</code>.</p>
+
+<h2 id="21-permalinks-e-layouts-hierárquicos">21. Enlaces permanentes y layouts anidados</h2>
+
+<p>Define la URL de una p&#225;gina con <code class="language-plaintext highlighter-rouge">permalink</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Ansible</span>
+<span class="na">permalink</span><span class="pi">:</span> <span class="s">/devops/ansible/</span>
+<span class="nn">---</span>
+</code></pre></div></div>
+
+<p>Los layouts pueden heredar de otros layouts. Por ejemplo, <code class="language-plaintext highlighter-rouge">_layouts/documentacao.html</code> podr&#237;a contener:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="nn">---</span>
+</code></pre></div></div>
+
+<p>Una p&#225;gina con <code class="language-plaintext highlighter-rouge">layout: documentacao</code> usa <code class="language-plaintext highlighter-rouge">documentacao.html</code> primero y luego <code class="language-plaintext highlighter-rouge">default.html</code>.</p>
+
+<h2 id="22-navegação-e-índice-automático">22. Navegación e índice automático</h2>
+
+<p>Puedes guardar el men&#250; en <code class="language-plaintext highlighter-rouge">_data/menu.yml</code> y representarlo din&#225;micamente:</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;nav&gt;
+<span class="p">&#123;%</span><span class="w"> </span><span class="nt">for</span><span class="w"> </span><span class="nv">item</span><span class="w"> </span><span class="nt">in</span><span class="w"> </span><span class="nv">site.data.menu</span><span class="w"> </span><span class="p">%}</span>
+  &lt;a href="<span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">item</span><span class="p">.</span><span class="nv">url</span><span class="w"> </span><span class="p">}}</span>"&gt;<span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">item</span><span class="p">.</span><span class="nv">nome</span><span class="w"> </span><span class="p">}}</span>&lt;/a&gt;
+<span class="p">&#123;%</span><span class="w"> </span><span class="nt">endfor</span><span class="w"> </span><span class="p">%}</span>
+&lt;/nav&gt;
+</code></pre></div></div>
+
+<p>Para crear un &#237;ndice autom&#225;tico, establece <code class="language-plaintext highlighter-rouge">toc: true</code> en la p&#225;gina y agrega esto al layout:</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="kr">if</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">toc</span><span class="w"> </span><span class="p">%}</span>
+&lt;nav id="toc"&gt;
+  &lt;strong&gt;Índice&lt;/strong&gt;
+  &lt;div id="toc-list"&gt;&lt;/div&gt;
+&lt;/nav&gt;
+<span class="p">&#123;%</span><span class="w"> </span><span class="kr">endif</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<p>JavaScript puede localizar <code class="language-plaintext highlighter-rouge">&lt;h2&gt;</code> y <code class="language-plaintext highlighter-rouge">&lt;h3&gt;</code> y crear enlaces para el &#237;ndice.</p>
+
+<h2 id="23-plugins-e-github-pages">23. Plugins y GitHub Pages</h2>
+
+<p>Los plugins agregan funciones como mapas del sitio, feeds, filtros de Liquid y procesamiento de contenido. En GitHub Pages, usa solo plugins compatibles con su entorno de compilación. No des por sentado que un plugin que funciona localmente también funcionará en una compilación de GitHub Pages.</p>
+
+<h2 id="24-gemfile-e-bundler">24. Gemfile y Bundler</h2>
+
+<p>Un proyecto Jekyll normalmente tiene un <code class="language-plaintext highlighter-rouge">Gemfile</code>:</p>
+
+<div class="language-ruby highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">source</span> <span class="s2">"https://rubygems.org"</span>
+<span class="n">gem</span> <span class="s2">"github-pages"</span><span class="p">,</span> <span class="ss">group: :jekyll_plugins</span>
+</code></pre></div></div>
+
+<p>Comandos principales:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gem <span class="nb">install </span>bundler
+bundle <span class="nb">install
+</span>bundle <span class="nb">exec </span>jekyll serve
+</code></pre></div></div>
+
+<p>Prefiere <code class="language-plaintext highlighter-rouge">bundle exec jekyll serve</code>, porque usa las versiones de las gems definidas por el proyecto.</p>
+
+<h2 id="25-desenvolvimento-local">25. Desarrollo local</h2>
+
+<p>Para probar el sitio localmente:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/Projetos/portal-pangolim.github.io
+bundle <span class="nb">install
+</span>bundle <span class="nb">exec </span>jekyll serve
+</code></pre></div></div>
+
+<p>Luego abre <code class="language-plaintext highlighter-rouge">http://localhost:4000</code>. Para recargar la p&#225;gina autom&#225;ticamente cuando cambien los archivos, ejecuta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>bundle <span class="nb">exec </span>jekyll serve <span class="nt">--livereload</span>
+</code></pre></div></div>
+
+<p>Flujo de trabajo recomendado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Editar → Salvar → Jekyll processa → Testar no navegador → Corrigir → Commit → Push
+</code></pre></div></div>
+
+<h2 id="26-estrutura-recomendada">26. Estructura recomendada</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>portal-pangolim.github.io/
+├── _config.yml
+├── _layouts/default.html
+├── _includes/
+├── _data/
+├── assets/
+│   ├── css/
+│   └── js/
+├── images/
+├── linux/
+├── devops/
+├── redes/
+├── squid/
+├── monitoramento/
+├── nutanix/
+├── vmware/
+├── watchguard/
+├── windows/
+├── troubleshooting/
+├── index.md
+├── Gemfile
+└── Gemfile.lock
+</code></pre></div></div>
+
+<p>Esta estructura mantiene organizados el c&#243;digo, la documentaci&#243;n, los datos y los recursos.</p>
+
+<h2 id="27-exemplo-de-página-completa">27. Ejemplo de página completa</h2>
+
+<p>Archivo: <code class="language-plaintext highlighter-rouge">devops/ansible/playbooks.md</code>.</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Ansible - Playbooks</span>
+<span class="na">description</span><span class="pi">:</span> <span class="s">Guia prático de Playbooks do Ansible.</span>
+<span class="na">toc</span><span class="pi">:</span> <span class="no">true</span>
+<span class="nn">---</span>
+
+<span class="gh"># Playbooks</span>
+
+<span class="gu">## Introdução</span>
+
+Playbooks são arquivos YAML utilizados para descrever automações do Ansible.
+
+<span class="gu">## Estrutura</span>
+
+<span class="p">```</span><span class="nl">yaml
+</span><span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar servidores</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">all</span>
+  <span class="na">tasks</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Verificar hostname</span>
+      <span class="na">command</span><span class="pi">:</span> <span class="s">hostname</span>
+<span class="p">```</span>
+
+<span class="gu">## Validação</span>
+
+<span class="p">```</span><span class="nl">bash
+</span>ansible-playbook <span class="nt">--syntax-check</span> playbook.yml
+<span class="p">```</span>
+
+<span class="gu">## Troubleshooting</span>
+
+<span class="p">```</span><span class="nl">bash
+</span>ansible-playbook playbook.yml <span class="nt">-vvv</span>
+<span class="p">```</span>
+</code></pre></div></div>
+
+<h2 id="28-_site-e-gitignore">28. <code class="language-plaintext highlighter-rouge">_site</code> y <code class="language-plaintext highlighter-rouge">.gitignore</code></h2>
+
+<p>Durante la compilaci&#243;n, Jekyll genera <code class="language-plaintext highlighter-rouge">_site/</code>, que contiene el sitio final. No edites este directorio directamente. Edita los archivos fuente (<code class="language-plaintext highlighter-rouge">.md</code>, <code class="language-plaintext highlighter-rouge">.html</code>, <code class="language-plaintext highlighter-rouge">.css</code>, <code class="language-plaintext highlighter-rouge">.js</code> y <code class="language-plaintext highlighter-rouge">.yml</code>) y vuelve a generar el sitio.</p>
+
+<p>Ejemplo de <code class="language-plaintext highlighter-rouge">.gitignore</code>:</p>
+
+<pre><code class="language-gitignore">_site/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+.bundle/
+</code></pre>
+
+<h2 id="29-erros-comuns">29. Errores comunes</h2>
+
+<h3 class="no_toc" id="front-matter-inválido">Front Matter inv&#225;lido</h3>
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Errado</span>
+<span class="s">--</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="s">--</span>
+
+<span class="c1"># Correto</span>
+<span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="nn">---</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="yaml-inválido-ou-com-indentação-errada">YAML inv&#225;lido o con indentaci&#243;n incorrecta</h3>
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Errado</span>
+<span class="s">title Pangolim</span>
+
+<span class="c1"># Correto</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Pangolim</span>
+</code></pre></div></div>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Errado</span>
+<span class="na">collections</span><span class="pi">:</span>
+<span class="na">ansible</span><span class="pi">:</span>
+  <span class="na">output</span><span class="pi">:</span> <span class="no">true</span>
+
+<span class="c1"># Correto</span>
+<span class="na">collections</span><span class="pi">:</span>
+  <span class="na">ansible</span><span class="pi">:</span>
+    <span class="na">output</span><span class="pi">:</span> <span class="no">true</span>
+</code></pre></div></div>
+
+<p>Usa espacios —preferiblemente dos por nivel de indentación— y nunca uses tabuladores en YAML.</p>
+
+<h3 class="no_toc" id="layout-inexistente">Layout inexistente</h3>
+<p>Si una p&#225;gina usa <code class="language-plaintext highlighter-rouge">layout: documentacao</code>, el archivo <code class="language-plaintext highlighter-rouge">_layouts/documentacao.html</code> debe existir.</p>
+
+<h3 class="no_toc" id="erro-de-liquid">Error de Liquid</h3>
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Errado
+<span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">title</span><span class="err">
+
+#</span><span class="w"> </span><span class="nv">Correto</span><span class="err">
+&#123;&#123;</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">title</span><span class="w"> </span><span class="p">}}</span>
+</code></pre></div></div>
+
+<p>Toda etiqueta condicional debe cerrarse:</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="kr">if</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">toc</span><span class="w"> </span><span class="p">%}</span>
+  ...
+<span class="p">&#123;%</span><span class="w"> </span><span class="kr">endif</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<h2 id="30-como-investigar-erros">30. Cómo investigar errores</h2>
+
+<p>Ejecuta el servidor y lee el mensaje que aparece:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>bundle <span class="nb">exec </span>jekyll serve
+</code></pre></div></div>
+
+<p>Para obtener m&#225;s detalles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>bundle <span class="nb">exec </span>jekyll build <span class="nt">--trace</span>
+</code></pre></div></div>
+
+<p>Empieza por validar la compilaci&#243;n:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>bundle <span class="nb">exec </span>jekyll build
+</code></pre></div></div>
+
+<p>Si la compilaci&#243;n termina sin errores, ejecuta <code class="language-plaintext highlighter-rouge">bundle exec jekyll serve</code> y prueba el sitio en un navegador.</p>
+
+<h2 id="31-git--jekyll">31. Git + Jekyll</h2>
+
+<p>Git versiona los archivos fuente; Jekyll genera el sitio.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Git → Código-fonte → Jekyll → Site HTML → GitHub Pages
+</code></pre></div></div>
+
+<p>Rutina pr&#225;ctica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+<span class="c"># editar arquivo.md</span>
+bundle <span class="nb">exec </span>jekyll build
+bundle <span class="nb">exec </span>jekyll serve
+git status
+git diff
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Adiciona documentação sobre X"</span>
+git push
+</code></pre></div></div>
+
+<h2 id="32-ordem-de-estudo">32. Orden de estudio</h2>
+
+<ol>
+  <li>Markdown</li>
+  <li>Estructura del proyecto</li>
+  <li>Front Matter</li>
+  <li>Layouts</li>
+  <li><code class="language-plaintext highlighter-rouge">&#123;&#123; content }}</code></li>
+  <li>Liquid</li>
+  <li>Includes</li>
+  <li>CSS</li>
+  <li>JavaScript</li>
+  <li>Colecciones</li>
+  <li><code class="language-plaintext highlighter-rouge">_data</code></li>
+  <li>Plugins</li>
+  <li>GitHub Pages</li>
+</ol>
+
+<h2 id="33-exercícios-práticos">33. Ejercicios pr&#225;cticos</h2>
+
+<h3 class="no_toc" id="exercício-1--criar-uma-página">Ejercicio 1 — Crear una página</h3>
+<p>Crea <code class="language-plaintext highlighter-rouge">teste.md</code>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Página de teste</span>
+<span class="nn">---</span>
+
+<span class="gh"># Página de teste</span>
+
+Esta é minha primeira página Jekyll.
+
+<span class="gu">## Linux</span>
+
+Estudando Linux.
+</code></pre></div></div>
+
+<p>Ejecuta <code class="language-plaintext highlighter-rouge">bundle exec jekyll serve</code> y abre la p&#225;gina en un navegador.</p>
+
+<h3 class="no_toc" id="exercício-2--criar-uma-variável">Ejercicio 2 — Crear una variable</h3>
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Página de teste</span>
+<span class="na">autor</span><span class="pi">:</span> <span class="s">João</span>
+<span class="nn">---</span>
+</code></pre></div></div>
+
+<p>En el contenido:</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Autor: <span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">autor</span><span class="w"> </span><span class="p">}}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="exercício-3--criar-uma-condição">Ejercicio 3 — Crear una condición</h3>
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Página de teste</span>
+<span class="na">mostrar_aviso</span><span class="pi">:</span> <span class="no">true</span>
+<span class="nn">---</span>
+</code></pre></div></div>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="kr">if</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">mostrar_aviso</span><span class="w"> </span><span class="p">%}</span>
+&gt; Esta página possui um aviso.
+<span class="p">&#123;%</span><span class="w"> </span><span class="kr">endif</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<p>Cambia <code class="language-plaintext highlighter-rouge">mostrar_aviso</code> a <code class="language-plaintext highlighter-rouge">false</code> y observa el resultado.</p>
+
+<h3 class="no_toc" id="exercício-4--criar-um-include">Ejercicio 4 — Crear un include</h3>
+<p>Crea <code class="language-plaintext highlighter-rouge">_includes/aviso.html</code>:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">"aviso"</span><span class="nt">&gt;</span>
+  Conteúdo incluído pelo Jekyll.
+<span class="nt">&lt;/div&gt;</span>
+</code></pre></div></div>
+
+<p>En la p&#225;gina:</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="nt">include</span><span class="w"> </span>aviso.html<span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="exercício-5--criar-dados">Ejercicio 5 — Crear datos</h3>
+<p>Crea <code class="language-plaintext highlighter-rouge">_data/servidores.yml</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">-</span> <span class="na">nome</span><span class="pi">:</span> <span class="s">Proxy </span><span class="m">01</span>
+  <span class="na">ip</span><span class="pi">:</span> <span class="s">10.8.17.71</span>
+<span class="pi">-</span> <span class="na">nome</span><span class="pi">:</span> <span class="s">Proxy </span><span class="m">02</span>
+  <span class="na">ip</span><span class="pi">:</span> <span class="s">10.8.17.72</span>
+<span class="pi">-</span> <span class="na">nome</span><span class="pi">:</span> <span class="s">Proxy </span><span class="m">03</span>
+  <span class="na">ip</span><span class="pi">:</span> <span class="s">10.8.17.73</span>
+</code></pre></div></div>
+
+<p>En Markdown:</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="nt">for</span><span class="w"> </span><span class="nv">servidor</span><span class="w"> </span><span class="nt">in</span><span class="w"> </span><span class="nv">site.data.servidores</span><span class="w"> </span><span class="p">%}</span>
+- <span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">servidor</span><span class="p">.</span><span class="nv">nome</span><span class="w"> </span><span class="p">}}</span> — <span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">servidor</span><span class="p">.</span><span class="nv">ip</span><span class="w"> </span><span class="p">}}</span>
+<span class="p">&#123;%</span><span class="w"> </span><span class="nt">endfor</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<h2 id="34-arquitetura-mental">34. Arquitectura mental</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>_CONFIG      → Configuração
+_MARKDOWN    → Conteúdo
+_LAYOUTS     → Estrutura
+_INCLUDES    → Componentes
+_DATA        → Dados
+LIQUID       → Lógica
+Jekyll       → HTML
+</code></pre></div></div>
+
+<p>La regla práctica es sencilla: Markdown contiene el conocimiento; Front Matter describe la página; el layout define la estructura; los includes reutilizan componentes; Liquid agrega lógica; CSS define la apariencia; JavaScript añade comportamiento; Jekyll transforma todo en un sitio estático; GitHub Pages publica el resultado.</p>
+
+<h2 id="35-próxima-etapa-recomendada">35. Próximos pasos recomendados</h2>
+
+<ol>
+  <li>Comprende <code class="language-plaintext highlighter-rouge">_config.yml</code></li>
+  <li>Comprende a fondo <code class="language-plaintext highlighter-rouge">default.html</code></li>
+  <li>Comprende <code class="language-plaintext highlighter-rouge">&#123;&#123; content }}</code></li>
+  <li>Practica con Front Matter</li>
+  <li>Crea un layout secundario</li>
+  <li>Crea un include</li>
+  <li>Crea <code class="language-plaintext highlighter-rouge">_data/menu.yml</code></li>
+  <li>Crea una navegaci&#243;n din&#225;mica</li>
+  <li>Implementa un &#237;ndice autom&#225;tico</li>
+  <li>Organiza la documentaci&#243;n con colecciones</li>
+</ol>
+
+<p>As&#237; aprender&#225s Jekyll modificando el propio proyecto Pangolim.</p>

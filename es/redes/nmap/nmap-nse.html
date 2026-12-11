@@ -1,0 +1,1705 @@
+---
+layout: default
+title: 'Nmap NSE: scripts, auditoría defensiva y automatización'
+description: 'Guía completa del motor de scripts de Nmap para inventario, auditoría defensiva, solución de problemas y automatización.'
+lang: es
+translation_of: /redes/nmap/nmap-nse.html
+permalink: /es/redes/nmap/nmap-nse.html
+---
+<h1 class="no_toc" id="nmap-nse-scripts-auditoria-defensiva-e-automação">Nmap NSE: scripts, auditoría defensiva y automatización</h1>
+
+<p>La <strong>Nmap Scripting Engine (NSE)</strong> es el motor de scripts que utiliza Nmap. Amplía los análisis tradicionales de hosts, puertos y versiones con tareas de descubrimiento, recopilación de información, validación de configuraciones y auditoría de seguridad.</p>
+
+<p>Los scripts NSE están escritos en <strong>Lua</strong> y se ejecutan en paralelo con Nmap. Pueden identificar títulos y encabezados HTTP, claves SSH, capacidades de servicios, certificados TLS, configuraciones de DNS, información de SNMP y muchos otros datos útiles para el inventario y el endurecimiento.</p>
+
+<blockquote>
+  <p><strong>Uso autorizado:</strong> Ejecuta Nmap y NSE únicamente contra activos de tu propiedad o para los que tengas autorización formal, con un alcance, una ventana de pruebas y contactos responsables definidos. Los scripts NSE no se ejecutan en un entorno aislado. Según el script, pueden generar tráfico, consumir recursos o exponer datos a terceros.</p>
+</blockquote>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#1-objetivo" id="markdown-toc-1-objetivo">1. Objetivo</a></li>
+  <li><a href="#2-conceitos" id="markdown-toc-2-conceitos">2. Conceptos</a></li>
+  <li><a href="#3-instala%C3%A7%C3%A3o-e-localiza%C3%A7%C3%A3o-dos-scripts" id="markdown-toc-3-instalação-e-localização-dos-scripts">3. Instalación y ubicación de los scripts</a></li>
+  <li><a href="#4-categorias-nse" id="markdown-toc-4-categorias-nse">4. Categorías NSE</a></li>
+  <li><a href="#5-sele%C3%A7%C3%A3o-de-scripts" id="markdown-toc-5-seleção-de-scripts">5. Selección de scripts</a></li>
+  <li><a href="#6-consultar-documenta%C3%A7%C3%A3o-antes-da-execu%C3%A7%C3%A3o" id="markdown-toc-6-consultar-documentação-antes-da-execução">6. Revisa la documentación de los scripts antes de ejecutarlos</a></li>
+  <li><a href="#7-scripts-%C3%BAteis-para-invent%C3%A1rio-defensivo" id="markdown-toc-7-scripts-úteis-para-inventário-defensivo">7. Scripts útiles para el inventario defensivo</a></li>
+  <li><a href="#8-argumentos-de-scripts" id="markdown-toc-8-argumentos-de-scripts">8. Argumentos de los scripts</a></li>
+  <li><a href="#9-perfis-operacionais-seguros" id="markdown-toc-9-perfis-operacionais-seguros">9. Perfiles de operación seguros</a></li>
+  <li><a href="#10-sa%C3%ADda-e-evid%C3%AAncias" id="markdown-toc-10-saída-e-evidências">10. Salida y evidencias</a></li>
+  <li><a href="#11-automa%C3%A7%C3%A3o-com-bash" id="markdown-toc-11-automação-com-bash">11. Automatización con Bash</a></li>
+  <li><a href="#12-automa%C3%A7%C3%A3o-com-ansible" id="markdown-toc-12-automação-com-ansible">12. Automatización con Ansible</a></li>
+  <li><a href="#13-criar-script-nse-simples" id="markdown-toc-13-criar-script-nse-simples">13. Escritura de un script NSE sencillo</a></li>
+  <li><a href="#14-debug-e-troubleshooting" id="markdown-toc-14-debug-e-troubleshooting">14. Depuración y resolución de problemas</a></li>
+  <li><a href="#15-checklist-de-execu%C3%A7%C3%A3o" id="markdown-toc-15-checklist-de-execução">15. Lista de comprobación de ejecución</a></li>
+  <li><a href="#16-refer%C3%AAncia-r%C3%A1pida" id="markdown-toc-16-referência-rápida">16. Consulta rápida</a></li>
+  <li><a href="#17-conclus%C3%A3o" id="markdown-toc-17-conclusão">17. Conclusión</a></li>
+</ul>
+
+<hr>
+
+<h2 id="1-objetivo">1. Objetivo</h2>
+
+<p>Esta guía abarca:</p>
+
+<ul>
+  <li>Cómo funciona el motor de scripts de Nmap</li>
+  <li>Dónde se almacenan los scripts NSE</li>
+  <li>Las categorías de scripts NSE y sus riesgos</li>
+  <li>Uso de <code class="language-plaintext highlighter-rouge">-sC</code>, <code class="language-plaintext highlighter-rouge">--script</code> y <code class="language-plaintext highlighter-rouge">--script-help</code></li>
+  <li>Uso de argumentos con <code class="language-plaintext highlighter-rouge">--script-args</code></li>
+  <li>Scripts seguros para el inventario y la auditoría</li>
+  <li>Auditoría de HTTP/HTTPS, SSH, DNS, SMB, SNMP y TLS</li>
+  <li>Automatización con Bash y Ansible</li>
+  <li>Escritura de scripts NSE sencillos en Lua</li>
+  <li>Buenas prácticas, evidencias y resolución de problemas</li>
+</ul>
+
+<hr>
+
+<h2 id="2-conceitos">2. Conceptos</h2>
+
+<h3 class="no_toc" id="21-o-que-é-nse">2.1 Qué es NSE</h3>
+
+<p>NSE amplía Nmap para automatizar tareas de red.</p>
+
+<p>Mientras que un análisis tradicional puede responder:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>El puerto TCP 443 está abierto.
+</code></pre></div></div>
+
+<p>un script NSE puede complementar la respuesta:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>El puerto TCP 443 está abierto.
+El servidor responde como HTTPS.
+El título de la página es "Portal Interno".
+El certificado vence en 42 días.
+La aplicación no envía ciertos encabezados de seguridad.
+</code></pre></div></div>
+
+<p>NSE se puede usar para:</p>
+
+<ul>
+  <li>Inventario técnico</li>
+  <li>Descubrimiento de servicios</li>
+  <li>Identificación de versiones</li>
+  <li>Comprobación de configuraciones expuestas</li>
+  <li>Auditoría de certificados TLS</li>
+  <li>Recopilación de banners</li>
+  <li>Diagnóstico de DNS</li>
+  <li>Diagnóstico de conectividad</li>
+  <li>Comprobaciones de endurecimiento</li>
+  <li>Generación de evidencias para informes</li>
+  <li>Automatización de comprobaciones repetitivas</li>
+</ul>
+
+<hr>
+
+<h3 class="no_toc" id="22-fluxo-de-execução">2.2 Flujo de ejecución</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Definir el alcance autorizado
+          |
+          v
+Descubrir hosts activos
+          |
+          v
+Identificar puertos abiertos
+          |
+          v
+Detectar servicios y versiones
+          |
+          v
+Ejecutar scripts NSE compatibles
+          |
+          v
+Analizar resultados
+          |
+          v
+Validar en el activo, el firewall y los registros
+          |
+          v
+Corregir y volver a probar
+</code></pre></div></div>
+
+<p>En la mayoría de los casos, los scripts NSE se ejecutan junto con un análisis de puertos, ya que varios dependen de que haya puertos abiertos y servicios detectados.</p>
+
+<hr>
+
+<h3 class="no_toc" id="23-tipos-de-scripts">2.3 Tipos de scripts</h3>
+
+<p>Los scripts NSE utilizan cuatro tipos principales de reglas:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Fase de ejecución</th>
+      <th>Uso habitual</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">prerule</code></td>
+      <td>Antes de las fases de análisis</td>
+      <td>Descubrimiento mediante difusión y tareas que no dependen de un destino concreto</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">hostrule</code></td>
+      <td>Para cada host apto</td>
+      <td>Recopilación de información del host</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">portrule</code></td>
+      <td>Para cada servicio o puerto apto</td>
+      <td>HTTP, SSH, DNS, TLS, SMB y otros servicios</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">postrule</code></td>
+      <td>Después de finalizar el análisis</td>
+      <td>Consolidación, comparación y presentación de resultados</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Ejemplo conceptual:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Prerule
+  |
+  +-- Detectar servicios mediante broadcast en la red local
+  |
+Hostrule
+  |
+  +-- Consultar información relacionada con la IP del host
+  |
+Portrule
+  |
+  +-- Ejecutar http-title en el puerto 443
+  +-- Ejecutar ssh-hostkey en el puerto 22
+  |
+Postrule
+  |
+  +-- Comparar claves SSH duplicadas entre los hosts analizados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-instalação-e-localização-dos-scripts">3. Instalación y ubicación de los scripts</h2>
+
+<h3 class="no_toc" id="31-instalação-do-nmap">3.1 Instalación de Nmap</h3>
+
+<p>En Rocky Linux, RHEL, AlmaLinux o Fedora:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> nmap
+</code></pre></div></div>
+
+<p>En Debian o Ubuntu:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>apt update
+<span class="nb">sudo </span>apt <span class="nb">install</span> <span class="nt">-y</span> nmap
+</code></pre></div></div>
+
+<p>Comprueba la instalación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--version</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="32-diretório-dos-scripts-nse">3.2 Directorio de scripts NSE</h3>
+
+<p>En las distribuciones Linux, los scripts suelen almacenarse en una de estas ubicaciones:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/usr/share/nmap/scripts
+</code></pre></div></div>
+
+<p>o:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/usr/local/share/nmap/scripts
+</code></pre></div></div>
+
+<p>Busca el directorio real:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find /usr/share /usr/local/share <span class="nt">-type</span> d <span class="nt">-path</span> <span class="s1">'*/nmap/scripts'</span> 2&gt;/dev/null
+</code></pre></div></div>
+
+<p>Lista los scripts disponibles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-1</span> /usr/share/nmap/scripts | less
+</code></pre></div></div>
+
+<p>Filtra los scripts HTTP:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-1</span> /usr/share/nmap/scripts/http-<span class="k">*</span>
+</code></pre></div></div>
+
+<p>Filtra los scripts SSH:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-1</span> /usr/share/nmap/scripts/ssh-<span class="k">*</span>
+</code></pre></div></div>
+
+<p>Filtra los scripts DNS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-1</span> /usr/share/nmap/scripts/dns-<span class="k">*</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="33-banco-de-scripts">3.3 Base de datos de scripts</h3>
+
+<p>Nmap mantiene una base de datos de scripts para localizar rápidamente scripts y categorías:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/usr/share/nmap/scripts/script.db
+</code></pre></div></div>
+
+<p>Después de agregar, quitar o modificar scripts locales, actualiza la base de datos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>nmap <span class="nt">--script-updatedb</span>
+</code></pre></div></div>
+
+<p>Comprueba si un script está indexado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-i</span> <span class="s1">'meu-script'</span> /usr/share/nmap/scripts/script.db
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-categorias-nse">4. Categorías NSE</h2>
+
+<p>Los scripts NSE se organizan en categorías. Una categoría indica el propósito y el riesgo potencial de un script, pero no sustituye la lectura de su documentación.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Categoría</th>
+      <th>Propósito</th>
+      <th>Política recomendada</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">safe</code></td>
+      <td>Recopilación y descubrimiento de bajo riesgo</td>
+      <td>Permitido después de validar el alcance</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">default</code></td>
+      <td>Conjunto predeterminado de scripts de Nmap</td>
+      <td>Revisar antes de ejecutar</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">discovery</code></td>
+      <td>Descubrimiento de redes, servicios e información</td>
+      <td>Usar con un alcance limitado</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">version</code></td>
+      <td>Detección complementaria de versiones</td>
+      <td>Se ejecuta con <code class="language-plaintext highlighter-rouge">-sV</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">auth</code></td>
+      <td>Información de autenticación</td>
+      <td>Usar solo con autorización</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">broadcast</code></td>
+      <td>Descubrimiento mediante difusión o multidifusión</td>
+      <td>Solo en una red local autorizada</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">external</code></td>
+      <td>Consultas a recursos de terceros</td>
+      <td>Evaluar la privacidad y el cumplimiento</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">malware</code></td>
+      <td>Indicadores de malware o puertas traseras</td>
+      <td>Validar el resultado con el equipo de seguridad</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vuln</code></td>
+      <td>Comprobaciones de vulnerabilidades conocidas</td>
+      <td>Requiere autorización explícita</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">intrusive</code></td>
+      <td>Puede consumir recursos o parecerse a un ataque</td>
+      <td>No usar sin aprobación específica</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">brute</code></td>
+      <td>Intentos de adivinar credenciales</td>
+      <td>No usar en entornos reales</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dos</code></td>
+      <td>Puede interrumpir el servicio</td>
+      <td>No uses</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">exploit</code></td>
+      <td>Explotación activa de vulnerabilidades</td>
+      <td>No uses</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">fuzzer</code></td>
+      <td>Envía entradas inesperadas o aleatorias</td>
+      <td>No uses</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h3 class="no_toc" id="41-categoria-safe">4.1 Categoría <code class="language-plaintext highlighter-rouge">safe</code></h3>
+
+<p>La <code class="language-plaintext highlighter-rouge">safe</code> categoría es la más adecuada para el inventario y la auditoría iniciales.</p>
+
+<p>Estos scripts no están diseñados para:</p>
+
+<ul>
+  <li>Provocar fallos en servicios</li>
+  <li>Consumir grandes cantidades de ancho de banda</li>
+  <li>Agotar la CPU o la memoria</li>
+  <li>Explotar vulnerabilidades de seguridad</li>
+</ul>
+
+<p>Incluso <code class="language-plaintext highlighter-rouge">safe</code> los scripts pueden generar alertas en sistemas IDS/IPS, WAF, proxies o SIEM. Notifica al equipo responsable antes de ejecutarlos en producción.</p>
+
+<p>Lista información sobre los scripts seguros:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> safe
+</code></pre></div></div>
+
+<p>Ejecuta scripts seguros contra un número reducido de puertos autorizados:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22,80,443 <span class="se">\</span>
+  <span class="nt">--script</span> safe <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="42-categoria-default">4.2 Categoría <code class="language-plaintext highlighter-rouge">default</code></h3>
+
+<p>La opción:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">-sC</span>
+</code></pre></div></div>
+
+<p>equivale a:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">--script</span><span class="o">=</span>default
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">-sC</span> <span class="nt">-p</span> 22,80,443 192.168.56.20
+</code></pre></div></div>
+
+<p>Aunque se usa con frecuencia, <code class="language-plaintext highlighter-rouge">-sC</code> no debería ejecutarse automáticamente contra todas las redes. El conjunto de scripts predeterminado puede variar según la versión de Nmap, y algunos scripts pueden ser más intrusivos de lo esperado en un entorno determinado.</p>
+
+<p>Antes de ejecutarlo, revisa los scripts seleccionados:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> default
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="43-categorias-que-exigem-cuidado">4.3 Categorías que requieren precaución</h3>
+
+<p>Evita las siguientes categorías en producción si no cuentas con aprobación explícita, pruebas previas y una ventana de cambios aprobada:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>brute
+dos
+exploit
+fuzzer
+intrusive
+</code></pre></div></div>
+
+<p>Ten cuidado también con las categorías <code class="language-plaintext highlighter-rouge">vuln</code>, <code class="language-plaintext highlighter-rouge">auth</code>, <code class="language-plaintext highlighter-rouge">broadcast</code> y <code class="language-plaintext highlighter-rouge">external</code>  .</p>
+
+<p>Motivos:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Categoría</th>
+      <th>Riesgo principal</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">brute</code></td>
+      <td>Bloqueos de cuentas, alertas y un gran volumen de intentos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dos</code></td>
+      <td>Interrupciones parciales o totales del servicio</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">exploit</code></td>
+      <td>Cambios en el destino, ejecución de código o compromiso del destino</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">fuzzer</code></td>
+      <td>Consumo de recursos y comportamiento inesperado</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">intrusive</code></td>
+      <td>Tráfico intenso, registros, alertas o impacto operativo</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">external</code></td>
+      <td>Divulgación de direcciones IP, dominios o metadatos a terceros</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">broadcast</code></td>
+      <td>Descubrimiento de activos fuera de la lista original</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vuln</code></td>
+      <td>Impacto potencial o falsos positivos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">auth</code></td>
+      <td>Consultas a mecanismos de autenticación y datos sensibles</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="5-seleção-de-scripts">5. Selección de scripts</h2>
+
+<h3 class="no_toc" id="51-executar-scripts-padrão">5.1 Ejecutar scripts predeterminados</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sC</span> 192.168.56.20
+</code></pre></div></div>
+
+<p>Con identificación de versiones:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">-sC</span> <span class="nt">-p</span> 22,80,443 192.168.56.20
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="52-executar-um-script-específico">5.2 Ejecutar un script específico</h3>
+
+<p>Ejemplo: obtener el título de una página HTTP/HTTPS.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 80,443 <span class="se">\</span>
+  <span class="nt">--script</span> http-title <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Ejemplo: recopilar la clave pública SSH.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22 <span class="se">\</span>
+  <span class="nt">--script</span> ssh-hostkey <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Ejemplo: comprobar los encabezados HTTP.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 80,443 <span class="se">\</span>
+  <span class="nt">--script</span> http-headers <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="53-executar-vários-scripts">5.3 Ejecutar varios scripts</h3>
+
+<p>Scripts separados por comas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 80,443 <span class="se">\</span>
+  <span class="nt">--script</span> http-title,http-headers,http-security-headers <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Scripts de SSH y TLS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22,443 <span class="se">\</span>
+  <span class="nt">--script</span> ssh-hostkey,ssl-cert <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="54-usar-padrões-com-curinga">5.4 Uso de patrones comodín</h3>
+
+<p>Todos los scripts cuyo nombre comienza con <code class="language-plaintext highlighter-rouge">http-</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 80,443 <span class="se">\</span>
+  <span class="nt">--script</span> <span class="s2">"http-*"</span> <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<blockquote>
+  <p>Advertencia: este patrón puede incluir scripts inadecuados para una auditoría inicial. Prefiere scripts con nombres explícitos o expresiones que excluyan los que no quieras usar.</p>
+</blockquote>
+
+<p>Ejemplo más restrictivo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 80,443 <span class="se">\</span>
+  <span class="nt">--script</span> <span class="s2">"http-title,http-headers,http-security-headers,http-methods"</span> <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="55-expressões-booleanas">5.5 Expresiones booleanas</h3>
+
+<p>Nmap permite combinar categorías y nombres con:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>and
+or
+not
+</code></pre></div></div>
+
+<p>Ejemplo: scripts predeterminados que también están clasificados como seguros:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22,80,443 <span class="se">\</span>
+  <span class="nt">--script</span> <span class="s2">"default and safe"</span> <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Ejemplo: scripts seguros o predeterminados, excluidos los scripts HTTP:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22,80,443 <span class="se">\</span>
+  <span class="nt">--script</span> <span class="s2">"(default or safe) and not http-*"</span> <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Para las auditorías operativas, prefiere seleccionar scripts explícitamente. Esto hace que el comando sea más predecible, fácil de auditar y sencillo de repetir.</p>
+
+<hr>
+
+<h2 id="6-consultar-documentação-antes-da-execução">6. Revisa la documentación de los scripts antes de ejecutarlos</h2>
+
+<p>Antes de ejecutar cualquier script, usa:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> NOME_DO_SCRIPT
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> http-security-headers
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> ssl-cert
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> ssh-hostkey
+</code></pre></div></div>
+
+<p>La salida suele incluir:</p>
+
+<ul>
+  <li>Nombre del script</li>
+  <li>Categorías</li>
+  <li>Descripción</li>
+  <li>Argumentos aceptados</li>
+  <li>Dependencias</li>
+  <li>Notas de uso</li>
+  <li>Referencia a la documentación NSE</li>
+</ul>
+
+<p>Para consultar varios scripts:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> http-title,http-headers,ssl-cert
+</code></pre></div></div>
+
+<p>Para buscar los scripts disponibles de forma predeterminada:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> <span class="s2">"http-*"</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-scripts-úteis-para-inventário-defensivo">7. Scripts útiles para el inventario defensivo</h2>
+
+<h3 class="no_toc" id="71-http-e-https">7.1 HTTP y HTTPS</h3>
+
+<h4 class="no_toc" id="título-da-aplicação">Título de la aplicación</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 80,443 <span class="se">\</span>
+  <span class="nt">--script</span> http-title <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Identificar páginas predeterminadas</li>
+  <li>Localizar portales administrativos expuestos</li>
+  <li>Validar redirecciones</li>
+  <li>Diferenciar aplicaciones en un mismo entorno</li>
+</ul>
+
+<hr>
+
+<h4 class="no_toc" id="cabeçalhos-http">Encabezados HTTP</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 80,443 <span class="se">\</span>
+  <span class="nt">--script</span> http-headers <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Comprobar <code class="language-plaintext highlighter-rouge">Server</code></li>
+  <li>Comprobar <code class="language-plaintext highlighter-rouge">Location</code></li>
+  <li>Comprobar <code class="language-plaintext highlighter-rouge">Content-Type</code></li>
+  <li>Identificar proxies y balanceadores</li>
+  <li>Comprobar si HTTP redirige a HTTPS</li>
+</ul>
+
+<hr>
+
+<h4 class="no_toc" id="cabeçalhos-de-segurança">Encabezados de seguridad</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 443 <span class="se">\</span>
+  <span class="nt">--script</span> http-security-headers <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Ejemplos de encabezados relevantes:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Strict-Transport-Security
+Content-Security-Policy
+X-Content-Type-Options
+X-Frame-Options
+Referrer-Policy
+Permissions-Policy
+</code></pre></div></div>
+
+<p>Revisa los resultados con el equipo de desarrollo o seguridad. La ausencia de un encabezado no indica automáticamente una vulnerabilidad explotable; puede señalar una oportunidad de endurecimiento.</p>
+
+<hr>
+
+<h4 class="no_toc" id="métodos-http">Métodos HTTP</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 80,443 <span class="se">\</span>
+  <span class="nt">--script</span> http-methods <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Comprobar qué métodos acepta el servidor</li>
+  <li>Identificar métodos inesperados</li>
+  <li>Apoyar la revisión de la configuración del proxy, WAF o aplicación</li>
+</ul>
+
+<p>Según el contexto, revisa métodos como:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PUT
+DELETE
+TRACE
+CONNECT
+PATCH
+</code></pre></div></div>
+
+<p>No deduzcas que existe un riesgo solo porque un método aparezca en la respuesta. Confirma que realmente se acepta, si requiere autenticación y si corresponde al comportamiento esperado de la aplicación.</p>
+
+<hr>
+
+<h4 class="no_toc" id="cookies-http">Cookies HTTP</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 443 <span class="se">\</span>
+  <span class="nt">--script</span> http-cookie-flags <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Inspeccionar cookies de sesión</li>
+  <li>Identificar cookies que no tienen el atributo <code class="language-plaintext highlighter-rouge">Secure</code> atributo</li>
+  <li>Identificar cookies que no tienen el atributo <code class="language-plaintext highlighter-rouge">HttpOnly</code> atributo</li>
+  <li>Apoyar las revisiones de la configuración de la aplicación</li>
+</ul>
+
+<hr>
+
+<h3 class="no_toc" id="72-ssh">7.2 SSH</h3>
+
+<h4 class="no_toc" id="chaves-públicas-ssh">Claves públicas SSH</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22 <span class="se">\</span>
+  <span class="nt">--script</span> ssh-hostkey <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Recopilar huellas digitales</li>
+  <li>Identificar hosts con claves duplicadas</li>
+  <li>Detectar imágenes clonadas reconstruidas incorrectamente</li>
+  <li>Apoyar el inventario de servidores y hosts bastión</li>
+</ul>
+
+<p>Para varios activos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22 <span class="se">\</span>
+  <span class="nt">--script</span> ssh-hostkey <span class="se">\</span>
+  <span class="nt">-iL</span> servidores-ssh.txt
+</code></pre></div></div>
+
+<p>Una clave SSH duplicada en distintos hosts puede indicar una VM clonada, una imagen mal preparada o una reutilización indebida de claves. Investiga el caso antes de reemplazar claves en producción.</p>
+
+<hr>
+
+<h4 class="no_toc" id="algoritmos-ssh">Algoritmos SSH</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22 <span class="se">\</span>
+  <span class="nt">--script</span> ssh2-enum-algos <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Inventariar los algoritmos de claves admitidos</li>
+  <li>Revisar los algoritmos de cifrado</li>
+  <li>Comprobar los MAC que se pueden negociar</li>
+  <li>Apoyar el endurecimiento de <code class="language-plaintext highlighter-rouge">sshd_config</code></li>
+</ul>
+
+<p>Después de recopilar la información, valida la configuración local:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>sshd <span class="nt">-T</span> | <span class="nb">sort</span>
+</code></pre></div></div>
+
+<p>Archivo principal:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo cat</span> /etc/ssh/sshd_config
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="73-tls-e-certificados">7.3 TLS y certificados</h3>
+
+<h4 class="no_toc" id="certificado-tls">Certificado TLS</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 443 <span class="se">\</span>
+  <span class="nt">--script</span> ssl-cert <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Identificar la entidad emisora</li>
+  <li>Comprobar las fechas de validez</li>
+  <li>Comprobar el nombre alternativo del sujeto (SAN)</li>
+  <li>Comprobar el algoritmo de clave</li>
+  <li>Apoyar el seguimiento del vencimiento de certificados</li>
+</ul>
+
+<p>Si el servicio requiere SNI, usa el nombre correcto de la aplicación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 443 <span class="se">\</span>
+  <span class="nt">--script</span> ssl-cert <span class="se">\</span>
+  <span class="nt">--script-args</span> tls.servername<span class="o">=</span>app.lab.local <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<hr>
+
+<h4 class="no_toc" id="cifras-tls">Cifrados TLS</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 443 <span class="se">\</span>
+  <span class="nt">--script</span> ssl-enum-ciphers <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Inventariar las versiones TLS admitidas</li>
+  <li>Identificar cifrados heredados</li>
+  <li>Apoyar el endurecimiento de proxies, Nginx, Apache, HAProxy o balanceadores de carga</li>
+</ul>
+
+<p>Ejecútalo primero en un entorno de preproducción. La enumeración de cifrados puede generar varias conexiones y alertas en las herramientas de supervisión.</p>
+
+<hr>
+
+<h3 class="no_toc" id="74-dns">7.4 DNS</h3>
+
+<h4 class="no_toc" id="recursão-dns">Recursión DNS</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sU</span> <span class="se">\</span>
+  <span class="nt">-p</span> 53 <span class="se">\</span>
+  <span class="nt">--script</span> dns-recursion <span class="se">\</span>
+  192.168.56.53
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Comprobar si el servidor DNS permite la recursión</li>
+  <li>Confirmar el comportamiento de los resolvers internos</li>
+  <li>Identificar la exposición no deseada de DNS recursivo en servicios públicos</li>
+</ul>
+
+<p>La recursión puede ser necesaria en servidores DNS internos. En servidores DNS públicos autoritativos, normalmente debe restringirse.</p>
+
+<hr>
+
+<h4 class="no_toc" id="informações-do-servidor-dns">Información del servidor DNS</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sU</span> <span class="se">\</span>
+  <span class="nt">-p</span> 53 <span class="se">\</span>
+  <span class="nt">--script</span> dns-nsid <span class="se">\</span>
+  192.168.56.53
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Identificar la información que expone el servicio</li>
+  <li>Comprobar NSID</li>
+  <li>Validar la exposición de <code class="language-plaintext highlighter-rouge">id.server</code></li>
+  <li>Revisar si se expone información de versión</li>
+</ul>
+
+<hr>
+
+<h4 class="no_toc" id="verificação-de-zona">Verificación de zona</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sU</span> <span class="se">\</span>
+  <span class="nt">-p</span> 53 <span class="se">\</span>
+  <span class="nt">--script</span> dns-check-zone <span class="se">\</span>
+  <span class="nt">--script-args</span> dns-check-zone.domain<span class="o">=</span>lab.local <span class="se">\</span>
+  192.168.56.53
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Revisar las prácticas de configuración de zona</li>
+  <li>Apoyar la validación del DNS autoritativo</li>
+  <li>Identificar inconsistencias en los registros</li>
+</ul>
+
+<hr>
+
+<h3 class="no_toc" id="75-snmp">7.5 SNMP</h3>
+
+<h4 class="no_toc" id="descrição-do-sistema">Descripción del sistema</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sU</span> <span class="se">\</span>
+  <span class="nt">-p</span> 161 <span class="se">\</span>
+  <span class="nt">--script</span> snmp-sysdescr <span class="se">\</span>
+  192.168.56.1
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Identificar la descripción del sistema</li>
+  <li>Confirmar el inventario de equipos</li>
+  <li>Apoyar la revisión de la exposición de SNMP</li>
+</ul>
+
+<blockquote>
+  <p>Ejecuta esto únicamente contra dispositivos dentro del alcance para los que tengas una cadena de comunidad o credenciales autorizadas. SNMP puede exponer datos de gran valor operativo.</p>
+</blockquote>
+
+<hr>
+
+<h3 class="no_toc" id="76-smb-e-windows">7.6 SMB y Windows</h3>
+
+<h4 class="no_toc" id="informações-do-sistema-smb">Información del sistema SMB</h4>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 445 <span class="se">\</span>
+  <span class="nt">--script</span> smb-os-discovery <span class="se">\</span>
+  192.168.56.30
+</code></pre></div></div>
+
+<p>Uso:</p>
+
+<ul>
+  <li>Recopilar información del sistema en un entorno Windows autorizado</li>
+  <li>Apoyar el inventario de hosts</li>
+  <li>Validar la conectividad SMB</li>
+</ul>
+
+<p>La salida puede estar limitada por la seguridad de SMB, el firewall, la autenticación o las políticas de endurecimiento.</p>
+
+<hr>
+
+<h3 class="no_toc" id="77-bancos-de-dados">7.7 Bases de datos</h3>
+
+<p>En bases de datos, prioriza el inventario de puertos y versiones, así como determinar si es necesario exponer los servicios. No ejecutes scripts que consulten tablas, accedan a credenciales o realicen cambios sin una aprobación específica.</p>
+
+<p>Ejemplo de recopilación básica de información de MySQL en un entorno de pruebas autorizado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 3306 <span class="se">\</span>
+  <span class="nt">--script</span> mysql-info <span class="se">\</span>
+  192.168.56.40
+</code></pre></div></div>
+
+<p>Ejemplo de comprobación de exposición de PostgreSQL:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-sV</span> <span class="se">\</span>
+  <span class="nt">-p</span> 5432 <span class="se">\</span>
+  192.168.56.41
+</code></pre></div></div>
+
+<p>En producción, coordina la validación con el equipo de bases de datos y revisa el inventario de servicios, el firewall y la configuración local.</p>
+
+<hr>
+
+<h2 id="8-argumentos-de-scripts">8. Argumentos de los scripts</h2>
+
+<h3 class="no_toc" id="81-sintaxe">8.1 Sintaxis</h3>
+
+<p>Pasa argumentos NSE con:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">--script-args</span> <span class="s2">"nome=valor"</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 443 <span class="se">\</span>
+  <span class="nt">--script</span> ssl-cert <span class="se">\</span>
+  <span class="nt">--script-args</span> tls.servername<span class="o">=</span>portal.lab.local <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Varios argumentos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 443 <span class="se">\</span>
+  <span class="nt">--script</span> http-title,http-headers <span class="se">\</span>
+  <span class="nt">--script-args</span> <span class="s2">"http.useragent=Pangolim-Auditoria/1.0"</span> <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="82-consultar-argumentos-aceitos">8.2 Comprueba los argumentos aceptados</h3>
+
+<p>Consulta siempre la ayuda del script antes de usar argumentos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> ssl-cert
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> dns-check-zone
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> http-title
+</code></pre></div></div>
+
+<p>No adivines los nombres de los argumentos. Nmap puede ignorar argumentos no válidos sin avisar o comportarse de forma inesperada.</p>
+
+<hr>
+
+<h3 class="no_toc" id="83-arquivo-de-argumentos">8.3 Archivo de argumentos</h3>
+
+<p>Para evitar que los argumentos sensibles queden expuestos en el historial de la shell, guárdalos en un archivo protegido.</p>
+
+<p>Crea el archivo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> <span class="o">&gt;</span> nse-args.conf <span class="o">&lt;&lt;</span><span class="sh">'</span><span class="no">EOF</span><span class="sh">'
+http.useragent=Pangolim-Auditoria/1.0
+tls.servername=portal.lab.local
+</span><span class="no">EOF
+</span></code></pre></div></div>
+
+<p>Protege los permisos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>600 nse-args.conf
+</code></pre></div></div>
+
+<p>Úsalo con Nmap:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 443 <span class="se">\</span>
+  <span class="nt">--script</span> ssl-cert,http-headers <span class="se">\</span>
+  <span class="nt">--script-args-file</span> nse-args.conf <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>No guardes contraseñas, tokens, cadenas de comunidad SNMP ni archivos de argumentos sensibles en repositorios públicos de Git.</p>
+
+<hr>
+
+<h2 id="9-perfis-operacionais-seguros">9. Perfiles de operación seguros</h2>
+
+<h3 class="no_toc" id="91-inventário-básico-de-servidores">9.1 Inventario básico de servidores</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-sV</span> <span class="se">\</span>
+  <span class="nt">--version-light</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22,80,443 <span class="se">\</span>
+  <span class="nt">--script</span> ssh-hostkey,http-title,http-headers,ssl-cert <span class="se">\</span>
+  <span class="nt">-oA</span> evidencias/inventario-basico <span class="se">\</span>
+  <span class="nt">-iL</span> alvos-aprovados.txt
+</code></pre></div></div>
+
+<p>Objetivo:</p>
+
+<ul>
+  <li>Confirma SSH, HTTP y HTTPS</li>
+  <li>Recopila banners de servicios y sus versiones</li>
+  <li>Recopila claves públicas SSH</li>
+  <li>Recopila títulos HTTP</li>
+  <li>Recopila certificados TLS</li>
+  <li>Guarda la salida en formatos normal, XML y grepable</li>
+</ul>
+
+<hr>
+
+<h3 class="no_toc" id="92-auditoria-básica-de-https">9.2 Auditoría HTTPS básica</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 443 <span class="se">\</span>
+  <span class="nt">--script</span> http-title,http-headers,http-security-headers,http-cookie-flags,ssl-cert <span class="se">\</span>
+  <span class="nt">-oA</span> evidencias/https-auditoria <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Objetivo:</p>
+
+<ul>
+  <li>Comprueba el título de la aplicación</li>
+  <li>Recopila encabezados</li>
+  <li>Comprueba los encabezados de seguridad</li>
+  <li>Revisa los atributos de las cookies</li>
+  <li>Comprueba el certificado TLS</li>
+</ul>
+
+<hr>
+
+<h3 class="no_toc" id="93-validação-de-dns-interno">9.3 Validación de DNS interno</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sU</span> <span class="se">\</span>
+  <span class="nt">-p</span> 53 <span class="se">\</span>
+  <span class="nt">--script</span> dns-recursion,dns-nsid <span class="se">\</span>
+  <span class="nt">-oA</span> evidencias/dns-interno <span class="se">\</span>
+  192.168.56.53
+</code></pre></div></div>
+
+<p>Objetivo:</p>
+
+<ul>
+  <li>Valida la disponibilidad de UDP/53</li>
+  <li>Comprueba el comportamiento de la recursión</li>
+  <li>Revisa la información de identificación expuesta</li>
+</ul>
+
+<hr>
+
+<h3 class="no_toc" id="94-validação-de-ssh">9.4 Validación de SSH</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22 <span class="se">\</span>
+  <span class="nt">--script</span> ssh-hostkey,ssh2-enum-algos <span class="se">\</span>
+  <span class="nt">-oA</span> evidencias/ssh-auditoria <span class="se">\</span>
+  <span class="nt">-iL</span> servidores-ssh.txt
+</code></pre></div></div>
+
+<p>Objetivo:</p>
+
+<ul>
+  <li>Recopila huellas digitales SSH</li>
+  <li>Compara posibles claves duplicadas</li>
+  <li>Inventaría los algoritmos admitidos</li>
+  <li>Apoya el endurecimiento de SSH</li>
+</ul>
+
+<hr>
+
+<h2 id="10-saída-e-evidências">10. Salida y evidencias</h2>
+
+<h3 class="no_toc" id="101-formatos-de-saída">10.1 Formatos de salida</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Opción</th>
+      <th>Formato</th>
+      <th>Uso</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-oN arquivo.txt</code></td>
+      <td>Normal</td>
+      <td>Salida legible por humanos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-oX arquivo.xml</code></td>
+      <td>XML</td>
+      <td>Integración y procesamiento</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-oG arquivo.gnmap</code></td>
+      <td>Grepable</td>
+      <td>Compatibilidad con scripts heredados</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-oA prefixo</code></td>
+      <td>Todos los formatos principales</td>
+      <td>Recomendado para evidencias</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> evidencias/nmap
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22,443 <span class="se">\</span>
+  <span class="nt">--script</span> ssh-hostkey,ssl-cert <span class="se">\</span>
+  <span class="nt">-oA</span> evidencias/nmap/servidor-01 <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>Archivos generados:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>servidor-01.nmap
+servidor-01.xml
+servidor-01.gnmap
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="102-dados-sensíveis">10.2 Datos sensibles</h3>
+
+<p>La salida de NSE puede contener:</p>
+
+<ul>
+  <li>Versiones de software</li>
+  <li>Nombres de host</li>
+  <li>Dominios internos</li>
+  <li>Direcciones IP privadas</li>
+  <li>Encabezados HTTP</li>
+  <li>Configuración de servicios</li>
+  <li>Claves públicas SSH</li>
+  <li>Certificados</li>
+  <li>Información de red</li>
+  <li>Datos expuestos accidentalmente por un servicio</li>
+</ul>
+
+<p>Buenas prácticas:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>No publiques salidas en repositorios públicos.
+No adjuntes la salida completa a tickets abiertos.
+Elimina direcciones IP y dominios internos de los ejemplos públicos.
+Almacena las evidencias en una ubicación con control de acceso.
+Define un plazo de retención.
+Registra la fecha, el origen y la autorización de la ejecución.
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-automação-com-bash">11. Automatización con Bash</h2>
+
+<h3 class="no_toc" id="111-script-de-inventário">11.1 Script de inventario</h3>
+
+<p>Crea el archivo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vi nmap-inventario.sh
+</code></pre></div></div>
+
+<p>Contenido:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail
+
+<span class="nv">ALVOS</span><span class="o">=</span><span class="s2">"</span><span class="k">$&#123;</span><span class="nv">1</span>:?Informe<span class="p"> o arquivo de alvos aprovados</span><span class="k">}</span><span class="s2">"</span>
+<span class="nv">DATA</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">date</span> +%F_%H%M%S<span class="si">)</span><span class="s2">"</span>
+<span class="nv">DIRETORIO</span><span class="o">=</span><span class="s2">"evidencias/nmap/</span><span class="k">$&#123;</span><span class="nv">DATA</span><span class="k">}</span><span class="s2">"</span>
+
+<span class="nb">mkdir</span> <span class="nt">-p</span> <span class="s2">"</span><span class="k">$&#123;</span><span class="nv">DIRETORIO</span><span class="k">}</span><span class="s2">"</span>
+
+nmap <span class="se">\</span>
+  <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-sV</span> <span class="se">\</span>
+  <span class="nt">--version-light</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22,80,443 <span class="se">\</span>
+  <span class="nt">--script</span> ssh-hostkey,http-title,http-headers,ssl-cert <span class="se">\</span>
+  <span class="nt">-iL</span> <span class="s2">"</span><span class="k">$&#123;</span><span class="nv">ALVOS</span><span class="k">}</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-oA</span> <span class="s2">"</span><span class="k">$&#123;</span><span class="nv">DIRETORIO</span><span class="k">}</span><span class="s2">/inventario"</span>
+
+<span class="nb">echo</span> <span class="s2">"Evidencias guardadas en: </span><span class="k">$&#123;</span><span class="nv">DIRETORIO</span><span class="k">}</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<p>Asigna permisos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>750 nmap-inventario.sh
+</code></pre></div></div>
+
+<p>Ejecuta el playbook:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./nmap-inventario.sh alvos-aprovados.txt
+</code></pre></div></div>
+
+<p>Ejemplo de archivo de destinos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.168.56.20
+192.168.56.21
+192.168.56.22
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="112-cuidados-na-automação">11.2 Precauciones en la automatización</h3>
+
+<p>Antes de programar un análisis automatizado:</p>
+
+<ul>
+  <li>Valida el comando contra un solo host</li>
+  <li>Valida el tiempo de ejecución</li>
+  <li>Establece una tasa de análisis y un tiempo de espera adecuados</li>
+  <li>Crea una lista explícita de activos autorizados</li>
+  <li>Protege los archivos de salida</li>
+  <li>Notifica a los equipos responsables</li>
+  <li>Registra los cambios en el alcance</li>
+  <li>Gestiona los fallos del análisis sin repetirlo indefinidamente</li>
+</ul>
+
+<hr>
+
+<h2 id="12-automação-com-ansible">12. Automatización con Ansible</h2>
+
+<p>Ejemplo de playbook para una auditoría limitada desde el nodo de administración.</p>
+
+<p>Archivo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>playbooks/nmap-auditoria.yml
+</code></pre></div></div>
+
+<p>Contenido:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">***</span>
+<span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Auditoría Nmap NSE autorizada</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">localhost</span>
+  <span class="na">gather_facts</span><span class="pi">:</span> <span class="no">false</span>
+
+  <span class="na">vars</span><span class="pi">:</span>
+    <span class="na">alvo</span><span class="pi">:</span> <span class="s">192.168.56.20</span>
+    <span class="na">portas</span><span class="pi">:</span> <span class="s2">"</span><span class="s">22,80,443"</span>
+    <span class="na">scripts</span><span class="pi">:</span> <span class="s2">"</span><span class="s">ssh-hostkey,http-title,http-headers,ssl-cert"</span>
+
+  <span class="na">tasks</span><span class="pi">:</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Ejecutar inventario controlado</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span>
+        <span class="na">argv</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="s">nmap</span>
+          <span class="pi">-</span> <span class="s">-sT</span>
+          <span class="pi">-</span> <span class="s">-sV</span>
+          <span class="pi">-</span> <span class="s">--version-light</span>
+          <span class="pi">-</span> <span class="s">-p</span>
+          <span class="pi">-</span> <span class="s2">"</span><span class="s">&#123;&#123; portas &#125;&#125;</span><span class="s2">"</span>
+          <span class="pi">-</span> <span class="s">--script</span>
+          <span class="pi">-</span> <span class="s2">"</span><span class="s">&#123;&#123; scripts &#125;&#125;</span><span class="s2">"</span>
+          <span class="pi">-</span> <span class="s2">"</span><span class="s">&#123;&#123; alvo &#125;&#125;</span><span class="s2">"</span>
+      <span class="na">register</span><span class="pi">:</span> <span class="s">nmap_result</span>
+      <span class="na">changed_when</span><span class="pi">:</span> <span class="no">false</span>
+
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Mostrar resultado</span>
+      <span class="na">ansible.builtin.debug</span><span class="pi">:</span>
+        <span class="na">var</span><span class="pi">:</span> <span class="s">nmap_result.stdout_lines</span>
+</code></pre></div></div>
+
+<p>Ejecuta el playbook:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook playbooks/nmap-auditoria.yml
+</code></pre></div></div>
+
+<p>En producción, guarda la salida en un directorio protegido, registra el identificador del cambio y limita los destinos a inventarios revisados.</p>
+
+<hr>
+
+<h2 id="13-criar-script-nse-simples">13. Escritura de un script NSE sencillo</h2>
+
+<h3 class="no_toc" id="131-estrutura-básica">13.1 Estructura básica</h3>
+
+<p>Los scripts NSE están escritos en Lua y suelen incluir:</p>
+
+<ul>
+  <li>Metadatos</li>
+  <li>Categorías</li>
+  <li>Una regla que determina cuándo se ejecuta el script</li>
+  <li>Función <code class="language-plaintext highlighter-rouge">action</code></li>
+  <li>Bibliotecas de Nmap/NSE</li>
+</ul>
+
+<p>Ejemplo didáctico que solo imprime un mensaje para los hosts aptos:</p>
+
+<div class="language-lua highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">description</span> <span class="o">=</span> <span class="s">[[
+Script didáctico para validar la estructura de un script NSE local.
+No realiza conexiones ni modifica el objetivo.
+]]</span>
+
+<span class="n">author</span> <span class="o">=</span> <span class="s2">"Pangolim"</span>
+
+<span class="n">license</span> <span class="o">=</span> <span class="s2">"Same as Nmap"</span>
+
+<span class="n">categories</span> <span class="o">=</span> <span class="p">&#123;</span> <span class="s2">"safe"</span><span class="p">,</span> <span class="s2">"discovery"</span> <span class="p">}</span>
+
+<span class="n">hostrule</span> <span class="o">=</span> <span class="k">function</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+  <span class="k">return</span> <span class="kc">true</span>
+<span class="k">end</span>
+
+<span class="n">action</span> <span class="o">=</span> <span class="k">function</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+  <span class="k">return</span> <span class="s2">"Host evaluado: "</span> <span class="o">..</span> <span class="n">host</span><span class="p">.</span><span class="n">ip</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>Guardar como:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pangolim-host-info.nse
+</code></pre></div></div>
+
+<p>Copiar al directorio local de scripts:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo cp </span>pangolim-host-info.nse /usr/share/nmap/scripts/
+</code></pre></div></div>
+
+<p>Actualizar la base de datos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>nmap <span class="nt">--script-updatedb</span>
+</code></pre></div></div>
+
+<p>Ejecutar en un entorno de pruebas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sn</span> <span class="se">\</span>
+  <span class="nt">--script</span> pangolim-host-info <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="132-script-simples-para-serviço-http">13.2 Script sencillo para servicios HTTP</h3>
+
+<p>Ejemplo educativo que solo se ejecuta cuando Nmap identifica HTTP o HTTPS.</p>
+
+<div class="language-lua highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">local</span> <span class="n">shortport</span> <span class="o">=</span> <span class="nb">require</span> <span class="s2">"shortport"</span>
+
+<span class="n">description</span> <span class="o">=</span> <span class="s">[[
+Script didáctico que informa que se encontró un puerto HTTP/HTTPS.
+No recopila información adicional ni modifica el objetivo.
+]]</span>
+
+<span class="n">author</span> <span class="o">=</span> <span class="s2">"Pangolim"</span>
+
+<span class="n">license</span> <span class="o">=</span> <span class="s2">"Same as Nmap"</span>
+
+<span class="n">categories</span> <span class="o">=</span> <span class="p">&#123;</span> <span class="s2">"safe"</span><span class="p">,</span> <span class="s2">"discovery"</span> <span class="p">}</span>
+
+<span class="n">portrule</span> <span class="o">=</span> <span class="n">shortport</span><span class="p">.</span><span class="n">http</span>
+
+<span class="n">action</span> <span class="o">=</span> <span class="k">function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="p">)</span>
+  <span class="k">return</span> <span class="nb">string.format</span><span class="p">(</span>
+    <span class="s2">"Servicio HTTP/HTTPS identificado en %s:%d"</span><span class="p">,</span>
+    <span class="n">host</span><span class="p">.</span><span class="n">ip</span><span class="p">,</span>
+    <span class="n">port</span><span class="p">.</span><span class="n">number</span>
+  <span class="p">)</span>
+<span class="k">end</span>
+</code></pre></div></div>
+
+<p>Guardar como:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pangolim-http-info.nse
+</code></pre></div></div>
+
+<p>Ejecutar en un entorno de pruebas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 80,443 <span class="se">\</span>
+  <span class="nt">--script</span> pangolim-http-info <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="133-boas-práticas-para-scripts-próprios">13.3 Buenas prácticas para scripts personalizados</h3>
+
+<ul>
+  <li>Empieza con scripts que no cambien el estado</li>
+  <li>Evita almacenar credenciales en el código</li>
+  <li>Valida los valores proporcionados mediante argumentos</li>
+  <li>Implementa tiempos de espera y manejo de errores</li>
+  <li>Usa nombres específicos como <code class="language-plaintext highlighter-rouge">pangolim-http-info</code></li>
+  <li>Documenta las categorías, el propósito y los argumentos</li>
+  <li>Prueba en un laboratorio antes de usar en producción</li>
+  <li>Revisa los scripts de terceros antes de instalarlos</li>
+  <li>Actualiza la base de datos de scripts con <code class="language-plaintext highlighter-rouge">nmap --script-updatedb</code></li>
+  <li>Controla las versiones de scripts internos en un repositorio privado</li>
+</ul>
+
+<hr>
+
+<h2 id="14-debug-e-troubleshooting">14. Depuración y resolución de problemas</h2>
+
+<h3 class="no_toc" id="141-script-não-foi-executado">14.1 El script no se ejecuta</h3>
+
+<p>Comprueba si existe el script:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> /usr/share/nmap/scripts/NOME-DO-SCRIPT.nse
+</code></pre></div></div>
+
+<p>Consulta la documentación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">--script-help</span> NOME-DO-SCRIPT
+</code></pre></div></div>
+
+<p>Actualiza la base de datos de scripts:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>nmap <span class="nt">--script-updatedb</span>
+</code></pre></div></div>
+
+<p>Comprueba si el puerto requerido está abierto:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">-p</span> 22,80,443 192.168.56.20
+</code></pre></div></div>
+
+<p>Muchos scripts definen una <code class="language-plaintext highlighter-rouge">portrule</code> y solo se ejecutan cuando se detecta el servicio o puerto correspondiente.</p>
+
+<hr>
+
+<h3 class="no_toc" id="142-a-saída-está-vazia">14.2 La salida está vacía</h3>
+
+<p>Posibles causas:</p>
+
+<ul>
+  <li>El script no encontró información relevante</li>
+  <li>El servicio requiere autenticación</li>
+  <li>El firewall o WAF filtró la consulta</li>
+  <li>El puerto está cerrado o filtrado</li>
+  <li>El servicio usa un puerto no estándar</li>
+  <li>El host utiliza un proxy inverso o un balanceador</li>
+  <li>El script depende de la detección de versiones</li>
+  <li>El script no es compatible con el servicio detectado</li>
+</ul>
+
+<p>Acción recomendada:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">-vv</span> <span class="se">\</span>
+  <span class="nt">-p</span> 80,443 <span class="se">\</span>
+  <span class="nt">--script</span> http-title,http-headers <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<hr>
+
+<h3 class="no_toc" id="143-exibir-rastreio-de-scripts">14.3 Rastreo de la actividad del script</h3>
+
+<p>Para depurar las comunicaciones de un script en un entorno de pruebas, usa:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 443 <span class="se">\</span>
+  <span class="nt">--script</span> ssl-cert <span class="se">\</span>
+  <span class="nt">--script-trace</span> <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<blockquote>
+  <p>Advertencia: <code class="language-plaintext highlighter-rouge">--script-trace</code> puede mostrar el contenido de las solicitudes y respuestas. Revisa los datos sensibles antes de compartir esta salida.</p>
+</blockquote>
+
+<hr>
+
+<h3 class="no_toc" id="144-host-parece-indisponível">14.4 El host parece no estar disponible</h3>
+
+<p>Valida la ruta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route get 192.168.56.20
+</code></pre></div></div>
+
+<p>Valida la resolución:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts servidor.lab.local
+</code></pre></div></div>
+
+<p>Ejecuta el descubrimiento de hosts:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sn</span> <span class="nt">-n</span> 192.168.56.20
+</code></pre></div></div>
+
+<p>Si hay indicios de que el host está activo, pero bloquea las sondas de descubrimiento, analiza solo los puertos autorizados:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-Pn</span> <span class="se">\</span>
+  <span class="nt">-sT</span> <span class="se">\</span>
+  <span class="nt">-p</span> 22,443 <span class="se">\</span>
+  <span class="nt">--script</span> ssh-hostkey,ssl-cert <span class="se">\</span>
+  192.168.56.20
+</code></pre></div></div>
+
+<p>No uses <code class="language-plaintext highlighter-rouge">-Pn</code> como opción estándar en redes grandes: puede aumentar el tiempo y el tráfico, además de generar resultados ambiguos.</p>
+
+<hr>
+
+<h2 id="15-checklist-de-execução">15. Lista de comprobación de ejecución</h2>
+
+<h3 class="no_toc" id="antes">Antes</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Hay autorización formal?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Están definidas las direcciones IP, los dominios y los puertos?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Hay una ventana de ejecución aprobada?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se notificó a los equipos?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Hay un criterio de detención?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se probó el análisis en un laboratorio o entorno de preproducción?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se almacenará la salida de forma segura?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se revisaron los scripts con <code class="language-plaintext highlighter-rouge">--script-help</code>?</li>
+</ul>
+
+<h3 class="no_toc" id="durante">Durante el análisis</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿El tráfico se mantiene dentro de los niveles esperados?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Hay avisos de indisponibilidad?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿El firewall, IDS/IPS o WAF registró eventos inesperados?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se registraron el comando y la hora?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿El alcance sigue siendo el mismo que el autorizado?</li>
+</ul>
+
+<h3 class="no_toc" id="depois">Después del análisis</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se compararon los resultados con la CMDB y el inventario?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se validaron los hallazgos en el host?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se corrigieron los puertos abiertos innecesarios?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se corrigieron las configuraciones?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se volvió a probar el sistema después de las correcciones?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se protegieron las evidencias?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿El informe identifica al responsable, la fecha límite y el riesgo?</li>
+</ul>
+
+<hr>
+
+<h2 id="16-referência-rápida">16. Consulta rápida</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Ver scripts disponibles</span>
+<span class="nb">ls</span> <span class="nt">-1</span> /usr/share/nmap/scripts | less
+
+<span class="c"># Consultar la ayuda de un script</span>
+nmap <span class="nt">--script-help</span> http-title
+
+<span class="c"># Ejecutar scripts predeterminados</span>
+nmap <span class="nt">-sC</span> 192.168.56.20
+
+<span class="c"># Ejecutar scripts predeterminados con identificación de versiones</span>
+nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">-sC</span> <span class="nt">-p</span> 22,80,443 192.168.56.20
+
+<span class="c"># Ejecutar scripts seguros en puertos específicos</span>
+nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">-p</span> 22,80,443 <span class="nt">--script</span> safe 192.168.56.20
+
+<span class="c"># Título HTTP</span>
+nmap <span class="nt">-sT</span> <span class="nt">-p</span> 80,443 <span class="nt">--script</span> http-title 192.168.56.20
+
+<span class="c"># Encabezados HTTP</span>
+nmap <span class="nt">-sT</span> <span class="nt">-p</span> 80,443 <span class="nt">--script</span> http-headers 192.168.56.20
+
+<span class="c"># Encabezados de seguridad HTTP</span>
+nmap <span class="nt">-sT</span> <span class="nt">-p</span> 443 <span class="nt">--script</span> http-security-headers 192.168.56.20
+
+<span class="c"># Certificado TLS</span>
+nmap <span class="nt">-sT</span> <span class="nt">-p</span> 443 <span class="nt">--script</span> ssl-cert 192.168.56.20
+
+<span class="c"># Cifrados TLS</span>
+nmap <span class="nt">-sT</span> <span class="nt">-p</span> 443 <span class="nt">--script</span> ssl-enum-ciphers 192.168.56.20
+
+<span class="c"># Claves SSH</span>
+nmap <span class="nt">-sT</span> <span class="nt">-p</span> 22 <span class="nt">--script</span> ssh-hostkey 192.168.56.20
+
+<span class="c"># Algoritmos SSH</span>
+nmap <span class="nt">-sT</span> <span class="nt">-p</span> 22 <span class="nt">--script</span> ssh2-enum-algos 192.168.56.20
+
+<span class="c"># Recursión DNS</span>
+nmap <span class="nt">-sU</span> <span class="nt">-p</span> 53 <span class="nt">--script</span> dns-recursion 192.168.56.53
+
+<span class="c"># Información DNS</span>
+nmap <span class="nt">-sU</span> <span class="nt">-p</span> 53 <span class="nt">--script</span> dns-nsid 192.168.56.53
+
+<span class="c"># Guardar en todos los formatos de evidencia</span>
+nmap <span class="nt">-sT</span> <span class="nt">-p</span> 22,443 <span class="nt">--script</span> ssh-hostkey,ssl-cert <span class="se">\</span>
+  <span class="nt">-oA</span> evidencias/servidor-01 <span class="se">\</span>
+  192.168.56.20
+
+<span class="c"># Actualizar la base de datos después de agregar scripts propios</span>
+<span class="nb">sudo </span>nmap <span class="nt">--script-updatedb</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="17-conclusão">17. Conclusión</h2>
+
+<p>NSE convierte a Nmap en una herramienta más completa para inventariar, validar y auditar. El uso seguro depende menos de la cantidad de scripts ejecutados y más de seguir un proceso disciplinado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Alcance autorizado
+        +
+Selección explícita de scripts
+        +
+Puertos limitados
+        +
+Impacto bajo
+        +
+Validación manual
+        +
+Corrección y nueva prueba
+</code></pre></div></div>
+
+<p>En entornos corporativos, empieza con scripts específicos y predecibles:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-hostkey
+ssh2-enum-algos
+http-title
+http-headers
+http-security-headers
+http-cookie-flags
+ssl-cert
+dns-recursion
+dns-nsid
+</code></pre></div></div>
+
+<p>No ejecutes categorías amplias, scripts de terceros sin revisar ni técnicas que puedan afectar la disponibilidad, la autenticación o la confidencialidad sin autorización explícita.</p>

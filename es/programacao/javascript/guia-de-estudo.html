@@ -1,0 +1,499 @@
+---
+layout: default
+title: Guía de estudio de JavaScript
+description: Guía de JavaScript, desde los fundamentos hasta la programación asíncrona, con ejemplos y ejercicios prácticos.
+lang: es
+translation_of: /programacao/javascript/guia-de-estudo.html
+permalink: /es/programacao/javascript/guia-de-estudo.html
+---
+<h1 class="no_toc" id="javascript--guia-de-estudo">Guía de estudio de JavaScript</h1>
+<p>JavaScript es el lenguaje de la web. Se ejecuta en el navegador (para dar interactividad a las páginas) y también en el servidor, con <strong>Node.js</strong>. Esta guía propone un orden de estudio: fundamentos, funciones, estructuras de datos, DOM y código asíncrono.</p>
+
+<h2 id="sumário">Contenido</h2>
+<ul id="markdown-toc">
+  <li><a href="#sum%C3%A1rio" id="markdown-toc-sumário">Contenido</a></li>
+  <li><a href="#1-como-executar-javascript" id="markdown-toc-1-como-executar-javascript">1. Cómo ejecutar JavaScript</a></li>
+  <li><a href="#2-vari%C3%A1veis-e-tipos" id="markdown-toc-2-variáveis-e-tipos">2. Variables y tipos</a></li>
+  <li><a href="#3-operadores-e-compara%C3%A7%C3%B5es" id="markdown-toc-3-operadores-e-comparações">3. Operadores y comparaciones</a></li>
+  <li><a href="#4-controle-de-fluxo" id="markdown-toc-4-controle-de-fluxo">4. Control de flujo</a></li>
+  <li><a href="#5-fun%C3%A7%C3%B5es" id="markdown-toc-5-funções">5. Funciones</a></li>
+  <li><a href="#6-arrays" id="markdown-toc-6-arrays">6. Arreglos</a></li>
+  <li><a href="#7-objetos" id="markdown-toc-7-objetos">7. Objetos</a></li>
+  <li><a href="#8-tratamento-de-erros" id="markdown-toc-8-tratamento-de-erros">8. Manejo de errores</a></li>
+  <li><a href="#9-dom-e-eventos" id="markdown-toc-9-dom-e-eventos">9. DOM y eventos</a></li>
+  <li><a href="#10-c%C3%B3digo-ass%C3%ADncrono" id="markdown-toc-10-código-assíncrono">10. Código asíncrono</a></li>
+  <li><a href="#11-m%C3%B3dulos" id="markdown-toc-11-módulos">11. Módulos</a></li>
+  <li><a href="#12-boas-pr%C3%A1ticas" id="markdown-toc-12-boas-práticas">12. Buenas prácticas</a></li>
+  <li><a href="#13-plano-de-estudos" id="markdown-toc-13-plano-de-estudos">13. Plan de estudio</a></li>
+  <li><a href="#14-refer%C3%AAncias" id="markdown-toc-14-referências">14. Referencias</a></li>
+</ul>
+
+<hr>
+
+<h2 id="1-como-executar-javascript">1. Cómo ejecutar JavaScript</h2>
+
+<h3 class="no_toc" id="no-navegador">En el navegador</h3>
+<p>Abre DevTools (<code class="language-plaintext highlighter-rouge">F12</code>), selecciona la pestaña Console y escribe:</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Olá, mundo!</span><span class="dl">"</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>O crea un archivo <code class="language-plaintext highlighter-rouge">index.html</code>:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;!doctype html&gt;</span>
+<span class="nt">&lt;html</span> <span class="na">lang=</span><span class="s">"pt-BR"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;body&gt;</span>
+  <span class="nt">&lt;h1</span> <span class="na">id=</span><span class="s">"titulo"</span><span class="nt">&gt;</span>Olá<span class="nt">&lt;/h1&gt;</span>
+  <span class="nt">&lt;script </span><span class="na">src=</span><span class="s">"app.js"</span><span class="nt">&gt;&lt;/script&gt;</span>
+<span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="no-terminal-com-nodejs">En la terminal con Node.js</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>node <span class="nt">--version</span>
+node app.js
+</code></pre></div></div>
+
+<blockquote>
+  <p>Para hacer pruebas rápidas, usa la consola del navegador; utiliza Node.js para scripts más grandes.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="2-variáveis-e-tipos">2. Variables y tipos</h2>
+
+<p>Usa <code class="language-plaintext highlighter-rouge">const</code> por defecto; usa <code class="language-plaintext highlighter-rouge">let</code> cuando necesites cambiar el valor y evita <code class="language-plaintext highlighter-rouge">var</code>.</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nome</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">Ana</span><span class="dl">"</span><span class="p">;</span>      <span class="c1">// não pode ser reatribuída</span>
+<span class="kd">let</span> <span class="nx">idade</span> <span class="o">=</span> <span class="mi">30</span><span class="p">;</span>          <span class="c1">// pode ser reatribuída</span>
+<span class="nx">idade</span> <span class="o">=</span> <span class="mi">31</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="tipos-primitivos">Tipos primitivos</h3>
+<table>
+  <thead><tr><th>Tipo</th><th>Ejemplo</th><th>Nota</th></tr></thead>
+  <tbody>
+    <tr><td><code class="language-plaintext highlighter-rouge">string</code></td><td><code class="language-plaintext highlighter-rouge">"text"</code></td><td>Comillas simples, dobles o invertidas (backticks)</td></tr>
+    <tr><td><code class="language-plaintext highlighter-rouge">number</code></td><td><code class="language-plaintext highlighter-rouge">42</code>, <code class="language-plaintext highlighter-rouge">3.14</code></td><td>Números enteros y decimales</td></tr>
+    <tr><td><code class="language-plaintext highlighter-rouge">boolean</code></td><td><code class="language-plaintext highlighter-rouge">true</code>, <code class="language-plaintext highlighter-rouge">false</code></td><td>Valores booleanos</td></tr>
+    <tr><td><code class="language-plaintext highlighter-rouge">undefined</code></td><td><code class="language-plaintext highlighter-rouge">undefined</code></td><td>Variable declarada sin valor</td></tr>
+    <tr><td><code class="language-plaintext highlighter-rouge">null</code></td><td><code class="language-plaintext highlighter-rouge">null</code></td><td>Ausencia intencional de un valor</td></tr>
+    <tr><td><code class="language-plaintext highlighter-rouge">bigint</code></td><td><code class="language-plaintext highlighter-rouge">123n</code></td><td>Enteros muy grandes</td></tr>
+    <tr><td><code class="language-plaintext highlighter-rouge">symbol</code></td><td><code class="language-plaintext highlighter-rouge">Symbol("id")</code></td><td>Identificador único</td></tr>
+  </tbody>
+</table>
+
+<p>Todo lo que no es un tipo primitivo es un <strong>objeto</strong> (arreglos, funciones, fechas, entre otros).</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">typeof</span> <span class="dl">"</span><span class="s2">oi</span><span class="dl">"</span><span class="p">;</span>        <span class="c1">// "string"</span>
+<span class="k">typeof</span> <span class="mi">10</span><span class="p">;</span>          <span class="c1">// "number"</span>
+<span class="k">typeof</span> <span class="kc">null</span><span class="p">;</span>        <span class="c1">// "object" (bug histórico da linguagem)</span>
+<span class="k">typeof</span> <span class="p">[];</span>          <span class="c1">// "object"</span>
+<span class="nb">Array</span><span class="p">.</span><span class="nx">isArray</span><span class="p">([]);</span>  <span class="c1">// true</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="template-strings">Literales de plantilla</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nome</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">Ana</span><span class="dl">"</span><span class="p">;</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`Olá, </span><span class="p">$&#123;</span><span class="nx">nome</span><span class="p">}</span><span class="s2">! 2 + 2 = </span><span class="p">$&#123;</span><span class="mi">2</span> <span class="o">+</span> <span class="mi">2</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-operadores-e-comparações">3. Operadores y comparaciones</h2>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="mi">5</span> <span class="o">+</span> <span class="mi">2</span><span class="p">;</span>    <span class="c1">// 7</span>
+<span class="mi">5</span> <span class="o">**</span> <span class="mi">2</span><span class="p">;</span>   <span class="c1">// 25 (potência)</span>
+<span class="mi">5</span> <span class="o">%</span> <span class="mi">2</span><span class="p">;</span>    <span class="c1">// 1  (resto)</span>
+
+<span class="mi">5</span> <span class="o">==</span> <span class="dl">"</span><span class="s2">5</span><span class="dl">"</span><span class="p">;</span>   <span class="c1">// true  (compara com conversão de tipo)</span>
+<span class="mi">5</span> <span class="o">===</span> <span class="dl">"</span><span class="s2">5</span><span class="dl">"</span><span class="p">;</span>  <span class="c1">// false (compara valor e tipo)</span>
+</code></pre></div></div>
+
+<p><strong>Regla de oro:</strong> Usa siempre <code class="language-plaintext highlighter-rouge">===</code> y <code class="language-plaintext highlighter-rouge">!==</code>.</p>
+
+<h3 class="no_toc" id="valores-falsy">Valores falsy (falsos)</h3>
+<p>Estos valores se consideran falsos en expresiones condicionales: <code class="language-plaintext highlighter-rouge">false</code>, <code class="language-plaintext highlighter-rouge">0</code>, <code class="language-plaintext highlighter-rouge">""</code>, <code class="language-plaintext highlighter-rouge">null</code>, <code class="language-plaintext highlighter-rouge">undefined</code> y <code class="language-plaintext highlighter-rouge">NaN</code>. Todo lo demás es “truthy” (verdadero), incluidos <code class="language-plaintext highlighter-rouge">[]</code> y <code class="language-plaintext highlighter-rouge">&#123;}</code>.</p>
+
+<h3 class="no_toc" id="operadores-úteis">Operadores útiles</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nome</span> <span class="o">=</span> <span class="nx">usuario</span><span class="p">?.</span><span class="nx">nome</span><span class="p">;</span>        <span class="c1">// encadeamento opcional: não quebra se usuario for null</span>
+<span class="kd">const</span> <span class="nx">porta</span> <span class="o">=</span> <span class="nx">config</span><span class="p">.</span><span class="nx">porta</span> <span class="o">??</span> <span class="mi">80</span><span class="p">;</span>  <span class="c1">// usa 80 só se for null ou undefined</span>
+<span class="kd">const</span> <span class="nx">ativo</span> <span class="o">=</span> <span class="nx">entrada</span> <span class="o">||</span> <span class="dl">"</span><span class="s2">padrão</span><span class="dl">"</span><span class="p">;</span> <span class="c1">// usa "padrão" se entrada for falsy</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-controle-de-fluxo">4. Control de flujo</h2>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nota</span> <span class="o">=</span> <span class="mi">7</span><span class="p">;</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="nx">nota</span> <span class="o">&gt;=</span> <span class="mi">7</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Aprovado</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nx">nota</span> <span class="o">&gt;=</span> <span class="mi">5</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Recuperação</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">else</span> <span class="p">&#123;</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Reprovado</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="laços">Bucles</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="p">(</span><span class="kd">let</span> <span class="nx">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="nx">i</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">;</span> <span class="nx">i</span><span class="o">++</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">i</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">const</span> <span class="nx">frutas</span> <span class="o">=</span> <span class="p">[</span><span class="dl">"</span><span class="s2">maçã</span><span class="dl">"</span><span class="p">,</span> <span class="dl">"</span><span class="s2">uva</span><span class="dl">"</span><span class="p">,</span> <span class="dl">"</span><span class="s2">pera</span><span class="dl">"</span><span class="p">];</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="kd">const</span> <span class="nx">fruta</span> <span class="k">of</span> <span class="nx">frutas</span><span class="p">)</span> <span class="p">&#123;</span>   <span class="c1">// percorre valores</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">fruta</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">const</span> <span class="nx">pessoa</span> <span class="o">=</span> <span class="p">&#123;</span> <span class="na">nome</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Ana</span><span class="dl">"</span><span class="p">,</span> <span class="na">idade</span><span class="p">:</span> <span class="mi">30</span> <span class="p">};</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="kd">const</span> <span class="nx">chave</span> <span class="k">in</span> <span class="nx">pessoa</span><span class="p">)</span> <span class="p">&#123;</span>   <span class="c1">// percorre chaves de objetos</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">chave</span><span class="p">,</span> <span class="nx">pessoa</span><span class="p">[</span><span class="nx">chave</span><span class="p">]);</span>
+<span class="p">}</span>
+
+<span class="kd">let</span> <span class="nx">n</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">while</span> <span class="p">(</span><span class="nx">n</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="nx">n</span><span class="o">++</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="switch">switch</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">switch</span> <span class="p">(</span><span class="nx">dia</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="k">case</span> <span class="dl">"</span><span class="s2">sab</span><span class="dl">"</span><span class="p">:</span>
+  <span class="k">case</span> <span class="dl">"</span><span class="s2">dom</span><span class="dl">"</span><span class="p">:</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Fim de semana</span><span class="dl">"</span><span class="p">);</span>
+    <span class="k">break</span><span class="p">;</span>
+  <span class="nl">default</span><span class="p">:</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Dia útil</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-funções">5. Funciones</h2>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Declaração</span>
+<span class="kd">function</span> <span class="nx">somar</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span> <span class="nx">b</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="k">return</span> <span class="nx">a</span> <span class="o">+</span> <span class="nx">b</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Arrow function</span>
+<span class="kd">const</span> <span class="nx">multiplicar</span> <span class="o">=</span> <span class="p">(</span><span class="nx">a</span><span class="p">,</span> <span class="nx">b</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nx">a</span> <span class="o">*</span> <span class="nx">b</span><span class="p">;</span>
+
+<span class="c1">// Parâmetro padrão e rest</span>
+<span class="kd">function</span> <span class="nx">saudar</span><span class="p">(</span><span class="nx">nome</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">visitante</span><span class="dl">"</span><span class="p">,</span> <span class="p">...</span><span class="nx">extras</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="k">return</span> <span class="s2">`Olá, </span><span class="p">$&#123;</span><span class="nx">nome</span><span class="p">}</span><span class="s2">! Extras: </span><span class="p">$&#123;</span><span class="nx">extras</span><span class="p">.</span><span class="nx">length</span><span class="p">}</span><span class="s2">`</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="escopo-e-closures">Ámbito y cierres (closures)</h3>
+<p>Una función “recuerda” las variables del ámbito en el que se creó:</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">contador</span><span class="p">()</span> <span class="p">&#123;</span>
+  <span class="kd">let</span> <span class="nx">total</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+  <span class="k">return</span> <span class="p">()</span> <span class="o">=&gt;</span> <span class="o">++</span><span class="nx">total</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">const</span> <span class="nx">proximo</span> <span class="o">=</span> <span class="nx">contador</span><span class="p">();</span>
+<span class="nx">proximo</span><span class="p">();</span> <span class="c1">// 1</span>
+<span class="nx">proximo</span><span class="p">();</span> <span class="c1">// 2</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="funções-são-valores">Las funciones son valores</h3>
+<p>Se pueden guardar en variables y pasar como argumentos (<em>callbacks</em>):</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">executar</span><span class="p">(</span><span class="nx">tarefa</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="nx">tarefa</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="nx">executar</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">feito</span><span class="dl">"</span><span class="p">));</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="6-arrays">6. Arreglos</h2>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">numeros</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">];</span>
+
+<span class="nx">numeros</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="mi">6</span><span class="p">);</span>       <span class="c1">// adiciona no fim</span>
+<span class="nx">numeros</span><span class="p">.</span><span class="nx">pop</span><span class="p">();</span>         <span class="c1">// remove do fim</span>
+<span class="nx">numeros</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span>        <span class="c1">// tamanho</span>
+<span class="nx">numeros</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>   <span class="c1">// true</span>
+<span class="nx">numeros</span><span class="p">.</span><span class="nx">indexOf</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span>    <span class="c1">// 3</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="métodos-que-você-vai-usar-todo-dia">Métodos que usarás a diario</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">dobro</span> <span class="o">=</span> <span class="nx">numeros</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">n</span> <span class="o">=&gt;</span> <span class="nx">n</span> <span class="o">*</span> <span class="mi">2</span><span class="p">);</span>           <span class="c1">// [2, 4, 6, 8, 10]</span>
+<span class="kd">const</span> <span class="nx">pares</span> <span class="o">=</span> <span class="nx">numeros</span><span class="p">.</span><span class="nx">filter</span><span class="p">(</span><span class="nx">n</span> <span class="o">=&gt;</span> <span class="nx">n</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">===</span> <span class="mi">0</span><span class="p">);</span>  <span class="c1">// [2, 4]</span>
+<span class="kd">const</span> <span class="nx">soma</span> <span class="o">=</span> <span class="nx">numeros</span><span class="p">.</span><span class="nx">reduce</span><span class="p">((</span><span class="nx">acc</span><span class="p">,</span> <span class="nx">n</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nx">acc</span> <span class="o">+</span> <span class="nx">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span> <span class="c1">// 15</span>
+<span class="kd">const</span> <span class="nx">achado</span> <span class="o">=</span> <span class="nx">numeros</span><span class="p">.</span><span class="nx">find</span><span class="p">(</span><span class="nx">n</span> <span class="o">=&gt;</span> <span class="nx">n</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">);</span>         <span class="c1">// 4</span>
+<span class="kd">const</span> <span class="nx">temGrande</span> <span class="o">=</span> <span class="nx">numeros</span><span class="p">.</span><span class="nx">some</span><span class="p">(</span><span class="nx">n</span> <span class="o">=&gt;</span> <span class="nx">n</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">);</span>      <span class="c1">// true</span>
+<span class="kd">const</span> <span class="nx">todosPositivos</span> <span class="o">=</span> <span class="nx">numeros</span><span class="p">.</span><span class="nx">every</span><span class="p">(</span><span class="nx">n</span> <span class="o">=&gt;</span> <span class="nx">n</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">);</span> <span class="c1">// true</span>
+
+<span class="nx">numeros</span><span class="p">.</span><span class="nx">forEach</span><span class="p">(</span><span class="nx">n</span> <span class="o">=&gt;</span> <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">n</span><span class="p">));</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">map</code>, <code class="language-plaintext highlighter-rouge">filter</code> y <code class="language-plaintext highlighter-rouge">reduce</code> no modifican el arreglo original; devuelven uno nuevo.</p>
+
+<hr>
+
+<h2 id="7-objetos">7. Objetos</h2>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">usuario</span> <span class="o">=</span> <span class="p">&#123;</span>
+  <span class="na">nome</span><span class="p">:</span> <span class="dl">"</span><span class="s2">Ana</span><span class="dl">"</span><span class="p">,</span>
+  <span class="na">idade</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span>
+  <span class="na">ativo</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+  <span class="nx">apresentar</span><span class="p">()</span> <span class="p">&#123;</span>
+    <span class="k">return</span> <span class="s2">`Sou </span><span class="p">$&#123;</span><span class="k">this</span><span class="p">.</span><span class="nx">nome</span><span class="p">}</span><span class="s2">`</span><span class="p">;</span>
+  <span class="p">},</span>
+<span class="p">};</span>
+
+<span class="nx">usuario</span><span class="p">.</span><span class="nx">nome</span><span class="p">;</span>           <span class="c1">// "Ana"</span>
+<span class="nx">usuario</span><span class="p">[</span><span class="dl">"</span><span class="s2">idade</span><span class="dl">"</span><span class="p">];</span>       <span class="c1">// 30</span>
+<span class="nx">usuario</span><span class="p">.</span><span class="nx">email</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">a@b.com</span><span class="dl">"</span><span class="p">;</span>
+<span class="k">delete</span> <span class="nx">usuario</span><span class="p">.</span><span class="nx">ativo</span><span class="p">;</span>
+
+<span class="nb">Object</span><span class="p">.</span><span class="nx">keys</span><span class="p">(</span><span class="nx">usuario</span><span class="p">);</span>    <span class="c1">// ["nome", "idade", "apresentar", "email"]</span>
+<span class="nb">Object</span><span class="p">.</span><span class="nx">values</span><span class="p">(</span><span class="nx">usuario</span><span class="p">);</span>
+<span class="nb">Object</span><span class="p">.</span><span class="nx">entries</span><span class="p">(</span><span class="nx">usuario</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="desestruturação-e-spread">Desestructuración y spread</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="p">&#123;</span> <span class="nx">nome</span><span class="p">,</span> <span class="nx">idade</span> <span class="p">}</span> <span class="o">=</span> <span class="nx">usuario</span><span class="p">;</span>        <span class="c1">// extrai propriedades</span>
+<span class="kd">const</span> <span class="p">[</span><span class="nx">primeiro</span><span class="p">,</span> <span class="nx">segundo</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">];</span>   <span class="c1">// extrai itens</span>
+
+<span class="kd">const</span> <span class="nx">copia</span> <span class="o">=</span> <span class="p">&#123;</span> <span class="p">...</span><span class="nx">usuario</span><span class="p">,</span> <span class="na">idade</span><span class="p">:</span> <span class="mi">31</span> <span class="p">};</span>  <span class="c1">// copia e altera</span>
+<span class="kd">const</span> <span class="nx">todos</span> <span class="o">=</span> <span class="p">[...[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">...[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]];</span>     <span class="c1">// [1, 2, 3, 4]</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="json">JSON</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">texto</span> <span class="o">=</span> <span class="nx">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(&#123;</span> <span class="na">a</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="na">b</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="p">});</span> <span class="c1">// objeto → texto</span>
+<span class="kd">const</span> <span class="nx">objeto</span> <span class="o">=</span> <span class="nx">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">texto</span><span class="p">);</span>                  <span class="c1">// texto → objeto</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="classes">Clases</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nx">Animal</span> <span class="p">&#123;</span>
+  <span class="kd">constructor</span><span class="p">(</span><span class="nx">nome</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="k">this</span><span class="p">.</span><span class="nx">nome</span> <span class="o">=</span> <span class="nx">nome</span><span class="p">;</span>
+  <span class="p">}</span>
+
+  <span class="nx">falar</span><span class="p">()</span> <span class="p">&#123;</span>
+    <span class="k">return</span> <span class="s2">`</span><span class="p">$&#123;</span><span class="k">this</span><span class="p">.</span><span class="nx">nome</span><span class="p">}</span><span class="s2"> faz barulho`</span><span class="p">;</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">class</span> <span class="nx">Cachorro</span> <span class="kd">extends</span> <span class="nx">Animal</span> <span class="p">&#123;</span>
+  <span class="nx">falar</span><span class="p">()</span> <span class="p">&#123;</span>
+    <span class="k">return</span> <span class="s2">`</span><span class="p">$&#123;</span><span class="k">this</span><span class="p">.</span><span class="nx">nome</span><span class="p">}</span><span class="s2"> late`</span><span class="p">;</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">new</span> <span class="nx">Cachorro</span><span class="p">(</span><span class="dl">"</span><span class="s2">Rex</span><span class="dl">"</span><span class="p">).</span><span class="nx">falar</span><span class="p">();</span> <span class="c1">// "Rex late"</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-tratamento-de-erros">8. Manejo de errores</h2>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="p">&#123;</span>
+  <span class="kd">const</span> <span class="nx">dados</span> <span class="o">=</span> <span class="nx">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="dl">"</span><span class="s2">&#123; inválido</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">catch</span> <span class="p">(</span><span class="nx">erro</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="dl">"</span><span class="s2">Falhou:</span><span class="dl">"</span><span class="p">,</span> <span class="nx">erro</span><span class="p">.</span><span class="nx">message</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">finally</span> <span class="p">&#123;</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">Sempre executa</span><span class="dl">"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">function</span> <span class="nx">dividir</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span> <span class="nx">b</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="k">if</span> <span class="p">(</span><span class="nx">b</span> <span class="o">===</span> <span class="mi">0</span><span class="p">)</span> <span class="k">throw</span> <span class="k">new</span> <span class="nb">Error</span><span class="p">(</span><span class="dl">"</span><span class="s2">Divisão por zero</span><span class="dl">"</span><span class="p">);</span>
+  <span class="k">return</span> <span class="nx">a</span> <span class="o">/</span> <span class="nx">b</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-dom-e-eventos">9. DOM y eventos</h2>
+
+<p>El <strong>DOM</strong> representa la página como objetos que JavaScript puede leer y modificar.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;button</span> <span class="na">id=</span><span class="s">"botao"</span><span class="nt">&gt;</span>Clique<span class="nt">&lt;/button&gt;</span>
+<span class="nt">&lt;p</span> <span class="na">id=</span><span class="s">"saida"</span><span class="nt">&gt;&lt;/p&gt;</span>
+<span class="nt">&lt;ul</span> <span class="na">id=</span><span class="s">"lista"</span><span class="nt">&gt;&lt;/ul&gt;</span>
+</code></pre></div></div>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">botao</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="dl">"</span><span class="s2">#botao</span><span class="dl">"</span><span class="p">);</span>
+<span class="kd">const</span> <span class="nx">saida</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="dl">"</span><span class="s2">#saida</span><span class="dl">"</span><span class="p">);</span>
+<span class="kd">const</span> <span class="nx">lista</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="dl">"</span><span class="s2">#lista</span><span class="dl">"</span><span class="p">);</span>
+
+<span class="nx">botao</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="dl">"</span><span class="s2">click</span><span class="dl">"</span><span class="p">,</span> <span class="p">()</span> <span class="o">=&gt;</span> <span class="p">&#123;</span>
+  <span class="nx">saida</span><span class="p">.</span><span class="nx">textContent</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">Você clicou!</span><span class="dl">"</span><span class="p">;</span>
+  <span class="nx">saida</span><span class="p">.</span><span class="nx">classList</span><span class="p">.</span><span class="nx">toggle</span><span class="p">(</span><span class="dl">"</span><span class="s2">destaque</span><span class="dl">"</span><span class="p">);</span>
+
+  <span class="kd">const</span> <span class="nx">item</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="dl">"</span><span class="s2">li</span><span class="dl">"</span><span class="p">);</span>
+  <span class="nx">item</span><span class="p">.</span><span class="nx">textContent</span> <span class="o">=</span> <span class="dl">"</span><span class="s2">Novo item</span><span class="dl">"</span><span class="p">;</span>
+  <span class="nx">lista</span><span class="p">.</span><span class="nx">appendChild</span><span class="p">(</span><span class="nx">item</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="seleção-de-elementos">Selección de elementos</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="dl">"</span><span class="s2">.classe</span><span class="dl">"</span><span class="p">);</span>      <span class="c1">// primeiro elemento que combina</span>
+<span class="nb">document</span><span class="p">.</span><span class="nx">querySelectorAll</span><span class="p">(</span><span class="dl">"</span><span class="s2">a[href]</span><span class="dl">"</span><span class="p">);</span>   <span class="c1">// todos que combinam</span>
+<span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="dl">"</span><span class="s2">id</span><span class="dl">"</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="eventos-comuns">Eventos habituales</h3>
+<p><code class="language-plaintext highlighter-rouge">click</code>, <code class="language-plaintext highlighter-rouge">input</code>, <code class="language-plaintext highlighter-rouge">change</code>, <code class="language-plaintext highlighter-rouge">submit</code>, <code class="language-plaintext highlighter-rouge">keydown</code>, <code class="language-plaintext highlighter-rouge">mouseover</code>, <code class="language-plaintext highlighter-rouge">DOMContentLoaded</code>.</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="dl">"</span><span class="s2">form</span><span class="dl">"</span><span class="p">).</span><span class="nx">addEventListener</span><span class="p">(</span><span class="dl">"</span><span class="s2">submit</span><span class="dl">"</span><span class="p">,</span> <span class="nx">evento</span> <span class="o">=&gt;</span> <span class="p">&#123;</span>
+  <span class="nx">evento</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span> <span class="c1">// impede o envio padrão</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>Usa <code class="language-plaintext highlighter-rouge">textContent</code> para insertar texto. Evita <code class="language-plaintext highlighter-rouge">innerHTML</code> con datos del usuario, porque abre la puerta a ataques XSS.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="10-código-assíncrono">10. Código asíncrono</h2>
+
+<p>JavaScript realiza una tarea a la vez, pero las operaciones que tardan (red, temporizadores) no bloquean la página porque se gestionan de forma asíncrona.</p>
+
+<h3 class="no_toc" id="settimeout">setTimeout</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">setTimeout</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">depois de 1 segundo</span><span class="dl">"</span><span class="p">),</span> <span class="mi">1000</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">isso aparece primeiro</span><span class="dl">"</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="promises">Promesas</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">espera</span> <span class="o">=</span> <span class="nx">ms</span> <span class="o">=&gt;</span> <span class="k">new</span> <span class="nb">Promise</span><span class="p">(</span><span class="nx">resolve</span> <span class="o">=&gt;</span> <span class="nx">setTimeout</span><span class="p">(</span><span class="nx">resolve</span><span class="p">,</span> <span class="nx">ms</span><span class="p">));</span>
+
+<span class="nx">espera</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
+  <span class="p">.</span><span class="nx">then</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="dl">"</span><span class="s2">pronto</span><span class="dl">"</span><span class="p">))</span>
+  <span class="p">.</span><span class="k">catch</span><span class="p">(</span><span class="nx">erro</span> <span class="o">=&gt;</span> <span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">erro</span><span class="p">));</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="async--await">async / await</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">async</span> <span class="kd">function</span> <span class="nx">carregarUsuario</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="k">try</span> <span class="p">&#123;</span>
+    <span class="kd">const</span> <span class="nx">resposta</span> <span class="o">=</span> <span class="k">await</span> <span class="nx">fetch</span><span class="p">(</span><span class="s2">`https://api.exemplo.com/usuarios/</span><span class="p">$&#123;</span><span class="nx">id</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">resposta</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span> <span class="p">&#123;</span>
+      <span class="k">throw</span> <span class="k">new</span> <span class="nb">Error</span><span class="p">(</span><span class="s2">`HTTP </span><span class="p">$&#123;</span><span class="nx">resposta</span><span class="p">.</span><span class="nx">status</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="k">return</span> <span class="k">await</span> <span class="nx">resposta</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+  <span class="p">}</span> <span class="k">catch</span> <span class="p">(</span><span class="nx">erro</span><span class="p">)</span> <span class="p">&#123;</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="dl">"</span><span class="s2">Erro ao carregar:</span><span class="dl">"</span><span class="p">,</span> <span class="nx">erro</span><span class="p">.</span><span class="nx">message</span><span class="p">);</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 class="no_toc" id="várias-requisições-em-paralelo">Varias solicitudes en paralelo</h3>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="p">[</span><span class="nx">a</span><span class="p">,</span> <span class="nx">b</span><span class="p">]</span> <span class="o">=</span> <span class="k">await</span> <span class="nb">Promise</span><span class="p">.</span><span class="nx">all</span><span class="p">([</span>
+  <span class="nx">fetch</span><span class="p">(</span><span class="dl">"</span><span class="s2">/a.json</span><span class="dl">"</span><span class="p">).</span><span class="nx">then</span><span class="p">(</span><span class="nx">r</span> <span class="o">=&gt;</span> <span class="nx">r</span><span class="p">.</span><span class="nx">json</span><span class="p">()),</span>
+  <span class="nx">fetch</span><span class="p">(</span><span class="dl">"</span><span class="s2">/b.json</span><span class="dl">"</span><span class="p">).</span><span class="nx">then</span><span class="p">(</span><span class="nx">r</span> <span class="o">=&gt;</span> <span class="nx">r</span><span class="p">.</span><span class="nx">json</span><span class="p">()),</span>
+<span class="p">]);</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-módulos">11. Módulos</h2>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// util.js</span>
+<span class="k">export</span> <span class="kd">const</span> <span class="nx">PI</span> <span class="o">=</span> <span class="mf">3.14</span><span class="p">;</span>
+<span class="k">export</span> <span class="kd">function</span> <span class="nx">dobrar</span><span class="p">(</span><span class="nx">n</span><span class="p">)</span> <span class="p">&#123;</span>
+  <span class="k">return</span> <span class="nx">n</span> <span class="o">*</span> <span class="mi">2</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="k">export</span> <span class="k">default</span> <span class="kd">function</span> <span class="nx">saudar</span><span class="p">()</span> <span class="p">&#123;</span>
+  <span class="k">return</span> <span class="dl">"</span><span class="s2">oi</span><span class="dl">"</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// app.js</span>
+<span class="k">import</span> <span class="nx">saudar</span><span class="p">,</span> <span class="p">&#123;</span> <span class="nx">PI</span><span class="p">,</span> <span class="nx">dobrar</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">"</span><span class="s2">./util.js</span><span class="dl">"</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>En HTML, usa <code class="language-plaintext highlighter-rouge">&lt;script type="module" src="app.js"&gt;&lt;/script&gt;</code>.</p>
+
+<hr>
+
+<h2 id="12-boas-práticas">12. Buenas prácticas</h2>
+
+<ul>
+  <li>Prefiere <code class="language-plaintext highlighter-rouge">const</code>; usa <code class="language-plaintext highlighter-rouge">let</code> solo cuando necesites reasignar el valor.</li>
+  <li>Usa <code class="language-plaintext highlighter-rouge">===</code> en lugar de <code class="language-plaintext highlighter-rouge">==</code>.</li>
+  <li>Asigna nombres claros a las variables y funciones.</li>
+  <li>Mantén las funciones pequeñas y centradas en una sola responsabilidad.</li>
+  <li>Gestiona siempre los errores en las operaciones de red.</li>
+  <li>Usa <strong>modo estricto</strong> (<code class="language-plaintext highlighter-rouge">"use strict";</code>) o módulos, que lo activan automáticamente.</li>
+  <li>Formatea el código y ejecuta el linter con <strong>Prettier</strong> y <strong>ESLint</strong>.</li>
+</ul>
+
+<hr>
+
+<h2 id="13-plano-de-estudos">13. Plan de estudio</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Etapa</th>
+      <th>Tema</th>
+      <th>Práctica sugerida</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Variables, tipos y operadores</td>
+      <td>Calculadora de IMC en la consola</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Condiciones y bucles</td>
+      <td>FizzBuzz y tablas de multiplicar</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Funciones y ámbito</td>
+      <td>Funciones para convertir temperaturas</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Arreglos y objetos</td>
+      <td>Lista de tareas en memoria</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>DOM y eventos</td>
+      <td>Lista de tareas en la página</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Código asíncrono y <code class="language-plaintext highlighter-rouge">fetch</code></td>
+      <td>Consume una API pública y muestra los datos</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Módulos y proyecto final</td>
+      <td>Aplicación pequeña organizada en varios archivos</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="no_toc" id="exercícios-rápidos">Ejercicios rápidos</h3>
+<ol>
+  <li>Escribe una función que reciba un arreglo de números y devuelva solo los números pares, multiplicados por dos.</li>
+  <li>Crea una función que cuente cuántas veces aparece cada palabra en un texto.</li>
+  <li>Crea un botón que alterne entre el tema claro y el oscuro y guarde la elección en <code class="language-plaintext highlighter-rouge">localStorage</code>.</li>
+  <li>Consume una API pública con <code class="language-plaintext highlighter-rouge">fetch</code> y muestra los resultados en una lista de la página.</li>
+</ol>
+
+<hr>
+
+<h2 id="14-referências">14. Referencias</h2>
+
+<ul>
+  <li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript" target="_blank" rel="noopener">MDN Web Docs — JavaScript</a>: la referencia principal, disponible en portugués.</li>
+  <li><a href="https://javascript.info/" target="_blank" rel="noopener">javascript.info</a>: tutorial moderno y completo.</li>
+  <li><a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a>: para ejecutar JavaScript fuera del navegador.</li>
+</ul>

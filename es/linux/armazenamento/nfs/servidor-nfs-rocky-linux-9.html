@@ -1,0 +1,417 @@
+---
+layout: default
+validation: pending-lab
+description: 'Servidor NFS en Rocky Linux 9: exportaciones, root_squash y permisos de escritura
+  mediante UID y GID.'
+title: Servidor NFS en Rocky Linux 9
+lang: es
+translation_of: /linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html
+permalink: /es/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html
+---
+<blockquote>
+  <p><strong>Ejemplo ficticio:</strong> nombres bajo example.com y direcciones reservadas para documentación; adapta y valida el ejemplo en un laboratorio antes de usarlo. Estas direcciones no son destinos para pruebas en Internet.</p>
+</blockquote>
+
+<h1 class="no_toc" id="servidor-nfs-no-rocky-linux-9">Servidor NFS en Rocky Linux 9</h1>
+
+<blockquote>
+  <p>Tutorial para instalar y configurar un servidor NFS en Rocky Linux 9.</p>
+</blockquote>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objetivo</a></li>
+  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Escenario</a></li>
+  <li><a href="#instalar-o-servidor-nfs" id="markdown-toc-instalar-o-servidor-nfs">Instalar el servidor NFS</a></li>
+  <li><a href="#habilitar-os-servi%C3%A7os" id="markdown-toc-habilitar-os-serviços">Habilitar los servicios</a></li>
+  <li><a href="#criar-o-diret%C3%B3rio-compartilhado" id="markdown-toc-criar-o-diretório-compartilhado">Crear el directorio compartido</a>    <ul>
+      <li><a href="#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita" id="markdown-toc-identidades-e-autorização-de-escrita">Identidades y autorización de escritura</a></li>
+    </ul>
+  </li>
+  <li><a href="#criar-arquivos-de-teste" id="markdown-toc-criar-arquivos-de-teste">Crear archivos de prueba</a></li>
+  <li><a href="#configurar-o-compartilhamento" id="markdown-toc-configurar-o-compartilhamento">Configurar el recurso compartido</a></li>
+  <li><a href="#exportar-o-compartilhamento" id="markdown-toc-exportar-o-compartilhamento">Exportar el recurso compartido</a></li>
+  <li><a href="#verificar-os-compartilhamentos" id="markdown-toc-verificar-os-compartilhamentos">Verificar los recursos compartidos</a></li>
+  <li><a href="#configurar-o-firewall" id="markdown-toc-configurar-o-firewall">Configurar el firewall</a></li>
+  <li><a href="#configurar-selinux" id="markdown-toc-configurar-selinux">Configurar SELinux</a></li>
+  <li><a href="#verificar-os-servi%C3%A7os" id="markdown-toc-verificar-os-serviços">Verificar los servicios</a></li>
+  <li><a href="#verificar-portas-abertas" id="markdown-toc-verificar-portas-abertas">Verificar los puertos abiertos</a></li>
+  <li><a href="#testar-localmente" id="markdown-toc-testar-localmente">Probar localmente</a></li>
+  <li><a href="#estrutura-criada" id="markdown-toc-estrutura-criada">Estructura creada</a></li>
+  <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Comandos útiles</a></li>
+  <li><a href="#arquivos-importantes" id="markdown-toc-arquivos-importantes">Archivos importantes</a></li>
+  <li><a href="#pr%C3%B3ximos-passos" id="markdown-toc-próximos-passos">Próximos pasos</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objetivo</h2>
+
+<p>Al finalizar este tutorial, el servidor podrá compartir un directorio mediante NFS con clientes Linux y Windows.</p>
+
+<p>En esta guía configurarás:</p>
+
+<ul>
+  <li>Servidor Rocky Linux</li>
+  <li>Recurso compartido en <code class="language-plaintext highlighter-rouge">/dados</code></li>
+  <li>Red <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code></li>
+  <li>Permisos de lectura y escritura para los clientes</li>
+</ul>
+
+<blockquote>
+  <p>La configuración de los clientes se explica en tutoriales separados.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="cenário">Escenario</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Equipo</th>
+      <th>IP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Servidor NFS</td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.16</code></td>
+    </tr>
+    <tr>
+      <td>Red permitida</td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.0/24</code></td>
+    </tr>
+    <tr>
+      <td>Directorio compartido</td>
+      <td><code class="language-plaintext highlighter-rouge">/dados</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="instalar-o-servidor-nfs">Instalar el servidor NFS</h2>
+
+<p>Actualiza el sistema:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf update <span class="nt">-y</span>
+</code></pre></div></div>
+
+<p>Instala el servidor NFS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> nfs-utils
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="habilitar-os-serviços">Habilitar los servicios</h2>
+
+<p>Habilita los servicios para que se inicien junto con el sistema:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable</span> <span class="nt">--now</span> rpcbind
+systemctl <span class="nb">enable</span> <span class="nt">--now</span> nfs-server
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status nfs-server
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Active: active (running)
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="criar-o-diretório-compartilhado">Crear el directorio compartido</h2>
+
+<p>Crea el directorio que se exportará:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /dados
+</code></pre></div></div>
+
+<h3 id="identidades-e-autorização-de-escrita">Identidades y autorización de escritura</h3>
+
+<p><code class="language-plaintext highlighter-rouge">rw</code> en la exportación permite intentar escribir, pero la identidad remota también necesita permisos de escritura en el sistema de archivos. Con <code class="language-plaintext highlighter-rouge">sec=sys</code>, comprueba los UID/GID numéricos en ambos hosts con <code class="language-plaintext highlighter-rouge">id USUARIO</code> y <code class="language-plaintext highlighter-rouge">ls -ldn /dados</code>. Que los nombres coincidan no garantiza que coincidan las identidades. Limita los clientes que pueden acceder a la exportación; en redes no confiables, evalúa Kerberos y la protección del transporte.</p>
+
+<p>Mantén <code class="language-plaintext highlighter-rouge">root_squash</code>: root remoto se remapea y no debe obtener privilegios de escritura. Para un <strong>directorio nuevo de laboratorio</strong>, elige un grupo dedicado, con un GID disponible y coherente en ambos hosts. Crea el grupo, agrega al usuario autorizado y renueva su sesión antes de probar. Sustituye el grupo por el nombre elegido; en el servidor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chgrp </span>equipe_nfs /dados
+<span class="nb">chmod </span>2770 /dados
+<span class="nb">ls</span> <span class="nt">-ldn</span> /dados
+</code></pre></div></div>
+
+<p>El bit setgid hace que los archivos nuevos hereden el grupo del directorio. La umask y las ACL todavía determinan los permisos de escritura compartida: define la política y comprueba los archivos creados. Si necesitas ACL, configura permisos de acceso y predeterminados para el grupo específico y valídalos con <code class="language-plaintext highlighter-rouge">getfacl</code>. Los archivos existentes conservan sus permisos; revísalos individualmente. No apliques cambios recursivos a datos de producción.</p>
+
+<p>Realiza las pruebas de escritura en el cliente como el usuario autorizado, no como root. Confirma que puede crear, leer y eliminar archivos según la política; comprueba también que se deniegue el acceso a un usuario que no pertenezca al grupo y a root remoto. Si las identidades y los permisos son correctos, investiga SELinux y sus registros. No uses <code class="language-plaintext highlighter-rouge">chmod 777</code> ni desactives <code class="language-plaintext highlighter-rouge">root_squash</code> para eludir una denegación.</p>
+
+<p><strong>Laboratorio pendiente:</strong> esta revisión no modificó permisos reales. Los archivos de ejemplo siguientes se crean como root en el servidor; no demuestran la escritura desde los clientes y podrían necesitar permisos propios para permitir la colaboración.</p>
+
+<hr>
+
+<h2 id="criar-arquivos-de-teste">Crear archivos de prueba</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">"Arquivo 1"</span> <span class="o">&gt;</span> /dados/arquivo1.txt
+<span class="nb">echo</span> <span class="s2">"Arquivo 2"</span> <span class="o">&gt;</span> /dados/arquivo2.txt
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> /dados
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>arquivo1.txt
+arquivo2.txt
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="configurar-o-compartilhamento">Configurar el recurso compartido</h2>
+
+<p>Edita el archivo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vim /etc/exports
+</code></pre></div></div>
+
+<p>Agrega:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/dados 192.0.2.0/24(rw,sync,root_squash,no_subtree_check)
+</code></pre></div></div>
+
+<p>Descripción de las opciones:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Opción</th>
+      <th>Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>rw</td>
+      <td>Lectura y escritura</td>
+    </tr>
+    <tr>
+      <td>sync</td>
+      <td>Escritura síncrona</td>
+    </tr>
+    <tr>
+      <td>no_subtree_check</td>
+      <td>Desactiva la comprobación de subárbol</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="exportar-o-compartilhamento">Exportar el recurso compartido</h2>
+
+<p>Ejecuta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exportfs <span class="nt">-rav</span>
+</code></pre></div></div>
+
+<p>Salida esperada:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exporting 192.0.2.0/24:/dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-os-compartilhamentos">Verificar los recursos compartidos</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exportfs <span class="nt">-v</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/dados 192.0.2.0/24(sync,wdelay,hide,no_subtree_check,sec=sys,rw,secure,root_squash,no_all_squash)
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="configurar-o-firewall">Configurar el firewall</h2>
+
+<p>Permite el servicio NFS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-service</span><span class="o">=</span>nfs
+firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-service</span><span class="o">=</span>mountd
+firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-service</span><span class="o">=</span>rpc-bind
+
+firewall-cmd <span class="nt">--reload</span>
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-services</span>
+</code></pre></div></div>
+
+<p>Debe incluir:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nfs
+mountd
+rpc-bind
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="configurar-selinux">Configurar SELinux</h2>
+
+<p>Si SELinux está habilitado:</p>
+
+<p>Verifica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getenforce
+</code></pre></div></div>
+
+<p>Si SELinux está en modo <strong>Enforcing</strong>, ejecuta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>setsebool <span class="nt">-P</span> nfs_export_all_rw on
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-os-serviços">Verificar los servicios</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status rpcbind
+systemctl status nfs-server
+</code></pre></div></div>
+
+<p>Todos deben mostrar:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>active (running)
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-portas-abertas">Verificar los puertos abiertos</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tulpn</span> | <span class="nb">grep </span>rpc
+</code></pre></div></div>
+
+<p>o</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpcinfo <span class="nt">-p</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>100003    4   tcp   2049  nfs
+100005    3   tcp  20048  mountd
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="testar-localmente">Probar localmente</h2>
+
+<p>Lista los recursos compartidos del propio servidor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> localhost
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Export list for localhost:
+/dados 192.0.2.0/24
+</code></pre></div></div>
+
+<p>También puedes consultar los recursos compartidos usando la dirección IP del servidor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> 192.0.2.16
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="estrutura-criada">Estructura creada</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidor Rocky Linux
+        │
+        ├── nfs-utils
+        ├── rpcbind
+        ├── nfs-server
+        │
+        └── /dados
+              ├── arquivo1.txt
+              └── arquivo2.txt
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="comandos-úteis">Comandos útiles</h2>
+
+<p>Lista los recursos compartidos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exportfs <span class="nt">-v</span>
+</code></pre></div></div>
+
+<p>Vuelve a exportar la configuración:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exportfs <span class="nt">-rav</span>
+</code></pre></div></div>
+
+<p>Detén el servicio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl stop nfs-server
+</code></pre></div></div>
+
+<p>Inicia el servicio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl start nfs-server
+</code></pre></div></div>
+
+<p>Reinicia el servicio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart nfs-server
+</code></pre></div></div>
+
+<p>Verifica los recursos compartidos activos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> localhost
+</code></pre></div></div>
+
+<p>Verifica los puertos RPC:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpcinfo <span class="nt">-p</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="arquivos-importantes">Archivos importantes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Archivo</th>
+      <th>Finalidad</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc/exports</code></td>
+      <td>Exportaciones NFS</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc/nfs.conf</code></td>
+      <td>Configuración del servidor NFS</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="próximos-passos">Próximos pasos</h2>
+
+<p>Al finalizar este tutorial, continúa con:</p>
+
+<ol>
+  <li>Configuración del cliente NFS en Rocky Linux</li>
+  <li>Configuración del cliente NFS en Windows</li>
+  <li>Pruebas de lectura, escritura y permisos</li>
+  <li>Estudio de UID/GID, <code class="language-plaintext highlighter-rouge">root_squash</code>, <code class="language-plaintext highlighter-rouge">anonuid</code>, <code class="language-plaintext highlighter-rouge">anongid</code> y mapeo de identidad</li>
+</ol>

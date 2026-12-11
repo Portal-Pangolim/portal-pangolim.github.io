@@ -1,0 +1,2573 @@
+---
+layout: default
+heading_examples: true
+title: Guía completa de Markdown
+description: Guía completa de Markdown, desde la sintaxis hasta la documentación profesional.
+lang: es
+translation_of: /programacao/markdown/markdown.html
+permalink: /es/programacao/markdown/markdown.html
+---
+
+<h1 class="no_toc" id="guia-completo-de-markdown">Guía completa de Markdown</h1>
+
+<p>Esta guía reúne la Guía práctica de <em>Markdown</em> (sintaxis) y <em>Markdown para documentación profesional</em> (redacción técnica de calidad). Está organizada para estudiar, desde los conceptos básicos hasta los avanzados.</p>
+
+<h2 class="no_toc" id="como-usar-este-guia">Cómo utilizar esta guía</h2>
+
+<p><strong>Ruta de estudio sugerida:</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parte</th>
+      <th>Materia</th>
+      <th>Qué aprenderás</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>I</strong></td>
+      <td>Fundamentos</td>
+      <td>Sintaxis Markdown: encabezados, énfasis, código, listas, enlaces, imágenes y tablas</td>
+    </tr>
+    <tr>
+      <td><strong>II</strong></td>
+      <td>Funciones avanzadas y compatibilidad</td>
+      <td>Escape, HTML, advertencias, Mermaid y diferencias entre GitHub y Jekyll</td>
+    </tr>
+    <tr>
+      <td><strong>III</strong></td>
+      <td>Redacción de documentación técnica</td>
+      <td>Cómo escribir bien, no solo cómo escribir símbolos</td>
+    </tr>
+    <tr>
+      <td><strong>IV</strong></td>
+      <td>Plantillas listas para usar</td>
+      <td>Páginas de resolución de problemas, referencia, README, etc.</td>
+    </tr>
+    <tr>
+      <td><strong>V</strong></td>
+      <td>Organización, seguridad y publicación</td>
+      <td>Archivos, Git, datos confidenciales, Jekyll, mantenimiento</td>
+    </tr>
+    <tr>
+      <td><strong>VI</strong></td>
+      <td>Consolidación</td>
+      <td>Listas de verificación, referencia rápida, errores comunes, glosario, ejercicios</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Cómo estudiar:</strong> cada sección muestra el código fuente (lo que escribes) y, cuando sea posible, el resultado renderizado. <strong>Reproduce cada ejemplo</strong> en un archivo de prueba <code class="language-plaintext highlighter-rouge">.md</code>. No basta con leer: la sintaxis se aprende escribiendo y viendo el resultado.</p>
+
+<p><strong>Convenciones de esta guía:</strong></p>
+
+<ul>
+  <li>Los bloques <code class="language-plaintext highlighter-rouge">markdown</code> muestran el <strong>código fuente</strong>.</li>
+  <li>Lo que viene justo después, sin un bloque, es el <strong>resultado renderizado</strong>.</li>
+  <li>Las direcciones IP, nombres de host y dominios en los ejemplos son <strong>ficticios</strong> (rango <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code>, reservado para documentación, y dominio <code class="language-plaintext highlighter-rouge">exemplo.local</code>). Consulta por qué en la sección 41.</li>
+</ul>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#parte-i-fundamentos" id="markdown-toc-parte-i-fundamentos">PARTE I: FUNDAMENTOS</a>    <ul>
+      <li><a href="#1-o-que-%C3%A9-markdown" id="markdown-toc-1-o-que-é-markdown">1. ¿Qué es Markdown?</a></li>
+      <li><a href="#2-par%C3%A1grafos-e-quebras-de-linha" id="markdown-toc-2-parágrafos-e-quebras-de-linha">2. Párrafos y saltos de línea</a></li>
+      <li><a href="#3-t%C3%ADtulos" id="markdown-toc-3-títulos">3. Encabezados</a></li>
+      <li><a href="#4-%C3%AAnfase-negrito-it%C3%A1lico-e-riscado" id="markdown-toc-4-ênfase-negrito-itálico-e-riscado">4. Énfasis: negrita, cursiva y tachado</a></li>
+      <li><a href="#5-c%C3%B3digo-dentro-de-uma-linha" id="markdown-toc-5-código-dentro-de-uma-linha">5. Código dentro de una línea</a></li>
+      <li><a href="#6-blocos-de-c%C3%B3digo" id="markdown-toc-6-blocos-de-código">6. Bloques de código</a>        <ul>
+          <li><a href="#61-principais-identificadores-de-linguagem" id="markdown-toc-61-principais-identificadores-de-linguagem">6.1 Principales identificadores de lenguaje</a></li>
+          <li><a href="#62-bash-x-text-a-distin%C3%A7%C3%A3o-mais-importante" id="markdown-toc-62-bash-x-text-a-distinção-mais-importante">6.2 <code class="language-plaintext highlighter-rouge">bash</code> vs. <code class="language-plaintext highlighter-rouge">text</code>: la distinción más importante</a></li>
+          <li><a href="#63-exemplos-por-linguagem" id="markdown-toc-63-exemplos-por-linguagem">6.3 Ejemplos por lenguaje</a></li>
+          <li><a href="#64-boas-pr%C3%A1ticas-em-blocos-de-c%C3%B3digo" id="markdown-toc-64-boas-práticas-em-blocos-de-código">6.4 Buenas prácticas para bloques de código</a></li>
+        </ul>
+      </li>
+      <li><a href="#7-listas" id="markdown-toc-7-listas">7. Listas</a>        <ul>
+          <li><a href="#71-lista-n%C3%A3o-ordenada" id="markdown-toc-71-lista-não-ordenada">7.1 Lista desordenada</a></li>
+          <li><a href="#72-lista-numerada" id="markdown-toc-72-lista-numerada">7.2 Lista numerada</a></li>
+          <li><a href="#73-listas-aninhadas" id="markdown-toc-73-listas-aninhadas">7.3 Listas anidadas</a></li>
+          <li><a href="#74-listas-com-blocos-de-c%C3%B3digo" id="markdown-toc-74-listas-com-blocos-de-código">7.4 Listas con bloques de código</a></li>
+          <li><a href="#75-checklists" id="markdown-toc-75-checklists">7.5 Listas de verificación</a></li>
+        </ul>
+      </li>
+      <li><a href="#8-links" id="markdown-toc-8-links">8. Enlaces</a>        <ul>
+          <li><a href="#81-sintaxe-b%C3%A1sica" id="markdown-toc-81-sintaxe-básica">8.1 Sintaxis básica</a></li>
+          <li><a href="#82-escreva-textos-de-link-que-fa%C3%A7am-sentido-fora-de-contexto" id="markdown-toc-82-escreva-textos-de-link-que-façam-sentido-fora-de-contexto">8.2 Escribe textos de enlace que tengan sentido fuera de contexto</a></li>
+          <li><a href="#83-links-entre-p%C3%A1ginas-do-mesmo-projeto" id="markdown-toc-83-links-entre-páginas-do-mesmo-projeto">8.3 Enlaces entre páginas de un mismo proyecto</a></li>
+          <li><a href="#84-links-md-x-html-no-jekyll-erro-muito-comum" id="markdown-toc-84-links-md-x-html-no-jekyll-erro-muito-comum">8.4 Enlaces: <code class="language-plaintext highlighter-rouge">.md</code> vs <code class="language-plaintext highlighter-rouge">.html</code> en Jekyll (error muy común)</a></li>
+          <li><a href="#85-%C3%A2ncoras-links-internos-na-mesma-p%C3%A1gina" id="markdown-toc-85-âncoras-links-internos-na-mesma-página">8.5 Anclajes (enlaces internos dentro de la página)</a></li>
+          <li><a href="#86-%C3%ADndice-da-p%C3%A1gina" id="markdown-toc-86-índice-da-página">8.6 Índice de contenidos</a></li>
+          <li><a href="#87-links-de-refer%C3%AAncia" id="markdown-toc-87-links-de-referência">8.7 Enlaces de referencia</a></li>
+          <li><a href="#88-links-autom%C3%A1ticos" id="markdown-toc-88-links-automáticos">8.8 Enlaces automáticos</a></li>
+        </ul>
+      </li>
+      <li><a href="#9-imagens" id="markdown-toc-9-imagens">9. Imágenes</a></li>
+      <li><a href="#10-tabelas" id="markdown-toc-10-tabelas">10. Tablas</a>        <ul>
+          <li><a href="#101-alinhamento" id="markdown-toc-101-alinhamento">10.1 Alineación</a></li>
+          <li><a href="#102-cuidados-t%C3%A9cnicos" id="markdown-toc-102-cuidados-técnicos">10.2 Cuidado técnico</a></li>
+          <li><a href="#103-quando-usar-e-quando-n%C3%A3o-usar-tabelas" id="markdown-toc-103-quando-usar-e-quando-não-usar-tabelas">10.3 Cuándo usar (y cuándo no usar) las tablas</a></li>
+        </ul>
+      </li>
+      <li><a href="#11-cita%C3%A7%C3%B5es" id="markdown-toc-11-citações">11. Citas</a></li>
+      <li><a href="#12-linha-horizontal" id="markdown-toc-12-linha-horizontal">12. Reglas horizontales</a></li>
+      <li><a href="#13-exerc%C3%ADcios-de-fixa%C3%A7%C3%A3o-da-parte-i" id="markdown-toc-13-exercícios-de-fixação-da-parte-i">13. Ejercicios de repaso de la Parte I</a></li>
+    </ul>
+  </li>
+  <li><a href="#parte-ii-recursos-avan%C3%A7ados-e-compatibilidade" id="markdown-toc-parte-ii-recursos-avançados-e-compatibilidade">PARTE II: RECURSOS AVANZADOS Y COMPATIBILIDAD</a>    <ul>
+      <li><a href="#14-escape-de-caracteres" id="markdown-toc-14-escape-de-caracteres">14. Caracteres de escape</a></li>
+      <li><a href="#15-mostrando-markdown-dentro-de-markdown" id="markdown-toc-15-mostrando-markdown-dentro-de-markdown">15. Mostrando Markdown dentro de Markdown</a></li>
+      <li><a href="#16-html-coment%C3%A1rios-e-emojis" id="markdown-toc-16-html-comentários-e-emojis">16. HTML, comentarios y emojis</a>        <ul>
+          <li><a href="#161-html-dentro-do-markdown" id="markdown-toc-161-html-dentro-do-markdown">16.1 HTML dentro de Markdown</a></li>
+          <li><a href="#162-coment%C3%A1rios" id="markdown-toc-162-comentários">16.2 Comentarios</a></li>
+          <li><a href="#163-emojis" id="markdown-toc-163-emojis">16.3 Emojis</a></li>
+        </ul>
+      </li>
+      <li><a href="#17-compatibilidade-github-x-github-pagesjekyll" id="markdown-toc-17-compatibilidade-github-x-github-pagesjekyll">17. Compatibilidad: GitHub x GitHub Pages/Jekyll</a></li>
+      <li><a href="#18-avisos-e-observa%C3%A7%C3%B5es-sintaxe" id="markdown-toc-18-avisos-e-observações-sintaxe">18. Advertencias y notas (sintaxis)</a>        <ul>
+          <li><a href="#181-cita%C3%A7%C3%A3o-com-r%C3%B3tulo-funciona-em-qualquer-lugar" id="markdown-toc-181-citação-com-rótulo-funciona-em-qualquer-lugar">18.1 Cita con rótulo (funciona en cualquier lugar)</a></li>
+          <li><a href="#182-alertas-do-github" id="markdown-toc-182-alertas-do-github">18.2 GitHub Alertas</a></li>
+          <li><a href="#183-cita%C3%A7%C3%A3o-com-classe-css-kramdownjekyll" id="markdown-toc-183-citação-com-classe-css-kramdownjekyll">18.3 Cita con una clase CSS (Kramdown/Jekyll)</a></li>
+        </ul>
+      </li>
+      <li><a href="#19-diagramas-com-mermaid" id="markdown-toc-19-diagramas-com-mermaid">19. Diagramas de Mermaid</a></li>
+      <li><a href="#20-exerc%C3%ADcios-de-fixa%C3%A7%C3%A3o-da-parte-ii" id="markdown-toc-20-exercícios-de-fixação-da-parte-ii">20. Ejercicios de repaso de la Parte II</a></li>
+    </ul>
+  </li>
+  <li><a href="#parte-iii-escrevendo-documenta%C3%A7%C3%A3o-t%C3%A9cnica" id="markdown-toc-parte-iii-escrevendo-documentação-técnica">PARTE III: REDACCIÓN DE DOCUMENTACIÓN TÉCNICA</a>    <ul>
+      <li><a href="#21-o-princ%C3%ADpio-central" id="markdown-toc-21-o-princípio-central">21. El principio central</a></li>
+      <li><a href="#22-tipos-de-p%C3%A1gina" id="markdown-toc-22-tipos-de-página">22. Tipos de página</a></li>
+      <li><a href="#23-estrutura-recomendada-de-uma-p%C3%A1gina" id="markdown-toc-23-estrutura-recomendada-de-uma-página">23. Estructura recomendada de una página</a></li>
+      <li><a href="#24-exemplo-completo-de-p%C3%A1gina-t%C3%A9cnica" id="markdown-toc-24-exemplo-completo-de-página-técnica">24. Ejemplo completo de página técnica</a></li>
+      <li><a href="#25-comando-x-resultado-sempre" id="markdown-toc-25-comando-x-resultado-sempre">25. Mostrar siempre el comando y su resultado esperado</a></li>
+      <li><a href="#26-escolhendo-a-linguagem-correta" id="markdown-toc-26-escolhendo-a-linguagem-correta">26. Elección del lenguaje correcto</a></li>
+      <li><a href="#27-avisos-de-risco" id="markdown-toc-27-avisos-de-risco">27. Advertencias de riesgo</a></li>
+      <li><a href="#28-procedimentos-passo-a-passo" id="markdown-toc-28-procedimentos-passo-a-passo">28. Procedimientos paso a paso</a></li>
+      <li><a href="#29-checklists-de-valida%C3%A7%C3%A3o" id="markdown-toc-29-checklists-de-validação">29. Listas de verificación de validación</a></li>
+      <li><a href="#30-navega%C3%A7%C3%A3o-uma-rede-de-conhecimento" id="markdown-toc-30-navegação-uma-rede-de-conhecimento">30. Navegación: una red de conocimiento</a></li>
+      <li><a href="#31-exerc%C3%ADcios-de-fixa%C3%A7%C3%A3o-da-parte-iii" id="markdown-toc-31-exercícios-de-fixação-da-parte-iii">31. Ejercicios de repaso de la Parte III</a></li>
+    </ul>
+  </li>
+  <li><a href="#parte-iv-modelos-prontos" id="markdown-toc-parte-iv-modelos-prontos">PARTE IV: PLANTILLAS LISTAS PARA USAR</a>    <ul>
+      <li><a href="#32-modelo-de-p%C3%A1gina-de-troubleshooting" id="markdown-toc-32-modelo-de-página-de-troubleshooting">32. Plantilla de página de solución de problemas</a></li>
+      <li><a href="#33-modelo-de-p%C3%A1gina-de-refer%C3%AAncia-de-comandos" id="markdown-toc-33-modelo-de-página-de-referência-de-comandos">33. Plantilla de página de referencia de comandos</a></li>
+      <li><a href="#34-documentando-estrutura-de-diret%C3%B3rios" id="markdown-toc-34-documentando-estrutura-de-diretórios">34. Documentar la estructura de directorios</a></li>
+      <li><a href="#35-modelo-de-readmemd" id="markdown-toc-35-modelo-de-readmemd">35. Modelo de README.md</a></li>
+    </ul>
+  </li>
+  <li><a href="#parte-v-organiza%C3%A7%C3%A3o-seguran%C3%A7a-e-publica%C3%A7%C3%A3o" id="markdown-toc-parte-v-organização-segurança-e-publicação">PARTE V: ORGANIZACIÓN, SEGURIDAD Y PUBLICACIÓN</a>    <ul>
+      <li><a href="#36-organiza%C3%A7%C3%A3o-dos-arquivos" id="markdown-toc-36-organização-dos-arquivos">36. Organización de archivos</a>        <ul>
+          <li><a href="#361-um-assunto-por-arquivo" id="markdown-toc-361-um-assunto-por-arquivo">36.1 Un asunto por archivo</a></li>
+          <li><a href="#362-nomes-de-arquivos" id="markdown-toc-362-nomes-de-arquivos">36.2 Nombres de archivos</a></li>
+          <li><a href="#363-organiza%C3%A7%C3%A3o-sugerida-para-o-pangolim" id="markdown-toc-363-organização-sugerida-para-o-pangolim">36.3 Organización sugerida para Pangolim</a></li>
+        </ul>
+      </li>
+      <li><a href="#37-versionamento-com-git" id="markdown-toc-37-versionamento-com-git">37. Control de versiones con Git</a></li>
+      <li><a href="#38-documenta%C3%A7%C3%A3o-x-registro-de-mudan%C3%A7as" id="markdown-toc-38-documentação-x-registro-de-mudanças">38. Documentación vs. registro de cambios</a></li>
+      <li><a href="#39-evite-informa%C3%A7%C3%B5es-tempor%C3%A1rias" id="markdown-toc-39-evite-informações-temporárias">39. Evitar información temporal</a></li>
+      <li><a href="#40-markdown--jekyll--github-pages" id="markdown-toc-40-markdown--jekyll--github-pages">40. Markdown + Jekyll + GitHub Pages</a>        <ul>
+          <li><a href="#401-front-matter" id="markdown-toc-401-front-matter">40.1 Front matter</a></li>
+          <li><a href="#402-cuidado-com-o-liquid-em-exemplos-de-c%C3%B3digo" id="markdown-toc-402-cuidado-com-o-liquid-em-exemplos-de-código">40.2 Cuidado con Liquid en los ejemplos de código</a></li>
+          <li><a href="#403-teste-antes-de-publicar" id="markdown-toc-403-teste-antes-de-publicar">40.3 Prueba antes de publicar</a></li>
+        </ul>
+      </li>
+      <li><a href="#41-informa%C3%A7%C3%B5es-sens%C3%ADveis" id="markdown-toc-41-informações-sensíveis">41. Información sensible</a></li>
+      <li><a href="#42-manuten%C3%A7%C3%A3o-da-documenta%C3%A7%C3%A3o" id="markdown-toc-42-manutenção-da-documentação">42. Mantenimiento de documentación</a></li>
+    </ul>
+  </li>
+  <li><a href="#parte-vi-consolida%C3%A7%C3%A3o" id="markdown-toc-parte-vi-consolidação">PARTE VI: CONSOLIDACIÓN</a>    <ul>
+      <li><a href="#43-erros-comuns-e-como-corrigi-los" id="markdown-toc-43-erros-comuns-e-como-corrigi-los">43. Errores comunes y cómo corregirlos</a></li>
+      <li><a href="#44-checklist-de-qualidade" id="markdown-toc-44-checklist-de-qualidade">44. Lista de control de calidad</a></li>
+      <li><a href="#45-refer%C3%AAncia-r%C3%A1pida" id="markdown-toc-45-referência-rápida">45. Referencia rápida</a></li>
+      <li><a href="#46-gloss%C3%A1rio" id="markdown-toc-46-glossário">46. Glosario</a></li>
+      <li><a href="#47-exerc%C3%ADcio-pr%C3%A1tico-final" id="markdown-toc-47-exercício-prático-final">47. Ejercicio práctico final</a></li>
+      <li><a href="#48-resumo-final" id="markdown-toc-48-resumo-final">48. Resumen final</a></li>
+    </ul>
+  </li>
+</ul>
+
+<hr>
+
+<h1 id="parte-i-fundamentos">PARTE I: FUNDAMENTOS</h1>
+
+<h2 id="1-o-que-é-markdown">1. ¿Qué es Markdown?</h2>
+
+<p>Markdown es un lenguaje de marcado simple que da formato al texto usando caracteres comunes (<code class="language-plaintext highlighter-rouge">#</code>, <code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">-</code>, <code class="language-plaintext highlighter-rouge">`</code>). El archivo se puede leer incluso sin renderizar y un procesador lo convierte a HTML.</p>
+
+<p><strong>Dónde se utiliza:</strong></p>
+
+<ul>
+  <li>GitHub y GitLab (<code class="language-plaintext highlighter-rouge">README.md</code>, problemas, solicitudes de extracción, wikis)</li>
+  <li>Documentación de proyectos y documentación técnica</li>
+  <li>Sitios estáticos (Jekyll, GitHub Pages) y blogs</li>
+  <li>Editores de código y aplicaciones para tomar notas (VS Code, Obsidian)</li>
+</ul>
+
+<p>La extensión predeterminada es <code class="language-plaintext highlighter-rouge">.md</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>README.md
+</code></pre></div></div>
+
+<p><strong>Flujo básico:</strong></p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>text with markup (.md) → processor → HTML → browser
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>En resumen:</strong> escribes texto plano con símbolos simples; un programa lo convierte en una página formateada.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="2-parágrafos-e-quebras-de-linha">2. Párrafos y saltos de línea</h2>
+
+<p>Para crear un párrafo nuevo, deja <strong>una línea en blanco</strong>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>This is the first paragraph.
+
+This is the second paragraph.
+</code></pre></div></div>
+
+<p>Un salto de línea simple (sin una línea en blanco) normalmente no produce un salto de línea visible. Para forzarlo, termina la línea con <strong>dos espacios</strong> o con una barra invertida <code class="language-plaintext highlighter-rouge">\</code>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Linha 1<span class="err">\</span>
+Linha 2
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Consejo:</strong> dos espacios al final de la línea son invisibles y el editor puede eliminarlos sin previo aviso. Prefiere la barra invertida o, mejor aún, usa párrafos separados.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="3-títulos">3. Encabezados</h2>
+
+<p>Los encabezados utilizan <code class="language-plaintext highlighter-rouge">#</code>. La cantidad de símbolos <code class="language-plaintext highlighter-rouge">#</code> determina el nivel del encabezado:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># Heading 1</span>
+<span class="gu">## Heading 2</span>
+<span class="gu">### Heading 3</span>
+<span class="gu">#### Heading 4</span>
+<span class="gu">##### Heading 5</span>
+<span class="gu">###### Heading 6</span>
+</code></pre></div></div>
+
+<p><strong>Reglas de buena práctica:</strong></p>
+
+<ul>
+  <li>Usa <strong>un único <code class="language-plaintext highlighter-rouge">#</code> (H1) por página</strong> para el título del documento.</li>
+  <li><strong>No saltes niveles</strong> (por ejemplo, de <code class="language-plaintext highlighter-rouge">##</code> directamente a <code class="language-plaintext highlighter-rouge">####</code>).</li>
+  <li>Deja una línea en blanco antes y después del título.</li>
+  <li>Mantén los encabezados <strong>breves y descriptivos</strong>: "Validación", no "Comprobemos si todo funcionó". Los títulos aparecen en la tabla de contenido y se convierten en anclas en la página.</li>
+  <li>Prefiere <strong>encabezados únicos</strong> en cada página: los encabezados repetidos crean anclajes duplicados.</li>
+  <li>En las páginas de procedimientos, los encabezados orientados a la acción (“Recargar el servicio”) hacen que la página sea más fácil de seguir.</li>
+</ul>
+
+<p><strong>Ejemplo de estructura bien jerarquizada:</strong></p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># Ansible</span>
+
+<span class="gu">## Introduction</span>
+
+<span class="gu">## Inventories</span>
+
+<span class="gu">### Static inventory</span>
+
+<span class="gu">### Dynamic inventory</span>
+
+<span class="gu">## Playbooks</span>
+
+<span class="gu">### Structure</span>
+
+<span class="gu">### Variables</span>
+
+<span class="gu">## Troubleshooting</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-ênfase-negrito-itálico-e-riscado">4. Énfasis: negrita, cursiva y tachado</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Efecto</th>
+      <th>Sintaxis</th>
+      <th>Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Negrita</td>
+      <td><code class="language-plaintext highlighter-rouge">**texto**</code></td>
+      <td><strong>texto</strong></td>
+    </tr>
+    <tr>
+      <td>Cursiva</td>
+      <td><code class="language-plaintext highlighter-rouge">*texto*</code></td>
+      <td><em>texto</em></td>
+    </tr>
+    <tr>
+      <td>Negrita + cursiva</td>
+      <td><code class="language-plaintext highlighter-rouge">***texto***</code></td>
+      <td><strong><em>texto</em></strong></td>
+    </tr>
+    <tr>
+      <td>Tachado</td>
+      <td><code class="language-plaintext highlighter-rouge">~~texto~~</code></td>
+      <td><del>texto</del></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>También puedes usar <code class="language-plaintext highlighter-rouge">__bold__</code> y <code class="language-plaintext highlighter-rouge">_italic_</code>, pero la forma con asteriscos es la más común y fiable. Los guiones bajos pueden fallar en medio de las palabras, como en <code class="language-plaintext highlighter-rouge">nome_do_arquivo</code>.</p>
+
+<hr>
+
+<h2 id="5-código-dentro-de-uma-linha">5. Código en línea</h2>
+
+<p>Usa acentos graves para resaltar <strong>comandos, archivos, directorios, variables, servicios y paquetes</strong>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Run the command <span class="sb">`systemctl status squid`</span>.
+The configuration file is <span class="sb">`/etc/squid/squid.conf`</span>.
+</code></pre></div></div>
+
+<p>Resultado: ejecuta <code class="language-plaintext highlighter-rouge">systemctl status squid</code>. El archivo de configuración es <code class="language-plaintext highlighter-rouge">/etc/squid/squid.conf</code>.</p>
+
+<p>Para mostrar un acento grave <strong>dentro del código en línea</strong>, usa dos acentos graves como delimitadores y deja espacios alrededor del texto:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="sb">`` `code` ``</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="6-blocos-de-código">6. Bloques de código</h2>
+
+<p>Un bloque de código está delimitado por <strong>tres acentos graves</strong>. Justo después de los tres acentos graves de apertura, indica el <strong>lenguaje</strong> para habilitar el <em>resaltado de sintaxis</em>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">bash
+</span>systemctl status squid
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status squid
+</code></pre></div></div>
+
+<h3 id="61-principais-identificadores-de-linguagem">6.1 Principales identificadores de lenguaje</h3>
+
+<p>El soporte depende del procesador (GitHub, Jekyll, VS Code, etc.). Los más comunes:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Identificador</th>
+      <th>Uso</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">bash</code>, <code class="language-plaintext highlighter-rouge">sh</code>, <code class="language-plaintext highlighter-rouge">shell</code></td>
+      <td>comandos de shell</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">console</code>, <code class="language-plaintext highlighter-rouge">shell-session</code></td>
+      <td>Sesión de terminal con indicador y salida</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">text</code>, <code class="language-plaintext highlighter-rouge">plaintext</code></td>
+      <td>Texto sin formato, sin resaltado de sintaxis</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">yaml</code> (o <code class="language-plaintext highlighter-rouge">yml</code>)</td>
+      <td>YAML (Ansible, Kubernetes)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">json</code></td>
+      <td>JSON</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ini</code></td>
+      <td>Inventarios y archivos de configuración INI</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">conf</code></td>
+      <td>Archivos de configuración genéricos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">xml</code>, <code class="language-plaintext highlighter-rouge">html</code>, <code class="language-plaintext highlighter-rouge">css</code></td>
+      <td>XML, HTML y CSS</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">javascript</code> (<code class="language-plaintext highlighter-rouge">js</code>), <code class="language-plaintext highlighter-rouge">typescript</code> (<code class="language-plaintext highlighter-rouge">ts</code>)</td>
+      <td>JavaScript y TypeScript</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">python</code> (<code class="language-plaintext highlighter-rouge">py</code>)</td>
+      <td>Python</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">java</code>, <code class="language-plaintext highlighter-rouge">c</code>, <code class="language-plaintext highlighter-rouge">cpp</code>, <code class="language-plaintext highlighter-rouge">csharp</code>, <code class="language-plaintext highlighter-rouge">go</code>, <code class="language-plaintext highlighter-rouge">rust</code>, <code class="language-plaintext highlighter-rouge">ruby</code>, <code class="language-plaintext highlighter-rouge">php</code></td>
+      <td>Lenguajes de programación</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">sql</code></td>
+      <td>SQL</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">powershell</code></td>
+      <td>PowerShell</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dockerfile</code></td>
+      <td>Dockerfile</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">diff</code></td>
+      <td>Diferencias entre versiones</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">markdown</code> (<code class="language-plaintext highlighter-rouge">md</code>)</td>
+      <td>Markdown</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mermaid</code></td>
+      <td>Diagramas (requiere soporte de plataforma)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="62-bash-x-text-a-distinção-mais-importante">6.2 <code class="language-plaintext highlighter-rouge">bash</code> vs. <code class="language-plaintext highlighter-rouge">text</code>: la distinción más importante</h3>
+
+<p>Esta diferencia es esencial en la documentación de infraestructura:</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">bash</code></strong> para los comandos que escribe el lector.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">text</code></strong> para las salidas y los registros que muestra el terminal.</li>
+</ul>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Execute:
+
+<span class="p">```</span><span class="nl">bash
+</span><span class="nb">hostname</span>
+<span class="p">```</span>
+
+Resultado:
+
+<span class="p">```</span><span class="nl">text
+</span>s-exemplo01.exemplo.local
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p>Esto ayuda al lector a saber qué copiar y qué comprobar.</p>
+
+<h3 id="63-exemplos-por-linguagem">6.3 Ejemplos por lenguaje</h3>
+
+<p><strong>YAML (Ansible):</strong></p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Test servers</span>
+  <span class="na">hosts</span><span class="pi">:</span> <span class="s">squid</span>
+  <span class="na">tasks</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">Check the hostname</span>
+      <span class="na">ansible.builtin.command</span><span class="pi">:</span> <span class="s">hostname</span>
+</code></pre></div></div>
+
+<p><strong>INI (inventario):</strong></p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[squid]</span>
+<span class="err">192.0.2.72</span>
+<span class="err">192.0.2.73</span>
+<span class="err">192.0.2.75</span>
+</code></pre></div></div>
+
+<p><strong>JSON:</strong></p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;</span><span class="w">
+  </span><span class="nl">"servidor"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s-exemplo01"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"ip"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.0.2.72"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p><strong>Dockerfile:</strong></p>
+
+<div class="language-dockerfile highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">FROM</span><span class="s"> nginx:latest</span>
+<span class="k">COPY</span><span class="s"> index.html /usr/share/nginx/html/</span>
+</code></pre></div></div>
+
+<p><strong>SQL:</strong></p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="n">servidores</span>
+<span class="k">WHERE</span> <span class="n">ativo</span> <span class="o">=</span> <span class="k">true</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p><strong>PowerShell:</strong></p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Service</span><span class="w"> </span><span class="nt">-Name</span><span class="w"> </span><span class="nx">Spooler</span><span class="w">
+</span></code></pre></div></div>
+
+<p><strong>Diff</strong> (excelente para mostrar <strong>antes y después</strong>; <code class="language-plaintext highlighter-rouge">-</code> aparece en rojo y <code class="language-plaintext highlighter-rouge">+</code> en verde):</p>
+
+<div class="language-diff highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gd">- http_port 8080
+</span><span class="gi">+ http_port 3128
+</span></code></pre></div></div>
+
+<h3 id="64-boas-práticas-em-blocos-de-código">6.4 Buenas prácticas para bloques de código</h3>
+
+<p><strong>Incluye en un bloque de código todo lo que el lector necesite copiar y ejecutar.</strong></p>
+
+<p>Malo:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Run ansible squid -i squid.ini -m ping to check connectivity.
+</code></pre></div></div>
+
+<p>Bueno:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Run the following command to check connectivity:
+
+<span class="p">```</span><span class="nl">bash
+</span>ansible squid <span class="nt">-i</span> squid.ini <span class="nt">-m</span> ping
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p><strong>Comenta los comandos:</strong></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Check Squid status</span>
+systemctl status squid
+
+<span class="c"># Check version</span>
+squid <span class="nt">-v</span>
+</code></pre></div></div>
+
+<p><strong>Divide los comandos largos con <code class="language-plaintext highlighter-rouge">\</code></strong> en lugar de escribirlos en una sola línea extensa. Sigue siendo una única instrucción:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible-playbook <span class="se">\</span>
+  <span class="nt">-i</span> /opt/ansible/squid/inventory/proxy_squid <span class="se">\</span>
+  /opt/ansible/squid/playbooks/squid_url_manager.yml <span class="se">\</span>
+  <span class="nt">-e</span> <span class="s2">"url=.teste-ansible.exemplo.local"</span> <span class="se">\</span>
+  <span class="nt">-e</span> <span class="s2">"acao=liberar"</span>
+</code></pre></div></div>
+
+<p><strong>No copies el prompt.</strong> En los bloques <code class="language-plaintext highlighter-rouge">bash</code>, escribe solo el comando, sin <code class="language-plaintext highlighter-rouge">[root@servidor ~]#</code> ni <code class="language-plaintext highlighter-rouge">$</code>. Si necesitas mostrar una sesión completa (prompt y salida), usa <code class="language-plaintext highlighter-rouge">text</code> o <code class="language-plaintext highlighter-rouge">console</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[root@s-exemplo01 ~]# systemctl is-active squid
+active
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Advertencia:</strong> si el lector copia y pega el prompt de un bloque <code class="language-plaintext highlighter-rouge">bash</code>, el comando se interrumpe.</p>
+</blockquote>
+
+<p><strong>Usa marcadores de posición en mayúsculas</strong> para lo que el lector deba adaptar y explícalos justo después:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh USUARIO@IP_DO_SERVIDOR
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>USUARIO         = username used to access the server
+IP_DO_SERVIDOR  = server IP address or hostname
+</code></pre></div></div>
+
+<p>Esto hace que el documento sea reutilizable y evita exponer datos reales.</p>
+
+<p><strong>No lo pongas todo en un solo bloque.</strong> Malo:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">text
+</span>Check the Squid service.
+Then check its version.
+Finally, review the logs.
+systemctl is-active squid
+squid -v
+tail -f /var/log/squid/access.log
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p>Bueno: Texto explicativo seguido de <strong>un bloque por comando</strong>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gu">## Verification</span>
+
+Check whether the service is active:
+
+<span class="p">```</span><span class="nl">bash
+</span>systemctl is-active squid
+<span class="p">```</span>
+
+Check the version:
+
+<span class="p">```</span><span class="nl">bash
+</span>squid <span class="nt">-v</span>
+<span class="p">```</span>
+
+Review the logs:
+
+<span class="p">```</span><span class="nl">bash
+</span><span class="nb">tail</span> <span class="nt">-f</span> /var/log/squid/access.log
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p>Cada comando está aislado, se puede copiar y es fácil de mantener.</p>
+
+<hr>
+
+<h2 id="7-listas">7. Listas</h2>
+
+<h3 id="71-lista-não-ordenada">7.1 Lista desordenada</h3>
+
+<p>Usa <code class="language-plaintext highlighter-rouge">-</code> (también se aceptan <code class="language-plaintext highlighter-rouge">*</code> y <code class="language-plaintext highlighter-rouge">+</code>; <strong>elige uno y mantén el mismo criterio en todo el documento</strong>):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">-</span> Linux
+<span class="p">-</span> Ansible
+<span class="p">-</span> Docker
+<span class="p">-</span> Kubernetes
+</code></pre></div></div>
+
+<ul>
+  <li>Linux</li>
+  <li>Ansible</li>
+  <li>Docker</li>
+  <li>Kubernetes</li>
+</ul>
+
+<h3 id="72-lista-numerada">7.2 Lista numerada</h3>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">1.</span> Install Ansible
+<span class="p">2.</span> Create the inventory
+<span class="p">3.</span> Create the playbook
+<span class="p">4.</span> Run the playbook
+<span class="p">5.</span> Validate the result
+</code></pre></div></div>
+
+<ol>
+  <li>Instalar Ansible</li>
+  <li>Crear el inventario</li>
+  <li>Crear el playbook</li>
+  <li>Ejecutar Playbook</li>
+  <li>Validar el resultado</li>
+</ol>
+
+<p>Los números reales no importan: repetir <code class="language-plaintext highlighter-rouge">1.</code> en cada línea aún genera la secuencia correcta y facilita el reordenamiento.</p>
+
+<h3 id="73-listas-aninhadas">7.3 Listas anidadas</h3>
+
+<p>Sangría con <strong>2 o 4 espacios</strong> (sea consistente):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">-</span> Ansible
+<span class="p">  -</span> Inventories
+<span class="p">  -</span> Playbooks
+<span class="p">  -</span> Modules
+</code></pre></div></div>
+
+<ul>
+  <li>Ansible
+    <ul>
+      <li>Inventario</li>
+      <li>Playbooks</li>
+      <li>Módulos</li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="74-listas-com-blocos-de-código">7.4 Listas con bloques de código</h3>
+
+<p>Para mantener un bloque de código <strong>dentro de</strong> un elemento numerado, <strong>sangra el bloque</strong> en línea con el texto del elemento. Sin sangría, la lista se detiene y la numeración se reanuda en 1.</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">1.</span> Install the package:
+
+   <span class="p">```</span><span class="nl">bash
+</span>   dnf <span class="nb">install </span>squid
+   <span class="p">```</span>
+<span class="p">
+2.</span> Enable the service:
+
+   <span class="p">```</span><span class="nl">bash
+</span>   systemctl <span class="nb">enable</span> <span class="nt">--now</span> squid
+   <span class="p">```</span>
+</code></pre></div></div>
+
+<h3 id="75-checklists">7.5 Listas de verificación</h3>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">-</span> [ ] Check disk space
+<span class="p">-</span> [ ] Check the Squid service
+<span class="p">-</span> [x] Test connectivity
+</code></pre></div></div>
+
+<p>Las listas de verificación son útiles para procedimientos operativos, validación y seguimiento del trabajo completado:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">-</span> [x] Backup completed
+<span class="p">-</span> [x] Configuration changed
+<span class="p">-</span> [x] Service restarted
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Advertencia:</strong> GitHub muestra cuadros en los que se puede hacer clic, pero Kramdown, el procesador predeterminado de Jekyll, muestra solo el texto <code class="language-plaintext highlighter-rouge">[ ]</code>/<code class="language-plaintext highlighter-rouge">[x]</code>. Consulta la sección 17.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="8-links">8. Enlaces</h2>
+
+<h3 id="81-sintaxe-básica">8.1 Sintaxis básica</h3>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">[</span><span class="nv">link text</span><span class="p">](</span><span class="sx">https://github.com</span><span class="p">)</span>
+<span class="p">[</span><span class="nv">link text with title</span><span class="p">](</span><span class="sx">https://github.com</span> <span class="nn">"Hover title"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h3 id="82-escreva-textos-de-link-que-façam-sentido-fora-de-contexto">8.2 Escribe textos de enlace que tengan sentido fuera de contexto</h3>
+
+<table>
+  <thead>
+    <tr><th>Malo</th><th>Bueno</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>[Haz clic aquí](&#123;&#123; '/devops/ansible/inventarios.html' | relative_url &#125;&#125;)</code></td>
+      <td><code>[Consulta los inventarios de Ansible](&#123;&#123; '/devops/ansible/inventarios.html' | relative_url &#125;&#125;)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Esto mejora la lectura y la accesibilidad (los lectores de pantalla enumeran los enlaces por separado).</p>
+
+<h3 id="83-links-entre-páginas-do-mesmo-projeto">8.3 Enlaces entre páginas del mismo proyecto</h3>
+
+<p>En un sitio Jekyll/GitHub Pages, usa rutas relativas a la raíz del sitio:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">[</span><span class="nv">Inventories</span><span class="p">](</span><span class="sx">&#123;&#123;</span> <span class="nn">'/devops/ansible/inventarios.html'</span> | relative_url }})
+<span class="p">[</span><span class="nv">Playbooks</span><span class="p">](</span><span class="sx">/playbooks/</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Si el sitio está publicado bajo una subruta (<code class="language-plaintext highlighter-rouge">usuario.github.io/infra-linux/</code>), los enlaces que comienzan con <code class="language-plaintext highlighter-rouge">/</code> pueden romperse. Jekyll proporciona el filtro <code class="language-plaintext highlighter-rouge">relative_url</code> para resolverlo; consulta la guía de Jekyll/Liquid.</p>
+
+<h3 id="84-links-md-x-html-no-jekyll-erro-muito-comum">8.4 Enlaces: <code class="language-plaintext highlighter-rouge">.md</code> vs. <code class="language-plaintext highlighter-rouge">.html</code> en Jekyll (error muy común)</h3>
+
+<p>Jekyll convierte <code class="language-plaintext highlighter-rouge">inventarios.md</code> a <code class="language-plaintext highlighter-rouge">inventarios.html</code> (o a <code class="language-plaintext highlighter-rouge">/inventarios/</code> si el sitio utiliza permalinks amigables). Por lo tanto:</p>
+
+<ul>
+  <li>Un enlace a <code class="language-plaintext highlighter-rouge">inventarios.md</code> funciona <strong>en GitHub</strong> al explorar el repositorio, pero puede devolver un error <strong>404 en el sitio publicado</strong>.</li>
+  <li>Un enlace a <code class="language-plaintext highlighter-rouge">inventarios.html</code> funciona <strong>en el sitio</strong>, pero es posible que no funcione al explorar el repositorio.</li>
+</ul>
+
+<p><strong>Cómo resolver:</strong></p>
+
+<ol>
+  <li>Elige <strong>un patrón</strong> y úsalo en todas las páginas.</li>
+  <li>Prefiere rutas que entienda el sitio publicado (<code class="language-plaintext highlighter-rouge">.html</code> o el enlace permanente configurado).</li>
+  <li>Jekyll ofrece opciones más sólidas, como el complemento <code class="language-plaintext highlighter-rouge">jekyll-relative-links</code> y las funciones Liquid para generar URL. Comprueba qué opciones están habilitadas en tu sitio.</li>
+  <li><strong>Prueba los enlaces en el sitio publicado</strong>, no solo en el editor.</li>
+</ol>
+
+<h3 id="85-âncoras-links-internos-na-mesma-página">8.5 Anclajes (enlaces internos dentro de la página)</h3>
+
+<p>Cada encabezado recibe un identificador automático. Usa <code class="language-plaintext highlighter-rouge">#</code> para enlazarlo:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">[</span><span class="nv">Ir para Troubleshooting</span><span class="p">](</span><span class="sx">#troubleshooting</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Las reglas para generar anclajes (tildes, mayúsculas y espacios) <strong>varían según la plataforma</strong>. Por lo general, se convierten las letras a minúsculas y los espacios en <code class="language-plaintext highlighter-rouge">-</code>. <strong>Prueba siempre en tu sitio</strong>, especialmente con títulos acentuados.</p>
+
+<h3 id="86-índice-da-página">8.6 Tabla de contenido</h3>
+
+<p>Una tabla de contenido mantenida manualmente queda obsoleta cuando se cambia el nombre de un encabezado:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gu">## Índice</span>
+<span class="p">
+-</span> <span class="p">[</span><span class="nv">Introdução</span><span class="p">](</span><span class="sx">#introdução</span><span class="p">)</span>
+<span class="p">-</span> <span class="p">[</span><span class="nv">Instalação</span><span class="p">](</span><span class="sx">#instalação</span><span class="p">)</span>
+<span class="p">-</span> <span class="p">[</span><span class="nv">Troubleshooting</span><span class="p">](</span><span class="sx">#troubleshooting</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Kramdown (Jekyll) genera automáticamente una tabla de contenido con esta directiva (utilizada en la parte superior de esta guía):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">*</span> Sumário:
+&#123;:toc}
+</code></pre></div></div>
+
+<p>Una tabla de contenido no es necesaria para documentos cortos.</p>
+
+<h3 id="87-links-de-referência">8.7 Enlaces de referencia</h3>
+
+<p>Útil cuando aparece el mismo enlace varias veces:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>See the <span class="p">[</span><span class="nv">documentation</span><span class="p">][</span><span class="ss">doc</span><span class="p">]</span> and the <span class="p">[</span><span class="nv">guide</span><span class="p">][</span><span class="ss">doc</span><span class="p">]</span>.
+
+<span class="p">[</span><span class="ss">doc</span><span class="p">]:</span> <span class="sx">https://docs.ansible.com</span>
+</code></pre></div></div>
+
+<h3 id="88-links-automáticos">8.8 Enlaces automáticos</h3>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">&lt;https://exemplo.com&gt;</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-imagens">9. Imágenes</h2>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">![</span><span class="nv">Arquitetura do ambiente</span><span class="p">](</span><span class="sx">img/arquitetura.png</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>El texto entre <code class="language-plaintext highlighter-rouge">[]</code> es el <strong>texto alternativo</strong> (para accesibilidad y como alternativa si la imagen no se carga). Describe <strong>lo que muestra la imagen</strong>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mala</th>
+      <th>Buena</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">![imagen](imagem.png)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">![Arquitectura de los servidores proxy Squid](arquitetura-squid.png)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Imagen clicable</strong> (una imagen dentro de un enlace):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">[</span><span class="nv">![Arquitetura</span><span class="p">](</span><span class="sx">img/arquitetura.png</span><span class="p">)</span>](https://exemplo.com)
+</code></pre></div></div>
+
+<p><strong>Consejos y cuidados:</strong></p>
+
+<ul>
+  <li>Guarda las imágenes en una carpeta estándar (<code class="language-plaintext highlighter-rouge">img/</code> o <code class="language-plaintext highlighter-rouge">assets/img/</code>).</li>
+  <li>Usa nombres de archivo <strong>sin espacios ni tildes</strong>: <code class="language-plaintext highlighter-rouge">arquitetura-squid.png</code>.</li>
+  <li>Markdown puro no controla el tamaño de las imágenes; para eso necesitas HTML (<code class="language-plaintext highlighter-rouge">&lt;img width="600"&gt;</code>) o CSS.</li>
+  <li>Usa imágenes cuando de verdad ayuden (arquitectura, capturas de pantalla o flujos de trabajo).</li>
+  <li><strong>Los comandos y su salida no deben ser imágenes.</strong> El texto se puede buscar y copiar.</li>
+  <li>Antes de publicar, comprueba que las capturas de pantalla <strong>no muestren contraseñas, tokens, direcciones IP sensibles ni nombres de usuario</strong>.</li>
+</ul>
+
+<hr>
+
+<h2 id="10-tabelas">10. Tablas</h2>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Servidor | IP | Sistema |
+|---|---|---|
+| Proxy 01 | 192.0.2.72 | Rocky Linux |
+| Proxy 02 | 192.0.2.73 | Rocky Linux |
+| Proxy 03 | 192.0.2.75 | Rocky Linux |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Servidor</th>
+      <th>IP</th>
+      <th>Sistema</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Proxy 01</td>
+      <td>192.0.2.72</td>
+      <td>Rocky Linux</td>
+    </tr>
+    <tr>
+      <td>Proxy 02</td>
+      <td>192.0.2.73</td>
+      <td>Rocky Linux</td>
+    </tr>
+    <tr>
+      <td>Proxy 03</td>
+      <td>192.0.2.75</td>
+      <td>Rocky Linux</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="101-alinhamento">10.1 Alineación</h3>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Esquerda | Centro | Direita |
+|:---|:---:|---:|
+| A | B | C |
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Izquierda</th>
+      <th style="text-align: center">Centro</th>
+      <th style="text-align: right">Derecha</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">A</td>
+      <td style="text-align: center">B</td>
+      <td style="text-align: right">C</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">D</td>
+      <td style="text-align: center">E</td>
+      <td style="text-align: right">F</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>:---    esquerda
+:---:   centro
+---:    direita
+</code></pre></div></div>
+
+<h3 id="102-cuidados-técnicos">10.2 Cuidado técnico</h3>
+
+<ul>
+  <li>La línea separadora (<code class="language-plaintext highlighter-rouge">|---|---|</code>) es <strong>obligatoria</strong>.</li>
+  <li>Para usar el carácter <code class="language-plaintext highlighter-rouge">|</code> dentro de una celda, escápalo: <code class="language-plaintext highlighter-rouge">\|</code>.</li>
+  <li>No se pueden colocar listas ni bloques de código multilínea dentro de tablas; usa <code class="language-plaintext highlighter-rouge">&lt;br&gt;</code> o reorganiza el contenido.</li>
+  <li>Las tablas muy anchas son difíciles de leer en pantallas pequeñas; prefiere usar pocas columnas.</li>
+</ul>
+
+<h3 id="103-quando-usar-e-quando-não-usar-tabelas">10.3 Cuándo usar (y cuándo no usar) tablas</h3>
+
+<p>Usa tablas para <strong>datos comparables</strong>: servidores, puertos, parámetros, versiones.</p>
+
+<p><strong>No uses tablas para textos largos ni para maquetar.</strong> Si una celda contiene un párrafo, usa encabezados.</p>
+
+<p>Malo:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>| Step | Explanation |
+|---|---|
+| 1 | A very long description with several commands and notes... |
+</code></pre></div></div>
+
+<p>Mejor:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gu">### Passo 1: Fazer backup</span>
+
+Texto explicativo e comando.
+</code></pre></div></div>
+
+<p>Evita también guardar en tablas datos que <strong>cambian con frecuencia</strong> (estado actual, uso de CPU): quedan desactualizados.</p>
+
+<hr>
+
+<h2 id="11-citações">11. Citas</h2>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gt">&gt; This is a quotation.</span>
+<span class="gt">&gt;</span>
+<span class="gt">&gt; It can span several paragraphs.</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>Esta es una cita.</p>
+
+  <p>Una cita puede abarcar varios párrafos.</p>
+</blockquote>
+
+<p>Citas anidadas:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gt">&gt; Level 1</span>
+<span class="gt">&gt;&gt; Level 2</span>
+</code></pre></div></div>
+
+<p>En la documentación técnica, las citas en bloque se utilizan a menudo para <strong>notas y advertencias</strong> (secciones 15 y 27).</p>
+
+<hr>
+
+<h2 id="12-linha-horizontal">12. Reglas horizontales</h2>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">---
+</span></code></pre></div></div>
+
+<p>También puedes usar <code class="language-plaintext highlighter-rouge">***</code> y <code class="language-plaintext highlighter-rouge">___</code>. Deja siempre una línea en blanco antes de <code class="language-plaintext highlighter-rouge">---</code>: justo después de un texto, puede interpretarse como un encabezado de nivel 2 (H2).</p>
+
+<hr>
+
+<h2 id="13-exercícios-de-fixação-da-parte-i">13. Ejercicios de repaso de la Parte I</h2>
+
+<p>Antes de continuar, prueba estos ejercicios sin consultar la guía. Las respuestas aparecen a continuación.</p>
+
+<ol>
+  <li>¿Cuál es la diferencia entre <code class="language-plaintext highlighter-rouge">bash</code> y <code class="language-plaintext highlighter-rouge">text</code> en un bloque de código?</li>
+  <li>¿Cómo forzar un salto de línea de forma segura?</li>
+  <li>¿Por qué una lista numerada “comienza en 1” después de un bloque de código?</li>
+  <li>¿Cómo se escribe <code class="language-plaintext highlighter-rouge">|</code> dentro de una celda de tabla?</li>
+  <li>¿Qué hacer con el texto alternativo de una imagen?</li>
+</ol>
+
+<details>
+  <summary>Ver respuestas</summary>
+
+  <ol>
+    <li><code class="language-plaintext highlighter-rouge">bash</code> es para lo que el lector <strong>escribe</strong>; <code class="language-plaintext highlighter-rouge">text</code> es para lo que el terminal <strong>genera</strong>.</li>
+    <li>Termina la línea con una barra invertida <code class="language-plaintext highlighter-rouge">\</code> (o usa párrafos separados).</li>
+    <li>Porque el bloque no estaba <strong>indentado</strong> para quedar alineado con el texto del elemento; sin esa indentación, la lista se interrumpe.</li>
+    <li>Escápalo como <code class="language-plaintext highlighter-rouge">\|</code>.</li>
+    <li>Describe lo que muestra la imagen; no escribas simplemente «imagen».</li>
+  </ol>
+
+</details>
+
+<hr>
+
+<h1 id="parte-ii-recursos-avançados-e-compatibilidade">PARTE II: RECURSOS AVANZADOS Y COMPATIBILIDAD</h1>
+
+<h2 id="14-escape-de-caracteres">14. Caracteres de escape</h2>
+
+<p>Para mostrar literalmente un carácter con significado especial, escápalo con una barra invertida:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="se">\*</span>not italic<span class="se">\*</span>
+</code></pre></div></div>
+
+<p>&ast;no cursiva&ast;</p>
+
+<p>Caracteres que pueden necesitar escape:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>\  `  *  _  &#123;  }  [  ]  (  )  #  +  -  .  !  |
+</code></pre></div></div>
+
+<p>En la práctica, solo tienes que escapar un carácter cuando aparece al principio de una línea o en un contexto en el que Markdown lo interpretaría. No hace falta escapar caracteres dentro del código en línea ni dentro de bloques de código.</p>
+
+<hr>
+
+<h2 id="15-mostrando-markdown-dentro-de-markdown">15. Mostrando Markdown dentro de Markdown</h2>
+
+<p>Para mostrar un bloque de código que <strong>contiene acentos graves</strong>, el delimitador externo debe tener <strong>más acentos graves que</strong> el contenido interno.</p>
+
+<p>Ejemplo: un bloque <code class="language-plaintext highlighter-rouge">bash</code> delimitado por cuatro acentos graves externos:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">````</span><span class="nl">markdown
+</span><span class="p">```</span><span class="nl">bash
+</span><span class="nb">hostname</span>
+<span class="p">```</span>
+<span class="p">````</span>
+</code></pre></div></div>
+
+<p><strong>Regla:</strong> si el contenido tiene tres acentos graves, rodéalo con cuatro o más. Esto es indispensable al escribir documentación <strong>sobre Markdown</strong>, como esta guía.</p>
+
+<hr>
+
+<h2 id="16-html-comentários-e-emojis">16. HTML, comentarios y emojis</h2>
+
+<h3 id="161-html-dentro-do-markdown">16.1 HTML dentro de Markdown</h3>
+
+<p>La mayoría de los procesadores aceptan HTML:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;b&gt;</span>Texto em negrito<span class="nt">&lt;/b&gt;</span>
+Linha 1<span class="nt">&lt;br&gt;</span>Linha 2
+</code></pre></div></div>
+
+<p>Usa HTML <strong>solo cuando Markdown no baste</strong> (por ejemplo, para cambiar el tamaño de una imagen, alinearla o contraer contenido):</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;details&gt;</span>
+<span class="nt">&lt;summary&gt;</span>Click to view the full output<span class="nt">&lt;/summary&gt;</span>
+
+Hidden content, with **Markdown** enabled (note the blank line above).
+
+<span class="nt">&lt;/details&gt;</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Nota para Jekyll (Kramdown):</strong> dentro de un bloque HTML, Kramdown solo interpreta Markdown si agregas el atributo <code class="language-plaintext highlighter-rouge">markdown="1"</code>, p. ej., <code class="language-plaintext highlighter-rouge">&lt;details markdown="1"&gt;</code>. GitHub ignora este atributo, así que es seguro en ambos entornos.</p>
+</blockquote>
+
+<h3 id="162-comentários">16.2 Comentarios</h3>
+
+<p>Markdown no tiene una sintaxis de comentarios dedicada, pero los comentarios HTML funcionan:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">&lt;!-- This comment does not appear on the page --&gt;</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Precaución:</strong> el comentario desaparece de la página, pero <strong>permanece en la fuente HTML enviada al navegador</strong>. No incluyas contraseñas, direcciones IP internas ni otros datos confidenciales en los comentarios.</p>
+</blockquote>
+
+<h3 id="163-emojis">16.3 Emojis</h3>
+
+<p>GitHub acepta <em>shortcodes</em>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>:warning: Warning!  :white_check_mark: OK  :x: Error
+</code></pre></div></div>
+
+<p>En GitHub Pages, los códigos cortos solo funcionan si se instala el complemento <code class="language-plaintext highlighter-rouge">jemoji</code>. Sin él, inserta directamente los emojis (⚠️ ✅ ❌). Úsalos con moderación y de forma coherente en la documentación técnica.</p>
+
+<hr>
+
+<h2 id="17-compatibilidade-github-x-github-pagesjekyll">17. Compatibilidad: GitHub x GitHub Pages/Jekyll</h2>
+
+<p>Markdown no es un único lenguaje de marcado: existen varias implementaciones:</p>
+
+<ul>
+  <li><strong>CommonMark</strong>: especificación estandarizada.</li>
+  <li><strong>GitHub Flavored Markdown (GFM)</strong>, utilizado en GitHub.com: agrega tablas, listas de verificación, tachados, enlaces automáticos y alertas.</li>
+  <li><strong>Kramdown</strong>: procesador predeterminado de Jekyll/GitHub Pages.</li>
+  <li>GitLab, Obsidian y muchos editores utilizan otras variaciones.</li>
+</ul>
+
+<p>Este es el comportamiento esperado; compruébalo en tu sitio porque depende del tema y de la configuración:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Característica</th>
+      <th style="text-align: center">GitHub</th>
+      <th style="text-align: center">GitHub Pages (configuración predeterminada de Jekyll)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Encabezados, negrita, cursiva, listas, enlaces, imágenes</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">✅</td>
+    </tr>
+    <tr>
+      <td>Tablas</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">✅</td>
+    </tr>
+    <tr>
+      <td>Bloques de código con identificador de lenguaje</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">✅</td>
+    </tr>
+    <tr>
+      <td>Tachado <code class="language-plaintext highlighter-rouge">~~texto~~</code></td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">✅</td>
+    </tr>
+    <tr>
+      <td>Listas de verificación en las que se puede hacer clic <code class="language-plaintext highlighter-rouge">- [ ]</code></td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">? (aparece como texto)</td>
+    </tr>
+    <tr>
+      <td>Alertas <code class="language-plaintext highlighter-rouge">&gt; [!NOTE]</code></td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">❌</td>
+    </tr>
+    <tr>
+      <td>Mermaid</td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">? (requiere agregar script)</td>
+    </tr>
+    <tr>
+      <td>Emojis <code class="language-plaintext highlighter-rouge">:warning:</code></td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⚠️ (solo con <code class="language-plaintext highlighter-rouge">jemoji</code>)</td>
+    </tr>
+    <tr>
+      <td>Enlaces a archivos .md <code class="language-plaintext highlighter-rouge">.md</code></td>
+      <td style="text-align: center">✅</td>
+      <td style="text-align: center">⚠️ (puede romperse)</td>
+    </tr>
+    <tr>
+      <td>Clases <code class="language-plaintext highlighter-rouge">&#123;: .classe }</code></td>
+      <td style="text-align: center">❌</td>
+      <td style="text-align: center">(Kramdown)</td>
+    </tr>
+    <tr>
+      <td>Liquid (<code class="language-plaintext highlighter-rouge">&#123;% %}</code>, <code class="language-plaintext highlighter-rouge">&#123;&#123; }}</code>)</td>
+      <td style="text-align: center">❌</td>
+      <td style="text-align: center">✅</td>
+    </tr>
+    <tr>
+      <td>Front matter</td>
+      <td style="text-align: center">Se muestra como tabla</td>
+      <td style="text-align: center">Procesado por Jekyll</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Consecuencia práctica:</strong> el mismo archivo <code class="language-plaintext highlighter-rouge">.md</code> puede representarse de manera diferente en el repositorio y en el sitio publicado. <strong>Valídalo siempre en el destino final.</strong></p>
+
+<hr>
+
+<h2 id="18-avisos-e-observações-sintaxe">18. Advertencias y notas (sintaxis)</h2>
+
+<p>Markdown puro no incluye cuadros de advertencia. Elige uno de estos tres enfoques, según lo que admita tu sitio.</p>
+
+<h3 id="181-citação-com-rótulo-funciona-em-qualquer-lugar">18.1 Cita con rótulo (funciona en cualquier lugar)</h3>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gt">&gt; **Warning:** back up before changing the file.</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Atención:</strong> haz una copia de seguridad antes de cambiar el archivo.</p>
+</blockquote>
+
+<h3 id="182-alertas-do-github">18.2 Alertas de GitHub</h3>
+
+<p>En GitHub (README, issues y wikis):</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gt">&gt; [!NOTE]</span>
+<span class="gt">&gt; Useful information.</span>
+<span class="gt">
+&gt; [!TIP]</span>
+<span class="gt">&gt; Helpful tip.</span>
+<span class="gt">
+&gt; [!IMPORTANT]</span>
+<span class="gt">&gt; Essential information.</span>
+<span class="gt">
+&gt; [!WARNING]</span>
+<span class="gt">&gt; Be careful when running this command.</span>
+<span class="gt">
+&gt; [!CAUTION]</span>
+<span class="gt">&gt; May cause data loss.</span>
+</code></pre></div></div>
+
+<p>GitHub Pages/Jekyll no interpreta esta sintaxis. Muestra una cita en bloque normal que contiene el texto <code class="language-plaintext highlighter-rouge">[!NOTE]</code>.</p>
+
+<h3 id="183-citação-com-classe-css-kramdownjekyll">18.3 Cita en bloque con clase CSS (Kramdown/Jekyll)</h3>
+
+<p>Kramdown permite añadir una clase a un bloque con <code class="language-plaintext highlighter-rouge">{: .class }</code> justo después del bloque:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gt">&gt; **Warning:** back up before changing the file.</span>
+&#123;: .warning }
+</code></pre></div></div>
+
+<p>Luego define <code class="language-plaintext highlighter-rouge">.warning</code> en el CSS del sitio (por ejemplo, para establecer un borde o fondo de color). Es una forma habitual de crear cuadros de advertencia en GitHub Pages.</p>
+
+<blockquote>
+  <p><strong>Cómo elegir:</strong> si el destino es GitHub, usa alertas como <code class="language-plaintext highlighter-rouge">[!NOTE]</code>. Si es un sitio Jekyll, usa una cita en bloque con clase CSS. Si debe funcionar en ambos, usa una cita con rótulo (sección 18.1).</p>
+</blockquote>
+
+<hr>
+
+<h2 id="19-diagramas-com-mermaid">19. Diagramas Mermaid</h2>
+
+<p>Mermaid convierte texto en diagramas. Es útil para documentar la infraestructura y es fácil de versionar y revisar en Git, pero requiere soporte de plataforma. GitHub renderiza diagramas Mermaid directamente. En GitHub Pages, debes incluir la biblioteca Mermaid en el layout del sitio; de lo contrario, el código del diagrama aparecerá como texto.</p>
+
+<p><strong>Diagrama simple:</strong></p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">mermaid
+</span><span class="sb">graph TD
+    A[Usuario] --&gt; B[Proxy Squid]
+    B --&gt; C[Internet]</span>
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p><strong>Arquitectura de izquierda a derecha:</strong></p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">mermaid
+</span><span class="sb">flowchart LR
+    Cliente --&gt; Proxy
+    Proxy --&gt; Internet</span>
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p><strong>Arquitectura con múltiples servidores:</strong></p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">mermaid
+</span><span class="sb">flowchart TD
+    A[Usuarios] --&gt; B[Balanceador de carga]
+    B --&gt; C[Proxy 01]
+    B --&gt; D[Proxy 02]
+    B --&gt; E[Proxy 03]
+    C --&gt; F[Internet]
+    D --&gt; F
+    E --&gt; F</span>
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p><strong>Diagrama de flujo de resolución de problemas (con decisión):</strong></p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">mermaid
+</span><span class="sb">flowchart TD
+    A[Inicio] --&gt; B&#123;¿Responde el servidor?}
+    B --&gt;|Sí| C[Continuar diagnóstico]
+    B --&gt;|No| D[Comprobar la conectividad]</span>
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p><strong>Diagrama de secuencia:</strong></p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">```</span><span class="nl">mermaid
+</span><span class="sb">sequenceDiagram
+    Usuario-&gt;&gt;Proxy: Solicitud HTTP
+    Proxy-&gt;&gt;Internet: Solicitud
+    Internet--&gt;&gt;Proxy: Respuesta
+    Proxy--&gt;&gt;Usuario: Respuesta</span>
+<span class="p">```</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>Una buena página de infraestructura puede comenzar con un diagrama y luego describir los servidores en una tabla.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="20-exercícios-de-fixação-da-parte-ii">20. Ejercicios de repaso de la Parte II</h2>
+
+<ol>
+  <li>¿Cómo se muestra un bloque de código que contiene tres comillas invertidas?</li>
+  <li>¿Por qué un comentario HTML <code class="language-plaintext highlighter-rouge">&lt;!-- --&gt;</code> no es un lugar seguro para almacenar una dirección IP interna?</li>
+  <li>Menciona dos funciones que funcionan en GitHub, pero no en Jekyll estándar.</li>
+  <li>¿Qué formato de advertencia funciona en ambos entornos?</li>
+  <li>¿Qué se requiere para que los diagramas Mermaid se representen en GitHub Pages?</li>
+</ol>
+
+<details>
+  <summary>Ver respuestas</summary>
+
+  <ol>
+    <li>Envuélvelo con un delimitador de <strong>cuatro (o más) acentos graves</strong>.</li>
+    <li>Porque el comentario desaparece de la página, pero permanece en la fuente HTML enviada al navegador.</li>
+    <li>Por ejemplo: listas de verificación en las que se puede hacer clic, alertas <code class="language-plaintext highlighter-rouge">[!NOTE]</code>, Mermaid y emojis por código corto.</li>
+    <li>Una cita en bloque etiquetada: <code class="language-plaintext highlighter-rouge">&gt; **Warning:** ...</code>.</li>
+    <li>Incluye la biblioteca Mermaid en el layout del sitio.</li>
+  </ol>
+
+</details>
+
+<hr>
+
+<h1 id="parte-iii-escrevendo-documentação-técnica">PARTE III: ESCRITURA DE DOCUMENTACIÓN TÉCNICA</h1>
+
+<p>Hasta ahora, has aprendido a escribir Markdown. Ahora la atención se centra en redactar documentación útil: organización, claridad y valor para los lectores.</p>
+
+<h2 id="21-o-princípio-central">21. El principio central</h2>
+
+<blockquote>
+  <p><strong>Escribe pensando en la persona que tendrá que resolver el problema a las 3 a. m.</strong></p>
+</blockquote>
+
+<p>Esta persona está cansada, bajo presión y no conoce el contexto. Una buena página para ese lector incluye:</p>
+
+<ul>
+  <li>Comandos claros y fáciles de copiar.</li>
+  <li>Requisitos previos explícitos.</li>
+  <li>Pasos numerados.</li>
+  <li>El resultado esperado después de cada paso importante.</li>
+  <li>Advertencias de riesgo antes de comandos peligrosos.</li>
+  <li>Una guía para la solución de problemas.</li>
+  <li>Enlaces a páginas relacionadas.</li>
+</ul>
+
+<p>Una persona debe poder abrir <strong>una página</strong> y seguir el procedimiento sin buscar información dispersa.</p>
+
+<hr>
+
+<h2 id="22-tipos-de-página">22. Tipos de páginas</h2>
+
+<p>No todas las páginas tienen el mismo propósito. Definir el tipo de página <strong>antes de escribir</strong> ayuda a evitar que las páginas mezclen varios propósitos.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Objetivo</th>
+      <th>Ejemplo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Concepto</strong></td>
+      <td>Explica qué es y por qué existe</td>
+      <td>Qué es un inventario de Ansible</td>
+    </tr>
+    <tr>
+      <td><strong>Procedimiento</strong></td>
+      <td>Lleva al lector de A a B, paso a paso</td>
+      <td>Cambiar la configuración de Squid</td>
+    </tr>
+    <tr>
+      <td><strong>Referencia</strong></td>
+      <td>Referencia rápida con poca explicación</td>
+      <td>Comandos de Ansible más usados</td>
+    </tr>
+    <tr>
+      <td><strong>Solución de problemas</strong></td>
+      <td>Diagnosticar y resolver un problema</td>
+      <td>Squid no se inicia</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Evita mezclar objetivos: una página de procedimientos no necesita explicar toda la teoría; puede enlazar con la página conceptual correspondiente.</p>
+
+<hr>
+
+<h2 id="23-estrutura-recomendada-de-uma-página">23. Estructura recomendada de una página</h2>
+
+<p>Modelo general:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># Technology name</span>
+
+<span class="gu">## Introduction</span>
+What it is and what it is for.
+
+<span class="gu">## Concepts</span>
+
+<span class="gu">## Prerequisites</span>
+<span class="p">-</span> Linux
+<span class="p">-</span> Python
+<span class="p">-</span> Ansible
+
+<span class="gu">## Installation</span>
+Required commands.
+
+<span class="gu">## Configuration</span>
+Files and parameters.
+
+<span class="gu">## Usage</span>
+Main commands.
+
+<span class="gu">## Examples</span>
+Practical examples.
+
+<span class="gu">## Validation</span>
+How to confirm that it worked.
+
+<span class="gu">## Troubleshooting</span>
+Common problems and solutions.
+
+<span class="gu">## Best practices</span>
+
+<span class="gu">## References</span>
+Official links.
+</code></pre></div></div>
+
+<p>No todas las páginas necesitan todas las secciones. <strong>Usa solo las que tengan sentido</strong>, pero mantén este orden: concepto, preparación, ejecución, validación y resolución de problemas.</p>
+
+<p><strong>Preguntas que una buena página debería responder:</strong></p>
+
+<ol>
+  <li>¿Qué es?</li>
+  <li>¿Para qué se utiliza?</li>
+  <li>¿Qué necesitas antes de empezar?</li>
+  <li>¿Cómo se instala?</li>
+  <li>¿Cómo se configura?</li>
+  <li>¿Cómo se usa?</li>
+  <li>¿Cómo puedes comprobar que funcionó?</li>
+  <li>¿Cómo se solucionan los problemas?</li>
+  <li>¿Dónde puedes encontrar más información?</li>
+</ol>
+
+<p><strong>El flujo mental del lector</strong> (funciona para Linux, Ansible, Docker, Kubernetes, Git, Squid, Zabbix, Nginx, Apache, Jenkins y otras tecnologías):</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Concept → Installation → Configuration → Execution → Validation → Troubleshooting
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="24-exemplo-completo-de-página-técnica">24. Ejemplo completo de página técnica</h2>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># Squid</span>
+
+<span class="gu">## Introduction</span>
+
+Squid is used as an HTTP/HTTPS proxy.
+
+<span class="gu">## Servers</span>
+
+| Server | IP | Role |
+|---|---|---|
+| Proxy 01 | 192.0.2.72 | Squid |
+| Proxy 02 | 192.0.2.73 | Squid |
+| Proxy 03 | 192.0.2.75 | Squid |
+
+<span class="gu">## Verification</span>
+
+Check the service:
+
+<span class="p">```</span><span class="nl">bash
+</span>systemctl status squid
+<span class="p">```</span>
+
+Expected result:
+
+<span class="p">```</span><span class="nl">text
+</span>Active: active (running)
+<span class="p">```</span>
+<span class="gt">
+&gt; **Warning:** back up `squid.conf` before changing it.</span>
+&#123;: .warning }
+
+<span class="gu">## Troubleshooting</span>
+
+See the page on <span class="p">[</span><span class="nv">troubleshooting</span><span class="p">](</span><span class="sx">troubleshooting.html</span><span class="p">)</span>.
+</code></pre></div></div>
+
+<p>Observa cómo este ejemplo aplica casi todo lo visto hasta ahora: jerarquía de encabezados, una tabla, bloques <code class="language-plaintext highlighter-rouge">bash</code> y <code class="language-plaintext highlighter-rouge">text</code>, una advertencia y un enlace interno.</p>
+
+<hr>
+
+<h2 id="25-comando-x-resultado-sempre">25. Mostrar siempre el comando y su resultado esperado</h2>
+
+<p>Esta es una de las prácticas de infraestructura más importantes. <strong>Cada comando importante debe tener el resultado esperado.</strong></p>
+
+<p>Comando:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl is-active squid
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>active
+</code></pre></div></div>
+
+<p>Cada ejemplo debe incluir el <strong>contexto</strong>, el <strong>comando</strong> y el <strong>resultado esperado</strong>. Compara:</p>
+
+<p>Genérico:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible servidor <span class="nt">-m</span> ping
+</code></pre></div></div>
+
+<p>En contexto:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Run the playbook using the Squid server inventory:
+
+<span class="p">```</span><span class="nl">bash
+</span>ansible-playbook <span class="se">\</span>
+  <span class="nt">-i</span> /opt/ansible/squid/inventory/proxy_squid <span class="se">\</span>
+  /opt/ansible/squid/playbooks/teste.yml
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p>Los ejemplos que se acercan al entorno real son más útiles que los genéricos, siempre que respeten las reglas de seguridad de la sección 41.</p>
+
+<hr>
+
+<h2 id="26-escolhendo-a-linguagem-correta">26. Elegir el lenguaje correcto</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Contenido</th>
+      <th>Identificador</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Comandos de shell</td>
+      <td><code class="language-plaintext highlighter-rouge">bash</code></td>
+    </tr>
+    <tr>
+      <td>Salidas y registros</td>
+      <td><code class="language-plaintext highlighter-rouge">text</code></td>
+    </tr>
+    <tr>
+      <td>Playbooks y Kubernetes</td>
+      <td><code class="language-plaintext highlighter-rouge">yaml</code></td>
+    </tr>
+    <tr>
+      <td>Inventarios y archivos de configuración INI</td>
+      <td><code class="language-plaintext highlighter-rouge">ini</code></td>
+    </tr>
+    <tr>
+      <td>Archivos de configuración genéricos</td>
+      <td><code class="language-plaintext highlighter-rouge">conf</code></td>
+    </tr>
+    <tr>
+      <td>Respuestas de API</td>
+      <td><code class="language-plaintext highlighter-rouge">json</code></td>
+    </tr>
+    <tr>
+      <td>Cambios en archivos</td>
+      <td><code class="language-plaintext highlighter-rouge">diff</code></td>
+    </tr>
+    <tr>
+      <td>Diagramas</td>
+      <td><code class="language-plaintext highlighter-rouge">mermaid</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>El identificador <code class="language-plaintext highlighter-rouge">diff</code> sirve para mostrar los cambios de configuración antes y después:</p>
+
+<div class="language-diff highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gd">- http_port 8080
+</span><span class="gi">+ http_port 3128
+</span></code></pre></div></div>
+
+<p>Para documentar un <strong>archivo de configuración</strong>, indica la ruta, el propósito y un fragmento pertinente:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>The main Squid configuration file is <span class="sb">`/etc/squid/squid.conf`</span>. Relevant excerpt:
+
+<span class="p">```</span><span class="nl">conf
+</span><span class="n">http_port</span> <span class="m">3128</span>
+<span class="n">cache_mem</span> <span class="m">256</span> <span class="n">MB</span>
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p>Para archivos grandes, muestra <strong>solo el fragmento necesario</strong> y usa <code class="language-plaintext highlighter-rouge">diff</code> para indicar los cambios.</p>
+
+<hr>
+
+<h2 id="27-avisos-de-risco">27. Avisos de riesgo</h2>
+
+<p>Los comandos que pueden tener impacto deben ir precedidos de un aviso. No ocultes el riesgo.</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gt">&gt; ⚠️ **Warning:** the command below restarts the Squid service and interrupts active connections.</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>⚠️ <strong>Advertencia:</strong> el siguiente comando reinicia el servicio Squid e interrumpe las conexiones activas.</p>
+</blockquote>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart squid
+</code></pre></div></div>
+
+<p>Para comandos irreversibles:</p>
+
+<blockquote>
+  <p>⛔ <strong>Precaución:</strong> el siguiente comando elimina archivos de forma permanente. Confirma la ruta antes de ejecutarlo.</p>
+</blockquote>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">rm</span> <span class="nt">-f</span> /caminho/arquivo
+</code></pre></div></div>
+
+<p><strong>Patrón sugerido para toda la documentación:</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nivel</th>
+      <th>Cuándo utilizar</th>
+      <th>Etiqueta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Información</td>
+      <td>Contexto útil</td>
+      <td>ℹ️ <strong>Nota</strong></td>
+    </tr>
+    <tr>
+      <td>Advertencia</td>
+      <td>Puede causar impacto (reinicio, indisponibilidad)</td>
+      <td>⚠️ <strong>Advertencia</strong></td>
+    </tr>
+    <tr>
+      <td>Peligro</td>
+      <td>Pérdida de datos o acción irreversible</td>
+      <td>⛔ <strong>Precaución</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Usa etiquetas y emojis coherentes en todo el sitio para que los lectores reconozcan de inmediato el nivel de riesgo.</p>
+
+<hr>
+
+<h2 id="28-procedimentos-passo-a-passo">28. Procedimientos paso a paso</h2>
+
+<p>Usa una lista numerada con <strong>una acción por paso</strong>. Indenta los bloques de código para que no se interrumpa la numeración (consulta la sección 7.4).</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gu">## Change the Squid configuration</span>
+<span class="p">
+1.</span> Back up the configuration:
+
+   <span class="p">```</span><span class="nl">bash
+</span>   <span class="nb">cp</span> /etc/squid/squid.conf /etc/squid/squid.conf.bak
+   <span class="p">```</span>
+<span class="p">
+2.</span> Edit the file:
+
+   <span class="p">```</span><span class="nl">bash
+</span>   vi /etc/squid/squid.conf
+   <span class="p">```</span>
+<span class="p">
+3.</span> Validate the syntax:
+
+   <span class="p">```</span><span class="nl">bash
+</span>   squid <span class="nt">-k</span> parse
+   <span class="p">```</span>
+<span class="p">
+4.</span> Reload the service:
+
+   <span class="p">```</span><span class="nl">bash
+</span>   squid <span class="nt">-k</span> reconfigure
+   <span class="p">```</span>
+<span class="p">
+5.</span> Check the status:
+
+   <span class="p">```</span><span class="nl">bash
+</span>   systemctl is-active squid
+   <span class="p">```</span>
+
+   Expected result:
+
+   <span class="p">```</span><span class="nl">text
+</span>   active
+   <span class="p">```</span>
+</code></pre></div></div>
+
+<p><strong>Buenas prácticas para los procedimientos:</strong></p>
+
+<ul>
+  <li>Haz una <strong>copia de seguridad</strong> y valida antes de aplicar el cambio.</li>
+  <li>Indica el <strong>resultado esperado</strong> después de los pasos críticos.</li>
+  <li>Cuando sea posible, explica cómo <strong>deshacer el cambio</strong> (revertirlo).</li>
+  <li>Una acción por paso: si el paso incluye «y luego», divídelo en dos.</li>
+</ul>
+
+<hr>
+
+<h2 id="29-checklists-de-validação">29. Listas de verificación de validación</h2>
+
+<p>Después de un procedimiento, usa una lista de verificación para confirmar que todo esté correcto:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gu">## Validation</span>
+<span class="p">
+-</span> [ ] Configuration validated
+<span class="p">-</span> [ ] Service active
+<span class="p">-</span> [ ] Port open
+<span class="p">-</span> [ ] Logs look normal
+<span class="p">-</span> [ ] Functional test completed
+</code></pre></div></div>
+
+<blockquote>
+  <p>Recuerda: GitHub Pages (Kramdown) no muestra casillas clicables; presenta el texto literal <code class="language-plaintext highlighter-rouge">[ ]</code>. Compruébalo en la página publicada.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="30-navegação-uma-rede-de-conhecimento">30. Navegación: una red de conocimiento</h2>
+
+<p>La buena documentación forma una <strong>red</strong>: cada página enlaza con páginas relacionadas.</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>To learn about inventories, see <span class="p">[</span><span class="nv">Inventories do Ansible</span><span class="p">](</span><span class="sx">&#123;&#123;</span> <span class="nn">'/devops/ansible/inventarios.html'</span> | relative_url }}).
+</code></pre></div></div>
+
+<p>Buena práctica:</p>
+
+<ul>
+  <li>Una página de procedimientos enlaza con la página conceptual pertinente en vez de repetir la teoría.</li>
+  <li>Cada página de procedimientos enlaza con su página correspondiente de resolución de problemas.</li>
+  <li>Usa <code class="language-plaintext highlighter-rouge">index.md</code> como página de entrada para cada tema (sección 36).</li>
+  <li>Mantén un formato coherente para los enlaces (<code class="language-plaintext highlighter-rouge">.html</code> o permalink) y pruébalos en el sitio publicado (sección 8.4).</li>
+</ul>
+
+<hr>
+
+<h2 id="31-exercícios-de-fixação-da-parte-iii">31. Ejercicios de repaso de la Parte III</h2>
+
+<ol>
+  <li>¿Cuál es el principio central de la documentación técnica?</li>
+  <li>¿Cuáles son los cuatro tipos de páginas?</li>
+  <li>¿Dónde debería estar la advertencia de riesgo: antes o después del comando?</li>
+  <li>En un procedimiento para cambiar una configuración, ¿qué debe pasar <strong>antes de que</strong> se aplique el cambio?</li>
+  <li>¿Qué hay de malo en esta instrucción: “Ejecuta systemctl restart Squid para reiniciar el servicio”?</li>
+</ol>
+
+<details>
+  <summary>Ver respuestas</summary>
+
+  <ol>
+    <li>Escribe pensando en la persona que necesitará resolver el problema a las 3 de la madrugada: cansada, presionada y sin contexto.</li>
+    <li>Concepto, procedimiento, referencia y resolución de problemas.</li>
+    <li><strong>Antes.</strong></li>
+    <li>Haz primero una copia de seguridad y, después de editar, valida la sintaxis.</li>
+    <li>El comando aparece en línea en lugar de en un bloque de código. Ponlo en su propio bloque <code class="language-plaintext highlighter-rouge">bash</code> para que sea fácil de copiar y añade el resultado esperado.</li>
+  </ol>
+
+</details>
+
+<hr>
+
+<h1 id="parte-iv-modelos-prontos">PARTE IV: PLANTILLAS LISTAS PARA USAR</h1>
+
+<p>Copia estas plantillas como punto de partida.</p>
+
+<h2 id="32-modelo-de-página-de-troubleshooting">32. Plantilla de página de solución de problemas</h2>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># Troubleshooting: Squid</span>
+
+<span class="gu">## Symptom</span>
+
+Describe the observed problem.
+
+<span class="gu">## Possible causes</span>
+<span class="p">
+-</span> Cause 1
+<span class="p">-</span> Cause 2
+
+<span class="gu">## Diagnosis</span>
+
+<span class="gu">### 1. Check the service</span>
+
+<span class="p">```</span><span class="nl">bash
+</span>systemctl status squid
+<span class="p">```</span>
+
+<span class="gu">### 2. Check the logs</span>
+
+<span class="p">```</span><span class="nl">bash
+</span><span class="nb">tail</span> <span class="nt">-n</span> 50 /var/log/squid/cache.log
+<span class="p">```</span>
+
+<span class="gu">### 3. Test connectivity</span>
+
+<span class="p">```</span><span class="nl">bash
+</span>curl <span class="nt">-I</span> https://exemplo.com
+<span class="p">```</span>
+
+<span class="gu">## Solution</span>
+
+Describe the corrective procedure.
+
+<span class="gu">## Validation</span>
+
+How to confirm that the problem is resolved.
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Consejo:</strong> Ordena los pasos de diagnóstico desde las causas más fáciles y probables para descartar hasta las menos probables.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="33-modelo-de-página-de-referência-de-comandos">33. Plantilla de página de referencia de comandos</h2>
+
+<p>Una referencia rápida tiene poca prosa y muchos ejemplos. Cada elemento debe tener <strong>un título y un comando</strong>.</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># Ansible: Quick Reference</span>
+
+<span class="gu">## Test connectivity</span>
+
+<span class="p">```</span><span class="nl">bash
+</span>ansible squid <span class="nt">-i</span> squid.ini <span class="nt">-m</span> ping
+<span class="p">```</span>
+
+<span class="gu">## Check the hostname</span>
+
+<span class="p">```</span><span class="nl">bash
+</span>ansible squid <span class="nt">-i</span> squid.ini <span class="nt">-m</span> shell <span class="nt">-a</span> <span class="s2">"hostname"</span>
+<span class="p">```</span>
+
+<span class="gu">## Limit to specific servers</span>
+
+<span class="p">```</span><span class="nl">bash
+</span>ansible squid <span class="se">\</span>
+  <span class="nt">-i</span> squid.ini <span class="se">\</span>
+  <span class="nt">--limit</span> <span class="s2">"s-exemplo01,s-exemplo02"</span> <span class="se">\</span>
+  <span class="nt">-m</span> shell <span class="se">\</span>
+  <span class="nt">-a</span> <span class="s2">"hostname"</span>
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p><strong>Comandos de diagnóstico</strong> en una tabla para referencia rápida:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Objetivo</th>
+      <th>Comando</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CPU</td>
+      <td><code class="language-plaintext highlighter-rouge">top</code></td>
+    </tr>
+    <tr>
+      <td>Memoria</td>
+      <td><code class="language-plaintext highlighter-rouge">free -h</code></td>
+    </tr>
+    <tr>
+      <td>Disco</td>
+      <td><code class="language-plaintext highlighter-rouge">df -h</code></td>
+    </tr>
+    <tr>
+      <td>Procesos</td>
+      <td><code class="language-plaintext highlighter-rouge">ps aux</code></td>
+    </tr>
+    <tr>
+      <td>Puertos de escucha</td>
+      <td><code class="language-plaintext highlighter-rouge">ss -lntup</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Cuando un comando requiera explicación y un ejemplo de salida, convierte la tabla en secciones, cada una con un bloque <code class="language-plaintext highlighter-rouge">bash</code> y el bloque <code class="language-plaintext highlighter-rouge">text</code>.</p>
+
+<hr>
+
+<h2 id="34-documentando-estrutura-de-diretórios">34. Documentar la estructura de directorios</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/opt/ansible/
+├── squid/
+│   ├── inventory/
+│   │   └── proxy_squid
+│   ├── playbooks/
+│   │   ├── teste.yml
+│   │   └── squid_url_manager.yml
+│   └── templates/
+└── README.md
+</code></pre></div></div>
+
+<p><strong>Explica la función de cada directorio justo debajo del árbol.</strong></p>
+
+<hr>
+
+<h2 id="35-modelo-de-readmemd">35. Modelo de README.md</h2>
+
+<p>Un README es el punto de entrada de un repositorio. Debe explicar <strong>qué es el proyecto, cómo instalarlo y usarlo, cómo contribuir y dónde encontrar la documentación.</strong></p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># Ansible Squid Project</span>
+
+Automation for Squid servers.
+
+<span class="gu">## Structure</span>
+<span class="p">
+-</span> <span class="sb">`inventory/`</span>: inventories
+<span class="p">-</span> <span class="sb">`playbooks/`</span>: playbooks
+<span class="p">-</span> <span class="sb">`templates/`</span>: templates
+
+<span class="gu">## Running the playbook</span>
+
+<span class="p">```</span><span class="nl">bash
+</span>ansible-playbook <span class="se">\</span>
+  <span class="nt">-i</span> inventory/proxy_squid <span class="se">\</span>
+  playbooks/teste.yml
+<span class="p">```</span>
+
+<span class="gu">## Documentation</span>
+<span class="p">
+-</span> <span class="p">[</span><span class="nv">Inventories</span><span class="p">](</span><span class="sx">docs/inventarios.md</span><span class="p">)</span>
+<span class="p">-</span> <span class="p">[</span><span class="nv">Playbooks</span><span class="p">](</span><span class="sx">docs/playbooks.md</span><span class="p">)</span>
+</code></pre></div></div>
+
+<hr>
+
+<h1 id="parte-v-organização-segurança-e-publicação">PARTE V: ORGANIZACIÓN, SEGURIDAD Y PUBLICACIÓN</h1>
+
+<h2 id="36-organização-dos-arquivos">36. Organización de archivos</h2>
+
+<h3 id="361-um-assunto-por-arquivo">36.1 Un asunto por archivo</h3>
+
+<p>Evita concentrarlo todo en un archivo gigante (<code class="language-plaintext highlighter-rouge">ansible.md</code>). Separa el contenido por tema y usa un archivo <code class="language-plaintext highlighter-rouge">index.md</code> como punto de entrada:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ansible/
+├── index.md
+├── inventarios.md
+├── playbooks.md
+├── modulos.md
+├── variaveis.md
+├── templates.md
+└── troubleshooting.md
+</code></pre></div></div>
+
+<p>Ejemplo de <code class="language-plaintext highlighter-rouge">index.md</code>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gh"># Ansible</span>
+
+Ansible is an infrastructure automation tool.
+
+<span class="gu">## Documentation</span>
+<span class="p">
+-</span> <span class="p">[</span><span class="nv">Inventories</span><span class="p">](</span><span class="sx">&#123;&#123;</span> <span class="nn">'/devops/ansible/inventarios.html'</span> | relative_url }})
+<span class="p">-</span> <span class="p">[</span><span class="nv">Playbooks</span><span class="p">](</span><span class="sx">playbooks.html</span><span class="p">)</span>
+<span class="p">-</span> <span class="p">[</span><span class="nv">Modules</span><span class="p">](</span><span class="sx">modulos.html</span><span class="p">)</span>
+<span class="p">-</span> <span class="p">[</span><span class="nv">Troubleshooting</span><span class="p">](</span><span class="sx">troubleshooting.html</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h3 id="362-nomes-de-arquivos">36.2 Nombres de archivos</h3>
+
+<p>Usa nombres de archivo simples y previsibles, en minúsculas, sin tildes ni espacios y separa las palabras con guiones:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Bueno</th>
+      <th>Malo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">inventarios.md</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Meu Documento Novo.md</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker-images.md</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Documento_FINAL_2.md</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git-branch.md</code></td>
+      <td><code class="language-plaintext highlighter-rouge">teste123.md</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Evita renombrar los archivos después de publicarlos:</strong> esto rompe enlaces (internos y de terceros).</p>
+
+<h3 id="363-organização-sugerida-para-o-pangolim">36.3 Organización sugerida para Pangolim</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>portal-pangolim.github.io/
+├── index.md
+├── linux/
+│   ├── index.md
+│   ├── comandos.md
+│   ├── systemd.md
+│   ├── rede.md
+│   └── troubleshooting.md
+├── devops/
+│   ├── index.md
+│   ├── git/
+│   │   ├── index.md
+│   │   ├── branch.md
+│   │   └── pull-request.md
+│   ├── ansible/
+│   │   ├── index.md
+│   │   ├── inventarios.md
+│   │   ├── playbooks.md
+│   │   ├── modulos.md
+│   │   └── troubleshooting.md
+│   ├── docker/
+│   │   ├── index.md
+│   │   ├── images.md
+│   │   └── containers.md
+│   └── documentacao/
+│       ├── index.md
+│       ├── markdown.md
+│       └── jekyll.md
+└── img/
+</code></pre></div></div>
+
+<p>Esta organización separa la <strong>tecnología</strong> de las herramientas <strong>utilizadas para documentarla</strong>. La sección “Documentación” contiene dos páginas complementarias:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Página</th>
+      <th>Temas</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Markdown</strong></td>
+      <td>Sintaxis, código, tablas, enlaces, imágenes, Mermaid, buenas prácticas</td>
+    </tr>
+    <tr>
+      <td><strong>Jekyll</strong></td>
+      <td>Estructura, front matter, layouts, includes, Liquid y compilación</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="37-versionamento-com-git">37. Control de versiones con Git</h2>
+
+<p>Como la documentación está en Git, registra cada cambio con un mensaje de commit claro:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Add documentation about Ansible modules"</span>
+git push
+</code></pre></div></div>
+
+<p>Los buenos mensajes de commit describen <strong>qué cambió y a qué tema se refiere</strong>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Malo</th>
+      <th>Bueno</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">actualización</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Corrige el comando de validación en la página de Squid</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ajustes</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Añade una sección de resolución de problemas a la guía de Docker</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="38-documentação-x-registro-de-mudanças">38. Documentación vs. registro de cambios</h2>
+
+<p>Estas son cosas diferentes y no deben mezclarse.</p>
+
+<p><strong>La documentación</strong> explica <em>cómo hacer</em>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>To check the service:
+
+<span class="p">```</span><span class="nl">bash
+</span>systemctl status squid
+<span class="p">```</span>
+</code></pre></div></div>
+
+<p><strong>Un registro de cambios</strong> registra lo que sucedió:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>23/09/2026 - Squid restarted after a configuration change.
+</code></pre></div></div>
+
+<p>Un registro de cambios puede usar una plantilla como:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="gu">## Change</span>
+
+Added a check of the Squid service status.
+
+<span class="gu">## Date</span>
+
+2026-09-23
+
+<span class="gu">## Reason</span>
+
+Improve automated server diagnostics.
+
+<span class="gu">## Changed files</span>
+<span class="p">
+-</span> <span class="sb">`diagnostico_squid.yml`</span>
+<span class="p">-</span> <span class="sb">`README.md`</span>
+</code></pre></div></div>
+
+<p>El historial de Git registra quién realizó un cambio y cuándo; el registro escrito explica por qué.</p>
+
+<hr>
+
+<h2 id="39-evite-informações-temporárias">39. Evitar información temporal</h2>
+
+<p>No documentes estados temporales:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>The server is currently using 84% of its CPU.
+</code></pre></div></div>
+
+<p>Esto quedará obsoleto. Explica <strong>cómo comprobarlo</strong>:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>To check CPU usage:
+
+<span class="p">```</span><span class="nl">bash
+</span>top
+<span class="p">```</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="40-markdown--jekyll--github-pages">40. Markdown + Jekyll + GitHub Pages</h2>
+
+<p>Markdown no produce un sitio web por sí solo. El flujo de trabajo de publicación es:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>a .md file → Jekyll → Layout/Liquid → HTML → CSS → GitHub Pages → Browser
+</code></pre></div></div>
+
+<p>Cada herramienta tiene una función:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Herramienta</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Markdown</td>
+      <td>Escribir contenido</td>
+    </tr>
+    <tr>
+      <td>HTML</td>
+      <td>Estructuras específicas, cuando sea necesario</td>
+    </tr>
+    <tr>
+      <td>CSS</td>
+      <td>Apariencia</td>
+    </tr>
+    <tr>
+      <td>Liquid</td>
+      <td>Recursos dinámicos y generación de URL</td>
+    </tr>
+    <tr>
+      <td>Jekyll</td>
+      <td>Generar páginas del sitio</td>
+    </tr>
+    <tr>
+      <td>Git</td>
+      <td>Control de versiones</td>
+    </tr>
+    <tr>
+      <td>GitHub Pages</td>
+      <td>Publicación</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="401-front-matter">40.1 Front matter</h3>
+
+<p>Por lo general, cada página procesada por Jekyll comienza con un bloque YAML entre <code class="language-plaintext highlighter-rouge">---</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Ansible</span>
+<span class="nn">---</span>
+</code></pre></div></div>
+
+<p>El front matter no es Markdown; contiene metadatos para Jekyll (como el layout, el título y el orden del menú). El contenido Markdown viene después. Consulta el inicio de este archivo.</p>
+
+<h3 id="402-cuidado-com-o-liquid-em-exemplos-de-código">40.2 Cuidado con Liquid en los ejemplos de código</h3>
+
+<p>Jekyll procesa Liquid (<code class="language-plaintext highlighter-rouge">&#123;% ... %}</code> y <code class="language-plaintext highlighter-rouge">&#123;&#123; ... }}</code>), incluso dentro de bloques de código. Si documentas Ansible con plantillas Jinja2 (<code class="language-plaintext highlighter-rouge">&#123;&#123; variavel }}</code>) o plantillas Helm/Go, Jekyll puede intentar interpretarlas y hacer que el contenido desaparezca o que falle la compilación.</p>
+
+<p>Rodea el fragmento con las etiquetas Liquid <code class="language-plaintext highlighter-rouge">raw</code> y <code class="language-plaintext highlighter-rouge">endraw</code>. Por eso este archivo empieza y termina con esas etiquetas: Jekyll trata todo lo que queda entre ellas como texto sin formato. Siempre que documentes <code class="language-plaintext highlighter-rouge">&#123;&#123; }}</code> o <code class="language-plaintext highlighter-rouge">&#123;% %}</code>, comprueba el resultado en el sitio.</p>
+
+<h3 id="403-teste-antes-de-publicar">40.3 Prueba antes de publicar</h3>
+
+<ul>
+  <li>Crea y ejecuta el sitio localmente si es posible (<code class="language-plaintext highlighter-rouge">bundle exec jekyll serve</code>), o revisa la página después de que GitHub Pages genere el sitio.</li>
+  <li>Comprueba los bloques de código, las tablas, los enlaces internos, las imágenes y los diagramas.</li>
+  <li>Si la compilación falla, consulta la pestaña <strong>Actions</strong> del repositorio para obtener más detalles.</li>
+</ul>
+
+<hr>
+
+<h2 id="41-informações-sensíveis">41. Información confidencial</h2>
+
+<p><strong>Nunca incluyas lo siguiente en la documentación:</strong></p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>senhas          tokens           chaves privadas
+credenciais     cookies          segredos
+dados pessoais
+</code></pre></div></div>
+
+<p>Usa marcadores de posición como <code class="language-plaintext highlighter-rouge">USUARIO</code>, <code class="language-plaintext highlighter-rouge">SENHA</code>, <code class="language-plaintext highlighter-rouge">TOKEN</code> y <code class="language-plaintext highlighter-rouge">IP_DO_SERVIDOR</code>.</p>
+
+<p><strong>Atención especial:</strong></p>
+
+<ul>
+  <li>Los sitios de GitHub Pages son públicos de forma predeterminada, aunque el contenido parezca técnico o «interno». Publicar desde un repositorio privado requiere un plan que lo admita.</li>
+  <li><strong>Los nombres de host, los dominios internos y las direcciones IP privadas</strong> revelan la topología de la red. Considera si es necesario mostrarlos. Para los ejemplos, usa valores ficticios (el rango <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code>, reservado para documentación, y dominios como <code class="language-plaintext highlighter-rouge">exemplo.local</code>), como en esta guía.</li>
+  <li><strong>Las capturas de pantalla, los registros y las salidas de comandos</strong> suelen contener datos que pasan desapercibidos: nombres de usuario, rutas, direcciones IP y tokens en URL.</li>
+  <li>Los <strong>comentarios HTML</strong> (<code class="language-plaintext highlighter-rouge">&lt;!-- --&gt;</code>) no aparecen en la página, pero sí son visibles en el código fuente HTML.</li>
+  <li><strong>El historial de Git conserva todos los cambios.</strong> Eliminar una contraseña en un commit posterior no la borra del historial. Si se expone un secreto, trátalo como si estuviera comprometido y cámbialo.</li>
+  <li>Consulta la política de seguridad de tu organización antes de publicar material de entornos reales.</li>
+</ul>
+
+<hr>
+
+<h2 id="42-manutenção-da-documentação">42. Mantenimiento de la documentación</h2>
+
+<p>La documentación desactualizada es <strong>peor que ninguna documentación</strong> porque conduce a decisiones incorrectas.</p>
+
+<ul>
+  <li><strong>Prueba los comandos</strong> antes de publicarlos, en el entorno donde se usarán.</li>
+  <li>Revisa periódicamente las páginas más utilizadas.</li>
+  <li>Actualiza la página cada vez que cambie el procedimiento (idealmente en el mismo commit).</li>
+  <li>Registra las versiones de software <strong>relevantes</strong> (por ejemplo, “probado en Rocky Linux 9 y Squid 5”).</li>
+  <li>Considera registrar la fecha de la última revisión en la parte superior de la página.</li>
+  <li>Elimina páginas que ya no sean útiles o márcalas como <strong>obsoletas</strong>.</li>
+  <li>Pide a alguien que siga la página sin ayuda. Allí donde se atasque, mejora la documentación.</li>
+</ul>
+
+<hr>
+
+<h1 id="parte-vi-consolidação">PARTE VI: CONSOLIDACIÓN</h1>
+
+<h2 id="43-erros-comuns-e-como-corrigi-los">43. Errores comunes y cómo corregirlos</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Error</th>
+      <th>Síntomas</th>
+      <th>Corrección</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bloque de código sin lenguaje</td>
+      <td>Difícil de leer y mantener si no tiene resaltado de sintaxis</td>
+      <td>Indica identificadores como <code class="language-plaintext highlighter-rouge">bash</code>, <code class="language-plaintext highlighter-rouge">text</code> y <code class="language-plaintext highlighter-rouge">yaml</code>.</td>
+    </tr>
+    <tr>
+      <td>La lista numerada vuelve a empezar en 1</td>
+      <td>Bloque de código sin sangría</td>
+      <td>Sangra el bloque para alinearlo con el texto del elemento de la lista</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">---</code> justo debajo del texto</td>
+      <td>El texto se convierte en título H2</td>
+      <td>Deja una línea en blanco antes de <code class="language-plaintext highlighter-rouge">---</code></td>
+    </tr>
+    <tr>
+      <td>Prompt copiado en un bloque <code class="language-plaintext highlighter-rouge">bash</code></td>
+      <td>El comando se interrumpe cuando se copia</td>
+      <td>Muestra solo el comando; usa <code class="language-plaintext highlighter-rouge">text</code> para una sesión completa de terminal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\|</code> dentro de la tabla</td>
+      <td>La celda se divide</td>
+      <td>Escapa el carácter: <code class="language-plaintext highlighter-rouge">\|</code></td>
+    </tr>
+    <tr>
+      <td>Tabla sin línea separadora</td>
+      <td>Aparece como texto sin formato</td>
+      <td>Incluye <code class="language-plaintext highlighter-rouge">\|---\|---\|</code></td>
+    </tr>
+    <tr>
+      <td>Título que salta niveles</td>
+      <td>Jerarquía y navegación de documentos confusas</td>
+      <td>No saltes de <code class="language-plaintext highlighter-rouge">##</code> a <code class="language-plaintext highlighter-rouge">####</code></td>
+    </tr>
+    <tr>
+      <td>Enlace a <code class="language-plaintext highlighter-rouge">.md</code> en el sitio</td>
+      <td>Error 404 en GitHub Pages</td>
+      <td>Usa una ruta <code class="language-plaintext highlighter-rouge">.html</code> coherente o el permalink configurado, y prueba el enlace</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[!NOTE]</code> en Jekyll</td>
+      <td>Aparece como texto sin formato</td>
+      <td>Usa una cita en bloque con una clase CSS <code class="language-plaintext highlighter-rouge">&#123;: .warning }</code></td>
+    </tr>
+    <tr>
+      <td>Lista de verificación en Jekyll</td>
+      <td><code class="language-plaintext highlighter-rouge">[ ]</code> aparece como texto</td>
+      <td>Acepta la limitación o usa HTML/CSS</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&#123;&#123; }}</code> en el ejemplo de código</td>
+      <td>Página vacía o falla en la compilación</td>
+      <td>Envuélvela con <code class="language-plaintext highlighter-rouge">raw</code> y <code class="language-plaintext highlighter-rouge">endraw</code></td>
+    </tr>
+    <tr>
+      <td>Mermaid en Jekyll</td>
+      <td>La fuente del diagrama aparece como texto</td>
+      <td>Incluye la biblioteca Mermaid en el layout</td>
+    </tr>
+    <tr>
+      <td>Guiones bajos dentro de las palabras</td>
+      <td>Cursiva no deseada</td>
+      <td>Usa código en línea: <code class="language-plaintext highlighter-rouge">`nome_do_arquivo`</code></td>
+    </tr>
+    <tr>
+      <td>IP reales y nombres de host en el sitio web público</td>
+      <td>Exposición de topología</td>
+      <td>Usa valores ficticios</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="44-checklist-de-qualidade">44. Lista de verificación de calidad</h2>
+
+<p>Antes de publicar una página:</p>
+
+<p><strong>Contenido</strong></p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Está claro el título y solo hay un H1?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Los niveles de encabezado son secuenciales, sin niveles omitidos?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se explica el propósito de la página?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Están definidos los requisitos previos?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se han probado y revisado los comandos?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Existen ejemplos prácticos?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Existen instrucciones de validación y resultados esperados?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Existe una sección de solución de problemas o un enlace a una?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Los comandos peligrosos tienen algún aviso de riesgo?</li>
+</ul>
+
+<p><strong>Formato</strong></p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Están los comandos en bloques de código con el identificador de lenguaje correcto?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Están separados los comandos (<code class="language-plaintext highlighter-rouge">bash</code>) y la salida (<code class="language-plaintext highlighter-rouge">text</code>)?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se explican los marcadores de posición?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Las imágenes tienen texto alternativo?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Los bloques de código tienen sangría dentro de pasos numerados?</li>
+</ul>
+
+<p><strong>Seguridad</strong></p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se han excluido contraseñas, tokens, claves y secretos, también de los comentarios HTML?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se excluyen las direcciones IP, los nombres de host y los detalles internos innecesarios?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se han revisado capturas de pantalla y registros?</li>
+</ul>
+
+<p><strong>Publicación</strong></p>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se probaron los enlaces internos en el <strong>sitio publicado</strong>?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿Se verificó la página en GitHub <strong>y</strong> GitHub Pages?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>¿El mensaje del commit describe el cambio?</li>
+</ul>
+
+<hr>
+
+<h2 id="45-referência-rápida">45. Referencia rápida</h2>
+
+<table>
+  <thead><tr><th>Elemento</th><th>Sintaxis</th></tr></thead>
+  <tbody>
+    <tr><td>Encabezado</td><td><code># Heading</code></td></tr>
+    <tr><td>Subtítulo</td><td><code>## Subheading</code></td></tr>
+    <tr><td>Negrita</td><td><code>**text**</code></td></tr>
+    <tr><td>Cursiva</td><td><code>*text*</code></td></tr>
+    <tr><td>Tachado</td><td><code>~~texto~~</code></td></tr>
+    <tr><td>Código en línea</td><td><code>&#96;code&#96;</code></td></tr>
+    <tr><td>Bloque de código</td><td><code>&#96;&#96;&#96;bash ... &#96;&#96;&#96;</code></td></tr>
+    <tr><td>Lista</td><td><code>- item</code></td></tr>
+    <tr><td>Lista numerada</td><td><code>1. item</code></td></tr>
+    <tr><td>Lista de verificación</td><td><code>- [ ] item</code></td></tr>
+    <tr><td>Enlace</td><td><code>[text](URL)</code></td></tr>
+    <tr><td>Imagen</td><td><code>![alt](image.png)</code></td></tr>
+    <tr><td>Cita en bloque</td><td><code>&gt; text</code></td></tr>
+    <tr><td>Regla horizontal</td><td><code>---</code></td></tr>
+    <tr><td>Tabla</td><td><code>\| A \| B \|</code></td></tr>
+    <tr><td>Escape</td><td><code>\*</code></td></tr>
+    <tr><td>Comentario</td><td><code>&lt;!-- comment --&gt;</code></td></tr>
+    <tr><td>Diagrama Mermaid</td><td><code>&#96;&#96;&#96;mermaid</code></td></tr>
+    <tr><td>Diff</td><td><code>&#96;&#96;&#96;diff</code></td></tr>
+    <tr><td>Clase de Kramdown</td><td><code>{: .class }</code></td></tr>
+    <tr><td>Índice automático</td><td><code>{:toc}</code></td></tr>
+  </tbody>
+</table>
+
+<p><strong>Otros elementos Markdown utilizados en Pangolim:</strong></p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>#            Headings
+**           Bold
+`            Inline code
+```bash      Commands
+```text      Output
+```yaml      YAML
+```ini       INI configuration
+```diff      Changes
+```mermaid   Diagrams
+-  /  1.     Lists
+|            Tables
+&gt;            Notes
+[text](url)  Links
+![alt](image.png) Images
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="46-glossário">46. Glosario</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Término</th>
+      <th>Significado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Markdown</strong></td>
+      <td>Lenguaje de marcado ligero para formatear texto</td>
+    </tr>
+    <tr>
+      <td><strong>Procesador</strong></td>
+      <td>Programa que convierte Markdown a HTML</td>
+    </tr>
+    <tr>
+      <td><strong>CommonMark</strong></td>
+      <td>Especificación estandarizada de Markdown</td>
+    </tr>
+    <tr>
+      <td><strong>GFM</strong></td>
+      <td>GitHub Flavored Markdown: CommonMark + tablas, listas de verificación, alertas, etc.</td>
+    </tr>
+    <tr>
+      <td><strong>Kramdown</strong></td>
+      <td>El procesador de Markdown predeterminado de Jekyll</td>
+    </tr>
+    <tr>
+      <td><strong>Jekyll</strong></td>
+      <td>Generador de sitios web estáticos utilizado por GitHub Pages</td>
+    </tr>
+    <tr>
+      <td><strong>Liquid</strong></td>
+      <td>Lenguaje de plantillas de Jekyll (<code class="language-plaintext highlighter-rouge">&#123;% %}</code> y <code class="language-plaintext highlighter-rouge">&#123;&#123; }}</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Front matter</strong></td>
+      <td>Bloque YAML en la parte superior de la página, leído por Jekyll</td>
+    </tr>
+    <tr>
+      <td><strong>Layout</strong></td>
+      <td>Plantilla HTML que envuelve el contenido de la página</td>
+    </tr>
+    <tr>
+      <td><strong>Resaltado de sintaxis</strong></td>
+      <td>Código resaltado según el lenguaje</td>
+    </tr>
+    <tr>
+      <td><strong>Ancla</strong></td>
+      <td>Identificador de un encabezado, utilizado en enlaces internos (<code class="language-plaintext highlighter-rouge">#titulo</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Marcador de posición</strong></td>
+      <td>Valor genérico que el lector debe reemplazar (<code class="language-plaintext highlighter-rouge">USUARIO</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Mermaid</strong></td>
+      <td>Lenguaje para crear diagramas a partir de texto</td>
+    </tr>
+    <tr>
+      <td><strong>Permalink</strong></td>
+      <td>URL permanente de una página del sitio</td>
+    </tr>
+    <tr>
+      <td><strong>Rollback</strong></td>
+      <td>Procedimiento para deshacer un cambio</td>
+    </tr>
+    <tr>
+      <td><strong>Troubleshooting</strong></td>
+      <td>Diagnóstico y resolución de problemas</td>
+    </tr>
+    <tr>
+      <td><strong>Build</strong></td>
+      <td>Proceso en el que Jekyll genera el sitio a partir de los archivos</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="47-exercício-prático-final">47. Ejercicio práctico final</h2>
+
+<p>Crea un archivo <code class="language-plaintext highlighter-rouge">teste.md</code> y redacta una página sobre un servicio que administres. Debe incluir:</p>
+
+<ol>
+  <li>Front matter y un título H1 con al menos tres secciones H2 (sin saltar niveles);</li>
+  <li>Una <strong>tabla</strong> con servidores y direcciones IP ficticias;</li>
+  <li>Un comando en un bloque de código <code class="language-plaintext highlighter-rouge">bash</code> y su salida en un bloque <code class="language-plaintext highlighter-rouge">text</code>;</li>
+  <li>Un procedimiento en forma de <strong>lista numerada</strong>, con un bloque de código indentado dentro de uno de los pasos;</li>
+  <li>Una <strong>advertencia de riesgo</strong> antes de un comando que reinicie el servicio, según el formato de la sección 27;</li>
+  <li>Un bloque <code class="language-plaintext highlighter-rouge">diff</code> que muestre un cambio de configuración;</li>
+  <li>Un diagrama de arquitectura sencillo en <strong>Mermaid</strong>;</li>
+  <li>Una <strong>lista de verificación de validación</strong>;</li>
+  <li>Un enlace a otra página del sitio y un ancla interna;</li>
+  <li>Un bloque de <strong>marcadores de posición</strong> con explicaciones.</li>
+</ol>
+
+<p><strong>Después de escribir:</strong></p>
+
+<ul>
+  <li>Revisa la página con la lista de verificación de la sección 44.</li>
+  <li>Publica la página en GitHub Pages y compárala con la vista previa de GitHub. Anota las diferencias que encuentres en la lista de verificación, las alertas, los diagramas Mermaid y los enlaces.</li>
+  <li>Las diferencias que encuentres son el mejor punto de partida para el siguiente estudio: <strong>Jekyll y Liquid</strong> (layouts, includes, front matter, generación de URL y Mermaid en el sitio).</li>
+</ul>
+
+<hr>
+
+<h2 id="48-resumo-final">48. Resumen final</h2>
+
+<p>Piensa en Markdown como el <strong>lenguaje de escritura</strong> de la documentación. Estos son los elementos más utilizados en Pangolim:</p>
+
+<table>
+  <thead><tr><th>Elemento</th><th>Uso</th></tr></thead>
+  <tbody>
+    <tr><td><code>#</code></td><td>Encabezados</td></tr>
+    <tr><td><code>**text**</code></td><td>Énfasis</td></tr>
+    <tr><td><code>&#96;code&#96;</code></td><td>Comandos, archivos y servicios dentro de una línea de texto</td></tr>
+    <tr><td><code>&#96;&#96;&#96;bash</code></td><td>Comandos</td></tr>
+    <tr><td><code>&#96;&#96;&#96;text</code></td><td>Salida de comandos y registros</td></tr>
+    <tr><td><code>&#96;&#96;&#96;yaml</code>, <code>&#96;&#96;&#96;ini</code>, <code>&#96;&#96;&#96;json</code></td><td>Archivos de configuración</td></tr>
+    <tr><td><code>&#96;&#96;&#96;diff</code></td><td>Cambios</td></tr>
+    <tr><td><code>&#96;&#96;&#96;mermaid</code></td><td>Diagramas</td></tr>
+    <tr><td><code>\| A \| B \|</code></td><td>Tablas</td></tr>
+    <tr><td><code>- [ ]</code></td><td>Listas de verificación</td></tr>
+    <tr><td><code>&gt;</code></td><td>Notas y advertencias</td></tr>
+    <tr><td><code>[text](url)</code></td><td>Enlaces</td></tr>
+    <tr><td><code>![alt](image.png)</code></td><td>Imágenes</td></tr>
+  </tbody>
+</table>
+
+<p>Organiza siempre el contenido pensando en el lector:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>What is it? → How do you install it? → How do you configure it? → How do you use it? → How do you validate it? → How do you troubleshoot it?
+</code></pre></div></div>
+
+<p>Este patrón convierte un conjunto de páginas Markdown en una verdadera <strong>base de conocimientos de infraestructura</strong>.</p>

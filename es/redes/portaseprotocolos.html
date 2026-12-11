@@ -1,0 +1,737 @@
+---
+layout: default
+title: 'Puertos y protocolos de red'
+description: 'Referencia de puertos y protocolos de red para configurar servicios y solucionar problemas.'
+lang: es
+translation_of: /redes/portaseprotocolos.html
+permalink: /es/redes/portaseprotocolos.html
+---
+<blockquote>
+  <p><strong>Ejemplos ficticios:</strong> nombres bajo example.com y direcciones reservadas para documentación. Adáptalos y valídalos en un entorno de pruebas antes de usarlos. Estas direcciones no deben utilizarse para hacer pruebas en Internet público.</p>
+</blockquote>
+
+<h1 class="no_toc" id="portas-e-protocolos">Puertos y protocolos</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#introdu%C3%A7%C3%A3o" id="markdown-toc-introdução">Introducción</a></li>
+  <li><a href="#1-o-que-%C3%A9-uma-porta" id="markdown-toc-1-o-que-é-uma-porta">1. ¿Qué es un puerto?</a></li>
+  <li><a href="#2-o-que-%C3%A9-um-protocolo" id="markdown-toc-2-o-que-é-um-protocolo">2. ¿Qué es un protocolo?</a></li>
+  <li><a href="#3-tcp" id="markdown-toc-3-tcp">3. TCP</a></li>
+  <li><a href="#4-udp" id="markdown-toc-4-udp">4. UDP</a></li>
+  <li><a href="#5-tcp-x-udp" id="markdown-toc-5-tcp-x-udp">5. TCP frente a UDP</a></li>
+  <li><a href="#6-ip--porta--protocolo" id="markdown-toc-6-ip--porta--protocolo">6. IP + puerto + protocolo</a></li>
+  <li><a href="#7-como-verificar-portas-abertas-no-linux" id="markdown-toc-7-como-verificar-portas-abertas-no-linux">7. Cómo comprobar puertos abiertos en Linux</a></li>
+  <li><a href="#8-descobrir-qual-processo-utiliza-uma-porta" id="markdown-toc-8-descobrir-qual-processo-utiliza-uma-porta">8. Averiguar qué proceso utiliza un puerto</a></li>
+  <li><a href="#9-testar-uma-porta-tcp" id="markdown-toc-9-testar-uma-porta-tcp">9. Probar un puerto TCP</a></li>
+  <li><a href="#10-testar-tcp-com-telnet" id="markdown-toc-10-testar-tcp-com-telnet">10. Probar TCP con Telnet</a></li>
+  <li><a href="#11-testar-udp" id="markdown-toc-11-testar-udp">11. Probar UDP</a></li>
+  <li><a href="#12-portas-comuns-de-infraestrutura" id="markdown-toc-12-portas-comuns-de-infraestrutura">12. Puertos comunes de infraestructura</a></li>
+  <li><a href="#13-troubleshooting-de-uma-porta" id="markdown-toc-13-troubleshooting-de-uma-porta">13. Diagnosticar un puerto</a></li>
+  <li><a href="#14-diferenciando-os-problemas" id="markdown-toc-14-diferenciando-os-problemas">14. Diferenciar los problemas</a></li>
+  <li><a href="#15-exemplo-pr%C3%A1tico" id="markdown-toc-15-exemplo-prático">15. Ejemplo práctico</a></li>
+  <li><a href="#16-comandos-de-consulta-r%C3%A1pida" id="markdown-toc-16-comandos-de-consulta-rápida">16. Comandos de consulta rápida</a>    <ul>
+      <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+    </ul>
+  </li>
+</ul>
+
+<hr>
+<h3 id="introdução">Introducción</h3>
+
+<p>Los puertos y protocolos permiten que distintos servicios se comuniquen a través de una red.</p>
+
+<p>Una dirección IP identifica <strong>el dispositivo o host</strong> al que queremos llegar. El puerto identifica <strong>el servicio</strong> al que queremos acceder en ese host.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>198.51.100.23:53
+│          │
+│          └── Puerto del servicio DNS
+└───────────── IP del servidor
+</code></pre></div></div>
+
+<p>El protocolo define <strong>cómo se realiza esta comunicación</strong>.</p>
+
+<p>Los principales protocolos de transporte son:</p>
+
+<ul>
+  <li><strong>TCP</strong> — orientado a la conexión y confiable.</li>
+  <li><strong>UDP</strong> — más sencillo y rápido, sin garantía de entrega.</li>
+</ul>
+
+<hr>
+
+<h2 id="1-o-que-é-uma-porta">1. ¿Qué es un puerto?</h2>
+
+<p>Un puerto es un número que se utiliza para identificar un servicio de red.</p>
+
+<p>Los números de puerto van de:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0 a 65535
+</code></pre></div></div>
+
+<p>Se dividen en tres rangos:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Rango</th>
+      <th>Nombre</th>
+      <th>Uso</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0–1023</code></td>
+      <td>Conocidos</td>
+      <td>Servicios conocidos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">1024–49151</code></td>
+      <td>Registrados</td>
+      <td>Aplicaciones y servicios registrados</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">49152–65535</code></td>
+      <td>Dinámicos/efímeros</td>
+      <td>Puertos temporales, normalmente utilizados por los clientes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Ejemplos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>22   → SSH
+53   → DNS
+80   → HTTP
+443  → HTTPS
+445  → SMB
+3389 → RDP
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-o-que-é-um-protocolo">2. ¿Qué es un protocolo?</h2>
+
+<p>Un protocolo define las reglas de comunicación.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTTP  → comunicación web
+HTTPS → HTTP protegido por TLS
+DNS   → resolución de nombres
+SSH   → acceso remoto seguro
+SMTP  → envío de correos electrónicos
+</code></pre></div></div>
+
+<p>Una comunicación se puede representar así:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente
+   │
+   │ TCP
+   │
+   ▼
+Servidor:443
+   │
+   └── HTTPS
+</code></pre></div></div>
+
+<p>Por eso, conocer solo la dirección IP no basta para probar un servicio.</p>
+
+<hr>
+
+<h2 id="3-tcp">3. TCP</h2>
+
+<p><strong>TCP (Transmission Control Protocol)</strong> está orientado a la conexión.</p>
+
+<p>Antes de transmitir datos, el cliente y el servidor establecen una conexión.</p>
+
+<p>El proceso básico se conoce como <strong>Three-Way Handshake</strong>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente                  Servidor
+   │                        │
+   │────── SYN ────────────&gt;│
+   │&lt;──── SYN/ACK ──────────│
+   │────── ACK ────────────&gt;│
+   │                        │
+   │==== conexión TCP =======│
+</code></pre></div></div>
+
+<p>TCP ofrece funciones como:</p>
+
+<ul>
+  <li>confirmación de recepción;</li>
+  <li>retransmisión de paquetes;</li>
+  <li>control de flujo;</li>
+  <li>control de congestión;</li>
+  <li>entrega ordenada de datos.</li>
+</ul>
+
+<p>Se utiliza en servicios como:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SSH      22/TCP
+HTTP     80/TCP
+HTTPS    443/TCP
+SMTP     25/TCP
+RDP      3389/TCP
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-udp">4. UDP</h2>
+
+<p><strong>UDP (User Datagram Protocol)</strong> no establece una conexión antes de enviar datos.</p>
+
+<p>Es más sencillo y tiene menos sobrecarga que TCP.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente
+   │
+   │────── datagrama ──────&gt; Servidor
+   │
+</code></pre></div></div>
+
+<p>UDP no garantiza:</p>
+
+<ul>
+  <li>la entrega;</li>
+  <li>el orden de los paquetes;</li>
+  <li>la retransmisión.</li>
+</ul>
+
+<p>Esto no significa que UDP sea «malo». Es adecuado para aplicaciones en las que son importantes la velocidad y la baja latencia.</p>
+
+<p>Ejemplos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DNS       53/UDP
+DHCP      67/68 UDP
+NTP       123/UDP
+SNMP      161/UDP
+</code></pre></div></div>
+
+<p>Algunos servicios pueden utilizar tanto <strong>TCP como UDP</strong>, según la situación.</p>
+
+<hr>
+
+<h2 id="5-tcp-x-udp">5. TCP frente a UDP</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Característica</th>
+      <th>TCP</th>
+      <th>UDP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Conexión</td>
+      <td>Sí</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Handshake</td>
+      <td>Sí</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Garantía de entrega</td>
+      <td>Sí</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Orden</td>
+      <td>Sí</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Retransmisión</td>
+      <td>Sí</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Sobrecarga</td>
+      <td>Mayor</td>
+      <td>Menor</td>
+    </tr>
+    <tr>
+      <td>Velocidad/latencia</td>
+      <td>Mayor sobrecarga</td>
+      <td>Menor sobrecarga</td>
+    </tr>
+    <tr>
+      <td>Ejemplo</td>
+      <td>HTTPS</td>
+      <td>DNS</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Una regla práctica:</p>
+
+<blockquote>
+  <p><strong>TCP prioriza la confiabilidad; UDP prioriza la simplicidad y una menor sobrecarga.</strong></p>
+</blockquote>
+
+<hr>
+
+<h2 id="6-ip--porta--protocolo">6. IP + puerto + protocolo</h2>
+
+<p>Una comunicación de red suele incluir:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP + protocolo + puerto
+</code></pre></div></div>
+
+<p>Por ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>198.51.100.23:53/UDP
+</code></pre></div></div>
+
+<p>significa:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP       → 198.51.100.23
+Puerto    → 53
+Protocolo → UDP
+</code></pre></div></div>
+
+<p>Otro ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.19.20:443/TCP
+</code></pre></div></div>
+
+<p>significa acceso HTTPS al servidor <code class="language-plaintext highlighter-rouge">10.0.19.20</code>.</p>
+
+<hr>
+
+<h2 id="7-como-verificar-portas-abertas-no-linux">7. Cómo comprobar puertos abiertos en Linux</h2>
+
+<p>El comando principal es <code class="language-plaintext highlighter-rouge">ss</code>.</p>
+
+<h4 class="no_toc" id="mostrar-portas-tcp-e-udp-em-escuta">Mostrar los puertos TCP y UDP en estado de escucha</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tuln</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Netid State  Local Address:Port
+tcp   LISTEN 0.0.0.0:22
+tcp   LISTEN 0.0.0.0:80
+udp   UNCONN 0.0.0.0:53
+</code></pre></div></div>
+
+<h4 class="no_toc" id="entendendo-as-opções">Significado de las opciones</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-t → TCP
+-u → UDP
+-l → en escucha
+-n → no resolver nombres
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-descobrir-qual-processo-utiliza-uma-porta">8. Averiguar qué proceso utiliza un puerto</h2>
+
+<p>Usa:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tulnp</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tcp LISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:(("sshd",pid=1234))
+</code></pre></div></div>
+
+<p>En este caso:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Puerto → 22
+Proceso → sshd
+PID → 1234
+</code></pre></div></div>
+
+<p>Otra opción:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>lsof <span class="nt">-i</span> :443
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-testar-uma-porta-tcp">9. Probar un puerto TCP</h2>
+
+<p>Una de las herramientas más útiles es <code class="language-plaintext highlighter-rouge">nc</code> (Netcat):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 10.0.19.20 443
+</code></pre></div></div>
+
+<p>Conexión exitosa:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connection to 10.0.19.20 443 port [tcp/https] succeeded!
+</code></pre></div></div>
+
+<p>Esto significa que hay conectividad TCP con el puerto <code class="language-plaintext highlighter-rouge">443</code>.</p>
+
+<h4 class="no_toc" id="importante">Importante</h4>
+<p>Una prueba de puerto <strong>no significa que la aplicación funcione correctamente</strong>.</p>
+
+<p>Solo confirma que se puede establecer una conexión TCP.</p>
+
+<hr>
+
+<h2 id="10-testar-tcp-com-telnet">10. Probar TCP con Telnet</h2>
+
+<p>También podemos usar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>telnet 10.0.19.20 443
+</code></pre></div></div>
+
+<p>Si la conexión se establece:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connected to 10.0.19.20.
+</code></pre></div></div>
+
+<p>Esto indica que el puerto TCP es accesible.</p>
+
+<p>Sin embargo, <code class="language-plaintext highlighter-rouge">telnet</code> es una herramienta antigua, y <code class="language-plaintext highlighter-rouge">nc</code> normalmente resulta más práctico para hacer pruebas.</p>
+
+<hr>
+
+<h2 id="11-testar-udp">11. Probar UDP</h2>
+
+<p>UDP es distinto.</p>
+
+<p>Como UDP no utiliza un handshake, una prueba de conexión sencilla no ofrece la misma confirmación que una prueba TCP.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vzu</span> 198.51.100.23 53
+</code></pre></div></div>
+
+<p>Precaución:</p>
+
+<blockquote>
+  <p>El texto «succeeded» de <code class="language-plaintext highlighter-rouge">nc</code> en UDP <strong>no demuestra por sí solo</strong> que el servicio haya respondido.</p>
+</blockquote>
+
+<p>Para probar DNS, utiliza las herramientas propias del protocolo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig @198.51.100.23 google.com
+</code></pre></div></div>
+
+<p>Así podemos comprobar que el servidor DNS respondió.</p>
+
+<hr>
+
+<h2 id="12-portas-comuns-de-infraestrutura">12. Puertos comunes de infraestructura</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Servicio</th>
+      <th style="text-align: right">Puerto</th>
+      <th>Protocolo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SSH</td>
+      <td style="text-align: right">22</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>DNS</td>
+      <td style="text-align: right">53</td>
+      <td>UDP/TCP</td>
+    </tr>
+    <tr>
+      <td>Servidor DHCP</td>
+      <td style="text-align: right">67</td>
+      <td>UDP</td>
+    </tr>
+    <tr>
+      <td>Cliente DHCP</td>
+      <td style="text-align: right">68</td>
+      <td>UDP</td>
+    </tr>
+    <tr>
+      <td>HTTP</td>
+      <td style="text-align: right">80</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>HTTPS</td>
+      <td style="text-align: right">443</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>NTP</td>
+      <td style="text-align: right">123</td>
+      <td>UDP</td>
+    </tr>
+    <tr>
+      <td>SNMP</td>
+      <td style="text-align: right">161</td>
+      <td>UDP</td>
+    </tr>
+    <tr>
+      <td>LDAP</td>
+      <td style="text-align: right">389</td>
+      <td>TCP/UDP</td>
+    </tr>
+    <tr>
+      <td>LDAPS</td>
+      <td style="text-align: right">636</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>SMB</td>
+      <td style="text-align: right">445</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>SMTP</td>
+      <td style="text-align: right">25</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>RDP</td>
+      <td style="text-align: right">3389</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>PostgreSQL</td>
+      <td style="text-align: right">5432</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>MySQL</td>
+      <td style="text-align: right">3306</td>
+      <td>TCP</td>
+    </tr>
+    <tr>
+      <td>Kubernetes API</td>
+      <td style="text-align: right">6443</td>
+      <td>TCP</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>Los puertos anteriores son los predeterminados. Un servicio se puede configurar para utilizar otro puerto.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="13-troubleshooting-de-uma-porta">13. Diagnosticar un puerto</h2>
+
+<p>Cuando una aplicación no puede acceder a un servidor, no supongas de inmediato que el problema está en la propia aplicación.</p>
+
+<p>Sigue una secuencia de comprobaciones:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. DNS
+   ↓
+2. IP
+   ↓
+3. Ruta
+   ↓
+4. Firewall
+   ↓
+5. Puerto
+   ↓
+6. Servicio
+   ↓
+7. Aplicación
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig servidor.infraero.gov.br
+</code></pre></div></div>
+
+<p>Después:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route get 10.0.19.20
+</code></pre></div></div>
+
+<p>Después:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 10.0.19.20 443
+</code></pre></div></div>
+
+<p>Y, por último, en el servidor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-lntp</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="14-diferenciando-os-problemas">14. Diferenciar los problemas</h2>
+
+<h4 class="no_toc" id="dns-não-resolve">El nombre no se resuelve en DNS</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig servidor.exemplo.com
+→ NXDOMAIN
+</code></pre></div></div>
+
+<p>El problema probablemente esté relacionado con <strong>DNS o la resolución de nombres</strong>.</p>
+
+<hr>
+
+<h4 class="no_toc" id="ip-não-é-alcançável">No se puede alcanzar la dirección IP</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping 10.0.19.20
+</code></pre></div></div>
+
+<p>Pero recuerda:</p>
+
+<blockquote>
+  <p>Ping utiliza ICMP y se puede bloquear. Que falle no significa necesariamente que el servidor no esté disponible.</p>
+</blockquote>
+
+<hr>
+
+<h4 class="no_toc" id="porta-tcp-bloqueada">El puerto TCP está bloqueado</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 10.0.19.20 443
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connection timed out
+</code></pre></div></div>
+
+<p>Esto puede indicar:</p>
+
+<ul>
+  <li>firewall;</li>
+  <li>ACL;</li>
+  <li>ruta;</li>
+  <li>filtro de red;</li>
+  <li>servidor no disponible.</li>
+</ul>
+
+<hr>
+
+<h4 class="no_toc" id="porta-recusada">Conexión rechazada</h4>
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Connection refused
+</code></pre></div></div>
+
+<p>Esto es distinto de un tiempo de espera agotado.</p>
+
+<p>Normalmente significa que <strong>se alcanzó el host, pero ningún servicio acepta conexiones en ese puerto</strong>, o que el firewall está rechazando la conexión de forma explícita.</p>
+
+<hr>
+
+<h4 class="no_toc" id="porta-aberta-aplicação-com-problema">El puerto está abierto, pero la aplicación tiene un problema</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 10.0.19.20 443
+</code></pre></div></div>
+
+<p>se ejecuta correctamente, pero:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-vk</span> https://10.0.19.20
+</code></pre></div></div>
+
+<p>falla.</p>
+
+<p>En este caso, la conectividad TCP puede funcionar, pero el problema puede estar en:</p>
+
+<ul>
+  <li>TLS;</li>
+  <li>HTTP;</li>
+  <li>autenticación;</li>
+  <li>la aplicación;</li>
+  <li>la configuración del servidor.</li>
+</ul>
+
+<hr>
+
+<h2 id="15-exemplo-prático">15. Ejemplo práctico</h2>
+
+<p>Imagina que un servidor no puede acceder a:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://pgd.infraero.gov.br
+</code></pre></div></div>
+
+<p>Primero:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig pgd.infraero.gov.br
+</code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.0.19.20
+</code></pre></div></div>
+
+<p>Ahora comprueba la ruta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip route get 10.0.19.20
+</code></pre></div></div>
+
+<p>Después, comprueba el puerto:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-vz</span> 10.0.19.20 443
+</code></pre></div></div>
+
+<p>Por último, comprueba la aplicación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-vk</span> https://pgd.infraero.gov.br
+</code></pre></div></div>
+
+<p>Esto permite aislar el problema:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DNS
+ ↓
+Red
+ ↓
+Ruta
+ ↓
+Firewall
+ ↓
+Puerto 443
+ ↓
+HTTPS
+ ↓
+Aplicación
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="16-comandos-de-consulta-rápida">16. Comandos de consulta rápida</h2>
+
+<h4 class="no_toc" id="linux">Linux</h4>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tuln</span>
+ss <span class="nt">-tulnp</span>
+ss <span class="nt">-lntp</span>
+nc <span class="nt">-vz</span> HOST PORT
+nc <span class="nt">-vzu</span> HOST PORT
+telnet HOST PORT
+lsof <span class="nt">-i</span> :PORTA
+</code></pre></div></div>
+
+<h4 class="no_toc" id="windows-powershell">Windows PowerShell</h4>
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Test-NetConnection</span><span class="w"> </span><span class="nx">HOST</span><span class="w"> </span><span class="nt">-Port</span><span class="w"> </span><span class="nx">PORTA</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Test-NetConnection</span><span class="w"> </span><span class="nx">10.0.19.20</span><span class="w"> </span><span class="nt">-Port</span><span class="w"> </span><span class="nx">443</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Para comprobar los puertos locales:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-NetTCPConnection</span><span class="w"> </span><span class="nt">-State</span><span class="w"> </span><span class="nx">Listen</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h3 id="resumo">Resumen</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>IP       → identifica el host
+Puerto    → identifica el servicio
+Protocolo → define cómo se realiza la comunicación
+TCP      → conexión confiable
+UDP      → comunicación sin conexión
+</code></pre></div></div>
+
+<p>Para diagnosticar el problema:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DNS → IP → Ruta → Firewall → Puerto → Servicio → Aplicación
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Regla de oro:</strong> cuando alguien diga «no se puede acceder a la aplicación», no supongas de inmediato que la aplicación tiene la culpa. Primero averigua <strong>qué dirección IP, puerto y protocolo</strong> están implicados.</p>
+</blockquote>

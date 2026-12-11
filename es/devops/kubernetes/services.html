@@ -1,0 +1,819 @@
+---
+layout: default
+description: 'Servicios de Kubernetes: descubrimiento y exposición de Pods, y diferencias entre los tipos de servicio.'
+title: Servicios en Kubernetes
+lang: es
+translation_of: /devops/kubernetes/services.html
+permalink: /es/devops/kubernetes/services.html
+---
+<h1 class="no_toc" id="services-no-kubernetes">Servicios en Kubernetes</h1>
+
+<p>Un <strong>Service</strong> de Kubernetes ofrece acceso estable a los Pods desde dentro o fuera del clúster.</p>
+
+<p>Los Pods son efímeros: se pueden recrear, cambiar de dirección IP o asignarse a otros nodos. Un Service crea un punto de acceso estable para la aplicación.</p>
+
+<p>Un Service suele seleccionar Pods mediante sus <strong>etiquetas</strong> y les envía el tráfico.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente
+   |
+   v
+Service
+   |
+   +--&gt; Pod
+   +--&gt; Pod
+   +--&gt; Pod
+</code></pre></div></div>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#por-que-usar-um-service" id="markdown-toc-por-que-usar-um-service">¿Por qué usar un Service?</a></li>
+  <li><a href="#rela%C3%A7%C3%A3o-entre-deployment-pod-e-service" id="markdown-toc-relação-entre-deployment-pod-e-service">Relación entre Deployments, Pods y Services</a></li>
+  <li><a href="#tipos-de-service" id="markdown-toc-tipos-de-service">Tipos de Service</a></li>
+  <li><a href="#clusterip" id="markdown-toc-clusterip">ClusterIP</a></li>
+  <li><a href="#nodeport" id="markdown-toc-nodeport">NodePort</a></li>
+  <li><a href="#loadbalancer" id="markdown-toc-loadbalancer">LoadBalancer</a></li>
+  <li><a href="#externalname" id="markdown-toc-externalname">ExternalName</a></li>
+  <li><a href="#exemplo-completo-com-deployment-e-service" id="markdown-toc-exemplo-completo-com-deployment-e-service">Ejemplo completo de Deployment y Service</a></li>
+  <li><a href="#entendendo-portas-do-service" id="markdown-toc-entendendo-portas-do-service">Cómo funcionan los puertos de un Service</a></li>
+  <li><a href="#service-com-m%C3%BAltiplas-portas" id="markdown-toc-service-com-múltiplas-portas">Service con varios puertos</a></li>
+  <li><a href="#dns-interno-do-service" id="markdown-toc-dns-interno-do-service">DNS interno de los Services</a></li>
+  <li><a href="#verificando-endpoints" id="markdown-toc-verificando-endpoints">Comprobar Endpoints</a></li>
+  <li><a href="#descrevendo-um-service" id="markdown-toc-descrevendo-um-service">Describir un Service</a></li>
+  <li><a href="#testando-acesso-interno" id="markdown-toc-testando-acesso-interno">Probar el acceso interno</a></li>
+  <li><a href="#service-e-ingress" id="markdown-toc-service-e-ingress">Service e Ingress</a></li>
+  <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Comandos útiles</a></li>
+  <li><a href="#problemas-comuns" id="markdown-toc-problemas-comuns">Problemas comunes</a>    <ul>
+      <li><a href="#service-sem-endpoints" id="markdown-toc-service-sem-endpoints">Service sin Endpoints</a></li>
+      <li><a href="#porta-errada" id="markdown-toc-porta-errada">Puerto incorrecto</a></li>
+      <li><a href="#nodeport-n%C3%A3o-acessa-externamente" id="markdown-toc-nodeport-não-acessa-externamente">No se puede acceder a NodePort desde fuera del clúster</a></li>
+      <li><a href="#loadbalancer-fica-pending" id="markdown-toc-loadbalancer-fica-pending">LoadBalancer permanece en estado pending</a></li>
+      <li><a href="#dns-interno-n%C3%A3o-resolve" id="markdown-toc-dns-interno-não-resolve">El DNS interno no puede resolver el Service</a></li>
+    </ul>
+  </li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Buenas prácticas</a></li>
+  <li><a href="#checklist-antes-de-aplicar" id="markdown-toc-checklist-antes-de-aplicar">Lista de comprobación antes de aplicar</a></li>
+  <li><a href="#fluxo-recomendado" id="markdown-toc-fluxo-recomendado">Flujo recomendado</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+</ul>
+
+<hr>
+<h2 id="por-que-usar-um-service">¿Por qué usar un Service?</h2>
+
+<p>Usa un Service cuando necesites:</p>
+
+<ul>
+  <li>acceder a Pods mediante un punto de acceso estable</li>
+  <li>distribuir el tráfico entre réplicas</li>
+  <li>exponer una aplicación dentro del clúster</li>
+  <li>exponer una aplicación fuera del clúster</li>
+  <li>permitir que otros Deployments accedan a tu aplicación</li>
+  <li>conectar un recurso Ingress con una aplicación</li>
+</ul>
+
+<p>Sin un Service, habría que acceder directamente a la dirección IP del Pod, y esa dirección puede cambiar.</p>
+
+<hr>
+
+<h2 id="relação-entre-deployment-pod-e-service">Relación entre Deployments, Pods y Services</h2>
+
+<p>Normalmente, el flujo es:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Deployment crea Pods
+Los Pods reciben etiquetas
+Service usa el selector para encontrar los Pods
+Ingress u otros sistemas acceden al Service
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Deployment
+  label: app=nginx
+
+Pods
+  label: app=nginx
+
+Service
+  selector: app=nginx
+</code></pre></div></div>
+
+<p>Lo más importante es lo siguiente:</p>
+
+<blockquote>
+  <p>La configuración de <code class="language-plaintext highlighter-rouge">selector</code> del Service debe coincidir con las etiquetas (<code class="language-plaintext highlighter-rouge">label</code>) de los Pods.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="tipos-de-service">Tipos de Service</h2>
+
+<p>Kubernetes ofrece cuatro tipos principales de Service.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Uso principal</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ClusterIP</code></td>
+      <td>Acceso interno dentro del clúster</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NodePort</code></td>
+      <td>Acceso externo mediante la dirección IP de un nodo y un puerto fijo</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LoadBalancer</code></td>
+      <td>Acceso externo mediante un balanceador de carga en la nube</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ExternalName</code></td>
+      <td>Un alias DNS interno para un nombre de host externo.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="clusterip">ClusterIP</h2>
+
+<p><code class="language-plaintext highlighter-rouge">ClusterIP</code> es el tipo de Service predeterminado.</p>
+
+<p>Expone la aplicación únicamente dentro del clúster.</p>
+
+<p>Úsalo cuando:</p>
+
+<ul>
+  <li>otra aplicación interna necesita acceder a una API</li>
+  <li>el acceso externo se realiza mediante un recurso Ingress</li>
+  <li>no es necesario exponer directamente la aplicación al público</li>
+</ul>
+
+<p>Ejemplo:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Service</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-service</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">type</span><span class="pi">:</span> <span class="s">ClusterIP</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">ports</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">targetPort</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">protocol</span><span class="pi">:</span> <span class="s">TCP</span>
+</code></pre></div></div>
+
+<p>Aplicar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> service-nginx.yaml
+</code></pre></div></div>
+
+<p>Comprobar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc
+</code></pre></div></div>
+
+<p>Salida esperada:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME            TYPE        CLUSTER-IP      PORT(S)
+nginx-service   ClusterIP   10.96.123.10    80/TCP
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="nodeport">NodePort</h2>
+
+<p><code class="language-plaintext highlighter-rouge">NodePort</code> expone el Service en el mismo puerto de cada nodo del clúster.</p>
+
+<p>Úsalo cuando:</p>
+
+<ul>
+  <li>estás trabajando en un laboratorio</li>
+  <li>no hay un LoadBalancer disponible</li>
+  <li>necesitas probar rápidamente el acceso externo</li>
+</ul>
+
+<p>Ejemplo:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Service</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-nodeport</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">type</span><span class="pi">:</span> <span class="s">NodePort</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">ports</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">targetPort</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">nodePort</span><span class="pi">:</span> <span class="m">30080</span>
+      <span class="na">protocol</span><span class="pi">:</span> <span class="s">TCP</span>
+</code></pre></div></div>
+
+<p>En este ejemplo:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">port: 80</code> es el puerto del Service</li>
+  <li><code class="language-plaintext highlighter-rouge">targetPort: 80</code> es el puerto del contenedor</li>
+  <li><code class="language-plaintext highlighter-rouge">nodePort: 30080</code> es el puerto expuesto en el nodo</li>
+</ul>
+
+<p>Acceso:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://IP_DO_NODE:30080
+</code></pre></div></div>
+
+<p>Si omites <code class="language-plaintext highlighter-rouge">nodePort</code>, Kubernetes selecciona automáticamente un puerto disponible dentro del rango configurado para el clúster, normalmente <code class="language-plaintext highlighter-rouge">30000</code> a <code class="language-plaintext highlighter-rouge">32767</code>.</p>
+
+<hr>
+
+<h2 id="loadbalancer">LoadBalancer</h2>
+
+<p>Un <code class="language-plaintext highlighter-rouge">LoadBalancer</code> Service expone la aplicación mediante un balanceador de carga externo.</p>
+
+<p>Este tipo es común en plataformas en la nube, como:</p>
+
+<ul>
+  <li>AWS</li>
+  <li>Azure</li>
+  <li>Google Cloud</li>
+  <li>Oracle Cloud</li>
+  <li>DigitalOcean</li>
+</ul>
+
+<p>Ejemplo:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Service</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-loadbalancer</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">type</span><span class="pi">:</span> <span class="s">LoadBalancer</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">ports</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">targetPort</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">protocol</span><span class="pi">:</span> <span class="s">TCP</span>
+</code></pre></div></div>
+
+<p>Comprobar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc nginx-loadbalancer
+</code></pre></div></div>
+
+<p>Ejemplo de salida:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME                 TYPE           EXTERNAL-IP      PORT(S)
+nginx-loadbalancer   LoadBalancer   203.0.113.10     80:31500/TCP
+</code></pre></div></div>
+
+<p>Si <code class="language-plaintext highlighter-rouge">EXTERNAL-IP</code> permanece en <code class="language-plaintext highlighter-rouge">pending</code>, es posible que el clúster no tenga integración con un balanceador de carga.</p>
+
+<hr>
+
+<h2 id="externalname">ExternalName</h2>
+
+<p>Un <code class="language-plaintext highlighter-rouge">ExternalName</code> Service crea un alias DNS interno para un nombre de host externo.</p>
+
+<p>Úsalo cuando una aplicación del clúster necesite acceder a un servicio externo mediante un nombre uniforme.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Service</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">banco-externo</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">type</span><span class="pi">:</span> <span class="s">ExternalName</span>
+  <span class="na">externalName</span><span class="pi">:</span> <span class="s">banco.exemplo.com.br</span>
+</code></pre></div></div>
+
+<p>Las aplicaciones del clúster pueden resolver este nombre:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>banco-externo.default.svc.cluster.local
+</code></pre></div></div>
+
+<p>El DNS del clúster devuelve un alias para:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>banco.exemplo.com.br
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="exemplo-completo-com-deployment-e-service">Ejemplo completo de Deployment y Service</h2>
+
+<p>Archivo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx-com-service.yaml
+</code></pre></div></div>
+
+<p>Contenido:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">apps/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Deployment</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-deployment</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+  <span class="na">labels</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">replicas</span><span class="pi">:</span> <span class="m">2</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">matchLabels</span><span class="pi">:</span>
+      <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">template</span><span class="pi">:</span>
+    <span class="na">metadata</span><span class="pi">:</span>
+      <span class="na">labels</span><span class="pi">:</span>
+        <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">spec</span><span class="pi">:</span>
+      <span class="na">containers</span><span class="pi">:</span>
+        <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+          <span class="na">image</span><span class="pi">:</span> <span class="s">nginx:1.25</span>
+          <span class="na">ports</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">80</span>
+<span class="nn">---</span>
+<span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Service</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-service</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">type</span><span class="pi">:</span> <span class="s">ClusterIP</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+  <span class="na">ports</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">targetPort</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">protocol</span><span class="pi">:</span> <span class="s">TCP</span>
+</code></pre></div></div>
+
+<p>Aplicar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> nginx-com-service.yaml
+</code></pre></div></div>
+
+<p>Validar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployment
+kubectl get pods
+kubectl get svc
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="entendendo-portas-do-service">Cómo funcionan los puertos de un Service</h2>
+
+<p>Un Service puede definir varios puertos. Una definición habitual incluye:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ports</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+    <span class="na">targetPort</span><span class="pi">:</span> <span class="m">8080</span>
+</code></pre></div></div>
+
+<p>En este ejemplo:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">port</code> es el puerto expuesto por el Service</li>
+  <li><code class="language-plaintext highlighter-rouge">targetPort</code> es el puerto en el que el contenedor recibe tráfico</li>
+</ul>
+
+<p>Flujo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Puerto 80 del Service --&gt; Puerto 8080 del contenedor
+</code></pre></div></div>
+
+<p>Ejemplo real:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Service</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">app-service</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">minha-app</span>
+  <span class="na">ports</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">http</span>
+      <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">targetPort</span><span class="pi">:</span> <span class="m">8080</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="service-com-múltiplas-portas">Service con varios puertos</h2>
+
+<p>Algunas aplicaciones exponen más de un puerto.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Service</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">app-service</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">selector</span><span class="pi">:</span>
+    <span class="na">app</span><span class="pi">:</span> <span class="s">minha-app</span>
+  <span class="na">ports</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">http</span>
+      <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+      <span class="na">targetPort</span><span class="pi">:</span> <span class="m">8080</span>
+    <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">metrics</span>
+      <span class="na">port</span><span class="pi">:</span> <span class="m">9090</span>
+      <span class="na">targetPort</span><span class="pi">:</span> <span class="m">9090</span>
+</code></pre></div></div>
+
+<p>Asigna un nombre a cada puerto cuando el Service tenga más de uno.</p>
+
+<hr>
+
+<h2 id="dns-interno-do-service">DNS interno de los Services</h2>
+
+<p>Cada Service recibe un nombre DNS interno.</p>
+
+<p>Formato:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nome-do-service.namespace.svc.cluster.local
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx-service.default.svc.cluster.local
+</code></pre></div></div>
+
+<p>Dentro del mismo espacio de nombres, normalmente basta con usar el nombre del Service:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nginx-service
+</code></pre></div></div>
+
+<p>Ejemplo de acceso entre aplicaciones:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://nginx-service
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificando-endpoints">Comprobar Endpoints</h2>
+
+<p>El Service envía tráfico a los endpoints que representan los Pods que coinciden con su selector.</p>
+
+<p>Comprobar Endpoints:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get endpoints
+</code></pre></div></div>
+
+<p>O bien:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ep nginx-service
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME            ENDPOINTS
+nginx-service   10.244.1.10:80,10.244.2.15:80
+</code></pre></div></div>
+
+<p>Si <code class="language-plaintext highlighter-rouge">ENDPOINTS</code> está vacío, el Service no tiene endpoints de Pods disponibles.</p>
+
+<hr>
+
+<h2 id="descrevendo-um-service">Describir un Service</h2>
+
+<p>Para ver los detalles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe svc nginx-service
+</code></pre></div></div>
+
+<p>Este comando muestra:</p>
+
+<ul>
+  <li>Tipo de Service</li>
+  <li>IP interna</li>
+  <li>selector</li>
+  <li>puertos</li>
+  <li>endpoints</li>
+  <li>eventos relacionados</li>
+</ul>
+
+<hr>
+
+<h2 id="testando-acesso-interno">Probar el acceso interno</h2>
+
+<p>Para probar el Service desde dentro del clúster, crea un Pod temporal:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl run teste-curl <span class="nt">--image</span><span class="o">=</span>curlimages/curl <span class="nt">-it</span> <span class="nt">--rm</span> <span class="nt">--</span> sh
+</code></pre></div></div>
+
+<p>Dentro del Pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://nginx-service
+</code></pre></div></div>
+
+<p>O usa el nombre DNS completo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://nginx-service.default.svc.cluster.local
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="service-e-ingress">Service e Ingress</h2>
+
+<p>En entornos de producción, un <code class="language-plaintext highlighter-rouge">ClusterIP</code> Service se suele utilizar junto con un recurso Ingress.</p>
+
+<p>Flujo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Usuario externo
+   |
+   v
+Ingress
+   |
+   v
+Service ClusterIP
+   |
+   v
+Pods
+</code></pre></div></div>
+
+<p>Ejemplo de Ingress que apunta a un Service:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">networking.k8s.io/v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Ingress</span>
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-ingress</span>
+  <span class="na">namespace</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">rules</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">host</span><span class="pi">:</span> <span class="s">nginx.exemplo.com.br</span>
+      <span class="na">http</span><span class="pi">:</span>
+        <span class="na">paths</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">path</span><span class="pi">:</span> <span class="s">/</span>
+            <span class="na">pathType</span><span class="pi">:</span> <span class="s">Prefix</span>
+            <span class="na">backend</span><span class="pi">:</span>
+              <span class="na">service</span><span class="pi">:</span>
+                <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-service</span>
+                <span class="na">port</span><span class="pi">:</span>
+                  <span class="na">number</span><span class="pi">:</span> <span class="m">80</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="comandos-úteis">Comandos útiles</h2>
+
+<p>Listar Services:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc
+</code></pre></div></div>
+
+<p>Listar Services de un espacio de nombres:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc <span class="nt">-n</span> default
+</code></pre></div></div>
+
+<p>Ver detalles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe svc nginx-service
+</code></pre></div></div>
+
+<p>Ver Endpoints:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get endpoints
+</code></pre></div></div>
+
+<p>Ver Pods con etiquetas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">--show-labels</span>
+</code></pre></div></div>
+
+<p>Filtrar Pods por etiqueta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-l</span> <span class="nv">app</span><span class="o">=</span>nginx
+</code></pre></div></div>
+
+<p>Eliminar un Service:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete svc nginx-service
+</code></pre></div></div>
+
+<p>Eliminar mediante el archivo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete <span class="nt">-f</span> service-nginx.yaml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="problemas-comuns">Problemas comunes</h2>
+
+<h3 id="service-sem-endpoints">Service sin Endpoints</h3>
+
+<p>Comprobar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ep nginx-service
+kubectl get pods <span class="nt">--show-labels</span>
+kubectl describe svc nginx-service
+</code></pre></div></div>
+
+<p>Causas comunes:</p>
+
+<ul>
+  <li>el selector no coincide con las etiquetas de los Pods</li>
+  <li>los Pods no están en ejecución</li>
+  <li>los Pods están en otro espacio de nombres</li>
+  <li>el Deployment aún no ha creado réplicas</li>
+  <li>se cambió una etiqueta en el Deployment</li>
+</ul>
+
+<p>Ejemplo de error:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">selector</span><span class="pi">:</span>
+  <span class="na">app</span><span class="pi">:</span> <span class="s">nginx</span>
+</code></pre></div></div>
+
+<p>Pero el Pod tiene esta etiqueta:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">labels</span><span class="pi">:</span>
+  <span class="na">app</span><span class="pi">:</span> <span class="s">nginx-app</span>
+</code></pre></div></div>
+
+<p>En este caso, el selector del Service no coincide con el Pod.</p>
+
+<hr>
+
+<h3 id="porta-errada">Puerto incorrecto</h3>
+
+<p>Comprueba que <code class="language-plaintext highlighter-rouge">targetPort</code> apunte al puerto en el que escucha la aplicación.</p>
+
+<p>Service:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ports</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">port</span><span class="pi">:</span> <span class="m">80</span>
+    <span class="na">targetPort</span><span class="pi">:</span> <span class="m">8080</span>
+</code></pre></div></div>
+
+<p>Deployment:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ports</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">containerPort</span><span class="pi">:</span> <span class="m">8080</span>
+</code></pre></div></div>
+
+<p>Si la aplicación escucha en el puerto <code class="language-plaintext highlighter-rouge">8080</code>, establece <code class="language-plaintext highlighter-rouge">targetPort</code> en <code class="language-plaintext highlighter-rouge">8080</code>.</p>
+
+<hr>
+
+<h3 id="nodeport-não-acessa-externamente">No se puede acceder a NodePort desde fuera del clúster</h3>
+
+<p>Comprobar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc
+kubectl get nodes <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>Causas comunes:</p>
+
+<ul>
+  <li>el firewall bloquea el puerto</li>
+  <li>el número de NodePort es incorrecto</li>
+  <li>La IP del nodo es incorrecta</li>
+  <li>Service sin Endpoints</li>
+  <li>el clúster local no tiene una ruta externa</li>
+</ul>
+
+<hr>
+
+<h3 id="loadbalancer-fica-pending">LoadBalancer permanece en estado pending</h3>
+
+<p>Comprobar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc nginx-loadbalancer
+kubectl describe svc nginx-loadbalancer
+</code></pre></div></div>
+
+<p>Causas comunes:</p>
+
+<ul>
+  <li>el clúster no está integrado con un proveedor de nube</li>
+  <li>el entorno local no tiene MetalLB ni una solución equivalente</li>
+  <li>la cuenta de nube alcanzó la cuota de balanceadores de carga</li>
+  <li>faltan permisos para crear un balanceador de carga</li>
+</ul>
+
+<hr>
+
+<h3 id="dns-interno-não-resolve">El DNS interno no puede resolver el Service</h3>
+
+<p>Comprueba que CoreDNS esté en ejecución:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-n</span> kube-system
+</code></pre></div></div>
+
+<p>Probar la resolución:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl run teste-dns <span class="nt">--image</span><span class="o">=</span>busybox:1.36 <span class="nt">-it</span> <span class="nt">--rm</span> <span class="nt">--</span> nslookup nginx-service
+</code></pre></div></div>
+
+<p>Causas comunes:</p>
+
+<ul>
+  <li>CoreDNS no funciona correctamente</li>
+  <li>el Service está en otro espacio de nombres</li>
+  <li>el nombre del Service es incorrecto</li>
+  <li>NetworkPolicy bloquea el tráfico</li>
+</ul>
+
+<hr>
+
+<h2 id="boas-práticas">Buenas prácticas</h2>
+
+<ul>
+  <li>Usa <code class="language-plaintext highlighter-rouge">ClusterIP</code> para aplicaciones internas.</li>
+  <li>Usa Ingress para exponer aplicaciones HTTP y HTTPS.</li>
+  <li>Evita <code class="language-plaintext highlighter-rouge">NodePort</code> en producción, salvo que la arquitectura lo requiera.</li>
+  <li>Estandariza <code class="language-plaintext highlighter-rouge">selector</code> y <code class="language-plaintext highlighter-rouge">labels</code>.</li>
+  <li>Asigna nombres a los puertos cuando el Service tenga más de uno.</li>
+  <li>Usa nombres claros, como <code class="language-plaintext highlighter-rouge">api-service</code>, <code class="language-plaintext highlighter-rouge">frontend-service</code> o <code class="language-plaintext highlighter-rouge">nginx-service</code>.</li>
+  <li>Comprueba los endpoints después de crear el Service.</li>
+  <li>Documenta los puertos, los espacios de nombres y cómo se expone el Service.</li>
+  <li>Evita exponer servicios sensibles directamente a Internet.</li>
+  <li>Usa NetworkPolicy cuando necesites controlar la comunicación interna.</li>
+</ul>
+
+<hr>
+
+<h2 id="checklist-antes-de-aplicar">Lista de comprobación antes de aplicar</h2>
+
+<p>Antes de aplicar un Service, comprueba lo siguiente:</p>
+
+<ul>
+  <li>¿El espacio de nombres es correcto?</li>
+  <li>¿El nombre del Service sigue la convención establecida?</li>
+  <li>¿El tipo de Service es adecuado?</li>
+  <li>¿El selector coincide con las etiquetas de los Pods?</li>
+  <li>¿El puerto del Service es correcto?</li>
+  <li>¿targetPort apunta al puerto correcto del contenedor?</li>
+  <li>¿El Deployment está creando Pods saludables?</li>
+  <li>¿Es necesario acceder al Service desde dentro o fuera del clúster?</li>
+  <li>¿Hay un Ingress que apunte al Service?</li>
+  <li>¿Hay reglas de firewall o NetworkPolicy que afecten al acceso?</li>
+</ul>
+
+<hr>
+
+<h2 id="fluxo-recomendado">Flujo recomendado</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 1. Verificar Pods e labels</span>
+kubectl get pods <span class="nt">--show-labels</span>
+
+<span class="c"># 2. Aplicar o Service</span>
+kubectl apply <span class="nt">-f</span> service-nginx.yaml
+
+<span class="c"># 3. Verificar o Service</span>
+kubectl get svc
+
+<span class="c"># 4. Verificar Endpoints</span>
+kubectl get ep nginx-service
+
+<span class="c"># 5. Descrever o Service</span>
+kubectl describe svc nginx-service
+
+<span class="c"># 6. Testar acesso interno</span>
+kubectl run teste-curl <span class="nt">--image</span><span class="o">=</span>curlimages/curl <span class="nt">-it</span> <span class="nt">--rm</span> <span class="nt">--</span> sh
+</code></pre></div></div>
+
+<p>Dentro del Pod de prueba:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl http://nginx-service
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="resumo">Resumen</h2>
+
+<p>El Service crea un punto de acceso estable para los Pods.</p>
+
+<p>Permite:</p>
+
+<ul>
+  <li>acceder a aplicaciones mediante un nombre estable</li>
+  <li>distribuir el tráfico entre réplicas</li>
+  <li>conectar Deployments entre sí</li>
+  <li>exponer aplicaciones de forma interna</li>
+  <li>integrar aplicaciones con Ingress</li>
+  <li>exponer servicios al exterior cuando sea necesario</li>
+</ul>
+
+<p>En entornos corporativos, el uso más habitual es:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Deployment + Service ClusterIP + Ingress
+</code></pre></div></div>
+
+<blockquote>
+  <p>Si un Service no funciona, primero comprueba que tenga endpoints. Si no tiene, verifica si el <code class="language-plaintext highlighter-rouge">selector</code> coincide con el Pod <code class="language-plaintext highlighter-rouge">labels</code>.</p>
+</blockquote>

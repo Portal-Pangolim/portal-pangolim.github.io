@@ -1,0 +1,889 @@
+---
+layout: default
+description: Ejercicios de COBOL organizados para practicar fundamentos, lógica, archivos e integración de programas.
+title: Ejercicios de COBOL
+lang: es
+translation_of: /programacao/cobol/exercicios.html
+permalink: /es/programacao/cobol/exercicios.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 11l3 3L22 4"></path>
+    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+  </svg>
+  Ejercicios
+</h1>
+
+<blockquote>
+  <p>Practica el contenido de las secciones 1 a 10, desde el nivel principiante hasta el intermedio. Intenta resolver cada ejercicio antes de mostrar la respuesta.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="como-usar-esta-página">Cómo usar esta página</h2>
+
+<ul>
+  <li>Los ejercicios están organizados <strong>por sección</strong>, en el mismo orden que la ruta de aprendizaje.</li>
+  <li>Cada ejercicio incluye una <strong>respuesta</strong>. Primero resuelve el problema y luego comprueba tu respuesta.</li>
+  <li>Ejecuta los ejercicios de programación con <a href="{{ "/es/programacao/cobol/gnucobol.html" | relative_url }}">GnuCOBOL</a>. Usa un entorno mainframe para los ejercicios de JCL y CICS, o revisa el código sin ejecutarlo.</li>
+  <li>La mayoría de los problemas admiten más de una solución correcta. La guía de respuestas muestra una de ellas.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nivel</th>
+      <th>Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>★</td>
+      <td>Principiante: concepto directo o programa breve</td>
+    </tr>
+    <tr>
+      <td>★★</td>
+      <td>Intermedio: combina más de un concepto</td>
+    </tr>
+    <tr>
+      <td>★★★</td>
+      <td>Desafío: requiere planificación</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="1-fundamentos">1. Fundamentos</h2>
+
+<h3 id="exercício-11-">Ejercicio 1.1 ★</h3>
+
+<p>Enumera las cuatro divisiones de un programa COBOL en el orden correcto e indica cuáles son obligatorias.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<ol>
+  <li><code>IDENTIFICATION DIVISION</code> (obligatorio)</li>
+  <li><code>ENVIRONMENT DIVISION</code> (opcional)</li>
+  <li><code>DATA DIVISION</code> (opcional)</li>
+  <li><code>PROCEDURE DIVISION</code> (obligatorio)</li>
+</ol>
+</details>
+
+<h3 id="exercício-12-">Ejercicio 1.2 ★</h3>
+
+<p>¿Qué columnas delimitan las áreas A y B en el formato fijo? ¿En qué área comienza <code>DISPLAY</code>?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>El área A abarca las columnas 8 a 11. El área B abarca las columnas 12 a 72. Las instrucciones como <code class="language-plaintext highlighter-rouge">DISPLAY</code> comienzan en el área B.</p>
+</details>
+
+<h3 id="exercício-13-">Ejercicio 1.3 ★</h3>
+
+<p>Escribe un programa que muestre <code class="language-plaintext highlighter-rouge">OLA, COBOL!</code> y luego termine.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OLA.
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           DISPLAY "OLA, COBOL!".
+           STOP RUN.
+</code></pre>
+</details>
+
+<h3 id="exercício-14-">Ejercicio 1.4 ★</h3>
+
+<p>Encuentra los errores en el fragmento siguiente:</p>
+
+<pre><code class="language-cobol">       WORKING-STORAGE SECTION.
+       01 DATA        PIC X(10).
+       01 WS-VALOR    PIC 9(5)V99
+</code></pre>
+
+<details>
+<summary>Ver respuesta</summary>
+<ol>
+  <li><code>DATA</code> es una palabra reservada y no puede usarse como nombre de variable.</li>
+  <li>La declaración <code>WS-VALOR</code> no tiene el punto final.</li>
+</ol>
+</details>
+
+<hr>
+
+<h2 id="2-gnucobol">2. GnuCOBOL</h2>
+
+<h3 id="exercício-21-">Ejercicio 2.1 ★</h3>
+
+<p>Escribe el comando para compilar <code class="language-plaintext highlighter-rouge">ola.cob</code> y generar un ejecutable llamado <code class="language-plaintext highlighter-rouge">ola</code> y el comando para ejecutarlo.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-bash">cobc -x ola.cob -o ola
+./ola
+</code></pre>
+</details>
+
+<h3 id="exercício-22-">Ejercicio 2.2 ★★</h3>
+
+<p>¿Cuál es la diferencia entre compilar con <code class="language-plaintext highlighter-rouge">cobc -x</code> y con <code class="language-plaintext highlighter-rouge">cobc -m</code>?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p><code>cobc -x</code> genera un <strong>ejecutable</strong> para un programa principal. <code>cobc -m</code> genera un <strong>módulo cargable dinámicamente</strong> para un subprograma que se carga en tiempo de ejecución mediante <code>CALL</code>.</p>
+</details>
+
+<hr>
+
+<h2 id="3-programação">3. Programación</h2>
+
+<h3 id="exercício-31-">Ejercicio 3.1 ★</h3>
+
+<p>Escribe un programa que declare dos números (<code class="language-plaintext highlighter-rouge">WS-A</code> con valor 10 y <code class="language-plaintext highlighter-rouge">WS-B</code> con valor 3), realice una suma, una resta, una multiplicación y una división, y muestre cada resultado.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OPERACOES.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-A      PIC 9(03) VALUE 10.
+       01 WS-B      PIC 9(03) VALUE 3.
+       01 WS-SOMA   PIC 9(04).
+       01 WS-SUB    PIC S9(04).
+       01 WS-MULT   PIC 9(06).
+       01 WS-DIV    PIC 9(03)V99.
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           COMPUTE WS-SOMA = WS-A + WS-B
+           COMPUTE WS-SUB  = WS-A - WS-B
+           COMPUTE WS-MULT = WS-A * WS-B
+           COMPUTE WS-DIV  = WS-A / WS-B
+           DISPLAY "SOMA: " WS-SOMA
+           DISPLAY "SUBTRACAO: " WS-SUB
+           DISPLAY "MULTIPLICACAO: " WS-MULT
+           DISPLAY "DIVISAO: " WS-DIV
+           STOP RUN.
+</code></pre>
+</details>
+
+<h3 id="exercício-32-">Ejercicio 3.2 ★</h3>
+
+<p>Lee una nota de 0 a 10. Muestra <code class="language-plaintext highlighter-rouge">APROVADO</code> si es igual o superior a 7, <code class="language-plaintext highlighter-rouge">RECUPERACAO</code> si está entre 5 y 6,99, y <code class="language-plaintext highlighter-rouge">REPROVADO</code> si es inferior.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOTA.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NOTA   PIC 9(02)V99.
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           DISPLAY "DIGITE A NOTA: "
+           ACCEPT WS-NOTA
+           EVALUATE TRUE
+               WHEN WS-NOTA &gt;= 7
+                   DISPLAY "APROVADO"
+               WHEN WS-NOTA &gt;= 5
+                   DISPLAY "RECUPERACAO"
+               WHEN OTHER
+                   DISPLAY "REPROVADO"
+           END-EVALUATE
+           STOP RUN.
+</code></pre>
+</details>
+
+<h3 id="exercício-33-">Ejercicio 3.3 ★</h3>
+
+<p>Muestra la tabla de multiplicar del 7, del 1 al 10, usando <code class="language-plaintext highlighter-rouge">PERFORM VARYING</code>.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TABUADA.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-I          PIC 9(02).
+       01 WS-RESULTADO  PIC 9(03).
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I &gt; 10
+               COMPUTE WS-RESULTADO = 7 * WS-I
+               DISPLAY "7 X " WS-I " = " WS-RESULTADO
+           END-PERFORM
+           STOP RUN.
+</code></pre>
+</details>
+
+<h3 id="exercício-34-">Ejercicio 3.4 ★★</h3>
+
+<p>Lee números hasta que el usuario introduzca <code class="language-plaintext highlighter-rouge">0</code>. Muestra la <strong>suma</strong> y <strong>cantidad</strong> de los números introducidos, sin incluir el cero final.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SOMANUM.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NUM     PIC S9(05) VALUE 1.
+       01 WS-SOMA    PIC S9(07) VALUE ZERO.
+       01 WS-QTD     PIC 9(03)  VALUE ZERO.
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           PERFORM UNTIL WS-NUM = 0
+               DISPLAY "DIGITE UM NUMERO (0 PARA SAIR): "
+               ACCEPT WS-NUM
+               IF WS-NUM NOT = 0
+                   ADD WS-NUM TO WS-SOMA
+                   ADD 1 TO WS-QTD
+               END-IF
+           END-PERFORM
+           DISPLAY "SOMA: " WS-SOMA
+           DISPLAY "QUANTIDADE: " WS-QTD
+           STOP RUN.
+</code></pre>
+</details>
+
+<hr>
+
+<h2 id="4-estruturas-de-dados">4. Estructuras de datos</h2>
+
+<h3 id="exercício-41-">Ejercicio 4.1 ★</h3>
+
+<p>Escribe la cláusula <code class="language-plaintext highlighter-rouge">PIC</code> adecuada para cada campo:</p>
+
+<ol>
+  <li>Nombre de hasta 40 caracteres.</li>
+  <li>Edad (hasta 3 dígitos).</li>
+  <li>Salario con 2 decimales, hasta 99.999,99.</li>
+  <li>Saldo bancario con signo, dos decimales y hasta siete dígitos enteros.</li>
+</ol>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">       01 WS-NOME     PIC X(40).
+       01 WS-IDADE    PIC 9(03).
+       01 WS-SALARIO  PIC 9(05)V99.
+       01 WS-SALDO    PIC S9(07)V99.
+</code></pre>
+</details>
+
+<h3 id="exercício-42-">Ejercicio 4.2 ★★</h3>
+
+<p>Crea un grupo <code class="language-plaintext highlighter-rouge">WS-ALUNO</code> con un ID de alumno de cinco dígitos, un nombre de 30 caracteres y una tabla de cuatro notas, cada una con la cláusula PIC <code class="language-plaintext highlighter-rouge">99V9</code>. Calcula y muestra la nota media.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MEDIA.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-ALUNO.
+          05 WS-MATRICULA   PIC 9(05) VALUE 12345.
+          05 WS-NOME        PIC X(30) VALUE "MARIA SILVA".
+          05 WS-NOTAS.
+             10 WS-NOTA     PIC 99V9 OCCURS 4 TIMES.
+       01 WS-I              PIC 9.
+       01 WS-SOMA           PIC 9(03)V9 VALUE ZERO.
+       01 WS-MEDIA          PIC 99V99.
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           MOVE 8.5 TO WS-NOTA(1)
+           MOVE 7.0 TO WS-NOTA(2)
+           MOVE 9.0 TO WS-NOTA(3)
+           MOVE 6.5 TO WS-NOTA(4)
+
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I &gt; 4
+               ADD WS-NOTA(WS-I) TO WS-SOMA
+           END-PERFORM
+
+           COMPUTE WS-MEDIA = WS-SOMA / 4
+           DISPLAY WS-NOME " - MEDIA: " WS-MEDIA
+           STOP RUN.
+</code></pre>
+</details>
+
+<h3 id="exercício-43-">Ejercicio 4.3 ★★</h3>
+
+<p>Explica qué hace <code class="language-plaintext highlighter-rouge">REDEFINES</code>. Muestra cómo una fecha de ocho dígitos en formato <code class="language-plaintext highlighter-rouge">AAAAMMDD</code> permite acceder por separado a los campos de año, mes y día.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p><code>REDEFINES</code> permite que dos nombres hagan referencia al mismo espacio de almacenamiento con disposiciones distintas.</p>
+
+<pre><code class="language-cobol">       01 WS-DATA          PIC 9(08).
+       01 WS-DATA-R REDEFINES WS-DATA.
+          05 WS-ANO        PIC 9(04).
+          05 WS-MES        PIC 9(02).
+          05 WS-DIA        PIC 9(02).
+</code></pre>
+
+<p>Al mover <code>20240131</code> a <code>WS-DATA</code>, se asigna <code>2024</code> a <code>WS-ANO</code>, <code>01</code> a <code>WS-MES</code> y <code>31</code> a <code>WS-DIA</code>.</p>
+</details>
+
+<hr>
+
+<h2 id="5-arquivos">5. Archivos</h2>
+
+<h3 id="exercício-51-">Ejercicio 5.1 ★</h3>
+
+<p>Escribe las declaraciones <code class="language-plaintext highlighter-rouge">SELECT</code> y <code class="language-plaintext highlighter-rouge">FD</code> para el archivo de texto secuencial <code class="language-plaintext highlighter-rouge">funcionarios.dat</code>. Cada registro contiene un ID de empleado de cinco dígitos, un nombre de 30 caracteres y un salario con PIC <code class="language-plaintext highlighter-rouge">9(05)V99</code>. Incluye <code class="language-plaintext highlighter-rouge">FILE STATUS</code>.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ARQ-FUNC ASSIGN TO "funcionarios.dat"
+               ORGANIZATION IS LINE SEQUENTIAL
+               FILE STATUS IS WS-FS-FUNC.
+
+       DATA DIVISION.
+       FILE SECTION.
+       FD ARQ-FUNC.
+       01 REG-FUNC.
+          05 FUNC-MATRICULA  PIC 9(05).
+          05 FUNC-NOME       PIC X(30).
+          05 FUNC-SALARIO    PIC 9(05)V99.
+
+       WORKING-STORAGE SECTION.
+       01 WS-FS-FUNC         PIC XX.
+</code></pre>
+</details>
+
+<h3 id="exercício-52-">Ejercicio 5.2 ★★</h3>
+
+<p>Usa el archivo del ejercicio anterior para <strong>leer todos los registros</strong> y muestra <strong>el total de la nómina</strong> al final.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">       WORKING-STORAGE SECTION.
+       01 WS-FS-FUNC     PIC XX.
+       01 WS-FIM         PIC X VALUE "N".
+       01 WS-TOTAL       PIC 9(09)V99 VALUE ZERO.
+
+       PROCEDURE DIVISION.
+       PRINCIPAL.
+           OPEN INPUT ARQ-FUNC
+           IF WS-FS-FUNC NOT = "00"
+               DISPLAY "ERRO AO ABRIR: " WS-FS-FUNC
+               STOP RUN
+           END-IF
+
+           PERFORM UNTIL WS-FIM = "S"
+               READ ARQ-FUNC
+                   AT END
+                       MOVE "S" TO WS-FIM
+                   NOT AT END
+                       ADD FUNC-SALARIO TO WS-TOTAL
+               END-READ
+           END-PERFORM
+
+           CLOSE ARQ-FUNC
+           DISPLAY "TOTAL DA FOLHA: " WS-TOTAL
+           STOP RUN.
+</code></pre>
+</details>
+
+<h3 id="exercício-53-">Ejercicio 5.3 ★</h3>
+
+<p>¿Qué significan los valores <code>00</code>, <code>10</code>, <code>22</code> y <code>23</code> de <code>FILE STATUS</code>?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<ul>
+  <li><code>00</code>: operación completada correctamente.</li>
+  <li><code>10</code>: fin del archivo.</li>
+  <li><code>22</code>: clave duplicada.</li>
+  <li><code>23</code>: registro no encontrado.</li>
+</ul>
+</details>
+
+<h3 id="exercício-54-">Ejercicio 5.4 ★★★</h3>
+
+<p>¿Qué ocurre cuando un programa abre un archivo existente con <code>OPEN OUTPUT</code>? ¿Qué modo <code>OPEN</code> debes usar para añadir registros al final?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p><code>OPEN OUTPUT</code> reemplaza el contenido anterior y crea un archivo nuevo. Usa <code>OPEN EXTEND</code> para añadir registros al final.</p>
+</details>
+
+<hr>
+
+<h2 id="6-modularização">6. Modularización</h2>
+
+<h3 id="exercício-61-">Ejercicio 6.1 ★</h3>
+
+<p>Reescribe el programa siguiente en tres párrafos: <code>INICIALIZA</code>, <code>PROCESSA</code> y <code>FINALIZA</code>, llamados desde <code>PRINCIPAL</code>.</p>
+
+<pre><code class="language-cobol">       PROCEDURE DIVISION.
+           DISPLAY "INICIO"
+           DISPLAY "PROCESSANDO"
+           DISPLAY "FIM"
+           STOP RUN.
+</code></pre>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">       PROCEDURE DIVISION.
+       PRINCIPAL.
+           PERFORM INICIALIZA
+           PERFORM PROCESSA
+           PERFORM FINALIZA
+           STOP RUN.
+
+       INICIALIZA.
+           DISPLAY "INICIO".
+
+       PROCESSA.
+           DISPLAY "PROCESSANDO".
+
+       FINALIZA.
+           DISPLAY "FIM".
+</code></pre>
+</details>
+
+<h3 id="exercício-62-">Ejercicio 6.2 ★★</h3>
+
+<p>Crea un subprograma llamado <code class="language-plaintext highlighter-rouge">DOBRO</code> que reciba un número y devuelva el doble de su valor. Llámalo con <code class="language-plaintext highlighter-rouge">25</code> desde un programa principal.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p><strong>Subprograma <code>dobro.cob</code></strong></p>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DOBRO.
+
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LK-ENTRADA   PIC 9(05).
+       01 LK-RESULTADO PIC 9(06).
+
+       PROCEDURE DIVISION USING LK-ENTRADA LK-RESULTADO.
+       PRINCIPAL.
+           COMPUTE LK-RESULTADO = LK-ENTRADA * 2
+           GOBACK.
+</code></pre>
+
+<p><strong>Programa principal <code>principal.cob</code></strong></p>
+
+<pre><code class="language-cobol">       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRINCIPAL.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NUM        PIC 9(05) VALUE 25.
+       01 WS-DOBRO      PIC 9(06).
+
+       PROCEDURE DIVISION.
+       INICIO.
+           CALL "DOBRO" USING WS-NUM WS-DOBRO
+           DISPLAY "DOBRO DE " WS-NUM " = " WS-DOBRO
+           STOP RUN.
+</code></pre>
+
+<p><strong>Comandos de compilación</strong></p>
+
+<pre><code class="language-bash">cobc -m dobro.cob
+cobc -x principal.cob
+./principal
+</code></pre>
+</details>
+
+<h3 id="exercício-63-">Ejercicio 6.3 ★</h3>
+
+<p>¿En qué se diferencia pasar un parámetro <code>BY REFERENCE</code> de pasarlo <code>BY CONTENT</code>?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>Con <code>BY REFERENCE</code> (la opción predeterminada), el subprograma opera sobre el mismo campo del programa que lo llama, por lo que este ve los cambios. Con <code>BY CONTENT</code>, el subprograma recibe una copia y los cambios no afectan el campo del programa que lo llamó.</p>
+</details>
+
+<h3 id="exercício-64-">Ejercicio 6.4 ★★</h3>
+
+<p>Crea un copybook <code>PRODUTO.cpy</code> que contenga el registro de un producto. Usa un código de cinco dígitos, una descripción de 30 caracteres y un precio con <code>PIC 9(05)V99</code>. Muestra cómo incluirlo en la sección <code>WORKING-STORAGE SECTION</code>.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p><strong><code>PRODUTO.cpy</code></strong></p>
+
+<pre><code class="language-cobol">       01 REG-PRODUTO.
+          05 PROD-CODIGO     PIC 9(05).
+          05 PROD-DESCRICAO  PIC X(30).
+          05 PROD-PRECO      PIC 9(05)V99.
+</code></pre>
+
+<p><strong>En el programa</strong></p>
+
+<pre><code class="language-cobol">       WORKING-STORAGE SECTION.
+           COPY PRODUTO.
+</code></pre>
+</details>
+
+<hr>
+
+<h2 id="7-bancos-de-dados">7. Bases de datos</h2>
+
+<h3 id="exercício-71-">Ejercicio 7.1 ★</h3>
+
+<p>Escribe una sentencia SQL embebida que busque un cliente por el código de <code>WS-CODIGO</code> y guarde el nombre en <code>WS-NOME</code>.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">           EXEC SQL
+               SELECT NOME
+                 INTO :WS-NOME
+                 FROM CLIENTE
+                WHERE CODIGO = :WS-CODIGO
+           END-EXEC.
+</code></pre>
+</details>
+
+<h3 id="exercício-72-">Ejercicio 7.2 ★</h3>
+
+<p>¿Qué <code class="language-plaintext highlighter-rouge">SQLCODE</code> indica éxito y cuál indica que no se encontró ninguna fila o que el cursor llegó al final?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p><code>0</code> indica éxito y <code>+100</code> indica que no hay más filas o que no se encontró ninguna.</p>
+</details>
+
+<h3 id="exercício-73-">Ejercicio 7.3 ★★</h3>
+
+<p>Enumera, en orden, los cuatro comandos para trabajar con un cursor y escribe el bucle que muestre el código y el nombre de todos los clientes cuyo saldo sea superior a <code>WS-MINIMO</code>.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>El orden es <code>DECLARE</code>, <code>OPEN</code>, <code>FETCH</code> (repetido según sea necesario) y <code>CLOSE</code>.</p>
+
+<pre><code class="language-cobol">           EXEC SQL
+               DECLARE C-CLI CURSOR FOR
+                   SELECT CODIGO, NOME
+                     FROM CLIENTE
+                    WHERE SALDO &gt; :WS-MINIMO
+           END-EXEC.
+
+       LISTA-CLIENTES.
+           EXEC SQL OPEN C-CLI END-EXEC
+
+           PERFORM UNTIL SQLCODE NOT = 0
+               EXEC SQL
+                   FETCH C-CLI INTO :WS-CODIGO, :WS-NOME
+               END-EXEC
+               IF SQLCODE = 0
+                   DISPLAY WS-CODIGO " " WS-NOME
+               END-IF
+           END-PERFORM
+
+           EXEC SQL CLOSE C-CLI END-EXEC.
+</code></pre>
+</details>
+
+<h3 id="exercício-74-">Ejercicio 7.4 ★★</h3>
+
+<p>¿Por qué una columna que admite valores nulos necesita un indicador de nulo cuando puede devolver <code class="language-plaintext highlighter-rouge">NULL</code>? ¿Cómo se comprueba si un valor es nulo?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>Una variable COBOL normal no puede representar el valor SQL <code>NULL</code>. Un indicador de nulo (<code>PIC S9(04) COMP</code>) registra si el valor devuelto es <code>NULL</code>. En este ejemplo, un indicador menor que cero significa que el resultado es nulo.</p>
+
+<pre><code class="language-cobol">           IF WS-EMAIL-IND &lt; 0
+               DISPLAY "EMAIL NAO INFORMADO"
+           END-IF
+</code></pre>
+</details>
+
+<hr>
+
+<h2 id="8-mainframe">8. Entorno mainframe</h2>
+
+<h3 id="exercício-81-">Ejercicio 8.1 ★</h3>
+
+<p>Explica la diferencia entre el procesamiento por lotes y el procesamiento en línea, con un ejemplo de cada uno.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>El procesamiento por lotes procesa grandes volúmenes de datos sin interacción del usuario, normalmente según un calendario. Algunos ejemplos son el cierre mensual y el cálculo de nómina.</p>
+
+<p>El procesamiento en línea permite que el usuario interactúe con el sistema y reciba una respuesta en segundos. Una consulta de saldo en un cajero automático es un ejemplo.</p>
+</details>
+
+<h3 id="exercício-82-">Ejercicio 8.2 ★</h3>
+
+<p>¿En qué se diferencia un conjunto de datos <strong>secuencial</strong> de uno <strong>particionado (PDS)</strong>? ¿Cómo se identifica un miembro de un PDS?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>Un conjunto de datos secuencial es una colección de registros. Un <strong>PDS</strong> es una biblioteca que contiene miembros, cada uno como un archivo independiente. Especifica el miembro entre paréntesis después del nombre del conjunto de datos, por ejemplo, <code>USUARIO.COBOL.FONTE(CLIENTES)</code>.</p>
+</details>
+
+<h3 id="exercício-83-">Ejercicio 8.3 ★</h3>
+
+<p>¿Qué herramienta muestra la salida y el código de retorno de un job? ¿Qué DD debes revisar primero si falla?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>Usa <strong>SDSF</strong>. Si falla un job, revisa <code>JESMSGLG</code>, <code>JESJCL</code> y la salida del programa en <code>SYSOUT</code> o <code>SYSPRINT</code>.</p>
+</details>
+
+<h3 id="exercício-84-">Ejercicio 8.4 ★</h3>
+
+<p>¿Cuál es el tamaño máximo del nombre de un conjunto de datos y de cada calificador?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>El nombre completo puede tener hasta <strong>44 caracteres</strong>. Cada calificador puede tener hasta <strong>8 caracteres</strong>, separados por puntos.</p>
+</details>
+
+<hr>
+
+<h2 id="9-jcl">9. JCL</h2>
+
+<h3 id="exercício-91-">Ejercicio 9.1 ★</h3>
+
+<p>Escribe JCL para ejecutar <code>CLIENTES</code> desde la biblioteca de carga <code>USUARIO.COBOL.LOAD</code>. Lee <code>USUARIO.CLIENTES.DADOS</code> mediante DD <code>ENTRADA</code> y envía la salida a la cola de impresión mediante DD <code>SYSOUT</code>.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-jcl">//MEUJOB   JOB (ACCT),'EXECUTA CLIENTES',CLASS=A,MSGCLASS=X,
+//             NOTIFY=&amp;SYSUID
+//PASSO01  EXEC PGM=CLIENTES
+//STEPLIB  DD DSN=USUARIO.COBOL.LOAD,DISP=SHR
+//ENTRADA  DD DSN=USUARIO.CLIENTES.DADOS,DISP=SHR
+//SYSOUT   DD SYSOUT=*
+</code></pre>
+</details>
+
+<h3 id="exercício-92-">Ejercicio 9.2 ★★</h3>
+
+<p>Completa el JCL para crear un conjunto de datos de salida llamado <code>USUARIO.CLIENTES.RELAT</code>. Usa registros de bloques fijos de 80 bytes, cinco pistas primarias y cinco secundarias. Cataloga el conjunto de datos si la ejecución tiene éxito y elimínalo si falla.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-jcl">//SAIDA    DD DSN=USUARIO.CLIENTES.RELAT,
+//             DISP=(NEW,CATLG,DELETE),
+//             SPACE=(TRK,(5,5),RLSE),
+//             RECFM=FB,LRECL=80
+</code></pre>
+</details>
+
+<h3 id="exercício-93-">Ejercicio 9.3 ★</h3>
+
+<p>¿Qué función cumple cada una de las instrucciones <code>JOB</code>, <code>EXEC</code> y <code>DD</code>?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<ul>
+  <li><code>JOB</code> identifica e inicia el job.</li>
+  <li><code>EXEC</code> define un paso y selecciona el programa (<code>PGM=</code>) o el procedimiento que se ejecutará.</li>
+  <li><code>DD</code> describe un conjunto de datos que usa el paso.</li>
+</ul>
+</details>
+
+<h3 id="exercício-94-">Ejercicio 9.4 ★★</h3>
+
+<p>Escribe un job de dos pasos. Ejecuta el segundo paso (<code>PGM=RELATORIO</code>) solo cuando el primer paso (<code>PGM=CLIENTES</code>) devuelve <code>0</code>. Usa <code>IF/THEN/ELSE</code>.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-jcl">//MEUJOB   JOB (ACCT),'DOIS PASSOS',CLASS=A,MSGCLASS=X
+//PASSO01  EXEC PGM=CLIENTES
+//STEPLIB  DD DSN=USUARIO.COBOL.LOAD,DISP=SHR
+//SYSOUT   DD SYSOUT=*
+//TESTA    IF (PASSO01.RC = 0) THEN
+//PASSO02    EXEC PGM=RELATORIO
+//STEPLIB    DD DSN=USUARIO.COBOL.LOAD,DISP=SHR
+//SYSOUT     DD SYSOUT=*
+//         ENDIF
+</code></pre>
+</details>
+
+<h3 id="exercício-95-">Ejercicio 9.5 ★★</h3>
+
+<p>¿Qué significan los códigos ABEND <code>S806</code>, <code>S0C7</code> y <code>SB37</code>?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<ul>
+  <li><code>S806</code>: no se encontró el módulo de carga. Comprueba <code>STEPLIB</code> o <code>JOBLIB</code>.</li>
+  <li><code>S0C7</code>: excepción de datos, causada a menudo por datos numéricos no válidos.</li>
+  <li><code>SB37</code>: el conjunto de datos de salida se quedó sin espacio.</li>
+</ul>
+</details>
+
+<h3 id="exercício-96-">Ejercicio 9.6 ★★★</h3>
+
+<p>En el programa COBOL siguiente, ¿qué nombre debe tener el DD en JCL?</p>
+
+<pre><code class="language-cobol">           SELECT ARQ-VENDAS ASSIGN TO VENDAS.
+</code></pre>
+
+<p>Escribe la línea DD que apunte al conjunto de datos <code>USUARIO.VENDAS.MENSAL</code>.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>Usa el nombre DD indicado por <code>ASSIGN TO</code>, que es <code>VENDAS</code> en este caso.</p>
+
+<pre><code class="language-jcl">//VENDAS   DD DSN=USUARIO.VENDAS.MENSAL,DISP=SHR
+</code></pre>
+</details>
+
+<hr>
+
+<h2 id="10-cics">10. CICS</h2>
+
+<h3 id="exercício-101-">Ejercicio 10.1 ★</h3>
+
+<p>Explica la diferencia entre una transacción, un programa y una tarea en CICS.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<ul>
+  <li><strong>Transacción:</strong> unidad de trabajo identificada por un ID de transacción (TRANSID) de hasta cuatro caracteres.</li>
+  <li><strong>Programa:</strong> código ejecutable asociado a la transacción.</li>
+  <li><strong>Tarea:</strong> una ejecución de una transacción para un usuario específico.</li>
+</ul>
+</details>
+
+<h3 id="exercício-102-">Ejercicio 10.2 ★</h3>
+
+<p>¿Qué comando debe terminar un programa CICS en lugar de <code class="language-plaintext highlighter-rouge">STOP RUN</code>?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">           EXEC CICS RETURN
+           END-EXEC
+</code></pre>
+</details>
+
+<h3 id="exercício-103-">Ejercicio 10.3 ★★</h3>
+
+<p>Explica por qué se prefiere el modelo seudoconversacional y cómo utiliza la COMMAREA.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>En el modelo seudoconversacional, la tarea CICS termina después de enviar la pantalla. Así libera memoria y otros recursos mientras el usuario escribe, lo que permite que más usuarios trabajen simultáneamente. La <strong>COMMAREA</strong> transporta el estado que debe utilizar la siguiente tarea.</p>
+</details>
+
+<h3 id="exercício-104-">Ejercicio 10.4 ★★</h3>
+
+<p>¿Cómo puede detectar el programa la primera ejecución de una transacción? Escribe la comprobación en COBOL.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p>Comprueba la longitud de la COMMAREA recibida. Si es cero, se trata de la primera ejecución.</p>
+
+<pre><code class="language-cobol">           IF EIBCALEN = 0
+               PERFORM PRIMEIRA-VEZ
+           ELSE
+               PERFORM PROCESSA-RESPOSTA
+           END-IF
+</code></pre>
+</details>
+
+<h3 id="exercício-105-">Ejercicio 10.5 ★★</h3>
+
+<p>Escribe el comando CICS que lea un registro de <code>CLIENTES</code> con la clave <code>WS-CODIGO</code> y lo guarde en <code>WS-REG-CLIENTE</code>. Indica cómo gestionar <code>NOTFND</code>.</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<pre><code class="language-cobol">           EXEC CICS READ
+               FILE('CLIENTES')
+               INTO(WS-REG-CLIENTE)
+               RIDFLD(WS-CODIGO)
+               RESP(WS-RESP)
+           END-EXEC
+
+           EVALUATE WS-RESP
+               WHEN DFHRESP(NORMAL)
+                   PERFORM EXIBE-CLIENTE
+               WHEN DFHRESP(NOTFND)
+                   DISPLAY-MENSAGEM-NAO-ENCONTRADO
+               WHEN OTHER
+                   PERFORM TRATA-ERRO
+           END-EVALUATE.
+</code></pre>
+
+<p>En un programa real, puedes enviar el mensaje al usuario mediante un mapa con <code>SEND MAP</code>.</p>
+</details>
+
+<h3 id="exercício-106-">Ejercicio 10.6 ★★★</h3>
+
+<p>¿En qué se diferencian <code class="language-plaintext highlighter-rouge">EXEC CICS LINK</code> y <code class="language-plaintext highlighter-rouge">EXEC CICS XCTL</code>?</p>
+
+<details>
+<summary>Ver respuesta</summary>
+<p><code>LINK</code> llama a otro programa y el control <strong>vuelve</strong> cuando termina ese programa. <code>XCTL</code> <strong>transfiere</strong> el control a otro programa sin volver al programa que emitió el comando.</p>
+</details>
+
+<hr>
+
+<h2 id="projetos-finais">Proyectos finales</h2>
+
+<p>Cuando termines los ejercicios, intenta combinar los conceptos en proyectos más amplios:</p>
+
+<h3 id="projeto-a---folha-de-pagamento-em-lote">Proyecto A ★★ — Nómina por lotes</h3>
+
+<ol>
+  <li>Lee el archivo <code class="language-plaintext highlighter-rouge">funcionarios.dat</code> (ejercicio 5.1).</li>
+  <li>Calcula una deducción del <strong>10 %</strong> por empleado mediante el subprograma <code class="language-plaintext highlighter-rouge">CALCDESC</code>.</li>
+  <li>Escribe un registro de salida con el ID del empleado, el nombre y el sueldo neto.</li>
+  <li>Muestra la nómina bruta, las deducciones totales y la nómina neta.</li>
+</ol>
+
+<h3 id="projeto-b---cadastro-de-produtos-indexado">Proyecto B ★★★ — Catálogo de productos indexado</h3>
+
+<ol>
+  <li>Crea un archivo de productos con organización <strong>indexada</strong> por la clave <code class="language-plaintext highlighter-rouge">PROD-CODIGO</code>.</li>
+  <li>Crea un menú con opciones para agregar, buscar, actualizar, eliminar y listar productos.</li>
+  <li>Gestiona <code class="language-plaintext highlighter-rouge">FILE STATUS</code> en cada operación de archivo.</li>
+  <li>Usa el copybook <code class="language-plaintext highlighter-rouge">PRODUTO.cpy</code> (ejercicio 6.4).</li>
+</ol>
+
+<h3 id="projeto-c---job-completo">Proyecto C ★★★ — Job por lotes completo</h3>
+
+<p>Escribe JCL para realizar los pasos siguientes:</p>
+
+<ol>
+  <li>Usa <code class="language-plaintext highlighter-rouge">IEFBR14</code> para eliminar la salida de la ejecución anterior.</li>
+  <li>Ordena el archivo de entrada con <code class="language-plaintext highlighter-rouge">SORT</code>.</li>
+  <li>Ejecuta el programa COBOL del proyecto A con el archivo ordenado.</li>
+  <li>Copia la salida al conjunto de datos final solo si el programa devuelve <code class="language-plaintext highlighter-rouge">0</code>.</li>
+</ol>
+
+<hr>
+
+<h2 id="próximos-passos">Siguientes pasos</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/es/programacao/cobol/fundamentos.html" | relative_url }}">
+    <span class="wiki-topic-title">Repasar los fundamentos</span>
+    <span class="wiki-topic-description">Repasa los conceptos del inicio de la ruta de aprendizaje.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/programacao/cobol/gnucobol.html" | relative_url }}">
+    <span class="wiki-topic-title">GnuCOBOL</span>
+    <span class="wiki-topic-description">Prepara tu entorno de prácticas para resolver los ejercicios.</span>
+  </a>
+
+  <a class="wiki-topic" href="{{ "/es/programacao/cobol/" | relative_url }}">
+    <span class="wiki-topic-title">Volver a COBOL</span>
+    <span class="wiki-topic-description">Vuelve a la descripción general y a la ruta de aprendizaje.</span>
+  </a>
+
+</div>

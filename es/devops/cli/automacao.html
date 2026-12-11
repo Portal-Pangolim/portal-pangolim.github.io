@@ -1,0 +1,72 @@
+---
+layout: default
+title: Automatización con CLI
+
+description: Crea scripts de Bash y PowerShell con validación, manejo de errores, JSON y registros.
+lang: es
+translation_of: /devops/cli/automacao.html
+permalink: /es/devops/cli/automacao.html
+---
+<h1 id="automação-com-cli">Automatización con CLI</h1>
+
+<h2 id="neste-guia">En esta guía</h2>
+<ul>
+  <li><a href="#principios">Principios</a></li>
+  <li><a href="#variaveis-condicionais-e-loops">Variables, condicionales y bucles</a></li>
+  <li><a href="#erros-e-logs">Errores y registros</a></li>
+  <li><a href="#manipulacao-de-json">Manejo de JSON</a></li>
+  <li><a href="#testes-e-workflows">Pruebas y workflows</a></li>
+  <li><a href="#integracao-cicd">Integración de CI/CD</a></li>
+</ul>
+
+<h2 id="principios">Principios</h2>
+<p>Automatiza tareas que comprendas. Define las entradas, los requisitos previos, el resultado esperado y los pasos de recuperación. Prefiere operaciones idempotentes, valida los valores y registra información útil sin exponer secretos. Prueba la automatización en un entorno de laboratorio antes de usarla en un entorno compartido.</p>
+
+<h2 id="variaveis-condicionais-e-loops">Variables, condicionales y bucles</h2>
+<p><strong>Bash:</strong> <code class="language-plaintext highlighter-rouge">set -Eeuo pipefail</code> ayuda a detener el script ante fallos no controlados. Algunos comandos devuelven un código distinto de cero en situaciones esperadas, como cuando grep no encuentra coincidencias. Trata esos casos de forma explícita.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-Eeuo</span> pipefail
+<span class="nv">ambiente</span><span class="o">=</span><span class="s2">"staging"</span>
+<span class="o">[[</span> <span class="s2">"</span><span class="nv">$ambiente</span><span class="s2">"</span> <span class="o">==</span> <span class="s2">"staging"</span> <span class="o">]]</span> <span class="o">||</span> <span class="o">&#123;</span> <span class="nb">echo</span> <span class="s2">"Ambiente não permitido"</span> <span class="o">&gt;</span>&amp;2<span class="p">;</span> <span class="nb">exit </span>2<span class="p">;</span> <span class="o">}</span>
+<span class="k">for </span>arquivo <span class="k">in</span> ./config/<span class="k">*</span>.json<span class="p">;</span> <span class="k">do</span>
+  <span class="o">[[</span> <span class="nt">-f</span> <span class="s2">"</span><span class="nv">$arquivo</span><span class="s2">"</span> <span class="o">]]</span> <span class="o">||</span> <span class="k">continue
+  </span>jq empty <span class="s2">"</span><span class="nv">$arquivo</span><span class="s2">"</span> <span class="o">||</span> <span class="o">&#123;</span> <span class="nb">echo</span> <span class="s2">"JSON inválido: </span><span class="nv">$arquivo</span><span class="s2">"</span> <span class="o">&gt;</span>&amp;2<span class="p">;</span> <span class="nb">exit </span>1<span class="p">;</span> <span class="o">}</span>
+<span class="k">done
+</span><span class="nb">echo</span> <span class="s2">"Validação concluída para </span><span class="nv">$ambiente</span><span class="s2">"</span>
+</code></pre></div></div>
+<p><strong>PowerShell:</strong> <code class="language-plaintext highlighter-rouge">$ErrorActionPreference = 'Stop'</code> detiene la ejecución cuando fallan los cmdlets. Comprueba <code class="language-plaintext highlighter-rouge">$LASTEXITCODE</code> después de ejecutar programas nativos.</p>
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="bp">$Error</span><span class="n">ActionPreference</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Stop'</span><span class="w">
+</span><span class="nv">$ambiente</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'staging'</span><span class="w">
+</span><span class="kr">if</span><span class="w"> </span><span class="p">(</span><span class="nv">$ambiente</span><span class="w"> </span><span class="o">-ne</span><span class="w"> </span><span class="s1">'staging'</span><span class="p">)</span><span class="w"> </span><span class="p">&#123;</span><span class="w"> </span><span class="kr">throw</span><span class="w"> </span><span class="s1">'Ambiente não permitido'</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span><span class="n">Get-ChildItem</span><span class="w"> </span><span class="o">.</span><span class="nx">\config\</span><span class="o">*.</span><span class="nf">json</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ForEach-Object</span><span class="w"> </span><span class="p">&#123;</span><span class="w">
+  </span><span class="kr">try</span><span class="w"> </span><span class="p">&#123;</span><span class="w">
+    </span><span class="n">Get-Content</span><span class="w"> </span><span class="nt">-Raw</span><span class="w"> </span><span class="bp">$_</span><span class="o">.</span><span class="nf">FullName</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ConvertFrom-Json</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Out-Null</span><span class="w">
+    </span><span class="nx">Write-Output</span><span class="w"> </span><span class="s2">"JSON válido: </span><span class="si">$(</span><span class="bp">$_</span><span class="o">.</span><span class="nf">Name</span><span class="si">)</span><span class="s2">"</span><span class="w">
+  </span><span class="p">}</span><span class="w"> </span><span class="kr">catch</span><span class="w"> </span><span class="p">&#123;</span><span class="w">
+    </span><span class="n">Write-Error</span><span class="w"> </span><span class="s2">"JSON inválido: </span><span class="si">$(</span><span class="bp">$_</span><span class="o">.</span><span class="nf">Name</span><span class="si">)</span><span class="s2">"</span><span class="w">
+    </span><span class="kr">throw</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="erros-e-logs">Errores y registros</h2>
+<p>En Bash, envía los mensajes de diagnóstico a stderr (<code class="language-plaintext highlighter-rouge">&gt;&amp;2</code>) y usa códigos de salida coherentes. En PowerShell, usa <code class="language-plaintext highlighter-rouge">Write-Error</code>/<code class="language-plaintext highlighter-rouge">throw</code> para informar de fallos. Registra la fecha y hora, el paso y un ID no confidencial. Evita <code class="language-plaintext highlighter-rouge">set -x</code> y las transcripciones que contengan secretos. Define tiempos de espera, limita los reintentos y limpia los archivos temporales con <code class="language-plaintext highlighter-rouge">trap</code> o <code class="language-plaintext highlighter-rouge">finally</code>. No repitas automáticamente operaciones no idempotentes.</p>
+
+<h2 id="manipulacao-de-json">Manejo de JSON</h2>
+<p><code class="language-plaintext highlighter-rouge">jq</code> procesa JSON en Bash. PowerShell incluye <code class="language-plaintext highlighter-rouge">ConvertFrom-Json</code> y <code class="language-plaintext highlighter-rouge">ConvertTo-Json</code>.</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>jq <span class="nt">-r</span> <span class="s1">'.items[] | select(.enabled == true) | .name'</span> resposta.json
+</code></pre></div></div>
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$dados</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Get-Content</span><span class="w"> </span><span class="nt">-Raw</span><span class="w"> </span><span class="o">.</span><span class="w">
+</span><span class="n">esposta.json</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ConvertFrom-Json</span><span class="w">
+</span><span class="nv">$dados</span><span class="o">.</span><span class="nf">items</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Where-Object</span><span class="w"> </span><span class="nx">enabled</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Select-Object</span><span class="w"> </span><span class="nt">-ExpandProperty</span><span class="w"> </span><span class="nx">name</span><span class="w">
+</span></code></pre></div></div>
+<p>Valida los datos externos antes de pasarlos a los comandos.</p>
+
+<h2 id="testes-e-workflows">Pruebas y workflows</h2>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">test
+</span>npm run build
+</code></pre></div></div>
+<p>Usa los scripts del proyecto. En PowerShell, comprueba <code class="language-plaintext highlighter-rouge">$LASTEXITCODE</code>. Supervisa GitHub Actions con <code class="language-plaintext highlighter-rouge">gh run list</code>, <code class="language-plaintext highlighter-rouge">gh run watch ID --exit-status</code> y <code class="language-plaintext highlighter-rouge">gh run view ID --log-failed</code>. Limita la frecuencia y la duración de las consultas.</p>
+
+<h2 id="integracao-cicd">Integración de CI/CD</h2>
+<p>Separa el análisis estático, las pruebas, las compilaciones y el despliegue. Limita los permisos de los tokens y proporciona los secretos mediante el mecanismo protegido del pipeline. Exige aprobación para los despliegues en producción e identifica el destino. Consulta <a href="{{ "/es/devops/cicd/" | relative_url }}">CI/CD</a> y las guías de <a href="{{ "/es/devops/cli/github-cli.html" | relative_url }}">GitHub CLI</a>, <a href="{{ "/es/devops/cli/firebase-cli.html" | relative_url }}">Firebase</a> y <a href="{{ "/es/devops/cli/cloudflare-cli.html" | relative_url }}">Wrangler</a>.</p>
