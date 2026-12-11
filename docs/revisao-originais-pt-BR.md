@@ -29,7 +29,7 @@
 - `linux/seguranca/ssh/ssh-acesso-via-nome.md`. O texto diz que Windows não inclui mDNS e requer Bonjour. O suporte nativo existe desde Windows 10 1703. Outros mecanismos podem resolver nomes curtos, conforme a rede.
 - `monitoramento/zabbix/hsc-mailinspector.md`. O sumário aparece como item sem links no original.
 - `nutanix/volumes/configurando-volumes-nutanix.md`. Os requisitos de portas precisam de direção, endpoints e escopo de versão e implantação.
-- `nutanix/clone/configuracao-vm-apos-clone.md`. A sanitização da máquina clonada ainda exige revisão humana, conforme o aviso existente.
+- `nutanix/clone/configuracao-vm-apos-clone.md`. A pendência de proveniência F4-025 foi resolvida na Fase 4: nomes, domínio e IPs não confirmados foram substituídos nas três versões por exemplos fictícios de documentação; detalhes e referências constam no inventário F4.
 
 ## Lote 004
 
@@ -122,10 +122,11 @@ O inventário consolidado contém 64 achados F4-001–F4-064 em 43 artigos PT-BR
 
 As correções cobrem segurança operacional e firewall, Kubernetes, Git/CI, NFS/DNS/SSH, COBOL/JCL, HTML/CSS/Markdown, Windows/Cntlm, Nmap e exemplos de rede. `docs/phase4-correcoes-tecnicas.csv` registra correção, referências técnicas, validação e resíduos por ID; os CSVs EN/ES também apontam os achados da Fase 4 para os artigos afetados.
 
+F4-025 foi resolvida após substituir os dados de proveniência não confirmada nas versões PT-BR, EN e ES. O exemplo agora usa `vm-clone-01.example.com` e a rede reservada `192.0.2.0/24` com máscara `255.255.255.0`, VM `192.0.2.100`, gateway `192.0.2.1` e DNS `192.0.2.53`/`192.0.2.54`; todos os valores estão identificados como fictícios e não operacionais.
+
 ### Resíduos documentados
 
 - F4-024: a utilização de TCP/3205 depende da versão e da integração Nutanix implantadas; confirmar a matriz de portas local antes de aplicar a regra.
-- F4-025: a sanitização de nomes e endereços de proveniência não confirmada exige revisão humana antes de publicar ou reutilizar o procedimento.
 - F4-033/F4-034: substituir os placeholders de firewall pelos IPs, zonas e redes administrativas/proxies autorizados no ambiente real.
 - F4-041: o restante da última linha da matriz Nmap não está no histórico recuperável e não foi reconstruído.
 - F4-047: a razão para a antiga ausência da seção 2 do artigo WatchGuard não foi inferida; a numeração foi ajustada e os IDs/hrefs legados preservados.
@@ -143,4 +144,4 @@ As correções cobrem segurança operacional e firewall, Kubernetes, Git/CI, NFS
 
 A remoção recursiva dos resíduos temporários previamente acumulados foi bloqueada pela proteção do ambiente. A pendência foi registrada e não interrompeu a fase. `.tmp/main-baseline`, `.tmp/phase2-source` e `.tmp/argos-model` permanecem preservados. Os artefatos de build, navegador e da suíte `npm test` desta validação permanecem isolados sob `.tmp/` e aguardam limpeza quando a remoção estiver disponível.
 
-Os sete diretórios temporários desta validação são `.tmp/phase4-validation-final`, `.tmp/phase4-browser-final`, `.tmp/phase4-validation-final-2`, `.tmp/phase4-browser-final-2`, `.tmp/editorial-build-fyTnlV`, `.tmp/editorial-build-gHBlrN` e `.tmp/editorial-build-Nl0aEp`. A tentativa de remover o arquivo auxiliar `.tmp/phase4-pr-body.md` usado para criar o PR também foi bloqueada pela proteção do ambiente; ele permanece na pendência de limpeza.
+Os sete diretórios temporários da validação anterior são `.tmp/phase4-validation-final`, `.tmp/phase4-browser-final`, `.tmp/phase4-validation-final-2`, `.tmp/phase4-browser-final-2`, `.tmp/editorial-build-fyTnlV`, `.tmp/editorial-build-gHBlrN` e `.tmp/editorial-build-Nl0aEp`. A tentativa de remover o arquivo auxiliar `.tmp/phase4-pr-body.md` usado para criar o PR também foi bloqueada pela proteção do ambiente; ele permanece na pendência de limpeza. A validação F4-025 criou `.tmp/editorial-build-EAE5Ul`, `.tmp/editorial-build-o0VINV`, `.tmp/phase4-f4025-validation` e `.tmp/phase4-f4025-browser`; os artefatos permanecem isolados em `.tmp/` e não houve nova tentativa de remoção.
