@@ -1,0 +1,282 @@
+---
+layout: default
+description: Renovar el certificado SSL de la wiki de Example Company y verificar los archivos del certificado y el servicio Nginx.
+title: Actualización del certificado SSL de la wiki de Example Company
+lang: es
+translation_of: /linux/seguranca/ssl/atualizarSSLwiki.html
+permalink: /es/linux/seguranca/ssl/atualizarSSLwiki.html
+---
+<h1 class="no_toc" id="atualização-de-certificado-ssl-da-wiki-da-empresa-exemplo-wikijs--docker--nginx">Actualizar el certificado SSL de la wiki de Example Company (Wiki.js + Docker + Nginx)</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objetivo</a></li>
+  <li><a href="#ambiente" id="markdown-toc-ambiente">Entorno</a></li>
+  <li><a href="#1-verificar-validade-do-certificado-atual" id="markdown-toc-1-verificar-validade-do-certificado-atual">1. Comprobar cuándo vence el certificado actual</a></li>
+  <li><a href="#2-localizar-novo-certificado" id="markdown-toc-2-localizar-novo-certificado">2. Localizar el certificado nuevo</a></li>
+  <li><a href="#3-validar-se-certificado-e-chave-correspondem" id="markdown-toc-3-validar-se-certificado-e-chave-correspondem">3. Comprobar que el certificado corresponde a la clave privada</a></li>
+  <li><a href="#4-realizar-backup-do-certificado-atual" id="markdown-toc-4-realizar-backup-do-certificado-atual">4. Hacer una copia de seguridad del certificado y la clave actuales</a></li>
+  <li><a href="#5-atualizar-arquivos" id="markdown-toc-5-atualizar-arquivos">5. Actualizar los archivos</a></li>
+  <li><a href="#6-validar-configura%C3%A7%C3%A3o-do-nginx" id="markdown-toc-6-validar-configuração-do-nginx">6. Validar la configuración de Nginx</a></li>
+  <li><a href="#7-recarregar-nginx" id="markdown-toc-7-recarregar-nginx">7. Recargar Nginx</a></li>
+  <li><a href="#8-validar-novo-certificado-publicado" id="markdown-toc-8-validar-novo-certificado-publicado">8. Inspeccionar el certificado que sirve Nginx</a></li>
+  <li><a href="#9-verificar-cadeia-de-certifica%C3%A7%C3%A3o" id="markdown-toc-9-verificar-cadeia-de-certificação">9. Comprobar la cadena de certificados</a></li>
+  <li><a href="#troubleshooting" id="markdown-toc-troubleshooting">Solución de problemas</a>    <ul>
+      <li><a href="#certificado-e-chave-incompat%C3%ADveis" id="markdown-toc-certificado-e-chave-incompatíveis">El certificado y la clave privada no coinciden</a></li>
+      <li><a href="#certificado-expirado" id="markdown-toc-certificado-expirado">El certificado venció</a></li>
+      <li><a href="#navegador-exibindo-inseguro" id="markdown-toc-navegador-exibindo-inseguro">El navegador indica que el sitio no es seguro</a></li>
+    </ul>
+  </li>
+  <li><a href="#evid%C3%AAncia-de-sucesso" id="markdown-toc-evidência-de-sucesso">Confirmar la disponibilidad del servicio y verificar el certificado</a></li>
+</ul>
+
+<hr>
+<h3 id="objetivo">Objetivo</h3>
+
+<p>Actualiza el certificado SSL de la wiki de Example Company (<code class="language-plaintext highlighter-rouge">wiki.corp.example.com</code>). La wiki se ejecuta en contenedores Docker detrás de un proxy inverso Nginx.</p>
+
+<hr>
+
+<h2 id="ambiente">Entorno</h2>
+
+<p>Servidor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>srv-wiki01.corp.example.com
+</code></pre></div></div>
+
+<p>Contenedores:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>wikijs_nginx
+wikijs
+wikijs_db
+</code></pre></div></div>
+
+<p>Archivos de certificado de Nginx:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/opt/wikijs/certs/wiki.crt
+/opt/wikijs/certs/wiki.key
+</code></pre></div></div>
+
+<p>Mapeo de volúmenes de Docker:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/opt/wikijs/certs:/etc/nginx/certs:ro
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="1-verificar-validade-do-certificado-atual">1. Comprobar cuándo vence el certificado actual</h2>
+
+<p>Ejecuta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec</span> <span class="nt">-it</span> wikijs_nginx openssl x509 <span class="se">\</span>
+<span class="nt">-in</span> /etc/nginx/certs/wiki.crt <span class="se">\</span>
+<span class="nt">-noout</span> <span class="nt">-dates</span> <span class="nt">-issuer</span> <span class="nt">-subject</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>notBefore=Jan 1 00:00:00 2025 GMT
+notAfter=Dec 31 23:59:59 2025 GMT
+subject=CN=*.corp.example.com
+issuer=GlobalSign RSA OV SSL CA 2018
+</code></pre></div></div>
+
+<p>Reemplaza el certificado si ya pasó la fecha <code class="language-plaintext highlighter-rouge">notAfter</code>.</p>
+
+<hr>
+
+<h2 id="2-localizar-novo-certificado">2. Localizar el certificado nuevo</h2>
+
+<p>Ejemplo de directorio proporcionado por el equipo responsable del certificado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/tmp/cert2026
+</code></pre></div></div>
+
+<p>Contenido:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0_Empresa_Exemplo_OrganizationSSL_2026.cer
+cadeia_completa_globalsign.pem
+corp.example.com.pem
+empresa_exemplo_certificado_2026.key
+</code></pre></div></div>
+
+<p>Comprueba la vigencia:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl x509 <span class="se">\</span>
+<span class="nt">-in</span> /tmp/cert2026/corp.example.com.pem <span class="se">\</span>
+<span class="nt">-noout</span> <span class="nt">-dates</span> <span class="nt">-subject</span> <span class="nt">-issuer</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>notBefore=Jan 1 00:00:00 2026 GMT
+notAfter=Dec 31 23:59:59 2026 GMT
+subject=CN=*.corp.example.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-validar-se-certificado-e-chave-correspondem">3. Comprobar que el certificado corresponde a la clave privada</h2>
+
+<p>Calcula el hash del módulo RSA del certificado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl x509 <span class="nt">-noout</span> <span class="nt">-modulus</span> <span class="se">\</span>
+<span class="nt">-in</span> /tmp/cert2026/corp.example.com.pem | openssl md5
+</code></pre></div></div>
+
+<p>Calcula el hash del módulo RSA de la clave privada:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl rsa <span class="nt">-noout</span> <span class="nt">-modulus</span> <span class="se">\</span>
+<span class="nt">-in</span> /tmp/cert2026/empresa_exemplo_certificado_2026.key | openssl md5
+</code></pre></div></div>
+
+<p>Los hashes de ambos módulos deben coincidir.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>MD5(stdin)= 0123456789abcdef0123456789abcdef
+MD5(stdin)= 0123456789abcdef0123456789abcdef
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-realizar-backup-do-certificado-atual">4. Hacer una copia de seguridad del certificado y la clave actuales</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> /opt/wikijs/certs
+
+<span class="nb">cp </span>wiki.crt wiki.crt.bkp-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>
+<span class="nb">cp </span>wiki.key wiki.key.bkp-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-atualizar-arquivos">5. Actualizar los archivos</h2>
+
+<p>Reemplaza el certificado y la clave actuales:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp</span> /tmp/cert2026/corp.example.com.pem <span class="se">\</span>
+/opt/wikijs/certs/wiki.crt
+
+<span class="nb">cp</span> /tmp/cert2026/empresa_exemplo_certificado_2026.key <span class="se">\</span>
+/opt/wikijs/certs/wiki.key
+</code></pre></div></div>
+
+<p>Ajusta los permisos si es necesario:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>644 /opt/wikijs/certs/wiki.crt
+<span class="nb">chmod </span>600 /opt/wikijs/certs/wiki.key
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="6-validar-configuração-do-nginx">6. Validar la configuración de Nginx</h2>
+
+<p>Ejecuta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec </span>wikijs_nginx nginx <span class="nt">-t</span>
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>syntax is ok
+test is successful
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-recarregar-nginx">7. Recargar Nginx</h2>
+
+<p>Recarga Nginx sin reiniciar los contenedores:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec </span>wikijs_nginx nginx <span class="nt">-s</span> reload
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="8-validar-novo-certificado-publicado">8. Inspeccionar el certificado que sirve Nginx</h2>
+
+<p>Ejecuta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl s_client <span class="se">\</span>
+<span class="nt">-connect</span> wiki.corp.example.com:443 <span class="se">\</span>
+&lt;/dev/null 2&gt;/dev/null | <span class="se">\</span>
+openssl x509 <span class="nt">-noout</span> <span class="nt">-dates</span> <span class="nt">-subject</span>
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>notBefore=Jan 1 00:00:00 2026 GMT
+notAfter=Dec 31 23:59:59 2026 GMT
+subject=CN=*.corp.example.com
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-verificar-cadeia-de-certificação">9. Comprobar la cadena de certificados</h2>
+
+<p>Ejecuta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl s_client <span class="se">\</span>
+<span class="nt">-connect</span> wiki.corp.example.com:443 <span class="se">\</span>
+<span class="nt">-servername</span> wiki.corp.example.com
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Verify return code: 0 (ok)
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="troubleshooting">Solución de problemas</h2>
+
+<h3 id="certificado-e-chave-incompatíveis">El certificado y la clave privada no coinciden</h3>
+
+<p>Error:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>certificate and private key do not match
+</code></pre></div></div>
+
+<p>Vuelve a comparar los hashes MD5 de los módulos RSA.</p>
+
+<hr>
+
+<h3 id="certificado-expirado">El certificado venció</h3>
+
+<p>Comprueba:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl x509 <span class="nt">-in</span> wiki.crt <span class="nt">-noout</span> <span class="nt">-dates</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="navegador-exibindo-inseguro">El navegador indica que el sitio no es seguro</h3>
+
+<p>Comprueba lo siguiente:</p>
+
+<ul>
+  <li>El servidor presenta el certificado actualizado.</li>
+  <li>El servidor presenta la cadena completa de certificados de GlobalSign.</li>
+  <li>Se borró la caché del navegador.</li>
+  <li>La página HTTPS no carga contenido mixto mediante HTTP.</li>
+</ul>
+
+<hr>
+
+<h2 id="evidência-de-sucesso">Confirmar la disponibilidad del servicio y verificar el certificado</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-kI</span> https://wiki.corp.example.com
+</code></pre></div></div>
+
+<p>Respuesta HTTP esperada. Esta solicitud omite la verificación del certificado mediante <code class="language-plaintext highlighter-rouge">-k</code>.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTTP/1.1 200 OK
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>openssl s_client <span class="nt">-connect</span> wiki.corp.example.com:443
+</code></pre></div></div>
+
+<p>Resultado esperado de la verificación del certificado. Inspecciona el estado indicado y confirma que el certificado cubra el nombre de host.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Verify return code: 0 (ok)
+</code></pre></div></div>

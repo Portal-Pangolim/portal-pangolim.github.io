@@ -1,0 +1,240 @@
+---
+layout: default
+description: Configuración del acceso SSH por nombre, con resolución de nombres de host y verificación de la conexión.
+title: Acceder a máquinas virtuales de VirtualBox por nombre
+lang: es
+translation_of: /linux/seguranca/ssh/ssh-acesso-via-nome.html
+permalink: /es/linux/seguranca/ssh/ssh-acesso-via-nome.html
+---
+<h1 class="no_toc" id="acessando-vms-do-virtualbox-via-ssh-por-nome-em-vez-de-ip">Acceder a máquinas virtuales de VirtualBox por SSH mediante su nombre (en lugar de la IP)</h1>
+
+<p>Este tutorial explica cómo configurar máquinas virtuales con Rocky/RHEL/CentOS/Fedora para acceder a ellas por SSH mediante un nombre fácil de recordar (<code class="language-plaintext highlighter-rouge">vm-01.local</code>) en lugar de una IP, usando <strong>mDNS/Avahi</strong>. También presenta una alternativa con <code class="language-plaintext highlighter-rouge">~/.ssh/config</code> y pasos para diagnosticar problemas cuando mDNS no funciona.</p>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#o-que-%C3%A9-o-avahi" id="markdown-toc-o-que-é-o-avahi">¿Qué es Avahi?</a></li>
+  <li><a href="#pr%C3%A9-requisitos" id="markdown-toc-pré-requisitos">Requisitos previos</a></li>
+  <li><a href="#1-instalar-o-avahi-na-vm" id="markdown-toc-1-instalar-o-avahi-na-vm">1. Instalar Avahi en la máquina virtual</a>    <ul>
+      <li><a href="#debianubuntu" id="markdown-toc-debianubuntu">Debian/Ubuntu</a></li>
+      <li><a href="#rhel--centos--rocky--alma--fedora" id="markdown-toc-rhel--centos--rocky--alma--fedora">RHEL / CentOS / Rocky / Alma / Fedora</a></li>
+    </ul>
+  </li>
+  <li><a href="#2-habilitar-e-iniciar-o-servi%C3%A7o" id="markdown-toc-2-habilitar-e-iniciar-o-serviço">2. Habilitar e iniciar el servicio</a></li>
+  <li><a href="#3-definirchecar-o-hostname" id="markdown-toc-3-definirchecar-o-hostname">3. Establecer y comprobar el nombre de host</a></li>
+  <li><a href="#4-firewall-se-aplic%C3%A1vel" id="markdown-toc-4-firewall-se-aplicável">4. Firewall (si corresponde)</a></li>
+  <li><a href="#5-acessar-a-partir-do-host" id="markdown-toc-5-acessar-a-partir-do-host">5. Acceder desde el equipo anfitrión</a>    <ul>
+      <li><a href="#testar-resolu%C3%A7%C3%A3o-de-nome" id="markdown-toc-testar-resolução-de-nome">Probar la resolución de nombres</a></li>
+      <li><a href="#conectar-via-ssh" id="markdown-toc-conectar-via-ssh">Conectarse mediante SSH</a></li>
+      <li><a href="#observa%C3%A7%C3%B5es-por-sistema-operacional-do-host" id="markdown-toc-observações-por-sistema-operacional-do-host">Notas según el sistema operativo anfitrión</a></li>
+    </ul>
+  </li>
+  <li><a href="#alternativa-ssh-config-funciona-com-qualquer-modo-de-rede" id="markdown-toc-alternativa-ssh-config-funciona-com-qualquer-modo-de-rede">Alternativa: configuración de SSH (funciona con cualquier modo de red)</a>    <ul>
+      <li><a href="#se-a-vm-estiver-em-modo-nat" id="markdown-toc-se-a-vm-estiver-em-modo-nat">Si la máquina virtual está en modo NAT</a></li>
+    </ul>
+  </li>
+  <li><a href="#troubleshooting-mdns-funciona-em-uma-vm-mas-n%C3%A3o-em-outra" id="markdown-toc-troubleshooting-mdns-funciona-em-uma-vm-mas-não-em-outra">Solución de problemas: mDNS funciona en una VM, pero no en otra</a>    <ul>
+      <li><a href="#1-confirme-que-incluiu-o-local" id="markdown-toc-1-confirme-que-incluiu-o-local">1. Incluir <code class="language-plaintext highlighter-rouge">.local</code></a></li>
+      <li><a href="#2-teste-a-conectividade-b%C3%A1sica-por-ip" id="markdown-toc-2-teste-a-conectividade-básica-por-ip">2. Probar la conectividad básica por IP</a></li>
+      <li><a href="#3-teste-a-resolu%C3%A7%C3%A3o-localmente-dentro-da-pr%C3%B3pria-vm" id="markdown-toc-3-teste-a-resolução-localmente-dentro-da-própria-vm">3. Probar la resolución local dentro de la propia VM</a></li>
+      <li><a href="#4-restrinja-o-avahi-%C3%A0-interface-de-rede-correta" id="markdown-toc-4-restrinja-o-avahi-à-interface-de-rede-correta">4. Limitar Avahi a la interfaz de red correcta</a></li>
+    </ul>
+  </li>
+  <li><a href="#resumo-r%C3%A1pido" id="markdown-toc-resumo-rápido">Resumen rápido</a></li>
+</ul>
+
+<hr>
+<h2 id="o-que-é-o-avahi">¿Qué es Avahi?</h2>
+
+<p><strong>Avahi</strong> es una implementación de código abierto de <strong>mDNS/DNS-SD</strong> para Linux. Ofrece una funcionalidad <em>Zeroconf</em> comparable a <em>Bonjour</em> de Apple. Permite que un equipo anuncie automáticamente su nombre y sus servicios en la red local sin necesitar un servidor DNS central; de ahí el nombre «redes de configuración cero».</p>
+
+<p>En la práctica, esto permite acceder a una VM Linux mediante un nombre como <code class="language-plaintext highlighter-rouge">vm-01.local</code> en lugar de una IP, incluso en redes sin DNS interno. Avahi escucha solicitudes multicast en el puerto <code class="language-plaintext highlighter-rouge">5353/UDP</code> y responde con la IP correspondiente al nombre de host, igual que Bonjour en macOS. LLMNR de Windows es un protocolo de resolución local de nombres distinto.</p>
+
+<hr>
+
+<h2 id="pré-requisitos">Requisitos previos</h2>
+
+<ul>
+  <li>Una VM con <strong>Adaptador puente</strong> en VirtualBox (necesita una dirección IP de la red local; mDNS no atraviesa NAT).</li>
+  <li>Acceso como root o mediante sudo en la VM.</li>
+  <li>Un equipo anfitrión con Windows, macOS o Linux.</li>
+</ul>
+
+<blockquote>
+  <p>Si tu VM usa <strong>NAT</strong>, ve directamente a la sección <a href="#alternativa-ssh-config-funciona-com-qualquer-modo-de-rede">Alternativa: configuración de SSH</a>.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="1-instalar-o-avahi-na-vm">1. Instalar Avahi en la máquina virtual</h2>
+
+<h3 id="debianubuntu">Debian/Ubuntu</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>apt update
+<span class="nb">sudo </span>apt <span class="nb">install </span>avahi-daemon
+</code></pre></div></div>
+
+<h3 id="rhel--centos--rocky--alma--fedora">RHEL / CentOS / Rocky / Alma / Fedora</h3>
+<p>En las distribuciones basadas en RHEL, el paquete se llama <code class="language-plaintext highlighter-rouge">avahi</code> (en lugar de <code class="language-plaintext highlighter-rouge">avahi-daemon</code>):</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install </span>avahi avahi-tools
+</code></pre></div></div>
+
+<p>Si el administrador de paquetes no lo encuentra, comprueba el nombre del paquete en el repositorio:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf search avahi
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-habilitar-e-iniciar-o-serviço">2. Habilitar e iniciar el servicio</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl <span class="nb">enable</span> <span class="nt">--now</span> avahi-daemon
+</code></pre></div></div>
+
+<p>Verifica que el servicio se haya iniciado correctamente:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status avahi-daemon
+</code></pre></div></div>
+<p>El estado debe mostrar <code class="language-plaintext highlighter-rouge">Active: active (running)</code> y el registro debe incluir una línea similar a esta:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Server startup complete. Host name is vm-01.local.
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-definirchecar-o-hostname">3. Establecer y comprobar el nombre de host</h2>
+
+<p>El nombre publicado mediante mDNS es <code class="language-plaintext highlighter-rouge">&lt;hostname&gt;.local</code>.</p>
+
+<p>Comprueba el nombre de host actual:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">hostname</span>
+</code></pre></div></div>
+
+<p>Para elegir un nombre más fácil de recordar:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hostnamectl set-hostname minhavm
+systemctl restart avahi-daemon
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-firewall-se-aplicável">4. Firewall (si corresponde)</h2>
+
+<p>Si <code class="language-plaintext highlighter-rouge">firewalld</code> está activo en la VM, permite el tráfico mDNS (5353/udp):</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--add-service</span><span class="o">=</span>mdns <span class="nt">--permanent</span>
+firewall-cmd <span class="nt">--reload</span>
+</code></pre></div></div>
+
+<p>Si <code class="language-plaintext highlighter-rouge">firewalld</code> no está en ejecución (<code class="language-plaintext highlighter-rouge">FirewallD is not running</code>), no es necesario hacer nada aquí.</p>
+
+<hr>
+
+<h2 id="5-acessar-a-partir-do-host">5. Acceder desde el equipo anfitrión</h2>
+
+<h3 id="testar-resolução-de-nome">Probar la resolución de nombres</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping vm-01.local
+</code></pre></div></div>
+
+<h3 id="conectar-via-ssh">Conectarse mediante SSH</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh usuario@vm-01.local
+</code></pre></div></div>
+
+<h3 id="observações-por-sistema-operacional-do-host">Notas según el sistema operativo anfitrión</h3>
+<ul>
+  <li><strong>Linux/Mac</strong>: compatibilidad nativa con mDNS; normalmente funciona sin instalar nada.</li>
+  <li><strong>Windows</strong>: <strong>mDNS nativo</strong> está disponible desde Windows 10, versión 1703, aunque las políticas del equipo y de la red pueden afectar la resolución. En sistemas anteriores se puede usar <strong>Bonjour</strong>, incluido con iTunes o disponible como «Bonjour Print Services». Añade el sufijo <code class="language-plaintext highlighter-rouge">.local</code> al comando. Por ejemplo, <code class="language-plaintext highlighter-rouge">ping vm-01</code> (sin <code class="language-plaintext highlighter-rouge">.local</code>) no usa explícitamente el sufijo mDNS.</li>
+</ul>
+
+<hr>
+
+<h2 id="alternativa-ssh-config-funciona-com-qualquer-modo-de-rede">Alternativa: configuración de SSH (funciona con cualquier modo de red)</h2>
+
+<p>Si la VM usa <strong>NAT</strong>, o si simplemente quieres un atajo que no dependa de mDNS, crea un alias en el archivo <code class="language-plaintext highlighter-rouge">~/.ssh/config</code> del equipo <strong>anfitrión</strong>:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Host minhavm
+    HostName 192.168.1.50
+    User usuario
+    Port 22
+</code></pre></div></div>
+
+<p>Después, conéctate con:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh minhavm
+</code></pre></div></div>
+
+<blockquote>
+  <p>El alias es un atajo local de SSH. Si cambia la IP de la VM, debes actualizar esta línea en el archivo.</p>
+</blockquote>
+
+<h3 id="se-a-vm-estiver-em-modo-nat">Si la máquina virtual está en modo NAT</h3>
+<p>Configura el reenvío de puertos en VirtualBox:
+<code class="language-plaintext highlighter-rouge">VM Settings → Network → Advanced → Port Forwarding</code></p>
+
+<p>Por ejemplo, reenvía el puerto <code class="language-plaintext highlighter-rouge">2222</code> del anfitrión al puerto <code class="language-plaintext highlighter-rouge">22</code> de la VM. En <code class="language-plaintext highlighter-rouge">~/.ssh/config</code>:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Host minhavm
+    HostName 127.0.0.1
+    Port 2222
+    User usuario
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="troubleshooting-mdns-funciona-em-uma-vm-mas-não-em-outra">Solución de problemas: mDNS funciona en una VM, pero no en otra</h2>
+
+<p>Si <code class="language-plaintext highlighter-rouge">ping vm-01.local</code> funciona, pero <code class="language-plaintext highlighter-rouge">ping vm-02.local</code> no, sigue estos pasos:</p>
+
+<h3 id="1-confirme-que-incluiu-o-local">1. Incluir <code class="language-plaintext highlighter-rouge">.local</code></h3>
+<p>En Windows, <code class="language-plaintext highlighter-rouge">ping vm-02</code> (sin sufijo) omite el sufijo de este ejemplo mDNS. Prueba con <code class="language-plaintext highlighter-rouge">ping vm-02.local</code>.</p>
+
+<h3 id="2-teste-a-conectividade-básica-por-ip">2. Probar la conectividad básica por IP</h3>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping 10.0.97.33
+</code></pre></div></div>
+<p>Si la prueba directa por IP <strong>no</strong> recibe respuesta, revisa la ruta de red entre el anfitrión y la VM, incluidas las VLAN, el enrutamiento y las reglas del firewall. Compara la subred IP de la VM que funciona con la de la VM que no usa explícitamente el sufijo mDNS.</p>
+
+<h3 id="3-teste-a-resolução-localmente-dentro-da-própria-vm">3. Probar la resolución local dentro de la propia VM</h3>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>avahi-resolve <span class="nt">-n</span> vm-02.local
+</code></pre></div></div>
+<p>Si la VM resuelve su propia dirección IP, Avahi funciona localmente. Comprueba el reenvío y el filtrado de multicast en la ruta de red (los switches administrables suelen bloquear o no reenviar tráfico multicast entre ciertos puertos o VLAN, lo que explica que funcione en una VM y no en otra aunque Avahi esté configurado igual).</p>
+
+<h3 id="4-restrinja-o-avahi-à-interface-de-rede-correta">4. Limitar Avahi a la interfaz de red correcta</h3>
+<p>En VM con varias interfaces (por ejemplo, nodos de clúster de Kubernetes con interfaces <code class="language-plaintext highlighter-rouge">cali*</code>, <code class="language-plaintext highlighter-rouge">tunl0</code>, etc.), Avahi podría anunciarse por interfaces no deseadas. Edita:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>nano /etc/avahi/avahi-daemon.conf
+</code></pre></div></div>
+<p>En la sección <code class="language-plaintext highlighter-rouge">[server]</code>, añade:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>allow-interfaces=enp0s3
+</code></pre></div></div>
+<p>(sustituye <code class="language-plaintext highlighter-rouge">enp0s3</code> por el nombre de la interfaz física o puente de red real, que puedes ver con <code class="language-plaintext highlighter-rouge">ip a</code>)</p>
+
+<p>Después, reinicia Avahi:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>systemctl restart avahi-daemon
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="resumo-rápido">Resumen rápido</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Situación</th>
+      <th>Solución</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>VM en modo puente</td>
+      <td>mDNS/Avahi (<code class="language-plaintext highlighter-rouge">vm.local</code>)</td>
+    </tr>
+    <tr>
+      <td>VM en modo NAT</td>
+      <td><code class="language-plaintext highlighter-rouge">~/.ssh/config</code> + port forwarding</td>
+    </tr>
+    <tr>
+      <td>El ping por nombre falla en Windows</td>
+      <td>Comprueba el sufijo <code class="language-plaintext highlighter-rouge">.local</code> y si mDNS está disponible en el equipo anfitrión</td>
+    </tr>
+    <tr>
+      <td>El ping por nombre falla, pero por IP funciona</td>
+      <td>Comprueba el reenvío multicast y la interfaz que usa Avahi</td>
+    </tr>
+    <tr>
+      <td>El ping por IP también falla</td>
+      <td>Problema de enrutamiento o de red, no de mDNS</td>
+    </tr>
+  </tbody>
+</table>

@@ -1,0 +1,140 @@
+---
+layout: default
+description: "Resiliencia de Nutanix: factores de replicación RF2 y RF3, tolerancia a fallos y localidad de los datos."
+title: "Resiliencia, RF2, RF3 y localidad"
+lang: es
+translation_of: /nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
+permalink: /es/nutanix/fundamentos/06-resiliencia-rf2-rf3-e-localidade.html
+---
+<h1 class="no_toc" id="resiliência-rf2-rf3-e-localidade">Resiliencia, RF2, RF3 y localidad</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#resili%C3%AAncia-de-dados" id="markdown-toc-resiliência-de-dados">Resiliencia de los datos</a></li>
+  <li><a href="#rf2" id="markdown-toc-rf2">RF2</a></li>
+  <li><a href="#rf3" id="markdown-toc-rf3">RF3</a></li>
+  <li><a href="#capacidade" id="markdown-toc-capacidade">Capacidad</a></li>
+  <li><a href="#localidade-dos-dados" id="markdown-toc-localidade-dos-dados">Localidad de los datos</a></li>
+  <li><a href="#leitura-local" id="markdown-toc-leitura-local">Lecturas locales</a></li>
+  <li><a href="#leitura-remota" id="markdown-toc-leitura-remota">Lecturas remotas</a></li>
+  <li><a href="#falha-de-disco" id="markdown-toc-falha-de-disco">Fallo de disco</a></li>
+  <li><a href="#falha-de-n%C3%B3" id="markdown-toc-falha-de-nó">Fallo de nodo</a>    <ul>
+      <li><a href="#disponibilidade-das-vms" id="markdown-toc-disponibilidade-das-vms">Disponibilidad de las VM</a></li>
+      <li><a href="#resili%C3%AAncia-dos-dados" id="markdown-toc-resiliência-dos-dados">Resiliencia de los datos</a></li>
+    </ul>
+  </li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+</ul>
+
+<hr>
+<h2 id="resiliência-de-dados">Resiliencia de los datos</h2>
+
+<p>El clúster de Nutanix protege los datos mediante copias u otros mecanismos de resiliencia, según la configuración.</p>
+
+<p>Dos términos habituales son:</p>
+
+<ul>
+  <li>RF2;</li>
+  <li>RF3.</li>
+</ul>
+
+<h2 id="rf2">RF2</h2>
+
+<p>Con <strong>RF2</strong>, el clúster almacena dos copias de los datos.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Bloque de datos
+├── Copia A
+└── Copia B
+</code></pre></div></div>
+
+<p>RF2 está diseñado para tolerar un único fallo dentro de los límites del diseño del clúster y de la política de protección.</p>
+
+<h2 id="rf3">RF3</h2>
+
+<p>Con <strong>RF3</strong>, el clúster almacena tres copias de los datos.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Bloque de datos
+├── Copia A
+├── Copia B
+└── Copia C
+</code></pre></div></div>
+
+<p>RF3 ofrece un mayor nivel de protección, pero consume más capacidad.</p>
+
+<h2 id="capacidade">Capacidad</h2>
+
+<p>Un cálculo simplificado ilustra el efecto:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10 TB de datos con RF2
+≈ 20 TB antes de las eficiencias y la sobrecarga
+
+10 TB de datos con RF3
+≈ 30 TB antes de las eficiencias y la sobrecarga
+</code></pre></div></div>
+
+<p>El uso real de capacidad depende de:</p>
+
+<ul>
+  <li>compresión;</li>
+  <li>instantáneas;</li>
+  <li>metadatos;</li>
+  <li>codificación de borrado;</li>
+  <li>reserva operativa;</li>
+  <li>datos temporales;</li>
+  <li>políticas diferentes.</li>
+</ul>
+
+<h2 id="localidade-dos-dados">Localidad de los datos</h2>
+
+<p><strong>Localidad de los datos</strong> mantiene los datos cerca de la VM que los utiliza, siempre que sea posible.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nodo 1
+├── VM A
+├── CVM 1
+└── Datos utilizados por la VM A
+</code></pre></div></div>
+
+<p>Cuando es posible, esto reduce el acceso remoto a través de la red.</p>
+
+<h2 id="leitura-local">Lecturas locales</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VM → CVM local → disco local
+</code></pre></div></div>
+
+<h2 id="leitura-remota">Lecturas remotas</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>VM → CVM local → otra CVM → disco remoto
+</code></pre></div></div>
+
+<p>Las lecturas remotas forman parte del funcionamiento normal del almacenamiento distribuido.</p>
+
+<h2 id="falha-de-disco">Fallo de disco</h2>
+
+<p>Flujo conceptual:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. El clúster detecta el fallo.
+2. Los metadatos identifican los datos afectados.
+3. Las demás copias siguen disponibles.
+4. AOS vuelve a crear la protección en dispositivos en buen estado.
+5. Se restaura la resiliencia.
+</code></pre></div></div>
+
+<h2 id="falha-de-nó">Fallo de nodo</h2>
+
+<p>El fallo de un nodo afecta dos aspectos distintos del clúster:</p>
+
+<h3 id="disponibilidade-das-vms">Disponibilidad de las VM</h3>
+
+<p>Las VM pueden reiniciarse en otros hosts, siempre que haya recursos y condiciones adecuados.</p>
+
+<h3 id="resiliência-dos-dados">Resiliencia de los datos</h3>
+
+<p>Las copias de otros nodos mantienen los datos disponibles dentro de los límites de la política configurada.</p>
+
+<h2 id="resumo">Resumen</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RF2 = dos copias
+RF3 = tres copias
+Localidad = datos cerca de la carga cuando sea posible
+Reconstrucción = restauración automática de la protección
+</code></pre></div></div>

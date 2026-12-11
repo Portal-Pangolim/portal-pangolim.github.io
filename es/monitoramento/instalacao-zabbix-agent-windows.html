@@ -1,0 +1,125 @@
+---
+layout: default
+description: Instalación del agente Zabbix en Windows y configuración de la comunicación
+  con el servidor de monitorización.
+title: Instalación del agente Zabbix en Windows
+lang: es
+translation_of: /monitoramento/instalacao-zabbix-agent-windows.html
+permalink: /es/monitoramento/instalacao-zabbix-agent-windows.html
+---
+<h1 class="no_toc" id="instalação-do-zabbix-agent-no-windows">Instalación del agente Zabbix en Windows</h1>
+
+<p>Este tutorial instala Zabbix Agent 2 en un equipo Windows mediante el paquete MSI oficial.</p>
+
+<p>Requisito previo: disponer de un servidor Zabbix en funcionamiento. Consulta <a href="{{ "/es/monitoramento/instalacao-zabbix-server.html" | relative_url }}">Instalación del servidor Zabbix</a>.</p>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#baixar-o-instalador" id="markdown-toc-baixar-o-instalador">Descargar el instalador</a></li>
+  <li><a href="#instalar-pelo-powershell" id="markdown-toc-instalar-pelo-powershell">Instalar con PowerShell</a></li>
+  <li><a href="#conferir-a-configura%C3%A7%C3%A3o" id="markdown-toc-conferir-a-configuração">Verificar la configuración</a></li>
+  <li><a href="#verificar-o-servi%C3%A7o" id="markdown-toc-verificar-o-serviço">Verificar el servicio</a></li>
+  <li><a href="#liberar-o-firewall-do-windows" id="markdown-toc-liberar-o-firewall-do-windows">Configurar el firewall de Windows</a></li>
+  <li><a href="#validar-a-comunica%C3%A7%C3%A3o" id="markdown-toc-validar-a-comunicação">Validar la comunicación</a></li>
+</ul>
+
+<hr>
+
+<h2 id="baixar-o-instalador">Descargar el instalador</h2>
+
+<p>Descarga el instalador correspondiente a la arquitectura de Windows desde la página oficial:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://www.zabbix.com/download_agents
+</code></pre></div></div>
+
+<p>Elige:</p>
+
+<ul>
+  <li>una versión compatible con tu servidor Zabbix;</li>
+  <li>Windows;</li>
+  <li>arquitectura x86_64;</li>
+  <li>Zabbix Agent 2;</li>
+  <li>paquete MSI.</li>
+</ul>
+
+<p>Guarda el archivo, por ejemplo, en:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>C:\Temp\zabbix_agent2.msi
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="instalar-pelo-powershell">Instalar con PowerShell</h2>
+
+<p>Abre PowerShell como administrador y ejecuta:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">msiexec.exe</span><span class="w"> </span><span class="nx">/i</span><span class="w"> </span><span class="nx">C:\Temp\zabbix_agent2.msi</span><span class="w"> </span><span class="nx">/qn</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nx">SERVER</span><span class="o">=</span><span class="n">IP_DO_ZABBIX_SERVER</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nx">SERVERACTIVE</span><span class="o">=</span><span class="n">IP_DO_ZABBIX_SERVER</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nx">HOSTNAME</span><span class="o">=</span><span class="n">nome-do-host-windows</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nx">/l</span><span class="o">*</span><span class="nx">v</span><span class="w"> </span><span class="nx">C:\Temp\zabbix-agent2-install.log</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Para una instalación interactiva, abre el archivo MSI en el Explorador de archivos e introduce los mismos parámetros en el asistente.</p>
+
+<hr>
+
+<h2 id="conferir-a-configuração">Verificar la configuración</h2>
+
+<p>El archivo suele estar en:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>C:\Program Files\Zabbix Agent 2\zabbix_agent2.conf
+</code></pre></div></div>
+
+<p>Comprueba que los parámetros principales sean correctos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Server=IP_DO_ZABBIX_SERVER
+ServerActive=IP_DO_ZABBIX_SERVER
+Hostname=nome-do-host-windows
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-o-serviço">Verificar el servicio</h2>
+
+<p>En PowerShell como administrador:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Service</span><span class="w"> </span><span class="nt">-Name</span><span class="w"> </span><span class="s2">"Zabbix Agent 2"</span><span class="w">
+</span><span class="n">Start-Service</span><span class="w"> </span><span class="nt">-Name</span><span class="w"> </span><span class="s2">"Zabbix Agent 2"</span><span class="w">
+</span><span class="n">Set-Service</span><span class="w"> </span><span class="nt">-Name</span><span class="w"> </span><span class="s2">"Zabbix Agent 2"</span><span class="w"> </span><span class="nt">-StartupType</span><span class="w"> </span><span class="nx">Automatic</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="liberar-o-firewall-do-windows">Configurar el firewall de Windows</h2>
+
+<p>Para permitir las comprobaciones pasivas desde el servidor Zabbix, abre el puerto del agente. Este ejemplo no restringe la dirección IP de origen.</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">New-NetFirewallRule</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nt">-DisplayName</span><span class="w"> </span><span class="s2">"Zabbix Agent 2"</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nt">-Direction</span><span class="w"> </span><span class="nx">Inbound</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nt">-Protocol</span><span class="w"> </span><span class="nx">TCP</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nt">-LocalPort</span><span class="w"> </span><span class="nx">10050</span><span class="w"> </span><span class="se">`
+</span><span class="w">  </span><span class="nt">-Action</span><span class="w"> </span><span class="nx">Allow</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="validar-a-comunicação">Validar la comunicación</h2>
+
+<p>Desde el servidor Zabbix, prueba el puerto del host Windows:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-zv</span> IP_DO_HOST_WINDOWS 10050
+</code></pre></div></div>
+
+<p>En Windows, consulta los eventos y los registros del agente. El archivo de registro depende de la configuración utilizada, pero se puede definir en <code class="language-plaintext highlighter-rouge">zabbix_agent2.conf</code> con:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>LogFile=C:\Program Files\Zabbix Agent 2\zabbix_agent2.log
+</code></pre></div></div>
+
+<p>Después de cambiar la configuración, reinicia el servicio:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Restart-Service</span><span class="w"> </span><span class="nt">-Name</span><span class="w"> </span><span class="s2">"Zabbix Agent 2"</span><span class="w">
+</span></code></pre></div></div>
+
+<p>En la interfaz web de Zabbix, registra el host Windows con el mismo valor definido en <code class="language-plaintext highlighter-rouge">Hostname</code>, introduce la dirección IP correcta y asocia una plantilla compatible con Windows.</p>
