@@ -6,6 +6,8 @@
     This script never dispatches workflows, merges pull requests, or publishes a site.
 .EXAMPLE
     pwsh -File tools/check-deploy-run.ps1 -Repository owner/repo -CommitSha <40-hex-SHA> -WorkflowName 'Pages deploy'
+.NOTES
+    WorkflowName may match either GitHub CLI's workflowName (workflow identifier) or displayTitle (run title).
 #>
 [CmdletBinding()]
 param(
@@ -46,6 +48,7 @@ $script:ListAttempts = 0
 $script:ViewAttempts = 0
 $script:RunsObserved = 0
 $script:RunsMatched = 0
+$script:LastListNoMatchMessage = 'No matching run appeared before the requested timeout.'
 
 function Complete-Query {
     param(
@@ -256,14 +259,14 @@ function Convert-GhJson {
     }
 }
 
-$commonFields = 'databaseId,workflowName,headSha,status,conclusion,createdAt,url,event,attempt'
+$commonFields = 'databaseId,workflowName,displayTitle,headSha,status,conclusion,createdAt,url,event,attempt'
 $listArguments = @('run', 'list', '--repo', $Repository, '--commit', $CommitSha, '--json', $commonFields, '--limit', '100')
 $deadline = [DateTimeOffset]::UtcNow.AddSeconds($TimeoutSeconds)
 $selectedRun = $null
 while ($null -eq $selectedRun) {
     $remainingSeconds = ($deadline - [DateTimeOffset]::UtcNow).TotalSeconds
     if ($remainingSeconds -le 0) {
-        Complete-Query (New-Result -Status 'not_found' -Stage 'list' -Message 'No matching run appeared before the requested timeout.') 4
+        Complete-Query (New-Result -Status 'not_found' -Stage 'list' -Message $script:LastListNoMatchMessage) 4
     }
 
     $listBudget = [Math]::Max(1, [Math]::Min($CliTimeoutSeconds, [int][Math]::Ceiling($remainingSeconds)))
@@ -283,8 +286,10 @@ while ($null -eq $selectedRun) {
     $runs = $listJson
     $script:RunsObserved = $runs.Count
     $matchingRuns = @($runs | Where-Object {
-        ([string]$_.headSha) -ieq $CommitSha -and
-        ([string]$_.workflowName) -ceq $WorkflowName
+        $runWorkflowName = [string](Get-Field $_ 'workflowName')
+        $runDisplayTitle = [string](Get-Field $_ 'displayTitle')
+        ([string](Get-Field $_ 'headSha')) -ieq $CommitSha -and
+        ($runWorkflowName -ceq $WorkflowName -or $runDisplayTitle -ceq $WorkflowName)
     })
     $script:RunsMatched = $matchingRuns.Count
     if ($matchingRuns.Count -gt 0) {
@@ -292,9 +297,31 @@ while ($null -eq $selectedRun) {
         break
     }
 
+    $sameCommitRuns = @($runs | Where-Object { ([string](Get-Field $_ 'headSha')) -ieq $CommitSha })
+    if ($sameCommitRuns.Count -gt 0) {
+        $observedIdentities = @()
+        foreach ($sameCommitRun in $sameCommitRuns) {
+            $observedWorkflowName = [string](Get-Field $sameCommitRun 'workflowName')
+            $observedDisplayTitle = [string](Get-Field $sameCommitRun 'displayTitle')
+            if ($observedWorkflowName.Length -gt 120) { $observedWorkflowName = $observedWorkflowName.Substring(0, 117) + '...' }
+            if ($observedDisplayTitle.Length -gt 120) { $observedDisplayTitle = $observedDisplayTitle.Substring(0, 117) + '...' }
+            $identity = "workflowName='$observedWorkflowName'; displayTitle='$observedDisplayTitle'"
+            if ($observedIdentities -notcontains $identity) { $observedIdentities += $identity }
+        }
+        $shownIdentities = @($observedIdentities | Select-Object -First 5)
+        $moreCount = $observedIdentities.Count - $shownIdentities.Count
+        $identitySummary = $shownIdentities -join ' | '
+        if ($moreCount -gt 0) { $identitySummary += " | and $moreCount more" }
+        $message = "Found $($sameCommitRuns.Count) run(s) for commit SHA, but none matched '$WorkflowName'. Observed $identitySummary."
+    }
+    else {
+        $message = 'No matching run appeared before the requested timeout.'
+    }
+    $script:LastListNoMatchMessage = $message
+
     $remainingMilliseconds = [int][Math]::Max(0, [Math]::Min(($deadline - [DateTimeOffset]::UtcNow).TotalMilliseconds, ($PollIntervalSeconds * 1000)))
     if ($remainingMilliseconds -le 0) {
-        Complete-Query (New-Result -Status 'not_found' -Stage 'list' -Message 'No matching run appeared before the requested timeout.') 4
+        Complete-Query (New-Result -Status 'not_found' -Stage 'list' -Message $script:LastListNoMatchMessage) 4
     }
     Start-Sleep -Milliseconds $remainingMilliseconds
 }
@@ -326,7 +353,10 @@ while ($true) {
     if ($null -eq $run -or $run -is [System.Array]) {
         Complete-Query (New-Result -Status 'invalid_response' -Stage 'view' -RunId $runId -Url $runUrl -Message 'GitHub CLI run view JSON must contain one run object.') 3
     }
-    if ([string]$run.headSha -ine $CommitSha -or [string]$run.workflowName -cne $WorkflowName) {
+    $runWorkflowName = [string](Get-Field $run 'workflowName')
+    $runDisplayTitle = [string](Get-Field $run 'displayTitle')
+    if ([string](Get-Field $run 'headSha') -ine $CommitSha -or
+        ($runWorkflowName -cne $WorkflowName -and $runDisplayTitle -cne $WorkflowName)) {
         Complete-Query (New-Result -Status 'identity_mismatch' -Stage 'view' -RunId $runId -Url $runUrl -Message 'Run details did not match the requested workflow and commit SHA.') 3
     }
     $status = [string]$run.status

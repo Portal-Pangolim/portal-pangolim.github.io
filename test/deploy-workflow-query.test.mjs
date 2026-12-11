@@ -36,12 +36,12 @@ function withTempFixture(t, value) {
   return fixture;
 }
 
-function runQuery(t, fixture, {timeoutSeconds = 3} = {}) {
+function runQuery(t, fixture, {timeoutSeconds = 3, workflowName = workflow} = {}) {
   const args = [
     '-NoProfile', '-NonInteractive', '-File', script,
     '-Repository', repository,
     '-CommitSha', sha,
-    '-WorkflowName', workflow,
+    '-WorkflowName', workflowName,
     '-Simulation',
     '-SimulationFixturePath', fixture,
     '-GhPath', path.join(os.tmpdir(), 'gh-must-not-run'),
@@ -99,11 +99,46 @@ test('selects the exact workflow and full commit SHA from JSON without invoking 
   assert.equal(output.simulated, true);
 });
 
+test('matches either workflowName or displayTitle returned by GitHub CLI', {skip: availability.status !== 0}, t => {
+  const source = fs.readFileSync(script, 'utf8');
+  assert.match(source, /workflowName,displayTitle/);
+  const cliRun = runRecord({
+    workflowName: 'pages-build-deployment',
+    displayTitle: 'pages build and deployment',
+    status: 'in_progress',
+    conclusion: null,
+  });
+
+  for (const identifier of ['pages-build-deployment', 'pages build and deployment']) {
+    const file = withTempFixture(t, fixture([cliRun], [runRecord({
+      workflowName: 'pages-build-deployment',
+      displayTitle: 'pages build and deployment',
+    })]));
+    const result = runQuery(t, file, {workflowName: identifier});
+    assert.equal(result.status, 0, `${identifier}: ${result.stderr}\n${result.stdout}`);
+    const output = JSON.parse(result.stdout.trim());
+    assert.equal(output.status, 'completed');
+    assert.equal(output.runId, '456789');
+  }
+});
+
 test('reports not found when the SHA or workflow name does not match', {skip: availability.status !== 0}, t => {
   const file = withTempFixture(t, fixture([runRecord({headSha: alternateSha})]));
   const result = runQuery(t, file);
   assert.equal(result.status, 4, `${result.stderr}\n${result.stdout}`);
   assert.equal(JSON.parse(result.stdout.trim()).status, 'not_found');
+});
+
+test('explains observed workflowName and displayTitle values when the SHA matches but the name does not', {skip: availability.status !== 0}, t => {
+  const file = withTempFixture(t, fixture([
+    runRecord({workflowName: 'pages-build-deployment', displayTitle: 'pages build and deployment'}),
+  ]));
+  const result = runQuery(t, file, {workflowName: 'pages deploy'});
+  assert.equal(result.status, 4, `${result.stderr}\n${result.stdout}`);
+  const output = JSON.parse(result.stdout.trim());
+  assert.equal(output.status, 'not_found');
+  assert.match(output.message, /workflowName='pages-build-deployment'/);
+  assert.match(output.message, /displayTitle='pages build and deployment'/);
 });
 
 test('repeats the JSON run-list query until the matching workflow run appears', {skip: availability.status !== 0}, t => {
