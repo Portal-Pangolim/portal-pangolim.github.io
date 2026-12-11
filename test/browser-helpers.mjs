@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { EventEmitter, once } from 'node:events';
 import { createServer } from 'node:http';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 export async function serve(directory, baseurl = '') {
@@ -73,8 +73,9 @@ export async function launchBrowser() {
   const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);
   const executable = candidates.find(p => existsSync(p));
   if (!executable) throw Error('Navegador não encontrado. Defina CHROME_PATH; teste não executado.');
-  const profile = path.resolve(process.env.PORTAL_TEMP_ROOT || '.tmp', 'chrome-' + Date.now() + '-' + process.pid);
-  mkdirSync(profile, { recursive: true });
+  const profileRoot = path.resolve(process.env.PORTAL_TEMP_ROOT || '.tmp');
+  mkdirSync(profileRoot, { recursive: true });
+  const profile = mkdtempSync(path.join(profileRoot, 'chrome-' + Date.now() + '-' + process.pid + '-'));
   const child = spawn(executable, ['--headless', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1', '--user-data-dir=' + profile, '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--disable-sync', 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
 const endpoint = await new Promise((resolve, reject) => {
   let output = '';
@@ -127,12 +128,53 @@ const endpoint = await new Promise((resolve, reject) => {
   cdp.sessionId = sessionId;
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
+  const waitForExit = milliseconds => {
+    if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve(true);
+    return new Promise(resolve => {
+      const finish = exited => {
+        clearTimeout(timer);
+        child.off('exit', onExit);
+        resolve(exited);
+      };
+      const onExit = () => finish(true);
+      const timer = setTimeout(() => finish(false), milliseconds);
+      child.once('exit', onExit);
+    });
+  };
+  const removeProfile = () => {
+    try {
+      const rootStats = lstatSync(profileRoot);
+      const profileStats = lstatSync(profile);
+      if (!rootStats.isDirectory() || rootStats.isSymbolicLink()) throw new Error('A raiz do perfil foi substituída ou redirecionada.');
+      if (!profileStats.isDirectory() || profileStats.isSymbolicLink()) throw new Error('O perfil foi substituído por um link ou outro tipo de arquivo.');
+      const canonicalRoot = realpathSync.native(profileRoot);
+      const canonicalProfile = realpathSync.native(profile);
+      const normalize = value => process.platform === 'win32' ? path.resolve(value).toLowerCase() : path.resolve(value);
+      if (normalize(path.dirname(canonicalProfile)) !== normalize(canonicalRoot)
+        || !path.basename(canonicalProfile).startsWith('chrome-')) {
+        throw new Error('O perfil não é filho direto da raiz temporária confirmada.');
+      }
+      // The profile was created exclusively by mkdtemp and Chrome has exited; rmSync unlinks nested symlinks without following their targets.
+      rmSync(canonicalProfile, { recursive: true, force: false, maxRetries: 3, retryDelay: 100 });
+    } catch (error) {
+      console.warn(`Perfil Chrome preservado para inspeção: ${profile} (${error.message})`);
+    }
+  };
   return {
     cdp,
     async close() {
       await cdp.send('Browser.close', {}, undefined).catch(() => {});
       socket.close();
-      if (child.exitCode === null) child.kill();
+      let exited = await waitForExit(3000);
+      if (!exited) {
+        child.kill();
+        exited = await waitForExit(3000);
+      }
+      if (!exited) {
+        console.warn(`Chrome continua ativo após o limite; perfil preservado em ${profile}`);
+        return;
+      }
+      removeProfile();
     }
   };
 }

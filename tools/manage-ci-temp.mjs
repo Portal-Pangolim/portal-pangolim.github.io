@@ -58,11 +58,13 @@ function helpText() {
     '  node tools/manage-ci-temp.mjs init [--kind ci|test] [--path .tmp/portal-ci-NOME]',
     '  node tools/manage-ci-temp.mjs list',
     '  node tools/manage-ci-temp.mjs preview',
+    '  node tools/manage-ci-temp.mjs verify --path .tmp/portal-ci-NOME',
     '  node tools/manage-ci-temp.mjs clean [--path .tmp/portal-ci-NOME] [--apply]',
     '',
     'init cria um diretório novo e exclusivo dentro de .tmp. PORTAL_TEMP_ROOT pode',
     'fornecer o caminho exato para init. clean é somente simulação por padrão; a',
     'remoção exige --path e --apply. list, preview e clean sem --path nunca removem.',
+    'verify confirma apenas a propriedade do diretório; clean inspeciona a árvore inteira.',
     'Todos os caminhos devem pertencer diretamente ao .tmp do repositório Git.'
   ].join('\n');
 }
@@ -372,6 +374,39 @@ function cleanCommand(options, projectRoot, tempRoot, trackedPaths) {
   return { command: 'clean', mode: 'apply', removed: [artifact.path], blocked: [] };
 }
 
+function verifyCommand(options, projectRoot, tempRoot, trackedPaths) {
+  if (!options.path) throw new Error('`verify` exige --path para confirmar um único diretório.');
+  const { candidate, name } = resolveManagedChild(options.path, projectRoot, tempRoot);
+  const relativePath = toRepoRelative(candidate, projectRoot);
+  const stats = lstatOrNull(candidate);
+  if (!stats || !stats.isDirectory() || isLinkOrReparsePoint(stats)) {
+    return { command: 'verify', verified: false, blocked: [{ name, path: relativePath, eligible: false, reason: 'Diretório ausente, não comum ou é link simbólico/junction.' }] };
+  }
+  let canonical;
+  try {
+    canonical = realpathSync.native(candidate);
+  } catch {
+    return { command: 'verify', verified: false, blocked: [{ name, path: relativePath, eligible: false, reason: 'Não foi possível canonicalizar o diretório.' }] };
+  }
+  if (!samePath(path.dirname(canonical), tempRoot)) {
+    return { command: 'verify', verified: false, blocked: [{ name, path: relativePath, eligible: false, reason: 'O diretório resolve fora de .tmp.' }] };
+  }
+
+  const { marker, reason } = validMarker(candidate, name, stats);
+  if (!marker) {
+    return { command: 'verify', verified: false, blocked: [{ name, path: relativePath, eligible: false, reason }] };
+  }
+  const tracked = hasTrackedContent(candidate, projectRoot, trackedPaths);
+  if (tracked) {
+    return { command: 'verify', verified: false, blocked: [{ name, path: relativePath, eligible: false, reason: `Conteúdo rastreado pelo Git: ${tracked}` }] };
+  }
+  return {
+    command: 'verify',
+    verified: true,
+    artifact: { name, path: relativePath, eligible: true, kind: marker.kind, createdAt: marker.createdAt }
+  };
+}
+
 function emit(result) {
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   if (result.blocked?.length) process.exitCode = 2;
@@ -383,10 +418,11 @@ function main() {
     process.stdout.write(`${helpText()}\n`);
     return;
   }
-  if (!['init', 'list', 'preview', 'clean'].includes(command)) throw new Error(`Comando desconhecido: ${command}`);
+  if (!['init', 'list', 'preview', 'verify', 'clean'].includes(command)) throw new Error(`Comando desconhecido: ${command}`);
   if (options.apply && command !== 'clean') throw new Error('--apply só pode ser usado com clean.');
   if (options.kind && command !== 'init') throw new Error('--kind só pode ser usado com init.');
-  if (options.path && !['init', 'clean'].includes(command)) throw new Error('--path só pode ser usado com init ou clean.');
+  if (options.path && !['init', 'verify', 'clean'].includes(command)) throw new Error('--path só pode ser usado com init, verify ou clean.');
+  if (command === 'verify' && !options.path) throw new Error('verify exige --path.');
 
   const projectRoot = resolveProjectRoot(options.projectRoot);
   if (command === 'init') {
@@ -398,6 +434,10 @@ function main() {
   const trackedPaths = readGitTrackedPaths(projectRoot);
   if (command === 'clean') {
     emit(cleanCommand(options, projectRoot, tempRoot, trackedPaths));
+    return;
+  }
+  if (command === 'verify') {
+    emit(verifyCommand(options, projectRoot, tempRoot, trackedPaths));
     return;
   }
   emit(listCommand(command, projectRoot, tempRoot, trackedPaths));

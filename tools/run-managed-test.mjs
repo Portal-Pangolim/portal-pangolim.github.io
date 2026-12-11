@@ -25,13 +25,14 @@ if (ownsTempRoot) {
     process.exit(initialized.status ?? 1);
   }
 } else {
-  const inspected = spawnSync(process.execPath, [manager, 'clean', '--path', tempRoot], {
+  const inspected = spawnSync(process.execPath, [manager, 'verify', '--path', tempRoot], {
     cwd: process.cwd(), env, encoding: 'utf8', windowsHide: true,
   });
-  let artifact;
-  try { artifact = JSON.parse(inspected.stdout).wouldRemove?.[0]; } catch { /* Report the manager's diagnostic below. */ }
-  if (inspected.error || inspected.status !== 0 || !artifact?.eligible) {
+  let verified = false;
+  try { verified = JSON.parse(inspected.stdout).verified === true; } catch { /* Report the manager's diagnostic below. */ }
+  if (inspected.error || inspected.status !== 0 || !verified) {
     if (inspected.stderr) process.stderr.write(inspected.stderr);
+    else if (inspected.stdout) process.stderr.write(inspected.stdout);
     else console.error('PORTAL_TEMP_ROOT must be an existing, marked disposable directory managed by the project.');
     process.exit(inspected.status ?? 1);
   }

@@ -181,6 +181,33 @@ test('configurações locais de credenciais são protegidas mesmo sem nomes de s
   assert.equal(existsSync(path.join(credentialDirectory, 'config')), true);
 });
 
+test('verify confirma propriedade sem inspecionar ou remover links temporários aninhados', t => {
+  const root = makeRepo(t);
+  const artifact = createManagedRoot(root, 'ci');
+  const outside = path.join(root, 'outside-verify');
+  mkdirSync(outside);
+  const link = path.join(artifact.absolute, 'generated-profile-link');
+  try {
+    symlinkSync(outside, link, process.platform === 'win32' ? 'junction' : 'dir');
+  } catch (error) {
+    if (['EPERM', 'EACCES', 'ENOTSUP', 'UNKNOWN', 'EINVAL'].includes(error.code)) {
+      t.skip(`O host não permite criar symlink/junction neste contexto (${error.code}).`);
+      return;
+    }
+    throw error;
+  }
+
+  const verified = invoke(root, ['verify', '--path', `.tmp/${artifact.name}`]);
+  assert.equal(verified.status, 0, verified.stderr);
+  assert.equal(verified.json.verified, true);
+  assert.equal(existsSync(link), true);
+
+  const clean = invoke(root, ['clean', '--path', `.tmp/${artifact.name}`, '--apply']);
+  assert.equal(clean.status, 2);
+  assert.equal(existsSync(link), true);
+  assert.equal(existsSync(outside), true);
+});
+
 test('link simbólico ou junction é recusado quando o host permite criá-lo', t => {
   const root = makeRepo(t);
   const artifact = createManagedRoot(root);
