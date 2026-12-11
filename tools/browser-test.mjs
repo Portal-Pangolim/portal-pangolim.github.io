@@ -100,6 +100,7 @@ try {
   const language=()=>evaluate('document.documentElement.lang');
   await evaluate("localStorage.removeItem('portal-language')");
   assert.equal(await language(),'pt-BR');
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('.language-switch a')).every(link => link.getAttribute('aria-label').includes(link.textContent.trim()))"),true);
   await choose('en');
   assert.equal(await language(),'en');
   assert.equal(await evaluate("document.querySelector('#sidebarSearchInput').placeholder"),'Search');
@@ -145,6 +146,12 @@ try {
   await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
   await go('/index.html');
+ });
+ await run('Checklist técnico tem nome acessível para cada checkbox',async()=>{
+  await go('/programacao/markdown/markdown.html');
+  const labels=await evaluate("Array.from(document.querySelectorAll('main li.task-list-item > input.task-list-item-checkbox')).map(input=>({label:input.getAttribute('aria-label'),text:(()=>{const item=input.parentElement.cloneNode(true);item.querySelector('input.task-list-item-checkbox')?.remove();item.querySelectorAll(':scope > ul,:scope > ol').forEach(list=>list.remove());return item.textContent.trim().replace(/\\s+/g,' ')})()}))");
+  assert.ok(labels.length>0,'O artigo de referência deve conter uma lista de tarefas.');
+  assert.ok(labels.every(item=>item.label && item.text===item.label),JSON.stringify(labels.filter(item=>!item.label || item.text!==item.label).slice(0,5)));
  });
  await run('Logotipo mantém posição e tamanho durante ciclos de transição',async()=>{
   for (const width of [1280,414]) for (const theme of ['pangolim','pangolim-dark']) for (const lang of ['','en/','es/']) {
@@ -504,12 +511,21 @@ try {
    const walk=dir=>{for(const item of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,item.name);if(item.isDirectory())walk(p);else if(p.endsWith('.html') && fs.readFileSync(p,'utf8').includes('language-mermaid'))pages.push(p);}};
    walk(siteDir);
    for(const file of pages){
+    const relative=path.relative(siteDir,file).replaceAll('\\','/');
     await go('/'+path.relative(siteDir,file).replaceAll('\\','/'));
     const count=await evaluate("document.querySelectorAll('code.language-mermaid').length");
     for(const theme of ['pangolim','pangolim-dark']) {
      await evaluate(`document.documentElement.dataset.theme=${JSON.stringify(theme)};document.dispatchEvent(new Event('themechange'))`);
      await waitFor(`document.querySelectorAll('.diagram-output svg').length===${count} && Array.from(document.querySelectorAll('.diagram-output')).every(e=>e.dataset.theme===${JSON.stringify(theme)})`);
      assert.equal(await evaluate("document.querySelectorAll('figure details[open]').length"),0,file);
+     if(relative==='monitoramento/zabbix/hsc-mailinspector.html') {
+      if(theme==='pangolim-dark') {
+       const colors=await evaluate("Array.from(document.querySelectorAll('.diagram-output[data-theme=pangolim-dark] .edgeLabel p')).map(node=>getComputedStyle(node).color)");
+       assert.ok(colors.length>0,'Diagrama de referência deve expor rótulos de aresta.');
+       assert.ok(colors.every(color=>color==='rgb(245, 245, 245)'),JSON.stringify(colors));
+      }
+      await screenshot('mermaid-'+theme);
+     }
     }
     rendered+=count; console.log('DIAGRAM '+path.relative(siteDir,file)+' '+count);
    }
