@@ -59,9 +59,13 @@ documents = pages.to_h { |p| [p.url, Nokogiri::HTML(p.output)] }
 normalize = ->(path) { Addressable::URI.unencode(path).sub(%r{/index\.html\z}, "/") }
 base = OPTIONS[:baseurl]
 paths = (site.pages.map(&:url) + site.static_files.map(&:relative_path)).map { |path| normalize.call(path) }.to_set
+seo_enabled = File.file?(File.join(ROOT, "sitemap.xml"))
+site_origin = OPTIONS[:url].sub(%r{/\z}, "")
+public_url = ->(path) { "#{site_origin}#{base}#{path.start_with?("/") ? path : "/#{path}"}" }
 errors = []
 missing = []
 fragments = []
+seo_outputs = {}
 checked = 0
 seen_titles = {}
 seen_descriptions = {}
@@ -88,6 +92,89 @@ pages.each do |page|
     end
   end
   errors << { check: "layout", source: source } unless page.data["layout"] == "default"
+  if seo_enabled
+    language = page.data["lang"] || site.config["lang"]
+    expected_url = public_url.call(page.url)
+    expected_title = page.url == "/" ? site.config["title"] : "#{page.data["title"]} · #{site.config["title"]}"
+    html_language = document.at_css("html")&.[]("lang")
+    errors << { check: "html_lang", source: source, expected: language, actual: html_language } unless html_language == language
+
+    canonical_nodes = document.css('link[rel="canonical"]')
+    canonical_url = canonical_nodes.first&.[]("href")
+    errors << { check: "canonical", source: source, expected: expected_url, actual: canonical_url } unless canonical_nodes.size == 1 && canonical_url == expected_url
+
+    title = document.at_css("title")&.text&.strip
+    description = document.at_css('meta[name="description"]')&.[]("content")&.strip
+    errors << { check: "seo_title", source: source, expected: expected_title, actual: title } unless title == expected_title
+    errors << { check: "seo_description", source: source } if description.nil? || description.empty? || description.length > 203
+
+    og = document.css("meta[property^='og:']").to_h { |node| [node["property"], node["content"]] }
+    twitter = document.css("meta[name^='twitter:']").to_h { |node| [node["name"], node["content"]] }
+    expected_og_type = page.url.end_with?(".html") && File.basename(page.url) != "index.html" ? "article" : "website"
+    expected_locale = site.data.dig("languages", language, "og_locale")
+    required_og = {
+      "og:title" => expected_title, "og:description" => description, "og:type" => expected_og_type,
+      "og:site_name" => site.config["title"], "og:locale" => expected_locale, "og:url" => expected_url
+    }
+    required_og.each do |key, expected|
+      errors << { check: "open_graph", source: source, field: key, expected: expected, actual: og[key] } if expected.nil? || og[key] != expected
+    end
+    social_image = og["og:image"]
+    unless social_image&.start_with?("https://") && social_image == twitter["twitter:image"] && og["og:image:alt"].to_s.strip != "" && twitter["twitter:title"] == expected_title && twitter["twitter:description"] == description && twitter["twitter:card"] == "summary"
+      errors << { check: "social_metadata", source: source }
+    end
+    if social_image
+      image_path = Addressable::URI.parse(social_image).path
+      image_path = image_path.delete_prefix(base) unless base.empty?
+      errors << { check: "social_image_missing", source: source, target: image_path } unless paths.include?(normalize.call(image_path))
+    end
+
+    alternate_nodes = document.css('link[rel="alternate"][hreflang]')
+    alternates = alternate_nodes.map { |node| [node["hreflang"], node["href"]] }
+    source_url = page.data["translation_of"] || page.url
+    source_page = site.pages.find { |candidate| candidate.url == source_url }
+    translation_pages = site.pages.select { |candidate| candidate.data["translation_of"] == source_url }
+    expected_alternates = {}
+    if source_page && !translation_pages.empty?
+      expected_alternates[site.config["lang"]] = public_url.call(source_page.url)
+      expected_alternates["x-default"] = public_url.call(source_page.url)
+      translation_pages.each do |translation|
+        translation_language = translation.data["lang"]
+        expected_alternates[translation_language] = public_url.call(translation.url) if translation_language
+      end
+    elsif page.data["translation_of"]
+      errors << { check: "hreflang_source", source: source, target: source_url }
+    end
+    actual_alternates = alternates.to_h
+    unless alternates.size == actual_alternates.size && actual_alternates == expected_alternates
+      errors << { check: "hreflang_set", source: source, expected: expected_alternates, actual: actual_alternates }
+    end
+    seo_outputs[page.url] = { language: language, canonical: expected_url, alternates: actual_alternates }
+
+    scripts = document.css('script[type="application/ld+json"]')
+    begin
+      json_ld = scripts.size == 1 ? JSON.parse(scripts.first.text) : nil
+      graph = json_ld && json_ld["@graph"]
+      types = graph.to_a.flat_map { |node| Array(node["@type"]) }
+      website = graph&.find { |node| Array(node["@type"]).include?("WebSite") }
+      webpage = graph&.find { |node| Array(node["@type"]).include?("WebPage") }
+      article = graph&.find { |node| Array(node["@type"]).include?("TechArticle") }
+      expected_article = page.url.end_with?(".html") && File.basename(page.url) != "index.html"
+      unless website && webpage && webpage["url"] == expected_url && webpage["inLanguage"] == language && webpage.dig("isPartOf", "@id") == website["@id"]
+        errors << { check: "json_ld_webpage", source: source }
+      end
+      if expected_article
+        expected_headline = page.data["title"] || site.config["title"]
+        unless article && article["headline"] == expected_headline && article["inLanguage"] == language && article.dig("mainEntityOfPage", "@id") == webpage&.dig("@id")
+          errors << { check: "json_ld_article", source: source }
+        end
+      elsif article
+        errors << { check: "json_ld_type", source: source, actual: types }
+      end
+    rescue JSON::ParserError, NoMethodError, TypeError
+      errors << { check: "json_ld_syntax", source: source }
+    end
+  end
   count = main ? main.css("h1").size : 0
   heading_pages << { source: source, h1: count } if count != 1
   unless count == 1 || page.data["heading_examples"] == true
@@ -139,6 +226,60 @@ end
 
 errors += missing.map { |row| row.merge(check: row[:check] || "missing_target") }
 errors += fragments.map { |row| row.merge(check: "missing_fragment") }
+indexable_urls = 0
+if seo_enabled
+  seo_outputs.each do |source_path, metadata|
+    metadata[:alternates].each do |language, target_url|
+      next if language == "x-default"
+      target_path = Addressable::URI.parse(target_url).path
+      target_path = target_path.delete_prefix(base) unless base.empty?
+      target_path = "/" if target_path.empty?
+      target_path = normalize.call(target_path)
+      target_page = pages.find { |candidate| normalize.call(candidate.url) == target_path }
+      target_metadata = target_page && seo_outputs[target_page.url]
+      unless target_metadata && target_metadata[:alternates][metadata[:language]] == metadata[:canonical]
+        errors << { check: "hreflang_reciprocity", source: source_path, language: language, target: target_url }
+      end
+    end
+  end
+
+  sitemap_page = site.pages.find { |page| page.url == "/sitemap.xml" }
+  sitemap_document = nil
+  begin
+    sitemap_document = sitemap_page && Nokogiri::XML(sitemap_page.output) { |config| config.strict }
+  rescue Nokogiri::XML::SyntaxError
+    errors << { check: "sitemap_xml_syntax" }
+  end
+  if sitemap_document
+    sitemap_entries = sitemap_document.xpath("//*[local-name()='url']")
+    sitemap_urls = sitemap_entries.map { |entry| entry.at_xpath("./*[local-name()='loc']")&.text }.compact
+    expected_sitemap_urls = pages.select { |page| page.data["sitemap"] != false && page.url != "/404.html" }.map { |page| public_url.call(page.url) }.sort
+    indexable_urls = sitemap_urls.size
+    unless sitemap_document.root&.name == "urlset" && sitemap_urls.size == sitemap_urls.uniq.size && sitemap_urls.sort == expected_sitemap_urls
+      errors << { check: "sitemap_coverage", expected_count: expected_sitemap_urls.size, actual_count: sitemap_urls.size }
+    end
+    sitemap_entries.each do |entry|
+      location = entry.at_xpath("./*[local-name()='loc']")&.text
+      target_path = Addressable::URI.parse(location.to_s).path
+      target_path = target_path.delete_prefix(base) unless base.empty?
+      target_path = "/" if target_path.empty?
+      target_path = normalize.call(target_path)
+      target_page = pages.find { |candidate| normalize.call(candidate.url) == target_path }
+      target_document = target_page && documents[target_page.url]
+      expected_links = target_document ? target_document.css('link[rel="alternate"][hreflang]').map { |node| [node["hreflang"], node["href"]] }.sort : []
+      sitemap_links = entry.xpath("./*[local-name()='link' and @rel='alternate']").map { |node| [node["hreflang"], node["href"]] }.sort
+      errors << { check: "sitemap_hreflang", url: location } unless sitemap_links == expected_links
+    end
+  else
+    errors << { check: "sitemap_missing" }
+  end
+
+  robots_page = site.pages.find { |page| page.url == "/robots.txt" }
+  robots_text = robots_page&.output.to_s
+  unless robots_text.match?(/^User-agent:\s*\*/i) && robots_text.match?(/^Allow:\s*\//i) && robots_text.include?(public_url.call("/sitemap.xml")) && !robots_text.match?(/^Disallow:\s*\//i)
+    errors << { check: "robots_txt" }
+  end
+end
 report = {
   mode: OPTIONS[:baseline] ? "baseline_with_failures" : "validation",
   ruby: RUBY_VERSION, jekyll: Jekyll::VERSION,
@@ -148,6 +289,7 @@ report = {
   unique_missing_targets: missing.map { |r| r[:target] }.uniq.size,
   missing_global: missing.count { |r| r[:global] }, missing_fragments: fragments.size,
   metadata_errors: metadata_missing, non_single_h1: heading_pages,
+  indexable_urls: indexable_urls,
   mermaid_pages: mermaid_pages, errors: errors, passed: errors.empty?
 }
 if destination

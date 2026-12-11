@@ -2,11 +2,25 @@
 {%- assign t = site.data.i18n[lang] -%}
 {%- assign language = site.data.languages[lang] -%}
 {%- assign source_url = page.translation_of | default: page.url -%}
+{%- assign source_page = site.pages | where: 'url', source_url | first -%}
 {%- assign translations = site.pages | where: 'translation_of', source_url -%}
 {%- if lang != site.lang -%}
   {%- capture translation_index -%}{%- include translation-index.html lang=lang -%}{%- endcapture -%}
 {%- endif -%}
-{%- assign description = page.description | default: t.description -%}
+{%- assign page_title = page.title | default: site.title -%}
+{%- if page.url == '/' -%}
+  {%- assign seo_title = site.title -%}
+{%- else -%}
+  {%- capture seo_title -%}{{ page_title }} · {{ site.title }}{%- endcapture -%}
+{%- endif -%}
+{%- assign description = page.description | default: page.excerpt | default: t.description | strip_html | normalize_whitespace | truncate: 200 -%}
+{%- assign canonical_url = page.url | absolute_url -%}
+{%- assign article_suffix = page.url | slice: -5, 5 -%}
+{%- assign page_name = page.url | split: '/' | last -%}
+{%- assign is_article = false -%}
+{%- if article_suffix == '.html' and page_name != 'index.html' -%}
+  {%- assign is_article = true -%}
+{%- endif -%}
 <!doctype html>
 <html lang="{{ lang }}" data-theme="pangolim">
 <head>
@@ -27,34 +41,10 @@
     document.querySelector('meta[name="theme-color"]').content = temaInicial === "pangolim-dark" ? "#191919" : "#F2D98B";
   </script>
   
-  <meta
-    name="description"
-    content="{{ description | escape }}"
-  >
-  <meta
-    property="og:title"
-    content="{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}"
-  >
-  <meta
-    property="og:description"
-    content="{{ description | escape }}"
-  >
-  <meta property="og:type" content="website">
-  {% if site.url and site.url != '' %}
-  <link rel="canonical" href="{{ page.url | absolute_url | escape }}">
-  <meta property="og:url" content="{{ page.url | absolute_url | escape }}">
-  {% if translations.size > 0 %}
-  <link rel="alternate" hreflang="{{ site.lang }}" href="{{ source_url | absolute_url | escape }}">
-  <link rel="alternate" hreflang="x-default" href="{{ source_url | absolute_url | escape }}">
-  {% for translation in translations %}
-  <link rel="alternate" hreflang="{{ translation.lang }}" href="{{ translation.url | absolute_url | escape }}">
-  {% endfor %}
-  {% endif %}
-  {% endif %}
+  {% include seo-head.html %}
+  {% include structured-data.html %}
 
-  <title>
-    {% if page.title %}{{ page.title }} · {% endif %}Pangolim
-  </title>
+  <title>{{ seo_title | escape }}</title>
 
   <link
     rel="icon"
