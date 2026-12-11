@@ -11,8 +11,11 @@ require "json"
 require "optparse"
 require "set"
 require "pathname"
+require "digest"
 
 ROOT = File.expand_path("..", __dir__)
+GOOGLE_VERIFICATION_URL = "/google98fb6ea68a51164e.html"
+GOOGLE_VERIFICATION_SHA256 = "2d9789cf16df60763f35943b7c61bb710be76c96836e5d8092d3930128f79ce9"
 OPTIONS = { baseurl: "", url: "https://portal.example.test", baseline: false }
 OptionParser.new do |p|
   p.on("--baseline", "Registra falhas sem convertê-las em aprovação") { OPTIONS[:baseline] = true }
@@ -54,8 +57,10 @@ site.read
 site.generate
 site.render
 
-pages = site.pages.select { |p| p.output_ext == ".html" }
-documents = pages.to_h { |p| [p.url, Nokogiri::HTML(p.output)] }
+all_html_pages = site.pages.select { |p| p.output_ext == ".html" }
+# A única exceção editorial é o token de propriedade do Google conhecido e validado abaixo.
+pages = all_html_pages.reject { |p| p.url == GOOGLE_VERIFICATION_URL }
+documents = all_html_pages.to_h { |p| [p.url, Nokogiri::HTML(p.output)] }
 normalize = ->(path) { Addressable::URI.unencode(path).sub(%r{/index\.html\z}, "/") }
 base = OPTIONS[:baseurl]
 paths = (site.pages.map(&:url) + site.static_files.map(&:relative_path)).map { |path| normalize.call(path) }.to_set
@@ -63,6 +68,20 @@ seo_enabled = File.file?(File.join(ROOT, "sitemap.xml"))
 site_origin = OPTIONS[:url].sub(%r{/\z}, "")
 public_url = ->(path) { "#{site_origin}#{base}#{path.start_with?("/") ? path : "/#{path}"}" }
 errors = []
+verification_source = File.join(ROOT, GOOGLE_VERIFICATION_URL.delete_prefix("/"))
+verification_static_file = site.static_files.find do |file|
+  [GOOGLE_VERIFICATION_URL, GOOGLE_VERIFICATION_URL.delete_prefix("/")].include?(file.relative_path.tr("\\", "/"))
+end
+if File.file?(verification_source)
+  unless Digest::SHA256.file(verification_source).hexdigest == GOOGLE_VERIFICATION_SHA256
+    errors << { check: "google_verification_content", source: verification_source }
+  end
+  unless verification_static_file
+    errors << { check: "google_verification_missing_from_build", source: verification_source }
+  end
+elsif verification_static_file
+  errors << { check: "google_verification_source_missing", source: verification_static_file.path }
+end
 missing = []
 fragments = []
 seo_outputs = {}
@@ -284,7 +303,8 @@ report = {
   mode: OPTIONS[:baseline] ? "baseline_with_failures" : "validation",
   ruby: RUBY_VERSION, jekyll: Jekyll::VERSION,
   test_origin: OPTIONS[:url], baseurl: base,
-  rendered_html: pages.size, static_files: site.static_files.size,
+  rendered_html: all_html_pages.size, editorial_html: pages.size,
+  google_verification_files: verification_static_file ? 1 : 0, static_files: site.static_files.size,
   references_checked: checked, missing_targets: missing.size,
   unique_missing_targets: missing.map { |r| r[:target] }.uniq.size,
   missing_global: missing.count { |r| r[:global] }, missing_fragments: fragments.size,
