@@ -1,0 +1,2724 @@
+---
+layout: default
+title: 'Nmap: comandos y referencia operativa'
+description: 'Referencia completa de comandos Nmap para inventario, diagnóstico, auditoría de firewalls y validación defensiva.'
+lang: es
+translation_of: /redes/nmap/nmap-comandos.html
+permalink: /es/redes/nmap/nmap-comandos.html
+---
+<h1 class="no_toc" id="nmap-comandos-e-referência-operacional">Nmap: comandos y referencia operativa</h1>
+
+
+
+<p>Referencia práctica para realizar análisis predecibles y acotados de activos autorizados.</p>
+
+
+
+<blockquote>
+
+  <p><strong>Uso autorizado:</strong> Analiza únicamente redes, hosts y servicios de tu propiedad o para los que tengas autorización formal. Define el alcance, la ventana de pruebas, las personas responsables y la condición de detención. Este material prioriza el inventario, la resolución de problemas, las auditorías de firewall y el endurecimiento; no trata la explotación, la fuerza bruta, la suplantación del origen, la evasión de controles ni la denegación de servicio.</p>
+
+</blockquote>
+
+
+
+<hr>
+
+
+
+<div class="toc-title">Contenido</div>
+
+<ul id="markdown-toc">
+
+  <li><a href="#1-estrutura" id="markdown-toc-1-estrutura">1. Estructura</a>        <ul>
+
+      <li><a href="#privil%C3%A9gios-necess%C3%A1rios" id="markdown-toc-privilégios-necessários">Privilegios necesarios</a></li>
+
+      <li><a href="#estados-de-porta" id="markdown-toc-estados-de-porta">Estados de los puertos</a></li>
+
+    </ul>
+
+  </li>
+
+  <li><a href="#2-alvos" id="markdown-toc-2-alvos">2. Destinos</a></li>
+
+  <li><a href="#3-descoberta-de-hosts" id="markdown-toc-3-descoberta-de-hosts">3. Descubrimiento de hosts</a></li>
+
+  <li><a href="#4-tipos-de-varredura" id="markdown-toc-4-tipos-de-varredura">4. Tipos de análisis</a>        <ul>
+
+      <li><a href="#tcp" id="markdown-toc-tcp">TCP</a></li>
+
+      <li><a href="#outros-protocolos" id="markdown-toc-outros-protocolos">Otros protocolos</a></li>
+
+    </ul>
+
+  </li>
+
+  <li><a href="#5-especifica%C3%A7%C3%A3o-de-portas" id="markdown-toc-5-especificação-de-portas">5. Especificación de puertos</a></li>
+
+  <li><a href="#6-detec%C3%A7%C3%A3o-de-servi%C3%A7o-e-sistema-operacional" id="markdown-toc-6-detecção-de-serviço-e-sistema-operacional">6. Detección de servicios y sistema operativo</a></li>
+
+  <li><a href="#7-nse-nmap-scripting-engine" id="markdown-toc-7-nse-nmap-scripting-engine">7. NSE (Nmap Scripting Engine)</a>        <ul>
+
+      <li><a href="#op%C3%A7%C3%B5es-principais" id="markdown-toc-opções-principais">Opciones principales</a></li>
+
+      <li><a href="#categorias" id="markdown-toc-categorias">Categorías</a></li>
+
+      <li><a href="#scripts-%C3%BAteis-para-invent%C3%A1rio-e-hardening" id="markdown-toc-scripts-úteis-para-inventário-e-hardening">Scripts útiles para inventario y endurecimiento</a></li>
+
+    </ul>
+
+  </li>
+
+  <li><a href="#8-tempo-desempenho-e-estabilidade" id="markdown-toc-8-tempo-desempenho-e-estabilidade">8. Tiempo, rendimiento y estabilidad</a>        <ul>
+
+      <li><a href="#templates-de-tempo" id="markdown-toc-templates-de-tempo">Plantillas de tiempo</a></li>
+
+      <li><a href="#ajustes-finos" id="markdown-toc-ajustes-finos">Ajustes precisos</a></li>
+
+    </ul>
+
+  </li>
+
+  <li><a href="#9-auditoria-de-firewall-e-regras-de-filtragem" id="markdown-toc-9-auditoria-de-firewall-e-regras-de-filtragem">9. Auditoría de firewall y reglas de filtrado</a></li>
+
+  <li><a href="#10-interface-e-rede" id="markdown-toc-10-interface-e-rede">10. Interfaz y red</a></li>
+
+  <li><a href="#11-sa%C3%ADda-e-evid%C3%AAncias" id="markdown-toc-11-saída-e-evidências">11. Salida y evidencias</a>        <ul>
+
+      <li><a href="#processando-resultados" id="markdown-toc-processando-resultados">Procesamiento de resultados</a></li>
+
+      <li><a href="#compara%C3%A7%C3%A3o-entre-varreduras-com-ndiff" id="markdown-toc-comparação-entre-varreduras-com-ndiff">Comparación de análisis con Ndiff</a></li>
+
+    </ul>
+
+  </li>
+
+  <li><a href="#12-perfis-prontos" id="markdown-toc-12-perfis-prontos">12. Perfiles listos para usar</a>        <ul>
+
+      <li><a href="#descoberta-em-laborat%C3%B3rio" id="markdown-toc-descoberta-em-laboratório">Descubrimiento en laboratorio</a></li>
+
+      <li><a href="#descoberta-resiliente-a-filtro-de-icmp" id="markdown-toc-descoberta-resiliente-a-filtro-de-icmp">Descubrimiento cuando ICMP está filtrado</a></li>
+
+      <li><a href="#invent%C3%A1rio-de-linux" id="markdown-toc-inventário-de-linux">Inventario de Linux</a></li>
+
+      <li><a href="#invent%C3%A1rio-de-windows" id="markdown-toc-inventário-de-windows">Inventario de Windows</a></li>
+
+      <li><a href="#valida%C3%A7%C3%A3o-de-exposi%C3%A7%C3%A3o-p%C3%B3s-mudan%C3%A7a" id="markdown-toc-validação-de-exposição-pós-mudança">Validación de la exposición después del cambio</a></li>
+
+      <li><a href="#servidor-dns-interno" id="markdown-toc-servidor-dns-interno">Servidor DNS interno</a></li>
+
+      <li><a href="#https-com-certificado-e-cabe%C3%A7alhos" id="markdown-toc-https-com-certificado-e-cabeçalhos">HTTPS con certificado y encabezados</a></li>
+
+      <li><a href="#auditoria-de-cifras-tls" id="markdown-toc-auditoria-de-cifras-tls">Auditoría de cifrados TLS</a></li>
+
+      <li><a href="#servi%C3%A7os-de-ger%C3%AAncia-expostos" id="markdown-toc-serviços-de-gerência-expostos">Servicios de administración expuestos</a></li>
+
+      <li><a href="#bancos-de-dados" id="markdown-toc-bancos-de-dados">Bases de datos</a></li>
+
+      <li><a href="#snmp-e-ntp-udp" id="markdown-toc-snmp-e-ntp-udp">SNMP y NTP (UDP)</a></li>
+
+      <li><a href="#baseline-completo-em-janela-aprovada" id="markdown-toc-baseline-completo-em-janela-aprovada">Línea base completa durante una ventana aprobada</a></li>
+
+      <li><a href="#varredura-recorrente-com-compara%C3%A7%C3%A3o" id="markdown-toc-varredura-recorrente-com-comparação">Análisis periódico con comparación</a></li>
+
+      <li><a href="#rede-ipv6" id="markdown-toc-rede-ipv6">Red IPv6</a></li>
+
+    </ul>
+
+  </li>
+
+  <li><a href="#13-troubleshooting" id="markdown-toc-13-troubleshooting">13. Resolución de problemas</a></li>
+
+  <li><a href="#14-quando-evitar-op%C3%A7%C3%B5es" id="markdown-toc-14-quando-evitar-opções">14. Cuándo evitar ciertas opciones</a></li>
+
+  <li><a href="#15-ferramentas-relacionadas" id="markdown-toc-15-ferramentas-relacionadas">15. Herramientas relacionadas</a></li>
+
+  <li><a href="#16-consulta-r%C3%A1pida" id="markdown-toc-16-consulta-rápida">16. Consulta rápida</a></li>
+
+</ul>
+
+
+
+<hr>
+
+
+
+<h2 id="1-estrutura">1. Estructura</h2>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="o">[</span>descoberta] <span class="o">[</span>tipo-de-scan] <span class="o">[</span>portas] <span class="o">[</span>detecção] <span class="o">[</span>NSE] <span class="o">[</span>tempo] <span class="o">[</span>saída] ALVO
+</code></pre></div></div>
+
+
+
+<p>Ejemplo:</p>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span> <span class="nt">-p</span> 22,443   <span class="nt">-oA</span> evidencias/servidor-01   192.168.56.20
+</code></pre></div></div>
+
+
+
+<p>El orden de las opciones no importa; la legibilidad sí. Mantén un patrón en los procedimientos operativos y los scripts.</p>
+
+
+
+<h3 id="privilégios-necessários">Privilegios necesarios</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Situación</th>
+
+      <th>¿Requiere root/administrador (o <code class="language-plaintext highlighter-rouge">CAP_NET_RAW</code>)?</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sT</code> (conexión TCP)</td>
+
+      <td>No.</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sS</code>, <code class="language-plaintext highlighter-rouge">-sU</code>, <code class="language-plaintext highlighter-rouge">-sA</code>, <code class="language-plaintext highlighter-rouge">-sW</code>, <code class="language-plaintext highlighter-rouge">-sN/-sF/-sX</code>, <code class="language-plaintext highlighter-rouge">-sO</code>, <code class="language-plaintext highlighter-rouge">-sY</code></td>
+
+      <td>Sí (paquetes sin procesar)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-O</code> (OS detection)</td>
+
+      <td>Sí.</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sn</code> red local (ARP)</td>
+
+      <td>Sí para ARP; sin privilegios de root, Nmap usa una conexión TCP</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--traceroute</code></td>
+
+      <td>Sí.</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<p>Sin privilegios suficientes, Nmap recurre a <code class="language-plaintext highlighter-rouge">-sT</code>. Para forzar un comportamiento específico, usa <code class="language-plaintext highlighter-rouge">--privileged</code> o <code class="language-plaintext highlighter-rouge">--unprivileged</code>.</p>
+
+
+
+<h3 id="estados-de-porta">Estados de los puertos</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Estado</th>
+
+      <th>Significado</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">open</code></td>
+
+      <td>Aplicación que acepta conexiones</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">closed</code></td>
+
+      <td>Alcanzable, pero no hay ningún servicio escuchando</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">filtered</code></td>
+
+      <td>Los paquetes se descartan mediante un firewall o filtro; Nmap no puede determinar si el puerto está abierto</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">unfiltered</code></td>
+
+      <td>Alcanzable, pero no se puede determinar si está abierto o cerrado (análisis ACK)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">open\|filtered</code></td>
+
+      <td>No es posible distinguirlo (común en UDP, FIN, NULL y Xmas)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">closed\|filtered</code></td>
+
+      <td>No es posible distinguirlo (análisis Idle)</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<h2 id="2-alvos">2. Destinos</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Ejemplo</th>
+
+      <th>Uso</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td>Un solo host</td>
+
+      <td><code class="language-plaintext highlighter-rouge">192.168.56.20</code></td>
+
+      <td>Diagnóstico de un solo host</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Nombre DNS</td>
+
+      <td><code class="language-plaintext highlighter-rouge">servidor01.exemplo.local</code></td>
+
+      <td>Destino mediante FQDN</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Rango</td>
+
+      <td><code class="language-plaintext highlighter-rouge">192.168.56.20-30</code></td>
+
+      <td>Grupo pequeño y autorizado</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Varios octetos</td>
+
+      <td><code class="language-plaintext highlighter-rouge">192.168.1-3.10-20</code></td>
+
+      <td>Rangos en más de un octeto</td>
+
+    </tr>
+
+    <tr>
+
+      <td>CIDR</td>
+
+      <td><code class="language-plaintext highlighter-rouge">192.168.56.0/28</code></td>
+
+      <td>Laboratorio o segmento limitado</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Archivo</td>
+
+      <td><code class="language-plaintext highlighter-rouge">-iL alvos.txt</code></td>
+
+      <td>Lista revisada y auditable</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Exclusión</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--exclude 192.168.56.1,192.168.56.2</code></td>
+
+      <td>Excluye la puerta de enlace o un activo sensible</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Archivo de exclusiones</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--excludefile exclusoes.txt</code></td>
+
+      <td>Lista permanente de activos protegidos</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Solo listar</td>
+
+      <td><code class="language-plaintext highlighter-rouge">-sL</code></td>
+
+      <td>Previsualiza los destinos sin enviarles paquetes</td>
+
+    </tr>
+
+    <tr>
+
+      <td>IPv6</td>
+
+      <td><code class="language-plaintext highlighter-rouge">-6 2001:db8::10</code></td>
+
+      <td>Destinos IPv6</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Sin DNS</td>
+
+      <td><code class="language-plaintext highlighter-rouge">-n</code></td>
+
+      <td>Evita la resolución inversa y las demoras</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,443 <span class="nt">-iL</span> alvos-aprovados.txt
+</code></pre></div></div>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Revisa el alcance antes de analizar (no envía sondas a los destinos)</span>
+nmap <span class="nt">-sL</span> <span class="nt">-n</span> <span class="nt">-iL</span> alvos-aprovados.txt <span class="nt">--excludefile</span> exclusoes.txt
+</code></pre></div></div>
+
+
+
+<p>Buena práctica: valida siempre el alcance con <code class="language-plaintext highlighter-rouge">-sL</code> y conserva el archivo <code class="language-plaintext highlighter-rouge">exclusoes.txt</code> para los activos críticos (puertas de enlace, equipos médicos o industriales y sistemas heredados frágiles).</p>
+
+
+
+<h2 id="3-descoberta-de-hosts">3. Descubrimiento de hosts</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Uso</th>
+
+      <th>Cuándo usarla</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sn</code></td>
+
+      <td>Descubrimiento de hosts sin analizar puertos</td>
+
+      <td>Inventario inicial</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-Pn</code></td>
+
+      <td>Considera todos los hosts en línea</td>
+
+      <td>Solo cuando el descubrimiento de hosts esté bloqueado y exista un motivo válido</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-PE</code></td>
+
+      <td>Solicitud de eco ICMP</td>
+
+      <td>Redes que permiten ping</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-PP</code></td>
+
+      <td>Marca de tiempo ICMP</td>
+
+      <td>Alternativa cuando se filtra el eco</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-PM</code></td>
+
+      <td>Máscara de dirección ICMP</td>
+
+      <td>Alternativa poco habitual</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-PS&lt;portas&gt;</code></td>
+
+      <td>Ping TCP SYN</td>
+
+      <td>Hosts filtering ICMP (e.g.: <code class="language-plaintext highlighter-rouge">-PS22,443</code>)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-PA&lt;portas&gt;</code></td>
+
+      <td>Ping TCP ACK</td>
+
+      <td>Prueba filtros sin estado</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-PU&lt;portas&gt;</code></td>
+
+      <td>Ping UDP</td>
+
+      <td>Cuando solo responde UDP (p. ej.: <code class="language-plaintext highlighter-rouge">-PU53</code>)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-PY&lt;portas&gt;</code></td>
+
+      <td>Ping SCTP INIT</td>
+
+      <td>Entornos SCTP</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-PR</code></td>
+
+      <td>Ping ARP</td>
+
+      <td>Predeterminado en una red local (más confiable)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--disable-arp-ping</code></td>
+
+      <td>Desactiva ARP en la LAN</td>
+
+      <td>Diagnóstico del comportamiento del descubrimiento</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-n</code> / <code class="language-plaintext highlighter-rouge">-R</code></td>
+
+      <td>Nunca/siempre resuelve los nombres de host</td>
+
+      <td>Control de DNS</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--dns-servers</code></td>
+
+      <td>Especifica servidores DNS</td>
+
+      <td>Resuelve nombres con un servidor DNS interno específico</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--system-dns</code></td>
+
+      <td>Usa el resolver del sistema operativo</td>
+
+      <td>Usa el resolver del sistema del host</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--traceroute</code></td>
+
+      <td>Muestra la ruta al destino</td>
+
+      <td>Diagnóstico del enrutamiento</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Descubrimiento básico en una subred local</span>
+nmap <span class="nt">-sn</span> <span class="nt">-n</span> 192.168.56.0/28
+
+<span class="c"># Descubrimiento que combina ICMP y TCP (redes que filtran ping)</span>
+nmap <span class="nt">-sn</span> <span class="nt">-n</span> <span class="nt">-PE</span> <span class="nt">-PS22</span>,443 <span class="nt">-PA80</span> 192.168.56.0/28
+
+<span class="c"># Descubrimiento solo mediante ARP (LAN)</span>
+nmap <span class="nt">-sn</span> <span class="nt">-n</span> <span class="nt">-PR</span> 192.168.56.0/24
+
+<span class="c"># Lista hosts activos en un formato procesable</span>
+nmap <span class="nt">-sn</span> <span class="nt">-n</span> 192.168.56.0/24 <span class="nt">-oG</span> - | <span class="nb">awk</span> <span class="s1">'/Up$/&#123;print $2}'</span>
+
+<span class="c"># Especifica un servidor DNS interno</span>
+nmap <span class="nt">-sL</span> <span class="nt">--dns-servers</span> 192.168.56.53 192.168.56.0/28
+
+<span class="c"># Ruta de red al host</span>
+nmap <span class="nt">-sn</span> <span class="nt">--traceroute</span> 192.168.56.20
+</code></pre></div></div>
+
+
+
+<p>Evita <code class="language-plaintext highlighter-rouge">-Pn</code> en rangos amplios: considera en línea todas las direcciones, les envía tráfico y aumenta considerablemente el tiempo de análisis.</p>
+
+
+
+<h2 id="4-tipos-de-varredura">4. Tipos de análisis</h2>
+
+
+
+<h3 id="tcp">TCP</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Nombre</th>
+
+      <th>Descripción</th>
+
+      <th>Observaciones</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sT</code></td>
+
+      <td>Conexión TCP</td>
+
+      <td>Completa la conexión a través del sistema operativo</td>
+
+      <td>No requiere privilegios; deja más registros.</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sS</code></td>
+
+      <td>TCP SYN (semiabierto)</td>
+
+      <td>Envía un SYN y analiza la respuesta</td>
+
+      <td>Predeterminado con privilegios de root; rápido y eficiente</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sA</code></td>
+
+      <td>TCP ACK</td>
+
+      <td>Permite mapear reglas de firewall</td>
+
+      <td>No puede determinar si un puerto está abierto; informa si está <code class="language-plaintext highlighter-rouge">filtered</code> o <code class="language-plaintext highlighter-rouge">unfiltered</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sW</code></td>
+
+      <td>Ventana TCP</td>
+
+      <td>Variante ACK</td>
+
+      <td>Depende del comportamiento de la pila TCP</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sM</code></td>
+
+      <td>TCP Maimon</td>
+
+      <td>Sonda FIN/ACK</td>
+
+      <td>Para uso en laboratorio; los resultados dependen del sistema operativo</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sN</code></td>
+
+      <td>TCP NULL</td>
+
+      <td>Sin indicadores</td>
+
+      <td>Auditoría de pilas TCP y filtros; los resultados pueden ser ambiguos</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sF</code></td>
+
+      <td>TCP FIN</td>
+
+      <td>Indicador FIN</td>
+
+      <td>Igual que arriba</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sX</code></td>
+
+      <td>TCP Xmas</td>
+
+      <td>FIN+PSH+URG</td>
+
+      <td>Igual que arriba</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--scanflags</code></td>
+
+      <td>Custom flags</td>
+
+      <td>Ex.: <code class="language-plaintext highlighter-rouge">--scanflags SYNFIN</code></td>
+
+      <td>Pruebas de firewall en un laboratorio</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<h3 id="outros-protocolos">Otros protocolos</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Descripción</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sU</code></td>
+
+      <td>UDP (lento; limita los puertos analizados)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sY</code></td>
+
+      <td>SCTP INIT</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sZ</code></td>
+
+      <td>SCTP COOKIE-ECHO</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sO</code></td>
+
+      <td>Análisis de protocolos IP (ICMP, TCP, UDP, GRE, ESP, etc.)</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Conexión TCP (sin privilegios de root)</span>
+nmap <span class="nt">-sT</span> <span class="nt">-p</span> 22,443 192.168.56.20
+
+<span class="c"># Análisis SYN (con privilegios de root)</span>
+<span class="nb">sudo </span>nmap <span class="nt">-sS</span> <span class="nt">-p</span> 22,443 192.168.56.20
+
+<span class="c"># Análisis UDP controlado</span>
+<span class="nb">sudo </span>nmap <span class="nt">-sU</span> <span class="nt">-p</span> 53,123,161 192.168.56.53
+
+<span class="c"># TCP y UDP combinados</span>
+<span class="nb">sudo </span>nmap <span class="nt">-sS</span> <span class="nt">-sU</span> <span class="nt">-p</span> T:53,U:53 192.168.56.53
+
+<span class="c"># Protocolos IP admitidos por el host</span>
+<span class="nb">sudo </span>nmap <span class="nt">-sO</span> <span class="nt">-n</span> 192.168.56.20
+
+<span class="c"># Análisis SCTP</span>
+<span class="nb">sudo </span>nmap <span class="nt">-sY</span> <span class="nt">-p</span> 2905,3868 192.168.56.20
+</code></pre></div></div>
+
+
+
+<p>Consejo: usa <code class="language-plaintext highlighter-rouge">-sT</code> si necesitas resultados sin privilegios o si el objetivo es simular el comportamiento de una aplicación cliente normal.</p>
+
+
+
+<h2 id="5-especificação-de-portas">5. Especificación de puertos</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Descripción</th>
+
+      <th>Observaciones</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-p 22,80,443</code></td>
+
+      <td>Lista explícita</td>
+
+      <td>Preferido</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-p 8000-8010</code></td>
+
+      <td>Rango</td>
+
+      <td>Justifica el intervalo</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-p-</code></td>
+
+      <td>Los 65 535 puertos TCP</td>
+
+      <td>Úsalo con un alcance limitado y durante una ventana autorizada</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-p T:22,U:53</code></td>
+
+      <td>Por protocolo</td>
+
+      <td>Combina con <code class="language-plaintext highlighter-rouge">-sS -sU</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-p http,https,ssh</code></td>
+
+      <td>Por nombre de servicio</td>
+
+      <td>Usa la base de datos <code class="language-plaintext highlighter-rouge">nmap-services</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-p 'http*'</code></td>
+
+      <td>Nombre de servicio con comodín</td>
+
+      <td>Usa comillas</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-F</code></td>
+
+      <td>Modo rápido (100 puertos más comunes)</td>
+
+      <td>Triaje inicial</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--top-ports N</code></td>
+
+      <td>Los N puertos más frecuentes</td>
+
+      <td>Triaje inicial, no es una línea base completa</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--port-ratio 0.1</code></td>
+
+      <td>Puertos con una frecuencia superior al valor especificado</td>
+
+      <td>Alternativa a top-ports</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-r</code></td>
+
+      <td>Analiza los puertos en orden secuencial</td>
+
+      <td>De forma predeterminada, los puertos se analizan en orden aleatorio</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--exclude-ports</code></td>
+
+      <td>Excluye puertos del análisis</td>
+
+      <td>Ex.: <code class="language-plaintext highlighter-rouge">-p- --exclude-ports 9100</code> (printers)</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Triaje inicial</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--top-ports</span> 100 192.168.56.20
+
+<span class="c"># Línea base completa durante una ventana aprobada</span>
+<span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sS</span> <span class="nt">-p-</span> <span class="nt">--reason</span> <span class="nt">-T3</span> <span class="nt">-oA</span> evidencias/full-tcp 192.168.56.20
+
+<span class="c"># Excluye puertos sensibles (p. ej., impresoras en el puerto 9100)</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p-</span> <span class="nt">--exclude-ports</span> 9100 192.168.56.20
+
+<span class="c"># Selecciona puertos por nombre de servicio</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> http,https,ssh 192.168.56.20
+</code></pre></div></div>
+
+
+
+<h2 id="6-detecção-de-serviço-e-sistema-operacional">6. Detección de servicios y sistema operativo</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Efecto</th>
+
+      <th>Uso recomendado</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sV</code></td>
+
+      <td>Detecta el servicio y su versión</td>
+
+      <td>Inventario y diagnóstico</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--version-intensity 0-9</code></td>
+
+      <td>Establece la cantidad de sondas</td>
+
+      <td><code class="language-plaintext highlighter-rouge">0</code> minimum, <code class="language-plaintext highlighter-rouge">9</code> máximo</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--version-light</code></td>
+
+      <td>Equivale a una intensidad de 2</td>
+
+      <td>Análisis inicial en producción</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--version-all</code></td>
+
+      <td>Equivale a una intensidad de 9</td>
+
+      <td>Laboratorio o ventana de pruebas autorizada</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--version-trace</code></td>
+
+      <td>Muestra la actividad de detección</td>
+
+      <td>Depuración</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-O</code></td>
+
+      <td>Infiere el sistema operativo</td>
+
+      <td>Usa un alcance limitado; los resultados pueden ser imprecisos</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--osscan-limit</code></td>
+
+      <td>Intenta detectar el sistema operativo solo en hosts prometedores</td>
+
+      <td>Reduce el tráfico</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--osscan-guess</code></td>
+
+      <td>Estimación más agresiva</td>
+
+      <td>Resultado menos confiable</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-A</code></td>
+
+      <td><code class="language-plaintext highlighter-rouge">-sV -O -sC --traceroute</code></td>
+
+      <td>Solo después de revisar; prefiere opciones explícitas</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span> <span class="nt">-p</span> 22,80,443 192.168.56.20
+
+<span class="c"># Intensidad controlada</span>
+nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-intensity</span> 5 <span class="nt">-p</span> 1-1024 192.168.56.20
+
+<span class="c"># Detecta el sistema operativo de un solo host</span>
+<span class="nb">sudo </span>nmap <span class="nt">-O</span> <span class="nt">--osscan-limit</span> <span class="nt">-p</span> 22,443 192.168.56.20
+</code></pre></div></div>
+
+
+
+<h2 id="7-nse-nmap-scripting-engine">7. NSE (Nmap Scripting Engine)</h2>
+
+
+
+<p>Consulta la página <a href="{{ "/es/redes/nmap/nmap-nse.html" | relative_url }}">NSE</a> para consultar la documentación completa. Para una recopilación inicial, prefiere scripts explícitos:</p>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span>   <span class="nt">-p</span> 22,80,443   <span class="nt">--script</span> ssh-hostkey,http-title,http-headers,ssl-cert   192.168.56.20
+</code></pre></div></div>
+
+
+
+<h3 id="opções-principais">Opciones principales</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Descripción</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sC</code></td>
+
+      <td>Ejecuta scripts en la categoría <code class="language-plaintext highlighter-rouge">default</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--script &lt;nome\|categoria\|arquivo&gt;</code></td>
+
+      <td>Selecciona scripts (nombres separados por comas, comodines o expresiones booleanas)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--script-args k=v,k2=v2</code></td>
+
+      <td>Argumentos para los scripts</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--script-args-file arq</code></td>
+
+      <td>Argumentos desde un archivo</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--script-help &lt;nome\|categoria&gt;</code></td>
+
+      <td>Documentación del script</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--script-trace</code></td>
+
+      <td>Muestra la comunicación del script</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--script-updatedb</code></td>
+
+      <td>Actualiza el índice de scripts</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--script-timeout</code></td>
+
+      <td>Tiempo máximo por script</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<h3 id="categorias">Categorías</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Category</th>
+
+      <th>Usage profile</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">safe</code></td>
+
+      <td>No debería afectar al destino; es un buen punto de partida</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">default</code></td>
+
+      <td>Conjunto estándar, normalmente seguro y rápido</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">discovery</code></td>
+
+      <td>Recopila información sobre redes y servicios</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">version</code></td>
+
+      <td>Complementa la detección de versiones</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">vuln</code></td>
+
+      <td>Comprueba vulnerabilidades conocidas; úsalo únicamente con autorización y durante una ventana aprobada</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">auth</code></td>
+
+      <td>Comprobaciones de autenticación (p. ej., acceso anónimo)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">broadcast</code></td>
+
+      <td>Descubre hosts mediante difusión o multidifusión</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">external</code></td>
+
+      <td>Consulta servicios de terceros y puede exponer información</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">intrusive</code></td>
+
+      <td>Puede afectar al destino; requiere aprobación</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">fuzzer</code>, <code class="language-plaintext highlighter-rouge">brute</code>, <code class="language-plaintext highlighter-rouge">dos</code>, <code class="language-plaintext highlighter-rouge">exploit</code>, <code class="language-plaintext highlighter-rouge">malware</code></td>
+
+      <td>Fuera del alcance de esta referencia; no lo uses sin un contrato específico y aprobación formal</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<h3 id="scripts-úteis-para-inventário-e-hardening">Scripts útiles para inventario y endurecimiento</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Objetivo</th>
+
+      <th>Script</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td>Clave del host SSH</td>
+
+      <td><code class="language-plaintext highlighter-rouge">ssh-hostkey</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>SSH algorithms</td>
+
+      <td><code class="language-plaintext highlighter-rouge">ssh2-enum-algos</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>TLS Certificate</td>
+
+      <td><code class="language-plaintext highlighter-rouge">ssl-cert</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Cifrados TLS aceptados</td>
+
+      <td><code class="language-plaintext highlighter-rouge">ssl-enum-ciphers</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Título y encabezados HTTP</td>
+
+      <td><code class="language-plaintext highlighter-rouge">http-title</code>, <code class="language-plaintext highlighter-rouge">http-headers</code>, <code class="language-plaintext highlighter-rouge">http-security-headers</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>HTTP Methods</td>
+
+      <td><code class="language-plaintext highlighter-rouge">http-methods</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Tecnología del servidor/web</td>
+
+      <td><code class="language-plaintext highlighter-rouge">http-server-header</code>, <code class="language-plaintext highlighter-rouge">http-generator</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Protocolos/firma SMB</td>
+
+      <td><code class="language-plaintext highlighter-rouge">smb-protocols</code>, <code class="language-plaintext highlighter-rouge">smb2-security-mode</code>, <code class="language-plaintext highlighter-rouge">smb-security-mode</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Sistema operativo/nombre SMB</td>
+
+      <td><code class="language-plaintext highlighter-rouge">smb-os-discovery</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>DNS recursivo abierto</td>
+
+      <td><code class="language-plaintext highlighter-rouge">dns-recursion</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>NTP</td>
+
+      <td><code class="language-plaintext highlighter-rouge">ntp-info</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>SNMP</td>
+
+      <td><code class="language-plaintext highlighter-rouge">snmp-info</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Anonymous FTP</td>
+
+      <td><code class="language-plaintext highlighter-rouge">ftp-anon</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Banner del servicio</td>
+
+      <td><code class="language-plaintext highlighter-rouge">banner</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Información de MySQL/PostgreSQL</td>
+
+      <td><code class="language-plaintext highlighter-rouge">mysql-info</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>RDP</td>
+
+      <td><code class="language-plaintext highlighter-rouge">rdp-enum-encryption</code></td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Auditoría TLS</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 443 <span class="nt">--script</span> ssl-cert,ssl-enum-ciphers 192.168.56.20
+
+<span class="c"># Auditoría SSH</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22 <span class="nt">--script</span> ssh-hostkey,ssh2-enum-algos 192.168.56.20
+
+<span class="c"># Estado de seguridad de SMB</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 445 <span class="nt">--script</span> smb-protocols,smb2-security-mode,smb-os-discovery 192.168.56.20
+
+<span class="c"># HTTP: métodos y encabezados de seguridad</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 80,443 <span class="nt">--script</span> http-methods,http-security-headers 192.168.56.20
+
+<span class="c"># Comprueba si hay recursión DNS abierta</span>
+<span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sU</span> <span class="nt">-p</span> 53 <span class="nt">--script</span> dns-recursion 192.168.56.53
+
+<span class="c"># Categorías safe y discovery</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,80,443 <span class="nt">--script</span> <span class="s2">"safe and discovery"</span> 192.168.56.20
+
+<span class="c"># Excluye categorías de riesgo de la selección</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,80,443 <span class="nt">--script</span> <span class="s2">"default and not intrusive"</span> 192.168.56.20
+
+<span class="c"># Ayuda y depuración</span>
+nmap <span class="nt">--script-help</span> ssh-hostkey
+nmap <span class="nt">--script-trace</span> <span class="nt">--script</span> ssl-cert <span class="nt">-p</span> 443 192.168.56.20
+</code></pre></div></div>
+
+
+
+<p>No uses <code class="language-plaintext highlighter-rouge">--script all</code>, categorías agresivas ni scripts de terceros sin revisión y autorización. Para listar los scripts instalados, ejecuta <code class="language-plaintext highlighter-rouge">ls /usr/share/nmap/scripts/</code> (la ruta puede variar; comprueba <code class="language-plaintext highlighter-rouge">nmap --version</code> y <code class="language-plaintext highlighter-rouge">--datadir</code>).</p>
+
+
+
+<h2 id="8-tempo-desempenho-e-estabilidade">8. Tiempo, rendimiento y estabilidad</h2>
+
+
+
+<h3 id="templates-de-tempo">Plantillas de temporización</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Nombre</th>
+
+      <th>Aplicación</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-T0</code></td>
+
+      <td>Paranoid</td>
+
+      <td>Intervalos muy largos; casos muy específicos</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-T1</code></td>
+
+      <td>Sneaky</td>
+
+      <td>Too slow</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-T2</code></td>
+
+      <td>Polite</td>
+
+      <td>Entorno sensible</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-T3</code></td>
+
+      <td>Normal</td>
+
+      <td>Equilibrado y predeterminado; punto de partida recomendado</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-T4</code></td>
+
+      <td>Aggressive</td>
+
+      <td>Redes locales estables y confiables</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-T5</code></td>
+
+      <td>Insane</td>
+
+      <td>Evítalo; reduce la precisión y aumenta el riesgo operativo</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<h3 id="ajustes-finos">Ajustes precisos</h3>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Aplicación</th>
+
+      <th>Observaciones</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--max-retries N</code></td>
+
+      <td>Limita los reintentos</td>
+
+      <td>Puede hacer que se omitan puertos en una red inestable</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--host-timeout 2m</code></td>
+
+      <td>Limita el tiempo por host</td>
+
+      <td>Evita que un host retrase todo el análisis</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--scan-delay 500ms</code></td>
+
+      <td>Probe delay</td>
+
+      <td>Protege dispositivos frágiles</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--max-scan-delay</code></td>
+
+      <td>Demora adaptativa máxima</td>
+
+      <td>Fine control</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--min-rate N</code> / <code class="language-plaintext highlighter-rouge">--max-rate N</code></td>
+
+      <td>Paquetes por segundo (mínimo/máximo)</td>
+
+      <td>Usa <code class="language-plaintext highlighter-rouge">--max-rate</code> para limitar el impacto</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--min-parallelism</code> / <code class="language-plaintext highlighter-rouge">--max-parallelism</code></td>
+
+      <td>Sondas simultáneas</td>
+
+      <td>Control de concurrencia</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--min-hostgroup</code> / <code class="language-plaintext highlighter-rouge">--max-hostgroup</code></td>
+
+      <td>Cantidad de hosts analizados en paralelo</td>
+
+      <td>Útil en redes grandes</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--initial-rtt-timeout</code>, <code class="language-plaintext highlighter-rouge">--min-rtt-timeout</code>, <code class="language-plaintext highlighter-rouge">--max-rtt-timeout</code></td>
+
+      <td>Tiempo de espera de las respuestas</td>
+
+      <td>Redes de alta latencia</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--defeat-rst-ratelimit</code></td>
+
+      <td>Evita el límite de frecuencia de RST del destino</td>
+
+      <td>Puede acelerar los análisis, pero reducir la precisión</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--defeat-icmp-ratelimit</code></td>
+
+      <td>Limita la frecuencia de ICMP durante los análisis UDP</td>
+
+      <td>Igual que arriba</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--stats-every 30s</code></td>
+
+      <td>Estadísticas periódicas</td>
+
+      <td>Supervisa análisis prolongados</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--reason</code></td>
+
+      <td>Explica por qué el puerto tiene ese estado</td>
+
+      <td>Útil para el diagnóstico</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Configuración conservadora para sistemas de producción sensibles</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-T2</span> <span class="nt">--reason</span> <span class="nt">--max-retries</span> 2   <span class="nt">-p</span> 22,443 192.168.56.20
+
+<span class="c"># Limita la tasa de paquetes</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--max-rate</span> 50 <span class="nt">-p</span> 1-1024 192.168.56.20
+
+<span class="c"># Análisis prolongado con actualizaciones de progreso y tiempo de espera por host</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p-</span> <span class="nt">--host-timeout</span> 10m <span class="nt">--stats-every</span> 60s   <span class="nt">-oA</span> evidencias/longo 192.168.56.20
+
+<span class="c"># Protege los dispositivos frágiles agregando una demora entre sondas</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--scan-delay</span> 1s <span class="nt">-p</span> 22,80,443 <span class="nt">-iL</span> frageis.txt
+</code></pre></div></div>
+
+
+
+<p>No aceleres análisis en producción por comodidad. Primero reduce el alcance, los puertos analizados y la intensidad del análisis.</p>
+
+
+
+<h2 id="9-auditoria-de-firewall-e-regras-de-filtragem">9. Auditoría de firewall y reglas de filtrado</h2>
+
+
+
+<p>Usa estas opciones para validar <strong>tus propios</strong> firewalls, ACL y grupos de seguridad.</p>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Objetivo</th>
+
+      <th>Opciones</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td>Mapea reglas con estado y sin estado</td>
+
+      <td><code class="language-plaintext highlighter-rouge">-sA</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Muestra por qué Nmap asignó un estado</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--reason</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Muestra cada paquete enviado o recibido</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--packet-trace</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Prueba una regla mediante un puerto de origen específico</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--source-port &lt;n&gt;</code> / <code class="language-plaintext highlighter-rouge">-g &lt;n&gt;</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Prueba la validación de la suma de comprobación</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--badsum</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Prueba el tamaño de la carga útil</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--data-length &lt;n&gt;</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Prueba el comportamiento en función del TTL</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--ttl &lt;n&gt;</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>Elige una interfaz</td>
+
+      <td><code class="language-plaintext highlighter-rouge">-e eth0</code></td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Qué puertos permite el firewall (independientemente de que haya un servicio abierto)</span>
+<span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sA</span> <span class="nt">-p</span> 22,80,443,3389 192.168.56.20
+
+<span class="c"># Muestra cada paquete y el motivo del estado informado</span>
+<span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sS</span> <span class="nt">-p</span> 443 <span class="nt">--reason</span> <span class="nt">--packet-trace</span> 192.168.56.20
+
+<span class="c"># Regla basada en el puerto de origen (p. ej., DNS/53 permitido de forma involuntaria)</span>
+<span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sS</span> <span class="nt">--source-port</span> 53 <span class="nt">-p</span> 1-1024 192.168.56.20
+
+<span class="c"># Suma de comprobación no válida: una respuesta del host puede indicar que el firewall/IPS no valida las sumas de comprobación</span>
+<span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sS</span> <span class="nt">--badsum</span> <span class="nt">-p</span> 80 192.168.56.20
+
+<span class="c"># Compara las vistas interna y externa (ejecuta desde ambos puntos de observación y compara con Ndiff)</span>
+<span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sS</span> <span class="nt">-p</span> 1-1024 <span class="nt">-oX</span> dentro.xml 192.168.56.20
+</code></pre></div></div>
+
+
+
+<p>Interpretation: <code class="language-plaintext highlighter-rouge">unfiltered</code> con <code class="language-plaintext highlighter-rouge">-sA</code> indica que el paquete llegó al host (una regla permisiva o un firewall sin estado); <code class="language-plaintext highlighter-rouge">filtered</code> indica que fue descartado o bloqueado durante el trayecto.</p>
+
+
+
+<h2 id="10-interface-e-rede">10. Interfaz y red</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Descripción</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-e &lt;interface&gt;</code></td>
+
+      <td>Fuerza la interfaz de salida</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--iflist</code></td>
+
+      <td>Lista las interfaces y rutas que conoce Nmap</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--send-eth</code></td>
+
+      <td>Fuerza la transmisión de paquetes en la capa 2</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--send-ip</code></td>
+
+      <td>Fuerza la transmisión de paquetes en la capa 3</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--privileged</code> / <code class="language-plaintext highlighter-rouge">--unprivileged</code></td>
+
+      <td>Establece el modo de privilegios</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-6</code></td>
+
+      <td>Habilita IPv6</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-4</code></td>
+
+      <td>Fuerza IPv4 (opción predeterminada)</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Muestra las interfaces y las rutas</span>
+nmap <span class="nt">--iflist</span>
+
+<span class="c"># Elige una interfaz en un host multihomed</span>
+<span class="nb">sudo </span>nmap <span class="nt">-e</span> eth1 <span class="nt">-sn</span> <span class="nt">-n</span> 10.10.10.0/28
+
+<span class="c"># Análisis IPv6</span>
+nmap <span class="nt">-6</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,443 2001:db8::10
+nmap <span class="nt">-6</span> <span class="nt">-sn</span> <span class="nt">-n</span> fe80::1%eth0
+</code></pre></div></div>
+
+
+
+<h2 id="11-saída-e-evidências">11. Salida y evidencias</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción</th>
+
+      <th>Resultado</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-oN arquivo.txt</code></td>
+
+      <td>Texto legible por humanos</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-oX arquivo.xml</code></td>
+
+      <td>XML para integración</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-oG arquivo.gnmap</code></td>
+
+      <td>Formato grepable heredado</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-oA prefixo</code></td>
+
+      <td>Genera los tres formatos</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-oN -</code> / <code class="language-plaintext highlighter-rouge">-oG -</code></td>
+
+      <td>Escribe en la salida estándar</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--append-output</code></td>
+
+      <td>Añade al archivo en lugar de sobrescribirlo</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-v</code> / <code class="language-plaintext highlighter-rouge">-vv</code></td>
+
+      <td>Más detalles en la terminal</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-d</code> / <code class="language-plaintext highlighter-rouge">-dd</code></td>
+
+      <td>Depuración</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--open</code></td>
+
+      <td>Muestra solo puertos abiertos</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--reason</code></td>
+
+      <td>Incluye el motivo del estado</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--packet-trace</code></td>
+
+      <td>Show packets</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--resume arquivo</code></td>
+
+      <td>Reanuda un análisis interrumpido (desde <code class="language-plaintext highlighter-rouge">-oN</code> o <code class="language-plaintext highlighter-rouge">-oG</code>)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--stylesheet</code> / <code class="language-plaintext highlighter-rouge">--webxml</code></td>
+
+      <td>XML XSL style</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--no-stylesheet</code></td>
+
+      <td>Elimina la referencia a la hoja de estilos</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> evidencias
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span> <span class="nt">-p</span> 22,443   <span class="nt">-oA</span> evidencias/ssh-https-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>   192.168.56.20
+
+<span class="c"># Solo puertos abiertos</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--open</span> <span class="nt">-p</span> 1-1024 192.168.56.20
+
+<span class="c"># Reanuda un análisis interrumpido</span>
+nmap <span class="nt">--resume</span> evidencias/longo.nmap
+</code></pre></div></div>
+
+
+
+<h3 id="processando-resultados">Procesamiento de resultados</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Busca hosts activos en la salida grepable</span>
+<span class="nb">grep</span> <span class="s2">"Status: Up"</span> evidencias/rede.gnmap | <span class="nb">awk</span> <span class="s1">'&#123;print $2}'</span>
+
+<span class="c"># Hosts con el puerto 443 abierto</span>
+<span class="nb">grep</span> <span class="s2">"443/open"</span> evidencias/rede.gnmap | <span class="nb">awk</span> <span class="s1">'&#123;print $2}'</span>
+
+<span class="c"># Genera un informe HTML a partir de XML (requiere xsltproc)</span>
+xsltproc evidencias/rede.xml <span class="nt">-o</span> evidencias/rede.html
+
+<span class="c"># Extrae direcciones IP y puertos abiertos de XML (requiere xmllint)</span>
+xmllint <span class="nt">--xpath</span> <span class="s1">'//host[ports/port/state[@state="open"]]/address/@addr'</span> evidencias/rede.xml
+</code></pre></div></div>
+
+
+
+<h3 id="comparação-entre-varreduras-com-ndiff">Comparación de análisis con Ndiff</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Ejecuta dos análisis en fechas distintas y compáralos</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,80,443 <span class="nt">-oX</span> base.xml  192.168.56.0/28
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,80,443 <span class="nt">-oX</span> atual.xml 192.168.56.0/28
+
+ndiff base.xml atual.xml
+ndiff <span class="nt">-v</span> base.xml atual.xml      <span class="c"># incluye detalles</span>
+ndiff <span class="nt">--text</span> base.xml atual.xml  <span class="c"># formato de texto</span>
+ndiff <span class="nt">--xml</span>  base.xml atual.xml  <span class="c"># formato XML</span>
+</code></pre></div></div>
+
+
+
+<p>Usa Ndiff para detectar puertos nuevos, servicios modificados y hosts que aparecieron o desaparecieron entre ejecuciones.</p>
+
+
+
+<h2 id="12-perfis-prontos">12. Perfiles listos para usar</h2>
+
+
+
+<h3 id="descoberta-em-laboratório">Descubrimiento en un laboratorio</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sn</span> <span class="nt">-n</span> 192.168.56.0/24
+</code></pre></div></div>
+
+
+
+<h3 id="descoberta-resiliente-a-filtro-de-icmp">Descubrimiento cuando ICMP está filtrado</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sn</span> <span class="nt">-n</span> <span class="nt">-PE</span> <span class="nt">-PS22</span>,80,443 <span class="nt">-PA80</span> <span class="nt">-PU53</span> 192.168.56.0/24
+</code></pre></div></div>
+
+
+
+<h3 id="inventário-de-linux">Linux inventory</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span>   <span class="nt">-p</span> 22,80,443   <span class="nt">-iL</span> linux-aprovados.txt
+</code></pre></div></div>
+
+
+
+<h3 id="inventário-de-windows">Inventario de Windows</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span>   <span class="nt">-p</span> 135,139,445,3389,5985   <span class="nt">--script</span> smb-os-discovery,smb2-security-mode,rdp-enum-encryption   <span class="nt">-iL</span> windows-aprovados.txt
+</code></pre></div></div>
+
+
+
+<h3 id="validação-de-exposição-pós-mudança">Validación de la exposición después del cambio</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--reason</span>   <span class="nt">-p</span> 22,80,443,3306,5432   192.168.56.20
+</code></pre></div></div>
+
+
+
+<h3 id="servidor-dns-interno">Servidor DNS interno</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-sU</span> <span class="nt">-sV</span> <span class="nt">--version-light</span>   <span class="nt">-p</span> T:53,U:53   192.168.56.53
+</code></pre></div></div>
+
+
+
+<h3 id="https-com-certificado-e-cabeçalhos">HTTPS con certificado y encabezados</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 443   <span class="nt">--script</span> ssl-cert,http-title,http-headers,http-security-headers   192.168.56.20
+</code></pre></div></div>
+
+
+
+<h3 id="auditoria-de-cifras-tls">TLS cipher audit</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 443,8443,993,995,465   <span class="nt">--script</span> ssl-cert,ssl-enum-ciphers   192.168.56.20
+</code></pre></div></div>
+
+
+
+<h3 id="serviços-de-gerência-expostos">Servicios de administración expuestos</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--reason</span>   <span class="nt">-p</span> 22,23,161,2375,3389,5900,5985,5986,8080,8443   <span class="nt">-iL</span> ativos-aprovados.txt
+</code></pre></div></div>
+
+
+
+<h3 id="bancos-de-dados">Bases de datos</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span>   <span class="nt">-p</span> 1433,1521,3306,5432,6379,9200,27017   <span class="nt">-iL</span> db-aprovados.txt
+</code></pre></div></div>
+
+
+
+<h3 id="snmp-e-ntp-udp">SNMP y NTP (UDP)</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sU</span> <span class="nt">-p</span> 123,161   <span class="nt">--script</span> ntp-info,snmp-info   192.168.56.20
+</code></pre></div></div>
+
+
+
+<h3 id="baseline-completo-em-janela-aprovada">Línea base completa durante una ventana aprobada</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sS</span> <span class="nt">-p-</span> <span class="nt">-sV</span> <span class="nt">--version-light</span>   <span class="nt">-T3</span> <span class="nt">--reason</span> <span class="nt">--max-retries</span> 2 <span class="nt">--host-timeout</span> 30m   <span class="nt">--stats-every</span> 60s   <span class="nt">-oA</span> evidencias/baseline-<span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>   192.168.56.20
+</code></pre></div></div>
+
+
+
+<h3 id="varredura-recorrente-com-comparação">Análisis periódico con comparación</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail
+<span class="nv">DIR</span><span class="o">=</span>evidencias
+<span class="nb">mkdir</span> <span class="nt">-p</span> <span class="s2">"</span><span class="nv">$DIR</span><span class="s2">"</span>
+<span class="nv">HOJE</span><span class="o">=</span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">/scan-</span><span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span><span class="s2">.xml"</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--open</span> <span class="nt">-p</span> 22,80,443,3389   <span class="nt">-iL</span> alvos-aprovados.txt   <span class="nt">-oX</span> <span class="s2">"</span><span class="nv">$HOJE</span><span class="s2">"</span>
+<span class="nv">ANTERIOR</span><span class="o">=</span><span class="si">$(</span><span class="nb">ls</span> <span class="nt">-1</span> <span class="s2">"</span><span class="nv">$DIR</span><span class="s2">"</span>/scan-<span class="k">*</span>.xml | <span class="nb">grep</span> <span class="nt">-v</span> <span class="s2">"</span><span class="nv">$HOJE</span><span class="s2">"</span> | <span class="nb">tail</span> <span class="nt">-n1</span> <span class="o">||</span> <span class="nb">true</span><span class="si">)</span>
+<span class="o">[</span> <span class="nt">-n</span> <span class="s2">"</span><span class="nv">$ANTERIOR</span><span class="s2">"</span> <span class="o">]</span> <span class="o">&amp;&amp;</span> ndiff <span class="s2">"</span><span class="nv">$ANTERIOR</span><span class="s2">"</span> <span class="s2">"</span><span class="nv">$HOJE</span><span class="s2">"</span> <span class="o">||</span> <span class="nb">echo</span> <span class="s2">"Primeira execução."</span>
+</code></pre></div></div>
+
+
+
+<h3 id="rede-ipv6">Red IPv6</h3>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-6</span> <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,80,443 2001:db8::10
+</code></pre></div></div>
+
+
+
+<h2 id="13-troubleshooting">13. Resolución de problemas</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Síntomas</th>
+
+      <th>Causa probable</th>
+
+      <th>Qué hacer</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td>Todos los puertos están <code class="language-plaintext highlighter-rouge">filtered</code></td>
+
+      <td>El firewall está descartando paquetes</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--reason</code>, <code class="language-plaintext highlighter-rouge">--packet-trace</code>, <code class="language-plaintext highlighter-rouge">-sA</code> para mapear reglas</td>
+
+    </tr>
+
+    <tr>
+
+      <td>El host parece estar <code class="language-plaintext highlighter-rouge">down</code></td>
+
+      <td>ICMP está bloqueado</td>
+
+      <td><code class="language-plaintext highlighter-rouge">-PS22,443 -PA80</code>, o <code class="language-plaintext highlighter-rouge">-Pn</code> solo dentro de un alcance mínimo y justificado</td>
+
+    </tr>
+
+    <tr>
+
+      <td>El análisis es muy lento</td>
+
+      <td>Retransmisiones, DNS, UDP</td>
+
+      <td><code class="language-plaintext highlighter-rouge">-n</code>, <code class="language-plaintext highlighter-rouge">--max-retries 2</code>, <code class="language-plaintext highlighter-rouge">--host-timeout</code>, y menos puertos</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">open\|filtered</code> en UDP</td>
+
+      <td>No hay respuesta a las sondas genéricas</td>
+
+      <td>Usa <code class="language-plaintext highlighter-rouge">-sV</code> y scripts específicos del protocolo</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Resultados distintos entre ejecuciones</td>
+
+      <td>Red inestable o IPS/límite de frecuencia</td>
+
+      <td>Reduce <code class="language-plaintext highlighter-rouge">-T</code>, usa <code class="language-plaintext highlighter-rouge">--max-rate</code>, repite y compara con <code class="language-plaintext highlighter-rouge">ndiff</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>«Operation not permitted»</td>
+
+      <td>Falta de privilegios</td>
+
+      <td>Ejecuta con <code class="language-plaintext highlighter-rouge">sudo</code> o usa <code class="language-plaintext highlighter-rouge">-sT</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>No se detectó la versión del servicio</td>
+
+      <td>Muy pocas sondas</td>
+
+      <td>Increase <code class="language-plaintext highlighter-rouge">--version-intensity</code> durante una ventana autorizada</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Sistema operativo no identificado</td>
+
+      <td>Muy pocos puertos conocidos abiertos o cerrados</td>
+
+      <td>Incluye en el análisis un puerto conocido como abierto y otro conocido como cerrado con <code class="language-plaintext highlighter-rouge">-O</code></td>
+
+    </tr>
+
+    <tr>
+
+      <td>El nombre de host no se resuelve</td>
+
+      <td>El DNS interno no está disponible</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--dns-servers</code> o <code class="language-plaintext highlighter-rouge">-n</code> y usa direcciones IP</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Análisis interrumpido</td>
+
+      <td>Se perdió la sesión de red</td>
+
+      <td><code class="language-plaintext highlighter-rouge">--resume</code>; usa <code class="language-plaintext highlighter-rouge">tmux</code>/<code class="language-plaintext highlighter-rouge">screen</code> para análisis prolongados</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<h2 id="14-quando-evitar-opções">14. Cuándo evitar ciertas opciones</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Opción o patrón</th>
+
+      <th>Por qué evitarla de forma predeterminada</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-Pn</code> en una red amplia</td>
+
+      <td>Considera en línea todas las direcciones IP</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-p-</code> en producción</td>
+
+      <td>Aumenta considerablemente el tráfico, el tiempo de análisis y el impacto operativo</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-sU</code> sin limitar los puertos analizados</td>
+
+      <td>Puede ser lento y ambiguo</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-T4</code> o <code class="language-plaintext highlighter-rouge">-T5</code></td>
+
+      <td>Puede aumentar las pérdidas, las alertas y el impacto operativo</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-A</code> sin revisión</td>
+
+      <td>Combina varias técnicas; prefiere parámetros explícitos</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--script all</code></td>
+
+      <td>Puede incluir scripts inadecuados para el alcance</td>
+
+    </tr>
+
+    <tr>
+
+      <td>Categorías <code class="language-plaintext highlighter-rouge">intrusive</code>, <code class="language-plaintext highlighter-rouge">vuln</code>, <code class="language-plaintext highlighter-rouge">brute</code>, <code class="language-plaintext highlighter-rouge">dos</code>, <code class="language-plaintext highlighter-rouge">exploit</code>, <code class="language-plaintext highlighter-rouge">fuzzer</code></td>
+
+      <td>Pueden afectar los servicios; requieren aprobación específica</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--version-all</code> en producción</td>
+
+      <td>Más sondas y más ruido</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">--min-rate</code> high</td>
+
+      <td>Puede sobrecargar firewalls y equipos frágiles</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">-iR</code> (destinos aleatorios)</td>
+
+      <td>Puede alcanzar hosts fuera del alcance autorizado</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<h2 id="15-ferramentas-relacionadas">15. Herramientas relacionadas</h2>
+
+
+
+<table>
+
+  <thead>
+
+    <tr>
+
+      <th>Herramienta</th>
+
+      <th>Propósito</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">ncat</code></td>
+
+      <td>Cliente/servidor de red para probar conectividad y banners de servicio</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">nping</code></td>
+
+      <td>Generación de paquetes para diagnóstico y pruebas de firewall</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">ndiff</code></td>
+
+      <td>Compara salidas XML de Nmap</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">zenmap</code></td>
+
+      <td>Interfaz gráfica de Nmap (cuando esté disponible)</td>
+
+    </tr>
+
+    <tr>
+
+      <td><code class="language-plaintext highlighter-rouge">xsltproc</code> / <code class="language-plaintext highlighter-rouge">xmllint</code></td>
+
+      <td>Conversión y consultas XML</td>
+
+    </tr>
+
+  </tbody>
+
+</table>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Prueba la conectividad y el banner del servicio con ncat</span>
+ncat <span class="nt">-v</span> 192.168.56.20 22
+
+<span class="c"># Prueba la ruta TCP con nping</span>
+nping <span class="nt">--tcp</span> <span class="nt">-p</span> 443 <span class="nt">-c</span> 3 192.168.56.20
+</code></pre></div></div>
+
+
+
+<h2 id="16-consulta-rápida">16. Consulta rápida</h2>
+
+
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Ayuda general</span>
+nmap <span class="nt">--help</span>
+
+<span class="c"># Manual completo</span>
+man nmap
+
+<span class="c"># Versión y opciones de compilación</span>
+nmap <span class="nt">--version</span>
+
+<span class="c"># Ayuda de scripts NSE</span>
+nmap <span class="nt">--script-help</span> ssl-cert
+
+<span class="c"># Explica por qué se asignó cada estado</span>
+nmap <span class="nt">--reason</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,443 192.168.56.20
+
+<span class="c"># Desactiva la resolución DNS</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,443 192.168.56.20
+
+<span class="c"># Revisa el alcance sin enviar sondas</span>
+nmap <span class="nt">-sL</span> <span class="nt">-n</span> <span class="nt">-iL</span> alvos-aprovados.txt
+
+<span class="c"># Descubrimiento de hosts</span>
+nmap <span class="nt">-sn</span> <span class="nt">-n</span> 192.168.56.0/28
+
+<span class="c"># Detección ligera de servicios y versiones</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span> <span class="nt">-p</span> 22,80,443 192.168.56.20
+
+<span class="c"># Todos los puertos TCP (durante una ventana aprobada)</span>
+<span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sS</span> <span class="nt">-p-</span> <span class="nt">--reason</span> 192.168.56.20
+
+<span class="c"># Análisis UDP controlado</span>
+<span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sU</span> <span class="nt">-p</span> 53,123,161 192.168.56.20
+
+<span class="c"># Mapea las reglas del firewall</span>
+<span class="nb">sudo </span>nmap <span class="nt">-n</span> <span class="nt">-sA</span> <span class="nt">-p</span> 22,80,443 192.168.56.20
+
+<span class="c"># Scripts safe</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 443 <span class="nt">--script</span> ssl-cert,ssl-enum-ciphers 192.168.56.20
+
+<span class="c"># Guarda en todos los formatos de salida</span>
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,443 <span class="nt">-oA</span> evidencias/alvo 192.168.56.20
+
+<span class="c"># Compara dos ejecuciones</span>
+ndiff base.xml atual.xml
+</code></pre></div></div>

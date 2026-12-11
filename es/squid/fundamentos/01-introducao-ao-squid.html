@@ -1,0 +1,220 @@
+---
+layout: default
+title: 'Introducción a Squid'
+description: 'Conceptos fundamentales, funcionamiento de Squid y sus componentes principales.'
+lang: es
+translation_of: /squid/fundamentos/01-introducao-ao-squid.html
+permalink: /es/squid/fundamentos/01-introducao-ao-squid.html
+---
+<h1 class="page-title">
+  <svg class="title-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 4h16v16H4z"></path>
+    <path d="M8 8h8"></path>
+    <path d="M8 12h8"></path>
+    <path d="M8 16h5"></path>
+  </svg>
+  Introducción a Squid
+</h1>
+
+<hr>
+
+<h2 id="visão-geral">Descripción general</h2>
+
+<p><strong>Squid</strong> es un servidor proxy que se utiliza principalmente para intermediar el acceso a recursos web.</p>
+
+<p>En entornos corporativos, se puede utilizar para:</p>
+
+<ul>
+  <li>controlar el acceso a Internet;</li>
+  <li>permitir o bloquear URL;</li>
+  <li>aplicar reglas por red, dirección IP o usuario;</li>
+  <li>registrar accesos;</li>
+  <li>utilizar autenticación;</li>
+  <li>almacenar contenido en caché;</li>
+  <li>centralizar las políticas de acceso.</li>
+</ul>
+
+<p>El cliente no accede directamente al destino. La solicitud pasa por el proxy, que evalúa las reglas configuradas antes de permitir o denegar el acceso.</p>
+
+<hr>
+
+<h2 id="funcionamento-básico">Funcionamiento básico</h2>
+
+<p>El flujo simplificado de una solicitud es:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente
+   |
+   v
+Squid
+   |
+   +----&gt; Reglas / ACL
+   |
+   +----&gt; Permitir
+   |        |
+   |        v
+   |      Internet
+   |
+   +----&gt; Bloquear
+            |
+            v
+         Acesso negado
+</code></pre></div></div>
+
+<p>Cuando una solicitud llega a Squid, el servicio analiza las reglas configuradas y determina si permite o bloquea el acceso.</p>
+
+<hr>
+
+<h2 id="principais-componentes">Componentes principales</h2>
+
+<h3 id="squidconf">squid.conf</h3>
+
+<p>El archivo <code class="language-plaintext highlighter-rouge">squid.conf</code> contiene la configuración principal del servicio.</p>
+
+<p>Aquí suelen definirse los siguientes elementos:</p>
+
+<ul>
+  <li>puertos;</li>
+  <li>ACL;</li>
+  <li>reglas de acceso;</li>
+  <li>autenticación;</li>
+  <li>registros;</li>
+  <li>caché;</li>
+  <li>archivos utilizados por las reglas.</li>
+</ul>
+
+<p>Un ejemplo sencillo:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">http_port</span> <span class="m">3128</span>
+
+<span class="n">acl</span> <span class="n">rede_interna</span> <span class="n">src</span> <span class="m">10</span>.<span class="m">0</span>.<span class="m">0</span>.<span class="m">0</span>/<span class="m">8</span>
+
+<span class="n">http_access</span> <span class="n">allow</span> <span class="n">rede_interna</span>
+<span class="n">http_access</span> <span class="n">deny</span> <span class="n">all</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="acl">ACL</h3>
+
+<p><strong>Las listas de control de acceso (ACL)</strong> identifican las condiciones que utilizan las reglas de Squid.</p>
+
+<p>Pueden representar, por ejemplo:</p>
+
+<ul>
+  <li>direcciones IP;</li>
+  <li>redes;</li>
+  <li>dominios;</li>
+  <li>URL;</li>
+  <li>horarios;</li>
+  <li>usuarios;</li>
+  <li>métodos HTTP.</li>
+</ul>
+
+<p>Ejemplo:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">acl</span> <span class="n">rede_interna</span> <span class="n">src</span> <span class="m">10</span>.<span class="m">0</span>.<span class="m">0</span>.<span class="m">0</span>/<span class="m">8</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="http_access">http_access</h3>
+
+<p>La directiva <code class="language-plaintext highlighter-rouge">http_access</code> determina si se permite o se deniega una solicitud.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">http_access</span> <span class="n">allow</span> <span class="n">rede_interna</span>
+<span class="n">http_access</span> <span class="n">deny</span> <span class="n">all</span>
+</code></pre></div></div>
+
+<p>El orden de las reglas es importante.</p>
+
+<hr>
+
+<h3 id="arquivos-de-regras">Archivos de reglas</h3>
+
+<p>En entornos más grandes, las URL se pueden guardar en archivos separados.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/squid/regras/url.liberadas
+/squid/regras/url.bloqueadas
+</code></pre></div></div>
+
+<p>Esto permite separar el contenido de las reglas de la configuración principal de Squid.</p>
+
+<hr>
+
+<h2 id="proxy-direto">Proxy directo</h2>
+
+<p>En el modelo más común, el cliente está configurado para utilizar Squid directamente:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente
+   |
+   | HTTP/HTTPS
+   v
+Squid
+   |
+   v
+Internet
+</code></pre></div></div>
+
+<p>El navegador o el sistema operativo conoce la dirección del proxy.</p>
+
+<hr>
+
+<h2 id="proxy-transparente">Proxy transparente</h2>
+
+<p>En ciertas arquitecturas, el tráfico se puede redirigir al proxy sin que el cliente tenga una configuración explícita.</p>
+
+<p>En este modelo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cliente
+   |
+   v
+Firewall / Roteador
+   |
+   v
+Squid
+   |
+   v
+Internet
+</code></pre></div></div>
+
+<p>La implementación depende de la arquitectura de red y de los mecanismos de redirección utilizados.</p>
+
+<hr>
+
+<h2 id="onde-o-squid-se-encaixa">Dónde encaja Squid</h2>
+
+<p>En una infraestructura corporativa, Squid suele ubicarse entre los usuarios e Internet:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>+-------------+
+|   Usuarios  |
++------+------+
+       |
+       v
++-------------+
+|    Squid    |
++------+------+
+       |
+       v
++-------------+
+|  Firewall   |
++------+------+
+       |
+       v
++-------------+
+|  Internet   |
++-------------+
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="próximos-passos">Próximos pasos</h2>
+
+<p>Después de comprender el funcionamiento básico, el siguiente paso es instalar Squid y realizar su configuración inicial.</p>
+
+<blockquote>
+  <p><strong>Siguiente:</strong> <a href="{{ "/es/squid/fundamentos/02-instalacao-e-configuracao.html" | relative_url }}">Instalación y configuración</a></p>
+</blockquote>

@@ -1,0 +1,303 @@
+---
+layout: default
+title: "Markdown — Bloques de código"
+description: "Guía completa para usar bloques de código en Markdown, con sintaxis en línea, bloques delimitados e indentados y resaltado de sintaxis en Jekyll."
+lang: es
+translation_of: /programacao/markdown/markdown-bloco-de-codigos.html
+permalink: /es/programacao/markdown/markdown-bloco-de-codigos.html
+---
+<h1 class="no_toc" id="markdown--blocos-de-código">Markdown — Bloques de código</h1>
+
+<p><a href="{{ "/es/programacao/markdown/" | relative_url }}">← Volver a la documentación</a></p>
+
+<p>Esta guía explica cómo representar código en Markdown, desde fragmentos breves en línea hasta bloques completos con <em>resaltado de sintaxis</em>, como los que se usan en Pangolim.</p>
+
+<hr>
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#1-c%C3%B3digo-inline" id="markdown-toc-1-código-inline">1. Código en línea</a>    <ul>
+      <li><a href="#quando-usar" id="markdown-toc-quando-usar">Cuándo usarlo</a></li>
+      <li><a href="#crase-dentro-do-pr%C3%B3prio-c%C3%B3digo" id="markdown-toc-crase-dentro-do-próprio-código">Acentos graves dentro del código en línea</a></li>
+    </ul>
+  </li>
+  <li><a href="#2-blocos-de-c%C3%B3digo-indentados-estilo-antigo" id="markdown-toc-2-blocos-de-código-indentados-estilo-antigo">2. Bloques de código indentados</a>    <ul>
+      <li><a href="#limita%C3%A7%C3%B5es" id="markdown-toc-limitações">Limitaciones</a></li>
+    </ul>
+  </li>
+  <li><a href="#3-blocos-de-c%C3%B3digo-cercados-fenced-code-blocks" id="markdown-toc-3-blocos-de-código-cercados-fenced-code-blocks">3. Bloques de código cercados</a>    <ul>
+      <li><a href="#sintaxe-com-crases" id="markdown-toc-sintaxe-com-crases">Sintaxis con acentos graves</a></li>
+      <li><a href="#sintaxe-com-til-alternativa" id="markdown-toc-sintaxe-com-til-alternativa">Sintaxis con virgulilla</a></li>
+      <li><a href="#indicando-a-linguagem" id="markdown-toc-indicando-a-linguagem">Cómo indicar el lenguaje</a></li>
+    </ul>
+  </li>
+  <li><a href="#4-blocos-aninhados-c%C3%B3digo-dentro-de-c%C3%B3digo" id="markdown-toc-4-blocos-aninhados-código-dentro-de-código">4. Bloques de código anidados</a></li>
+  <li><a href="#5-realce-de-sintaxe-no-jekyll-rouge" id="markdown-toc-5-realce-de-sintaxe-no-jekyll-rouge">5. Resaltado de sintaxis en Jekyll (Rouge)</a>    <ul>
+      <li><a href="#51-blocos-cercados-padr%C3%A3o-recomendado" id="markdown-toc-51-blocos-cercados-padrão-recomendado">5.1 Bloques cercados estándar (recomendado)</a></li>
+      <li><a href="#52-tag-highlight-do-jekyll" id="markdown-toc-52-tag-highlight-do-jekyll">5.2 La etiqueta de Jekyll <code class="language-plaintext highlighter-rouge">highlight</code> </a></li>
+    </ul>
+  </li>
+  <li><a href="#6-boas-pr%C3%A1ticas-para-blocos-de-c%C3%B3digo-na-documenta%C3%A7%C3%A3o" id="markdown-toc-6-boas-práticas-para-blocos-de-código-na-documentação">6. Buenas prácticas para bloques de código</a>    <ul>
+      <li><a href="#exemplo-protegendo-conte%C3%BAdo-com-a-tag-raw" id="markdown-toc-exemplo-protegendo-conteúdo-com-a-tag-raw">Ejemplo: cómo proteger contenido con <code class="language-plaintext highlighter-rouge">raw</code></a></li>
+    </ul>
+  </li>
+  <li><a href="#7-resumo-r%C3%A1pido" id="markdown-toc-7-resumo-rápido">7. Resumen rápido</a>    <ul>
+      <li><a href="#pr%C3%B3ximos-passos" id="markdown-toc-próximos-passos">Próximos pasos</a></li>
+    </ul>
+  </li>
+</ul>
+
+<h2 id="1-código-inline">1. Código en línea</h2>
+
+<p>Encierra los fragmentos breves de código en <strong>acentos graves simples</strong> (<code class="language-plaintext highlighter-rouge">`</code>).</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Use o comando <span class="sb">`sudo apt update`</span> para atualizar os pacotes.
+</code></pre></div></div>
+
+<p><strong>Resultado:</strong></p>
+
+<p>Usa el comando <code class="language-plaintext highlighter-rouge">sudo apt update</code> para actualizar los paquetes.</p>
+
+<h3 id="quando-usar">Cuándo usarlo</h3>
+
+<ul>
+  <li>Nombres de comandos, variables, funciones o archivos citados en medio del texto.</li>
+  <li>Valores breves (<code class="language-plaintext highlighter-rouge">true</code>, <code class="language-plaintext highlighter-rouge">null</code>, <code class="language-plaintext highlighter-rouge">200</code>).</li>
+</ul>
+
+<h3 id="crase-dentro-do-próprio-código">Acentos graves dentro del código en línea</h3>
+
+<p>Si el código contiene un acento grave, delimítalo con <strong>dos acentos graves</strong>.</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Para escapar um caractere, use <span class="sb">`` ` ``</span> dentro do texto.
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="2-blocos-de-código-indentados-estilo-antigo">2. Bloques de código indentados</h2>
+
+<p>La sintaxis original de Markdown (Gruber, 2004) define bloques de código con una indentación de <strong>4 espacios</strong> o <strong>1 tab</strong>.</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    echo "Este é um bloco indentado"
+    ls -la
+</code></pre></div></div>
+
+<p><strong>Resultado:</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>echo "Este é um bloco indentado"
+ls -la
+</code></pre></div></div>
+
+<h3 id="limitações">Limitaciones</h3>
+
+<ul>
+  <li>No se puede indicar un lenguaje para el resaltado de sintaxis.</li>
+  <li>Es fácil romperlos por accidente (por ejemplo, al indentar un párrafo sin querer).</li>
+  <li><strong>hoy en día, los bloques cercados</strong> han sustituido en gran medida a los bloques indentados en la documentación actual.</li>
+</ul>
+
+<blockquote>
+  <p><strong>Recomendación:</strong> evita este estilo en la documentación nueva. Úsalo solo si necesitas mantener la compatibilidad con procesadores Markdown muy antiguos.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="3-blocos-de-código-cercados-fenced-code-blocks">3. Bloques de código cercados</h2>
+
+<p>El formato es compatible con <strong>GitHub Flavored Markdown (GFM)</strong> y con <strong>Kramdown</strong>, el motor de Markdown predeterminado de Jekyll en GitHub Pages.</p>
+
+<h3 id="sintaxe-com-crases">Sintaxis con acentos graves</h3>
+
+<pre>
+```
+echo "Bloco cercado simples"
+```
+</pre>
+
+<h3 id="sintaxe-com-til-alternativa">Sintaxis con virgulilla</h3>
+
+<pre>
+~~~
+echo "Também funciona com til"
+~~~
+</pre>
+
+<p>Usa tildes (~) si el propio código contiene tres acentos graves, por ejemplo, al mostrar ejemplos de Markdown dentro de un documento Markdown.</p>
+
+<h3 id="indicando-a-linguagem">Cómo indicar el lenguaje</h3>
+
+<p>Escribe el identificador del lenguaje justo después de la cerca de apertura:</p>
+
+<pre>
+```bash
+sudo systemctl restart nginx
+```
+</pre>
+
+<p>Esto activa el <strong>resaltado de sintaxis</strong>. El resaltador colorea las palabras clave, cadenas y comentarios según el lenguaje seleccionado.</p>
+
+<p><strong>Lenguajes habituales en la documentación de infraestructura:</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Identificador</th>
+      <th>Uso habitual</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">bash</code> / <code class="language-plaintext highlighter-rouge">sh</code></td>
+      <td>Comandos de terminal y scripts de shell</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">yaml</code></td>
+      <td>Archivos de configuración (<code class="language-plaintext highlighter-rouge">.yml</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">json</code></td>
+      <td>Datos estructurados y API</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">text</code></td>
+      <td>Salidas de comandos, árboles de directorios y texto sin resaltado</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ini</code> / <code class="language-plaintext highlighter-rouge">toml</code></td>
+      <td>Archivos de configuración sencillos</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dockerfile</code></td>
+      <td>Dockerfiles</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nginx</code></td>
+      <td>Configuración de Nginx</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">diff</code></td>
+      <td>Comparación de versiones de archivos</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="4-blocos-aninhados-código-dentro-de-código">4. Bloques de código anidados</h2>
+
+<p>Para mostrar un bloque de código <strong>dentro de otro bloque</strong>, usa más acentos graves en la cerca externa:</p>
+
+<pre>
+````markdown
+```bash
+echo "bloco interno"
+```
+````
+</pre>
+
+<p><strong>La cerca externa debe tener más acentos graves que cualquiera de las cercas internas.</strong></p>
+
+<hr>
+
+<h2 id="5-realce-de-sintaxe-no-jekyll-rouge">5. Resaltado de sintaxis en Jekyll (Rouge)</h2>
+
+<p>Jekyll utiliza <strong>Rouge</strong> como resaltador de sintaxis predeterminado. Funciona en GitHub Pages, donde no se permiten plugins arbitrarios. Puedes resaltar bloques de dos formas:</p>
+
+<h3 id="51-blocos-cercados-padrão-recomendado">5.1 Bloques cercados estándar (recomendado)</h3>
+
+<p>Los bloques cercados funcionan automáticamente, como se mostró en la sección 3:</p>
+
+<pre>
+```yaml
+title: Pangolim
+layout: default
+```
+</pre>
+
+<h3 id="52-tag-highlight-do-jekyll">5.2 La etiqueta de Jekyll <code class="language-plaintext highlighter-rouge">highlight</code> </h3>
+
+<p>La etiqueta Liquid <code class="language-plaintext highlighter-rouge">highlight</code> de Jekyll admite funciones adicionales, como numerar las líneas.</p>
+
+<blockquote>
+  <p><strong>Atención — trampa común:</strong> Liquid procesa las etiquetas <code class="language-plaintext highlighter-rouge">&#123;% ... %}</code> <strong>antes de que</strong> Kramdown renderice Markdown. Una etiqueta <code class="language-plaintext highlighter-rouge">highlight</code> dentro de un bloque de código cercado <strong>sigue ejecutándose</strong>. Jekyll puede fallar con <code class="language-plaintext highlighter-rouge">Syntax Error in tag 'highlight'</code> si omites el lenguaje. Para mostrar la sintaxis literalmente, genera las llaves como cadenas de Liquid, como en el ejemplo siguiente.</p>
+</blockquote>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&#123;%</span><span class="w"> </span><span class="nt">highlight</span><span class="w"> </span>yaml<span class="w"> </span>linenos<span class="w"> </span><span class="p">%}</span>
+title: Pangolim
+layout: default
+<span class="p">&#123;%</span><span class="w"> </span><span class="nt">endhighlight</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">linenos</code> añade numeración de líneas.</li>
+  <li>Liquid procesa esta etiqueta, por lo que <strong>solo funciona en archivos procesados por Jekyll</strong>, no en archivos Markdown independientes fuera del sitio.</li>
+</ul>
+
+<blockquote>
+  <p><strong>Consejo:</strong> Usa bloques cercados con tres acentos graves para mantener la documentación portátil y reserva la etiqueta <code class="language-plaintext highlighter-rouge">highlight</code> para los casos que requieran numeración de líneas.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="6-boas-práticas-para-blocos-de-código-na-documentação">6. Buenas prácticas para bloques de código</h2>
+
+<ol>
+  <li><strong>Indica el lenguaje</strong>, aunque sea un bloque de texto sin formato <code class="language-plaintext highlighter-rouge">text</code>, para facilitar la lectura y evitar un resaltado incorrecto.</li>
+  <li><strong>Un bloque, un propósito.</strong> Separa los comandos en bloques <code class="language-plaintext highlighter-rouge">bash</code> y las salidas en bloques <code class="language-plaintext highlighter-rouge">text</code> cuando así los ejemplos sean más claros.</li>
+  <li><strong>Usa comentarios dentro del bloque</strong> para explicar partes específicas del código, en vez de interrumpir el bloque con texto.</li>
+  <li><strong>Ten cuidado con la indentación dentro de las listas.</strong> Un bloque de código dentro de un elemento de lista debe alinearse con el texto del elemento; de lo contrario, el procesador puede no reconocerlo como parte de la lista.</li>
+  <li><strong>Escapa correctamente la sintaxis de Liquid.</strong> Para mostrar una variable de plantilla como <code class="language-plaintext highlighter-rouge">page.title</code> entre llaves dobles, envuelve el fragmento con las etiquetas <code class="language-plaintext highlighter-rouge">raw</code> y <code class="language-plaintext highlighter-rouge">endraw</code> de Liquid. De lo contrario, Jekyll puede intentar evaluar la variable y producir una salida vacía o un error de compilación.</li>
+</ol>
+
+<h3 id="exemplo-protegendo-conteúdo-com-a-tag-raw">Ejemplo: cómo proteger contenido con <code class="language-plaintext highlighter-rouge">raw</code></h3>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code>```yaml
+titulo: "<span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">title</span><span class="w"> </span><span class="p">}}</span>"
+```
+</code></pre></div></div>
+
+<p>Sin <code class="language-plaintext highlighter-rouge">raw</code>, Jekyll intentaría evaluar la variable de plantilla antes de representar el bloque de código. Eso causó el error de compilación original.</p>
+
+<hr>
+
+<h2 id="7-resumo-rápido">7. Resumen rápido</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Necesidad</th>
+      <th>Sintaxis</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Término o comando breve dentro de una oración</td>
+      <td>Un acento grave a cada lado</td>
+    </tr>
+    <tr>
+      <td>Bloque sencillo sin lenguaje</td>
+      <td>Tres acentos graves</td>
+    </tr>
+    <tr>
+      <td>Bloque con resaltado de sintaxis</td>
+      <td>Tres acentos graves seguidos del identificador del lenguaje</td>
+    </tr>
+    <tr>
+      <td>Bloque de código anidado</td>
+      <td>Más acentos graves en la cerca externa</td>
+    </tr>
+    <tr>
+      <td>Numeración de líneas en Jekyll</td>
+      <td>Etiqueta <code class="language-plaintext highlighter-rouge">highlight</code> con el argumento <code class="language-plaintext highlighter-rouge">linenos</code></td>
+    </tr>
+    <tr>
+      <td>Mostrar sintaxis de Liquid sin ejecutarla</td>
+      <td>Encierra el fragmento entre las etiquetas <code class="language-plaintext highlighter-rouge">raw</code> y <code class="language-plaintext highlighter-rouge">endraw</code> de Liquid</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h3 id="próximos-passos">Próximos pasos</h3>
+
+<p>Continúa con <a href="{{ "/es/programacao/markdown/tabelas.html" | relative_url }}">Markdown — Tablas</a> o vuelve al <a href="{{ "/es/programacao/markdown/" | relative_url }}">índice de documentación</a>.</p>

@@ -1,0 +1,140 @@
+---
+layout: default
+title: Jekyll
+description: Introducción a Jekyll, estructura de proyectos y comandos básicos para publicar en GitHub Pages.
+lang: es
+translation_of: /programacao/jekyll/
+permalink: /es/programacao/jekyll/
+---
+<h1 id="jekyll">Jekyll</h1>
+
+<p>Jekyll es un generador de sitios estáticos. Lee archivos Markdown y HTML, aplica un diseño y genera un sitio compuesto solo por HTML, CSS y JavaScript, listo para publicar. GitHub Pages utiliza Jekyll de forma predeterminada, por lo que es la base de esta wiki.</p>
+
+<h2 id="conteúdo">Contenido</h2>
+
+<div class="wiki-topic-list">
+
+  <a class="wiki-topic" href="{{ "/es/programacao/jekyll/jekyll.html" | relative_url }}">
+    <span class="wiki-topic-title">Guía completa</span>
+    <span class="wiki-topic-description">Instalación, configuración, diseños, inclusiones y publicación en GitHub Pages.</span>
+  </a>
+
+</div>
+
+<h2 id="como-funciona">Cómo funciona</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Arquivos .md / .html  +  Layout  +  Configuração
+                    ↓
+                  Jekyll
+                    ↓
+        Pasta _site com o site pronto
+                    ↓
+            Publicação (GitHub Pages)
+</code></pre></div></div>
+
+<p>Cada página Markdown recibe el diseño indicado en su front matter y se convierte en una página HTML completa con navegación, pie de página y estilos.</p>
+
+<h2 id="estrutura-de-um-projeto">Estructura de un proyecto</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Elemento</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">_config.yml</code></td>
+      <td>Configuración del sitio (título, descripción y plugins).</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">_layouts/</code></td>
+      <td>Plantillas de página, como <code class="language-plaintext highlighter-rouge">default.html</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">_includes/</code></td>
+      <td>Fragmentos reutilizables, como el logotipo y el pie de página.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">assets/</code></td>
+      <td>CSS, JavaScript e imágenes.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">index.md</code></td>
+      <td>Página principal.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">pasta/index.md</code></td>
+      <td>Página principal de la sección, disponible en <code class="language-plaintext highlighter-rouge">/pasta/</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">_site/</code></td>
+      <td>Archivos generados. No los edites ni los incluyas en el control de versiones.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="cabeçalho-das-páginas-front-matter">Encabezado de página (front matter)</h2>
+
+<p>Cada archivo empieza con un bloque delimitado por <code class="language-plaintext highlighter-rouge">---</code> que define su diseño y metadatos:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Título da página</span>
+<span class="na">description</span><span class="pi">:</span> <span class="s">Resumo usado em buscas e redes sociais.</span>
+<span class="nn">---</span>
+</code></pre></div></div>
+
+<h2 id="liquid">Liquid</h2>
+
+<p>Jekyll utiliza el lenguaje de plantillas <strong>Liquid</strong>. Las variables usan llaves dobles (&#123;&#123; ... &#125;&#125;) y las etiquetas usan llaves con signos de porcentaje (&#123;% ... %&#125;).</p>
+
+<div class="language-liquid highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;a href="<span class="p">&#123;&#123;</span><span class="w"> </span><span class="s1">'linux/'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nf">relative_url</span><span class="w"> </span><span class="p">}}</span>"&gt;Linux&lt;/a&gt;
+
+<span class="p">&#123;%</span><span class="w"> </span><span class="kr">if</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">title</span><span class="w"> </span><span class="p">%}</span>
+  <span class="p">&#123;&#123;</span><span class="w"> </span><span class="nv">page</span><span class="p">.</span><span class="nv">title</span><span class="w"> </span><span class="p">}}</span>
+<span class="p">&#123;%</span><span class="w"> </span><span class="kr">endif</span><span class="w"> </span><span class="p">%}</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>Para mostrar código Liquid en una página, como en el ejemplo anterior, encierra el fragmento entre las etiquetas <code class="language-plaintext highlighter-rouge">raw</code> y <code class="language-plaintext highlighter-rouge">endraw</code>. De lo contrario, Jekyll intentará procesar el código.</p>
+</blockquote>
+
+<h2 id="comandos-básicos">Comandos básicos</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Instalar as dependências do projeto</span>
+bundle <span class="nb">install</span>
+
+<span class="c"># Rodar o site localmente com recarga automática</span>
+bundle <span class="nb">exec </span>jekyll serve
+
+<span class="c"># Gerar o site na pasta _site</span>
+bundle <span class="nb">exec </span>jekyll build
+</code></pre></div></div>
+
+<p>El sitio local está disponible en <code class="language-plaintext highlighter-rouge">http://localhost:4000</code>.</p>
+
+<h2 id="publicando-no-github-pages">Publicar en GitHub Pages</h2>
+
+<ol>
+  <li>Envía el proyecto a un repositorio de GitHub.</li>
+  <li>En <strong>Settings → Pages</strong>, selecciona la rama de publicación.</li>
+  <li>Espera a que termine la compilación. Cada <code class="language-plaintext highlighter-rouge">git push</code> vuelve a publicar el sitio automáticamente.</li>
+</ol>
+
+<h2 id="problemas-comuns">Problemas comunes</h2>
+
+<ul>
+  <li>La página no aparece: comprueba que el archivo empiece con front matter (<code class="language-plaintext highlighter-rouge">---</code>)</li>
+  <li><strong>Enlace roto:</strong> usa <code class="language-plaintext highlighter-rouge">relative_url</code> para los enlaces internos.</li>
+  <li><strong>Desaparece el contenido entre llaves dobles:</strong> encierra el fragmento entre <code class="language-plaintext highlighter-rouge">raw</code> y <code class="language-plaintext highlighter-rouge">endraw</code>.</li>
+  <li>Un cambio no aparece en el sitio: espera a que termine la compilación de GitHub Pages y luego limpia la caché del navegador (Ctrl+F5).</li>
+</ul>
+
+<h2 id="próximos-passos">Próximos pasos</h2>
+
+<ol>
+  <li>Lee la guía completa.</li>
+  <li>Aprende a escribir páginas con <a href="{{ "/es/programacao/markdown/" | relative_url }}">Markdown</a>.</li>
+</ol>

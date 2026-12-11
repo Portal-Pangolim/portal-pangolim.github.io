@@ -1,0 +1,381 @@
+---
+layout: default
+title: 'Nmap: diagnóstico de conectividad y servicios'
+description: 'Diagnóstico de conectividad, DNS, firewalls, servicios y resultados de Nmap.'
+lang: es
+translation_of: /redes/nmap/nmap-troubleshooting.html
+permalink: /es/redes/nmap/nmap-troubleshooting.html
+---
+<h1 class="no_toc" id="nmap-troubleshooting-de-conectividade-e-serviços">Nmap: diagnóstico de conectividad y servicios</h1>
+
+<p>Usa esta guía para investigar los resultados de Nmap sin asumir que un solo escaneo representa el estado real del entorno.</p>
+
+<blockquote>
+  <p><strong>Uso autorizado:</strong> Analiza solo redes, hosts y servicios propios o para los que tengas autorización formal. Define el alcance, la ventana de prueba, las personas responsables y el criterio de detención. Este material prioriza el inventario, el diagnóstico y el endurecimiento; no trata la explotación, la fuerza bruta, la evasión ni la denegación de servicio.</p>
+</blockquote>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#1-m%C3%A9todo-de-diagn%C3%B3stico" id="markdown-toc-1-método-de-diagnóstico">1. Método de diagnóstico</a></li>
+  <li><a href="#2-matriz-de-sintomas" id="markdown-toc-2-matriz-de-sintomas">2. Matriz de síntomas</a></li>
+  <li><a href="#3-host-parece-indispon%C3%ADvel" id="markdown-toc-3-host-parece-indisponível">3. El host parece no estar disponible</a></li>
+  <li><a href="#4-porta-filtered" id="markdown-toc-4-porta-filtered">4. Puerto <code class="language-plaintext highlighter-rouge">filtered</code></a></li>
+  <li><a href="#5-porta-closed" id="markdown-toc-5-porta-closed">5. Puerto <code class="language-plaintext highlighter-rouge">closed</code></a></li>
+  <li><a href="#6-servi%C3%A7o-aberto-inesperadamente" id="markdown-toc-6-serviço-aberto-inesperadamente">6. Servicio abierto de forma inesperada</a></li>
+  <li><a href="#7-dns-e-hostname" id="markdown-toc-7-dns-e-hostname">7. DNS y nombre de host</a></li>
+  <li><a href="#8-http-e-https" id="markdown-toc-8-http-e-https">8. HTTP y HTTPS</a></li>
+  <li><a href="#9-ssh" id="markdown-toc-9-ssh">9. SSH</a></li>
+  <li><a href="#10-dns-tcp-e-udp" id="markdown-toc-10-dns-tcp-e-udp">10. DNS por TCP y UDP</a></li>
+  <li><a href="#11-kubernetes-e-portas-de-gest%C3%A3o" id="markdown-toc-11-kubernetes-e-portas-de-gestão">11. Kubernetes y puertos de administración</a></li>
+  <li><a href="#12-permiss%C3%B5es-e-execu%C3%A7%C3%A3o" id="markdown-toc-12-permissões-e-execução">12. Permisos y ejecución</a></li>
+  <li><a href="#13-checklist-de-evid%C3%AAncias" id="markdown-toc-13-checklist-de-evidências">13. Lista de comprobación de evidencias</a></li>
+</ul>
+
+<hr>
+
+<h2 id="1-método-de-diagnóstico">1. Método de diagnóstico</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Confirma el alcance y la IP correcta
+            |
+            v
+Comprueba el nombre de host, DNS, la ruta y el origen
+            |
+            v
+Ejecuta un escaneo pequeño con --reason
+            |
+            v
+Comprueba el firewall del destino, el proceso y los registros
+            |
+            v
+Corrige, registra y vuelve a probar
+</code></pre></div></div>
+
+<p>Comando inicial recomendado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--reason</span> <span class="nt">-p</span> 22,80,443 192.168.56.20
+</code></pre></div></div>
+
+<h2 id="2-matriz-de-sintomas">2. Matriz de síntomas</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Síntoma</th>
+      <th>Causas posibles</th>
+      <th>Cliente</th>
+      <th>Destino</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Host seems down</code></td>
+      <td>Ruta, ACL, descubrimiento de hosts bloqueado o IP incorrecta</td>
+      <td><code class="language-plaintext highlighter-rouge">ip route get</code>, <code class="language-plaintext highlighter-rouge">ping</code>, <code class="language-plaintext highlighter-rouge">getent hosts</code></td>
+      <td>Interfaz, puerta de enlace y firewall</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">filtered</code></td>
+      <td>Firewall, grupo de seguridad, ACL o ruta asimétrica</td>
+      <td>Origen del escaneo, VPN y ruta de red</td>
+      <td><code class="language-plaintext highlighter-rouge">firewall-cmd</code>, <code class="language-plaintext highlighter-rouge">nft</code>, regla de la nube</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">closed</code></td>
+      <td>No hay ningún servicio escuchando o el puerto es incorrecto</td>
+      <td>Confirma el puerto esperado</td>
+      <td><code class="language-plaintext highlighter-rouge">ss</code>, <code class="language-plaintext highlighter-rouge">systemctl</code>, registros</td>
+    </tr>
+    <tr>
+      <td>Puerto <code class="language-plaintext highlighter-rouge">open</code> inesperado</td>
+      <td>Servicio residual o regla desactualizada</td>
+      <td>Compara con la línea base</td>
+      <td>Proceso, responsable y necesidad de negocio</td>
+    </tr>
+    <tr>
+      <td>Versión de servicio imprecisa</td>
+      <td>Proxy, NAT o banner oculto</td>
+      <td><code class="language-plaintext highlighter-rouge">curl</code>, <code class="language-plaintext highlighter-rouge">openssl</code>, <code class="language-plaintext highlighter-rouge">ssh -v</code></td>
+      <td>Paquete instalado y configuración real</td>
+    </tr>
+    <tr>
+      <td>Escaneo lento</td>
+      <td>DNS inverso, UDP, pérdida de paquetes o filtrado silencioso</td>
+      <td>Usa <code class="language-plaintext highlighter-rouge">-n</code> y limita los puertos analizados</td>
+      <td>Registros de paquetes descartados por el firewall y latencia de red</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="3-host-parece-indisponível">3. El host parece no estar disponible</h2>
+
+<p>Síntoma:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Note: Host seems down.
+</code></pre></div></div>
+
+<p>En el cliente:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts web-lab
+ip route get 192.168.56.20
+ping <span class="nt">-c</span> 2 192.168.56.20
+ip addr
+</code></pre></div></div>
+
+<p>Descubrimiento del host sin analizar puertos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-sn</span> <span class="nt">-n</span> 192.168.56.20
+</code></pre></div></div>
+
+<p>Si el equipo de operaciones confirma que el host está activo, pero el descubrimiento está bloqueado, prueba solo los puertos necesarios:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-Pn</span> <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--reason</span> <span class="nt">-p</span> 22,443 192.168.56.20
+</code></pre></div></div>
+
+<p>Registra por qué usaste <code class="language-plaintext highlighter-rouge">-Pn</code>; no lo uses de forma predeterminada.</p>
+
+<h2 id="4-porta-filtered">4. Puerto <code class="language-plaintext highlighter-rouge">filtered</code></h2>
+
+<p>Nmap no pudo determinar si el puerto está abierto porque una política de red puede haber filtrado la sonda.</p>
+
+<p>En el destino Rocky/RHEL:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ss <span class="nt">-lntup</span>
+<span class="nb">sudo </span>firewall-cmd <span class="nt">--state</span>
+<span class="nb">sudo </span>firewall-cmd <span class="nt">--list-all</span>
+<span class="nb">sudo </span>firewall-cmd <span class="nt">--list-ports</span>
+<span class="nb">sudo </span>nft list ruleset
+</code></pre></div></div>
+
+<p>Comprueba también:</p>
+
+<ul>
+  <li>¿El origen del escaneo está dentro de un rango CIDR permitido?</li>
+  <li>¿La regla es para TCP o UDP?</li>
+  <li>¿Hay una VPN, un dispositivo NAT, un balanceador de carga o un grupo de seguridad en la ruta?</li>
+  <li>¿El servicio escucha en la interfaz correcta?</li>
+  <li>¿Las reglas del firewall del host y del perímetro son coherentes?</li>
+</ul>
+
+<p>No abras un puerto «solo para probar». Usa un cambio aprobado e indica el origen, el protocolo, el puerto y la justificación.</p>
+
+<h2 id="5-porta-closed">5. Puerto <code class="language-plaintext highlighter-rouge">closed</code></h2>
+
+<p>El host respondió, pero ningún servicio acepta conexiones en ese puerto.</p>
+
+<p>En el destino:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ss <span class="nt">-lntp</span> <span class="s1">'( sport = :443 )'</span>
+<span class="nb">sudo </span>systemctl status nginx
+<span class="nb">sudo </span>journalctl <span class="nt">-u</span> nginx <span class="nt">--since</span> <span class="s1">'30 minutes ago'</span>
+</code></pre></div></div>
+
+<p>Causas frecuentes:</p>
+
+<ul>
+  <li>El servicio está detenido o no pudo iniciarse</li>
+  <li>El servicio usa otro puerto</li>
+  <li>El servicio está limitado a <code class="language-plaintext highlighter-rouge">127.0.0.1</code></li>
+  <li>El proxy o balanceador reenvía el tráfico a un destino incorrecto</li>
+  <li>El inventario o la documentación están desactualizados</li>
+</ul>
+
+<p>Para comprobar en qué dirección escucha el servicio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ss <span class="nt">-lntp</span>
+</code></pre></div></div>
+
+<p>Compara <code class="language-plaintext highlighter-rouge">Local Address:Port</code> con la IP esperada del servidor.</p>
+
+<h2 id="6-serviço-aberto-inesperadamente">6. Servicio abierto de forma inesperada</h2>
+
+<p>Si Nmap informa de un puerto abierto que no debería estar expuesto:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">--version-light</span> <span class="nt">--reason</span>   <span class="nt">-p</span> 22,80,443,3306,5432   192.168.56.20
+</code></pre></div></div>
+
+<p>En el destino, identifica el proceso:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ss <span class="nt">-lntup</span>
+<span class="nb">sudo </span>systemctl <span class="nt">--type</span><span class="o">=</span>service <span class="nt">--state</span><span class="o">=</span>running
+<span class="nb">sudo </span>rpm <span class="nt">-qf</span> /caminho/do/binario
+</code></pre></div></div>
+
+<p>Acciones posibles:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Situación</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>El servicio es necesario, pero el acceso por origen es demasiado amplio</td>
+      <td>Restringe el acceso con una regla de firewall o ACL</td>
+    </tr>
+    <tr>
+      <td>Servicio sin utilizar</td>
+      <td>Detén y deshabilita el servicio y elimina su regla de firewall</td>
+    </tr>
+    <tr>
+      <td>El servicio está en el host equivocado</td>
+      <td>Corrige el despliegue o la segmentación de red</td>
+    </tr>
+    <tr>
+      <td>El servicio no tiene responsable</td>
+      <td>Abre un incidente o ticket e identifica al equipo responsable</td>
+    </tr>
+    <tr>
+      <td>Puerto de base de datos expuesto</td>
+      <td>Restringe el acceso a la red de aplicaciones</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="7-dns-e-hostname">7. DNS y nombre de host</h2>
+
+<p>Comprueba la resolución:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getent hosts web-lab.lab.local
+resolvectl query web-lab.lab.local
+<span class="nb">cat</span> /etc/resolv.conf
+</code></pre></div></div>
+
+<p>En NetworkManager:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmcli device show | <span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'IP4.DNS|IP4.GATEWAY'</span>
+</code></pre></div></div>
+
+<p>Compara el nombre de host y la IP:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 443 192.168.56.20
+nmap <span class="nt">-sT</span> <span class="nt">-p</span> 443 web-lab.lab.local
+</code></pre></div></div>
+
+<p>Los resultados distintos pueden indicar DNS dividido, registros antiguos, diferencias entre IPv4 e IPv6, un proxy o un balanceador.</p>
+
+<h2 id="8-http-e-https">8. HTTP y HTTPS</h2>
+
+<p>Para analizar una aplicación web:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-vkI</span> https://web-lab.lab.local/
+openssl s_client <span class="nt">-connect</span> 192.168.56.20:443 <span class="nt">-servername</span> web-lab.lab.local &lt;/dev/null
+</code></pre></div></div>
+
+<p>Nmap con recopilación limitada:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 443   <span class="nt">--script</span> ssl-cert,http-title,http-headers   192.168.56.20
+</code></pre></div></div>
+
+<p>Puntos de validación:</p>
+
+<ul>
+  <li>¿El host virtual requiere un encabezado <code class="language-plaintext highlighter-rouge">Host</code> o SNI?</li>
+  <li>¿HTTP redirige correctamente a HTTPS?</li>
+  <li>¿El certificado contiene el nombre esperado?</li>
+  <li>¿Hay un proxy inverso o un balanceador de carga?</li>
+  <li>¿El servicio responde por dirección IP, pero no por nombre de host?</li>
+</ul>
+
+<h2 id="9-ssh">9. SSH</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh <span class="nt">-v</span> usuario@192.168.56.20
+nc <span class="nt">-vz</span> 192.168.56.20 22
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-sV</span> <span class="nt">-p</span> 22 192.168.56.20
+</code></pre></div></div>
+
+<p>En el destino:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>systemctl status sshd
+<span class="nb">sudo </span>sshd <span class="nt">-T</span> | <span class="nb">sort
+sudo </span>ss <span class="nt">-lntp</span> <span class="s1">'( sport = :22 )'</span>
+<span class="nb">sudo </span>journalctl <span class="nt">-u</span> sshd <span class="nt">--since</span> <span class="s1">'30 minutes ago'</span>
+</code></pre></div></div>
+
+<p>Confirma <code class="language-plaintext highlighter-rouge">ListenAddress</code>, el puerto configurado, el firewall, el grupo de origen y la política de autenticación.</p>
+
+<h2 id="10-dns-tcp-e-udp">10. DNS por TCP y UDP</h2>
+
+<p>DNS puede utilizar UDP y TCP. Valida ambos cuando sea necesario:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sU</span> <span class="nt">-p</span> 53 192.168.56.53
+nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 53 192.168.56.53
+
+dig @192.168.56.53 example.internal A
+dig @192.168.56.53 example.internal A +tcp
+</code></pre></div></div>
+
+<p>En el servidor BIND:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>systemctl status named
+<span class="nb">sudo </span>ss <span class="nt">-lnptu</span> | <span class="nb">grep</span> <span class="s1">':53'</span>
+<span class="nb">sudo </span>named-checkconf
+<span class="nb">sudo </span>journalctl <span class="nt">-u</span> named <span class="nt">--since</span> <span class="s1">'30 minutes ago'</span>
+</code></pre></div></div>
+
+<h2 id="11-kubernetes-e-portas-de-gestão">11. Kubernetes y puertos de administración</h2>
+
+<p>En clústeres autorizados, trata los puertos de administración como sensibles. No realices escaneos amplios ni ejecutes scripts sin revisar.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Servicio</th>
+      <th style="text-align: right">Puerto habitual</th>
+      <th>Validación</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Servidor de API</td>
+      <td style="text-align: right">6443/TCP</td>
+      <td>Restringe el acceso a los administradores y componentes del clúster</td>
+    </tr>
+    <tr>
+      <td>Kubelet</td>
+      <td style="text-align: right">10250/TCP</td>
+      <td>No lo expongas a redes amplias</td>
+    </tr>
+    <tr>
+      <td>NodePort</td>
+      <td style="text-align: right">30000-32767/TCP</td>
+      <td>Confirma que sea necesario y comprueba el firewall</td>
+    </tr>
+    <tr>
+      <td>Ingress</td>
+      <td style="text-align: right">80/443 TCP</td>
+      <td>Comprueba TLS, WAF y los orígenes permitidos</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Validación limitada:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">--reason</span> <span class="nt">-p</span> 6443,10250 192.168.56.30
+</code></pre></div></div>
+
+<h2 id="12-permissões-e-execução">12. Permisos y ejecución</h2>
+
+<p>Algunas técnicas requieren privilegios. Para diagnosticar sin privilegios especiales, usa una conexión TCP:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nmap <span class="nt">-n</span> <span class="nt">-sT</span> <span class="nt">-p</span> 22,443 192.168.56.20
+</code></pre></div></div>
+
+<p>No ejecutes escaneos como <code class="language-plaintext highlighter-rouge">root</code> por costumbre. Aplica el principio de menor privilegio y documenta por qué se necesitan privilegios administrativos.</p>
+
+<h2 id="13-checklist-de-evidências">13. Lista de comprobación de evidencias</h2>
+
+<ul>
+  <li>Comando completo y versión de Nmap</li>
+  <li>Fecha, hora, zona horaria e IP de origen</li>
+  <li>Autorización y alcance</li>
+  <li>Nombre de host, IP y puertos comprobados</li>
+  <li>Salida normal o XML de Nmap, cuando esté permitido</li>
+  <li>Ruta y DNS utilizados</li>
+  <li>Regla de firewall pertinente</li>
+  <li>Estado del servicio y registros relacionados</li>
+  <li>Corrección aplicada y resultado de la nueva prueba</li>
+</ul>

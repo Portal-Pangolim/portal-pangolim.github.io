@@ -1,0 +1,136 @@
+---
+layout: default
+description: Reenvío condicional de BIND con nombres y direcciones ficticios para la documentación.
+title: BIND — Agregar un dominio al reenvío condicional
+lang: es
+translation_of: /redes/dns/bindencaminhamento.html
+permalink: /es/redes/dns/bindencaminhamento.html
+---
+
+<blockquote>
+  <p>Ejemplo ficticio: nombres bajo example.com y direcciones reservadas para documentación. Adapte la configuración y valídela en un laboratorio antes de su uso. Estas direcciones no están destinadas a ser objetivos de prueba de Internet.</p>
+</blockquote>
+
+<h1 class="no_toc" id="bind--adicionar-domínio-ao-encaminhamento-condicional">BIND — Agregar un dominio al reenvío condicional</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#hosts-dns" id="markdown-toc-hosts-dns">DNS hosts</a></li>
+  <li><a href="#passo-1-confirmar-que-o-servi%C3%A7o-%C3%A9-bind-e-ver-os-arquivos-em-uso" id="markdown-toc-passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Paso 1: confirme que el servicio es BIND y verifique qué archivos están en uso</a></li>
+  <li><a href="#passo-2-backup-com-timestamp" id="markdown-toc-passo-2-backup-com-timestamp">Paso 2: cree una copia de seguridad con marca de tiempo</a></li>
+  <li><a href="#passo-3-editar-o-arquivo" id="markdown-toc-passo-3-editar-o-arquivo">Paso 3: editar el archivo</a></li>
+  <li><a href="#passo-4-validar-e-recarregar-bind" id="markdown-toc-passo-4-validar-e-recarregar-bind">Paso 4: Validar y recargar BIND</a></li>
+  <li><a href="#passo-5-testar" id="markdown-toc-passo-5-testar">Paso 5: Probar</a></li>
+  <li><a href="#rollback-e-erros-comuns" id="markdown-toc-rollback-e-erros-comuns">Reversión y errores comunes</a>    <ul>
+      <li><a href="#erros-de-sintaxe" id="markdown-toc-erros-de-sintaxe">Errores de sintaxis</a></li>
+      <li><a href="#rollback" id="markdown-toc-rollback">Reversión</a></li>
+    </ul>
+  </li>
+</ul>
+
+<h2 id="hosts-dns">Servidores DNS</h2>
+
+<p><strong>DNS 01</strong></p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dns-1.example.com
+203.0.113.10
+</code></pre></div></div>
+
+<p><strong>DNS 02</strong></p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dns-2.example.com
+203.0.113.11
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="passo-1-confirmar-que-o-serviço-é-bind-e-ver-os-arquivos-em-uso">Paso 1: confirme que el servicio es BIND y verifique qué archivos están en uso</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps <span class="nt">-ef</span> | <span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'[n]amed|[b]ind'</span>
+<span class="nb">grep</span> <span class="nt">-nE</span> <span class="s1">'^(options|zone|forward|forwarders|include)'</span> /etc/named.conf
+</code></pre></div></div>
+
+<h2 id="passo-2-backup-com-timestamp">Paso 2: cree una copia de seguridad con marca de tiempo</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp</span> /etc/named/conditional.conf /etc/named/conditional.conf.<span class="si">$(</span><span class="nb">date</span> +%Y%m%d-%H%M%S<span class="si">)</span>.bak
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="passo-3-editar-o-arquivo">Paso 3: edite el archivo</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vim /etc/named/conditional.conf
+</code></pre></div></div>
+
+<p>Agregar:</p>
+
+<div class="language-conf highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">zone</span> <span class="s2">"example.com"</span> <span class="n">IN</span> &#123;
+        <span class="n">type</span> <span class="n">forward</span>;
+        <span class="n">forward</span> <span class="n">only</span>;
+        <span class="n">forwarders</span> &#123;
+                <span class="m">8</span>.<span class="m">8</span>.<span class="m">8</span>.<span class="m">8</span>;
+                <span class="m">8</span>.<span class="m">8</span>.<span class="m">4</span>.<span class="m">4</span>;
+        };
+};
+</code></pre></div></div>
+<hr>
+
+<h2 id="passo-4-validar-e-recarregar-bind">Paso 4: Validar y recargar BIND</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>named-checkconf
+</code></pre></div></div>
+
+<p>Sin salida significa que la configuración es válida.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rndc reload
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>server reload successful
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="passo-5-testar">Paso 5: Prueba</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig www.example.com @203.0.113.10
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>status: NOERROR
+</code></pre></div></div>
+
+<p>También puede comparar directamente con Google:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dig www.example.com @8.8.8.8
+</code></pre></div></div>
+<hr>
+
+<h2 id="rollback-e-erros-comuns">Reversión y errores comunes</h2>
+
+<h3 id="erros-de-sintaxe">Errores de sintaxis</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/etc/named/conditional.conf:9: unknown option 'i'
+/etc/named/conditional.conf:9: unexpected token near '}'
+</code></pre></div></div>
+
+<p>Acción: no ejecute <code class="language-plaintext highlighter-rouge">rndc reload</code>. Abra el archivo en la línea indicada, elimine los caracteres no válidos y ejecute <code class="language-plaintext highlighter-rouge">named-checkconf</code> nuevamente. Causas típicas:</p>
+
+<ul>
+  <li>Falta <code class="language-plaintext highlighter-rouge">;</code> al final de una línea o <code class="language-plaintext highlighter-rouge">};</code> al final de un bloque</li>
+  <li>Llaves desequilibradas <code class="language-plaintext highlighter-rouge">&#123; }</code></li>
+  <li>Caracteres copiados de páginas web (comillas tipográficas, enlaces Markdown o espacios de no separación)</li>
+  <li>Bloque <code class="language-plaintext highlighter-rouge">zone</code> duplicado para el mismo dominio</li>
+</ul>
+
+<h3 id="rollback">Reversión</h3>
+
+<p>Utilice el <strong>nombre exacto de la copia de seguridad</strong> creado en el paso 2:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp</span> /etc/named/conditional.conf.AAAAMMDD-HHMMSS.bak /etc/named/conditional.conf
+named-checkconf
+rndc reload
+rndc flushtree example.com
+</code></pre></div></div>
