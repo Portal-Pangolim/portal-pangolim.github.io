@@ -1,0 +1,617 @@
+---
+layout: default
+validation: pending-lab
+description: 'Diagnóstico de NFS: conectividad, exportaciones, montajes, mapeo de identidad y permisos
+  de acceso.'
+title: Solución de problemas de NFS (Rocky Linux y Windows)
+lang: es
+translation_of: /linux/armazenamento/nfs/troubleshooting-nfs.html
+permalink: /es/linux/armazenamento/nfs/troubleshooting-nfs.html
+---
+<blockquote>
+  <p><strong>Ejemplo ficticio:</strong> los nombres de host bajo example.com y las direcciones IP están reservados para documentación. Adáptalos y valídalos en un laboratorio antes de usarlos. Estas direcciones no son destinos para pruebas en Internet.</p>
+</blockquote>
+
+<h1 class="no_toc" id="troubleshooting-nfs-rocky-linux-e-windows">Solución de problemas de NFS (Rocky Linux y Windows)</h1>
+
+<blockquote>
+  <p>Usa esta guía para diagnosticar los problemas más comunes en entornos NFS.</p>
+</blockquote>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objetivo</a></li>
+  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Escenario</a></li>
+  <li><a href="#1-verificar-conectividade" id="markdown-toc-1-verificar-conectividade">1. Verificar la conectividad</a>    <ul>
+      <li><a href="#linux" id="markdown-toc-linux">Linux</a></li>
+      <li><a href="#windows" id="markdown-toc-windows">Windows</a></li>
+    </ul>
+  </li>
+  <li><a href="#2-verificar-porta-2049" id="markdown-toc-2-verificar-porta-2049">2. Verificar el puerto 2049</a>    <ul>
+      <li><a href="#linux-1" id="markdown-toc-linux-1">Linux</a></li>
+      <li><a href="#windows-1" id="markdown-toc-windows-1">Windows</a></li>
+    </ul>
+  </li>
+  <li><a href="#3-verificar-servi%C3%A7os-no-servidor" id="markdown-toc-3-verificar-serviços-no-servidor">3. Verificar los servicios del servidor</a></li>
+  <li><a href="#4-reiniciar-servi%C3%A7os" id="markdown-toc-4-reiniciar-serviços">4. Reiniciar los servicios</a></li>
+  <li><a href="#5-conferir-compartilhamentos-exportados" id="markdown-toc-5-conferir-compartilhamentos-exportados">5. Verificar las exportaciones</a></li>
+  <li><a href="#6-recarregar-exporta%C3%A7%C3%B5es" id="markdown-toc-6-recarregar-exportações">6. Recargar las exportaciones</a></li>
+  <li><a href="#7-consultar-compartilhamentos-dispon%C3%ADveis" id="markdown-toc-7-consultar-compartilhamentos-disponíveis">7. Consultar los recursos compartidos disponibles</a>    <ul>
+      <li><a href="#linux-2" id="markdown-toc-linux-2">Linux</a></li>
+    </ul>
+  </li>
+  <li><a href="#erro" id="markdown-toc-erro">Error</a></li>
+  <li><a href="#8-verificar-firewall" id="markdown-toc-8-verificar-firewall">8. Verificar el firewall</a></li>
+  <li><a href="#9-verificar-selinux" id="markdown-toc-9-verificar-selinux">9. Verificar SELinux</a></li>
+  <li><a href="#10-verificar-portas-rpc" id="markdown-toc-10-verificar-portas-rpc">10. Verificar los puertos RPC</a></li>
+  <li><a href="#11-confirmar-montagem-no-cliente-linux" id="markdown-toc-11-confirmar-montagem-no-cliente-linux">11. Confirmar el montaje en el cliente Linux</a></li>
+  <li><a href="#12-confirmar-montagem-no-windows" id="markdown-toc-12-confirmar-montagem-no-windows">12. Confirmar el montaje en Windows</a></li>
+  <li><a href="#13-erro-permission-denied" id="markdown-toc-13-erro-permission-denied">13. Error: permiso denegado</a></li>
+  <li><a href="#14-verificar-acl" id="markdown-toc-14-verificar-acl">14. Verificar las ACL</a></li>
+  <li><a href="#15-verificar-propriet%C3%A1rio" id="markdown-toc-15-verificar-proprietário">15. Verificar el propietario</a></li>
+  <li><a href="#16-verificar-usu%C3%A1rios" id="markdown-toc-16-verificar-usuários">16. Verificar los usuarios</a></li>
+  <li><a href="#17-testar-escrita" id="markdown-toc-17-testar-escrita">17. Probar la escritura</a></li>
+  <li><a href="#18-verificar-montagem" id="markdown-toc-18-verificar-montagem">18. Verificar el montaje</a></li>
+  <li><a href="#19-confirmar-arquivo-criado" id="markdown-toc-19-confirmar-arquivo-criado">19. Confirmar que se creó el archivo</a></li>
+  <li><a href="#20-verificar-etcexports" id="markdown-toc-20-verificar-etcexports">20. Verificar <code class="language-plaintext highlighter-rouge">/etc/exports</code></a></li>
+  <li><a href="#21-conferir-configura%C3%A7%C3%A3o-aplicada" id="markdown-toc-21-conferir-configuração-aplicada">21. Verificar la configuración aplicada</a></li>
+  <li><a href="#22-desmontar-compartilhamento" id="markdown-toc-22-desmontar-compartilhamento">22. Desmontar el recurso compartido</a></li>
+  <li><a href="#23-montar-novamente" id="markdown-toc-23-montar-novamente">23. Montar de nuevo</a></li>
+  <li><a href="#24-verificar-servi%C3%A7o-nfs-no-windows" id="markdown-toc-24-verificar-serviço-nfs-no-windows">24. Verificar el servicio NFS en Windows</a></li>
+  <li><a href="#25-confirmar-instala%C3%A7%C3%A3o-do-cliente-nfs" id="markdown-toc-25-confirmar-instalação-do-cliente-nfs">25. Confirmar la instalación del cliente NFS</a></li>
+  <li><a href="#26-consultar-eventos-do-windows" id="markdown-toc-26-consultar-eventos-do-windows">26. Consultar los eventos de Windows</a></li>
+  <li><a href="#27-verificar-identity-mapping" id="markdown-toc-27-verificar-identity-mapping">27. Verificar el mapeo de identidad</a></li>
+  <li><a href="#28-verificar-configura%C3%A7%C3%A3o-do-cliente" id="markdown-toc-28-verificar-configuração-do-cliente">28. Verificar la configuración del cliente</a></li>
+  <li><a href="#29-verificar-o-registro-uidgid-an%C3%B4nimo" id="markdown-toc-29-verificar-o-registro-uidgid-anônimo">29. Verificar el registro (UID/GID anónimo)</a></li>
+  <li><a href="#30-fluxo-recomendado-de-diagn%C3%B3stico" id="markdown-toc-30-fluxo-recomendado-de-diagnóstico">30. Flujo de diagnóstico recomendado</a></li>
+  <li><a href="#comandos-mais-utilizados" id="markdown-toc-comandos-mais-utilizados">Comandos más utilizados</a>    <ul>
+      <li><a href="#servidor" id="markdown-toc-servidor">Servidor</a></li>
+      <li><a href="#cliente-linux" id="markdown-toc-cliente-linux">Cliente Linux</a></li>
+      <li><a href="#cliente-windows" id="markdown-toc-cliente-windows">Cliente Windows</a></li>
+    </ul>
+  </li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Buenas prácticas</a></li>
+  <li><a href="#escrita-e-mapeamento-de-identidade" id="markdown-toc-escrita-e-mapeamento-de-identidade">Escritura y mapeo de identidad</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objetivo</h2>
+
+<p>Esta guía presenta los principales comandos para diagnosticar problemas entre:</p>
+
+<ul>
+  <li>Servidor NFS (Rocky Linux)</li>
+  <li>Cliente Rocky Linux</li>
+  <li>Cliente Windows</li>
+</ul>
+
+<p>Sigue las comprobaciones en orden y descarta una posible causa a la vez.</p>
+
+<hr>
+
+<h2 id="cenário">Escenario</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Equipo</th>
+      <th>IP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Servidor NFS</td>
+      <td>192.0.2.16</td>
+    </tr>
+    <tr>
+      <td>Cliente Linux</td>
+      <td>192.0.2.24</td>
+    </tr>
+    <tr>
+      <td>Cliente Windows</td>
+      <td>192.0.2.57</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Recurso compartido:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="1-verificar-conectividade">1. Verificar la conectividad</h2>
+
+<h3 id="linux">Linux</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 192.0.2.16
+</code></pre></div></div>
+
+<h3 id="windows">Windows</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ping</span><span class="w"> </span><span class="nx">192.0.2.16</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="2-verificar-porta-2049">2. Verificar el puerto 2049</h2>
+
+<h3 id="linux-1">Linux</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-zv</span> 192.0.2.16 2049
+</code></pre></div></div>
+
+<p>Si el comando no está disponible:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> nmap-ncat
+</code></pre></div></div>
+
+<h3 id="windows-1">Windows</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Test-NetConnection</span><span class="w"> </span><span class="nx">192.0.2.16</span><span class="w"> </span><span class="nt">-Port</span><span class="w"> </span><span class="nx">2049</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>TcpTestSucceeded : True
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-verificar-serviços-no-servidor">3. Verificar los servicios del servidor</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status rpcbind
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status nfs-server
+</code></pre></div></div>
+
+<p>Ambos deberían mostrar:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>active (running)
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="4-reiniciar-serviços">4. Reiniciar los servicios</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl restart rpcbind
+systemctl restart nfs-server
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="5-conferir-compartilhamentos-exportados">5. Verificar las exportaciones</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exportfs <span class="nt">-v</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/dados 192.0.2.0/24(rw,sync,no_subtree_check)
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="6-recarregar-exportações">6. Recargar las exportaciones</h2>
+
+<p>Después de editar <code class="language-plaintext highlighter-rouge">/etc/exports</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exportfs <span class="nt">-rav</span>
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exporting 192.0.2.0/24:/dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="7-consultar-compartilhamentos-disponíveis">7. Consultar los recursos compartidos disponibles</h2>
+
+<h3 id="linux-2">Linux</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> 192.0.2.16
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Export list for 192.0.2.16
+
+/dados 192.0.2.0/24
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="erro">Error</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>clnt_create: RPC: Unable to receive
+</code></pre></div></div>
+
+<p>Posibles causas:</p>
+
+<ul>
+  <li>Firewall</li>
+  <li>Servicio detenido</li>
+  <li>Red</li>
+  <li>Dirección IP incorrecta</li>
+</ul>
+
+<hr>
+
+<h2 id="8-verificar-firewall">8. Verificar el firewall</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-services</span>
+</code></pre></div></div>
+
+<p>La salida debe incluir:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nfs
+mountd
+rpc-bind
+</code></pre></div></div>
+
+<p>Agrega los servicios:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-service</span><span class="o">=</span>nfs
+firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-service</span><span class="o">=</span>mountd
+firewall-cmd <span class="nt">--permanent</span> <span class="nt">--add-service</span><span class="o">=</span>rpc-bind
+
+firewall-cmd <span class="nt">--reload</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="9-verificar-selinux">9. Verificar SELinux</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getenforce
+</code></pre></div></div>
+
+<p>Si SELinux está en este modo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Enforcing
+</code></pre></div></div>
+
+<p>Permite las exportaciones NFS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>setsebool <span class="nt">-P</span> nfs_export_all_rw on
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="10-verificar-portas-rpc">10. Verificar los puertos RPC</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rpcinfo <span class="nt">-p</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>100003    4   tcp   2049
+100005    3   tcp  20048
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-confirmar-montagem-no-cliente-linux">11. Confirmar el montaje en el cliente Linux</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount | <span class="nb">grep </span>nfs
+</code></pre></div></div>
+
+<p>o</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-h</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="12-confirmar-montagem-no-windows">12. Confirmar el montaje en Windows</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-PSDrive</span><span class="w"> </span><span class="nx">Z</span><span class="w">
+</span></code></pre></div></div>
+
+<p>o</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ChildItem</span><span class="w"> </span><span class="nx">Z:\</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="13-erro-permission-denied">13. Error: permiso denegado</h2>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Permission denied
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-ld</span> /dados
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>drwxr-xr-x
+</code></pre></div></div>
+
+<p>Verifica también:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-ln</span> /dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="14-verificar-acl">14. Verificar las ACL</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>getfacl /dados
+</code></pre></div></div>
+
+<p>Si el comando no está disponible:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> acl
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="15-verificar-proprietário">15. Verificar el propietario</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-ldn</span> /dados
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>drwxr-xr-x 1001 1001
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="16-verificar-usuários">16. Verificar los usuarios</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">id</span>
+</code></pre></div></div>
+
+<p>o</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">id </span>nfsuser
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="17-testar-escrita">17. Probar la escritura</h2>
+
+<p>Cliente Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">"Teste NFS"</span> <span class="o">&gt;</span> /mnt/dados/teste.txt
+</code></pre></div></div>
+
+<p>Cliente Windows:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s2">"Teste"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Out-File</span><span class="w"> </span><span class="nx">Z:\teste.txt</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="18-verificar-montagem">18. Verificar el montaje</h2>
+
+<p>Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nfsstat <span class="nt">-m</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="19-confirmar-arquivo-criado">19. Confirmar que se creó el archivo</h2>
+
+<p>Servidor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> /dados
+</code></pre></div></div>
+
+<p>o</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-ln</span> /dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="20-verificar-etcexports">20. Verificar <code class="language-plaintext highlighter-rouge">/etc/exports</code></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /etc/exports
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/dados 192.0.2.0/24(rw,sync,no_subtree_check)
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="21-conferir-configuração-aplicada">21. Verificar la configuración aplicada</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>exportfs <span class="nt">-v</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="22-desmontar-compartilhamento">22. Desmontar el recurso compartido</h2>
+
+<p>Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>umount /mnt/dados
+</code></pre></div></div>
+
+<p>Windows:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">umount.exe</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="23-montar-novamente">23. Montar de nuevo</h2>
+
+<p>Linux:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-t</span> nfs 192.0.2.16:/dados /mnt/dados
+</code></pre></div></div>
+
+<p>Windows:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mount.exe</span><span class="w"> </span><span class="nt">-o</span><span class="w"> </span><span class="nx">anon</span><span class="w"> </span><span class="nx">\\192.0.2.16\dados</span><span class="w"> </span><span class="nx">Z:</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="24-verificar-serviço-nfs-no-windows">24. Verificar el servicio NFS en Windows</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Service</span><span class="w"> </span><span class="nx">NfsClnt</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Running
+</code></pre></div></div>
+
+<p>Iniciar:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Start-Service</span><span class="w"> </span><span class="nx">NfsClnt</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="25-confirmar-instalação-do-cliente-nfs">25. Confirmar la instalación del cliente NFS</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-WindowsOptionalFeature</span><span class="w"> </span><span class="nt">-Online</span><span class="w"> </span><span class="nt">-FeatureName</span><span class="w"> </span><span class="nx">ServicesForNFS-ClientOnly</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>State : Enabled
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="26-consultar-eventos-do-windows">26. Consultar los eventos de Windows</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-WinEvent</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-LogName</span><span class="w"> </span><span class="s2">"Microsoft-Windows-ServicesForNFS-Client/Operational"</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-MaxEvents</span><span class="w"> </span><span class="nx">20</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="27-verificar-identity-mapping">27. Verificar el mapeo de identidad</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">nfsadmin</span><span class="w"> </span><span class="nx">mapping</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="28-verificar-configuração-do-cliente">28. Verificar la configuración del cliente</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">nfsadmin</span><span class="w"> </span><span class="nx">client</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="29-verificar-o-registro-uidgid-anônimo">29. Verificar el registro (UID/GID anónimo)</h2>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-ItemProperty</span><span class="w"> </span><span class="se">`
+</span><span class="nt">-Path</span><span class="w"> </span><span class="s2">"HKLM:\SOFTWARE\Microsoft\ClientForNFS\CurrentVersion\Default"</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="30-fluxo-recomendado-de-diagnóstico">30. Flujo de diagnóstico recomendado</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Conectividad
+        │
+        ▼
+Puerto 2049
+        │
+        ▼
+Servicios
+        │
+        ▼
+Firewall
+        │
+        ▼
+SELinux
+        │
+        ▼
+/etc/exports
+        │
+        ▼
+exportfs
+        │
+        ▼
+showmount
+        │
+        ▼
+Montaje
+        │
+        ▼
+Permisos
+        │
+        ▼
+UID/GID
+        │
+        ▼
+Lectura
+        │
+        ▼
+Escritura
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="comandos-mais-utilizados">Comandos más utilizados</h2>
+
+<h3 id="servidor">Servidor</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status nfs-server
+systemctl restart nfs-server
+exportfs <span class="nt">-v</span>
+exportfs <span class="nt">-rav</span>
+showmount <span class="nt">-e</span> localhost
+rpcinfo <span class="nt">-p</span>
+</code></pre></div></div>
+
+<h3 id="cliente-linux">Cliente Linux</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> 192.0.2.16
+mount
+<span class="nb">df</span> <span class="nt">-h</span>
+nfsstat <span class="nt">-m</span>
+</code></pre></div></div>
+
+<h3 id="cliente-windows">Cliente Windows</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Get-Service</span><span class="w"> </span><span class="nx">NfsClnt</span><span class="w">
+</span><span class="n">mount.exe</span><span class="w">
+</span><span class="nx">umount.exe</span><span class="w">
+</span><span class="n">Get-PSDrive</span><span class="w">
+</span><span class="nx">nfsadmin</span><span class="w"> </span><span class="nx">client</span><span class="w">
+</span><span class="n">nfsadmin</span><span class="w"> </span><span class="nx">mapping</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="boas-práticas">Buenas prácticas</h2>
+
+<ul>
+  <li>Usa direcciones IP fijas para el servidor NFS.</li>
+  <li>Limita los clientes autorizados en <code class="language-plaintext highlighter-rouge">/etc/exports</code>.</li>
+  <li>Evita <code class="language-plaintext highlighter-rouge">777</code> en entornos de producción.</li>
+  <li>Ejecuta <code class="language-plaintext highlighter-rouge">exportfs -rav</code> después de editar <code class="language-plaintext highlighter-rouge">/etc/exports</code>.</li>
+  <li>Prueba primero el acceso de lectura y después el de escritura.</li>
+  <li>Comprueba UID/GID y permisos antes de cambiar la configuración del servidor.</li>
+  <li>Consulta los registros de Windows y Linux antes de modificar los parámetros de NFS.</li>
+</ul>
+
+<h2 id="escrita-e-mapeamento-de-identidade">Escritura y mapeo de identidad</h2>
+
+<p>La opción de exportación <code class="language-plaintext highlighter-rouge">rw</code> no sustituye los permisos del servidor. Comprueba los UID/GID numéricos, la pertenencia a grupos, la umask y las ACL antes de asumir que los clientes pueden escribir. Ejecuta los ejemplos de creación de archivos como la identidad autorizada. Root remoto sigue sujeto a <code class="language-plaintext highlighter-rouge">root_squash</code>. En Windows, verifica las funciones disponibles en tu edición y el mapeo de identidad del cliente NFS. El acceso anónimo no utiliza automáticamente la identidad autorizada. Evita usar <code class="language-plaintext highlighter-rouge">no_root_squash</code> como solución general.</p>
+
+<p>Consulta <a href="{{ "/es/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html" | relative_url }}#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita">identidades y autorización en el servidor</a>. Las pruebas de aceptación y denegación en clientes Linux y Windows todavía deben realizarse en un laboratorio.</p>

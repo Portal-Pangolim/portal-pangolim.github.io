@@ -1,0 +1,361 @@
+---
+layout: default
+description: Comandos de kubectl para consultar recursos, inspeccionar cargas de trabajo y administrar objetos de Kubernetes.
+title: kubectl
+lang: es
+translation_of: /devops/kubernetes/kubectl.html
+permalink: /es/devops/kubernetes/kubectl.html
+---
+<h1 class="no_toc" id="kubectl---guia-prático">kubectl - Guía práctica</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#introdu%C3%A7%C3%A3o" id="markdown-toc-introdução">Introducción</a></li>
+  <li><a href="#pr%C3%A9-requisitos" id="markdown-toc-pré-requisitos">Requisitos previos</a></li>
+  <li><a href="#informa%C3%A7%C3%B5es-do-cluster" id="markdown-toc-informações-do-cluster">Información del clúster</a></li>
+  <li><a href="#trabalhando-com-pods" id="markdown-toc-trabalhando-com-pods">Trabajo con Pods</a></li>
+  <li><a href="#logs" id="markdown-toc-logs">Registros</a></li>
+  <li><a href="#acesso-ao-container" id="markdown-toc-acesso-ao-container">Acceso a un contenedor</a></li>
+  <li><a href="#deployments" id="markdown-toc-deployments">Deployments</a></li>
+  <li><a href="#services" id="markdown-toc-services">Services</a></li>
+  <li><a href="#ingress" id="markdown-toc-ingress">Ingress</a></li>
+  <li><a href="#aplicando-altera%C3%A7%C3%B5es" id="markdown-toc-aplicando-alterações">Aplicar cambios</a></li>
+  <li><a href="#troubleshooting" id="markdown-toc-troubleshooting">Resolución de problemas</a>    <ul>
+      <li><a href="#verificar-eventos" id="markdown-toc-verificar-eventos">Comprobar eventos</a></li>
+      <li><a href="#pod-n%C3%A3o-inicia" id="markdown-toc-pod-não-inicia">El Pod no inicia</a></li>
+      <li><a href="#imagepullbackoff" id="markdown-toc-imagepullbackoff">ImagePullBackOff</a></li>
+      <li><a href="#crashloopbackoff" id="markdown-toc-crashloopbackoff">CrashLoopBackOff</a></li>
+      <li><a href="#pending" id="markdown-toc-pending">Pending</a></li>
+    </ul>
+  </li>
+  <li><a href="#comandos-mais-utilizados" id="markdown-toc-comandos-mais-utilizados">Comandos más utilizados</a></li>
+  <li><a href="#refer%C3%AAncias" id="markdown-toc-referências">Referencias</a></li>
+</ul>
+
+<hr>
+<h2 id="introdução">Introducción</h2>
+
+<p><code class="language-plaintext highlighter-rouge">kubectl</code> es la principal herramienta de línea de comandos para administrar clústeres de Kubernetes.</p>
+
+<p>Con ella puedes:</p>
+
+<ul>
+  <li>Consultar recursos</li>
+  <li>Crear objetos</li>
+  <li>Aplicar configuraciones</li>
+  <li>Consultar registros</li>
+  <li>Ejecutar comandos en contenedores</li>
+  <li>Diagnosticar problemas</li>
+</ul>
+
+<hr>
+
+<h2 id="pré-requisitos">Requisitos previos</h2>
+
+<p>Comprobar si la variable de entorno KUBECONFIG está cargada:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="nv">$KUBECONFIG</span>
+</code></pre></div></div>
+
+<p>Comprobar el contexto actual:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl config current-context
+</code></pre></div></div>
+
+<p>Comprobar la conectividad con el clúster:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="informações-do-cluster">Información del clúster</h2>
+
+<p>Listar los nodos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes
+</code></pre></div></div>
+
+<p>Mostrar más detalles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get nodes <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>Listar los espacios de nombres:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ns
+</code></pre></div></div>
+
+<p>Comprobar la versión:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl version
+</code></pre></div></div>
+
+<p>Información del clúster:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl cluster-info
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="trabalhando-com-pods">Trabajo con Pods</h2>
+
+<p>Listar Pods del espacio de nombres actual:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods
+</code></pre></div></div>
+
+<p>Listar Pods de todos los espacios de nombres:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-A</span>
+</code></pre></div></div>
+
+<p>Mostrar más información:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-o</span> wide
+</code></pre></div></div>
+
+<p>Describir un Pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod &lt;pod&gt;
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod nginx-6c8b7d4d9b-j7l9h
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="logs">Registros</h2>
+
+<p>Ver los registros:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs &lt;pod&gt;
+</code></pre></div></div>
+
+<p>Seguir los registros en tiempo real:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs <span class="nt">-f</span> &lt;pod&gt;
+</code></pre></div></div>
+
+<p>Registros de un contenedor específico:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs &lt;pod&gt; <span class="nt">-c</span> &lt;container&gt;
+</code></pre></div></div>
+
+<p>Últimas 100 líneas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs <span class="nt">--tail</span><span class="o">=</span>100 &lt;pod&gt;
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="acesso-ao-container">Acceso a un contenedor</h2>
+
+<p>Abrir una shell:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> &lt;pod&gt; <span class="nt">--</span> bash
+</code></pre></div></div>
+
+<p>Si el contenedor no tiene bash:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> &lt;pod&gt; <span class="nt">--</span> sh
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> nginx-6c8b7d4d9b-j7l9h <span class="nt">--</span> bash
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="deployments">Deployments</h2>
+
+<p>Listar Deployments:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get deployments
+</code></pre></div></div>
+
+<p>Describir un Deployment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe deployment &lt;deployment&gt;
+</code></pre></div></div>
+
+<p>Comprobar el rollout:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout status deployment/&lt;deployment&gt;
+</code></pre></div></div>
+
+<p>Reiniciar el Deployment:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout restart deployment/&lt;deployment&gt;
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl rollout restart deployment/frontend
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="services">Services</h2>
+
+<p>Listar servicios:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get svc
+</code></pre></div></div>
+
+<p>Describir un Service:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe svc &lt;service&gt;
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="ingress">Ingress</h2>
+
+<p>Listar recursos Ingress:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get ingress
+</code></pre></div></div>
+
+<p>Describir un Ingress:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe ingress &lt;ingress&gt;
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="aplicando-alterações">Aplicar cambios</h2>
+
+<p>Aplicar un manifiesto:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> deployment.yaml
+</code></pre></div></div>
+
+<p>Aplicar un directorio completo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> manifests/
+</code></pre></div></div>
+
+<p>Eliminar recursos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete <span class="nt">-f</span> deployment.yaml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="troubleshooting">Resolución de problemas</h2>
+
+<h3 id="verificar-eventos">Comprobar eventos</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get events
+</code></pre></div></div>
+
+<p>Ordenar los eventos por fecha:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get events <span class="nt">--sort-by</span><span class="o">=</span>.metadata.creationTimestamp
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="pod-não-inicia">El Pod no inicia</h3>
+
+<p>Comprobar el estado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods
+</code></pre></div></div>
+
+<p>Describir un Pod:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod &lt;pod&gt;
+</code></pre></div></div>
+
+<p>Consultar registros:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs &lt;pod&gt;
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="imagepullbackoff">ImagePullBackOff</h3>
+
+<p>Posibles causas:</p>
+
+<ul>
+  <li>Imagen inexistente</li>
+  <li>Imagen privada</li>
+  <li>Credenciales incorrectas</li>
+  <li>Harbor no disponible</li>
+</ul>
+
+<p>Comprobar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod &lt;pod&gt;
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="crashloopbackoff">CrashLoopBackOff</h3>
+
+<p>Posibles causas:</p>
+
+<ul>
+  <li>La aplicación falla al iniciarse</li>
+  <li>Variables de entorno incorrectas</li>
+  <li>Base de datos no disponible</li>
+  <li>ConfigMap o Secret no válido</li>
+</ul>
+
+<p>Comprobar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs &lt;pod&gt;
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="pending">Pending</h3>
+
+<p>Posibles causas:</p>
+
+<ul>
+  <li>Falta de recursos</li>
+  <li>Nodo no disponible</li>
+  <li>Problemas de planificación</li>
+</ul>
+
+<p>Comprobar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod &lt;pod&gt;
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="comandos-mais-utilizados">Comandos más utilizados</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods <span class="nt">-A</span>
+kubectl get nodes
+kubectl get ns
+kubectl get svc <span class="nt">-A</span>
+kubectl get ingress <span class="nt">-A</span>
+kubectl describe pod &lt;pod&gt;
+kubectl logs <span class="nt">-f</span> &lt;pod&gt;
+kubectl <span class="nb">exec</span> <span class="nt">-it</span> &lt;pod&gt; <span class="nt">--</span> bash
+kubectl rollout restart deployment/&lt;deployment&gt;
+kubectl get events <span class="nt">--sort-by</span><span class="o">=</span>.metadata.creationTimestamp
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="referências">Referencias</h2>
+
+<p>Documentación oficial:</p>
+
+<p>https://kubernetes.io/docs/reference/kubectl/</p>
+
+<hr>
+
+<blockquote>
+  <p>Al diagnosticar problemas, suele ser eficiente seguir esta secuencia: get → describe → logs → exec.</p>
+</blockquote>

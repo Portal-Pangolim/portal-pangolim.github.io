@@ -1,0 +1,825 @@
+---
+layout: default
+title: Sincronizar un proyecto Git entre casa y el trabajo
+description: Guía práctica de git pull, git fetch, git stash y git reset --hard
+  para mantener sincronizadas dos computadoras con GitHub.
+lang: es
+translation_of: /devops/git/atualizando-projeto-git.html
+permalink: /es/devops/git/atualizando-projeto-git.html
+---
+<h1 class="no_toc" id="sincronizando-um-projeto-git-entre-casa-e-trabalho">Sincronizar un proyecto Git entre casa y el trabajo</h1>
+
+<p>Esta guía explica cómo mantener sincronizada con GitHub una copia local de un proyecto Git, usando este flujo como ejemplo:</p>
+
+<ul>
+  <li>cambiar el proyecto en casa;</li>
+  <li>enviar los cambios a GitHub;</li>
+  <li>llegar al trabajo y actualizar la computadora del trabajo;</li>
+  <li>resolver cambios locales, commits divergentes y conflictos;</li>
+  <li>comprender cuándo usar <code class="language-plaintext highlighter-rouge">git pull</code>, <code class="language-plaintext highlighter-rouge">git fetch</code> y <code class="language-plaintext highlighter-rouge">git reset --hard</code>.</li>
+</ul>
+
+<h2 id="sumário">Contenido</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#sum%C3%A1rio" id="markdown-toc-sumário">Contenido</a></li>
+  <li><a href="#1-o-cen%C3%A1rio" id="markdown-toc-1-o-cenário">1. El escenario</a>    <ul>
+      <li><a href="#fluxo-b%C3%A1sico" id="markdown-toc-fluxo-básico">Flujo básico</a></li>
+    </ul>
+  </li>
+  <li><a href="#2-antes-de-qualquer-coisa-verificar-o-estado" id="markdown-toc-2-antes-de-qualquer-coisa-verificar-o-estado">2. Antes que nada: comprueba el estado</a></li>
+  <li><a href="#3-o-que-%C3%A9-origin" id="markdown-toc-3-o-que-é-origin">3. ¿Qué es <code class="language-plaintext highlighter-rouge">origin</code>?</a></li>
+  <li><a href="#4-o-que-%C3%A9-originmain" id="markdown-toc-4-o-que-é-originmain">4. ¿Qué es <code class="language-plaintext highlighter-rouge">origin/main</code>?</a></li>
+  <li><a href="#5-o-comando-mais-comum-git-pull" id="markdown-toc-5-o-comando-mais-comum-git-pull">5. El comando más habitual: <code class="language-plaintext highlighter-rouge">git pull</code></a></li>
+  <li><a href="#6-exemplo-pr%C3%A1tico" id="markdown-toc-6-exemplo-prático">6. Ejemplo práctico</a></li>
+  <li><a href="#7-o-que-significa-fast-forward" id="markdown-toc-7-o-que-significa-fast-forward">7. ¿Qué significa <em>fast-forward</em>?</a></li>
+  <li><a href="#8-quando-git-pull-%C3%A9-suficiente" id="markdown-toc-8-quando-git-pull-é-suficiente">8. ¿Cuándo basta con <code class="language-plaintext highlighter-rouge">git pull</code>?</a></li>
+  <li><a href="#9-o-que-faz-git-fetch-origin" id="markdown-toc-9-o-que-faz-git-fetch-origin">9. ¿Qué hace <code class="language-plaintext highlighter-rouge">git fetch origin</code>?</a></li>
+  <li><a href="#10-fetch-%C3%A9-%C3%BAtil-para-verificar-antes-de-atualizar" id="markdown-toc-10-fetch-é-útil-para-verificar-antes-de-atualizar">10. <code class="language-plaintext highlighter-rouge">fetch</code> sirve para consultar antes de actualizar</a></li>
+  <li><a href="#11-o-comando-mais-agressivo-git-reset---hard-originmain" id="markdown-toc-11-o-comando-mais-agressivo-git-reset---hard-originmain">11. El comando más agresivo: <code class="language-plaintext highlighter-rouge">git reset --hard origin/main</code></a></li>
+  <li><a href="#12-por-que-reset---hard-%C3%A9-perigoso" id="markdown-toc-12-por-que-reset---hard-é-perigoso">12. ¿Por qué es <code class="language-plaintext highlighter-rouge">reset --hard</code> peligroso?</a></li>
+  <li><a href="#13-quando-usar-fetch--reset---hard" id="markdown-toc-13-quando-usar-fetch--reset---hard">13. ¿Cuándo usar <code class="language-plaintext highlighter-rouge">fetch</code> + <code class="language-plaintext highlighter-rouge">reset --hard</code>?</a></li>
+  <li><a href="#14-existem-altera%C3%A7%C3%B5es-locais-que-voc%C3%AA-quer-manter" id="markdown-toc-14-existem-alterações-locais-que-você-quer-manter">14. Hay cambios locales que quieres conservar</a></li>
+  <li><a href="#15-guardar-altera%C3%A7%C3%B5es-temporariamente-com-git-stash" id="markdown-toc-15-guardar-alterações-temporariamente-com-git-stash">15. Guarda cambios temporalmente con <code class="language-plaintext highlighter-rouge">git stash</code></a></li>
+  <li><a href="#16-git-pull-informa-que-existem-altera%C3%A7%C3%B5es-locais" id="markdown-toc-16-git-pull-informa-que-existem-alterações-locais">16. <code class="language-plaintext highlighter-rouge">git pull</code> informa que hay cambios locales</a></li>
+  <li><a href="#17-o-git-diz-que-existem-commits-divergentes" id="markdown-toc-17-o-git-diz-que-existem-commits-divergentes">17. Git indica que hay commits divergentes.</a></li>
+  <li><a href="#18-o-que-%C3%A9-um-conflito" id="markdown-toc-18-o-que-é-um-conflito">18. ¿Qué es un conflicto?</a></li>
+  <li><a href="#19-como-cancelar-um-merge-com-conflito" id="markdown-toc-19-como-cancelar-um-merge-com-conflito">19. ¿Cómo cancelar un merge con conflictos?</a></li>
+  <li><a href="#20-como-descobrir-onde-estou" id="markdown-toc-20-como-descobrir-onde-estou">20. ¿Cómo saber dónde estoy?</a></li>
+  <li><a href="#21-como-ver-os-commits" id="markdown-toc-21-como-ver-os-commits">21. ¿Cómo ver los commits?</a></li>
+  <li><a href="#22-como-verificar-se-estou-sincronizado" id="markdown-toc-22-como-verificar-se-estou-sincronizado">22. ¿Cómo comprobar si estoy sincronizado?</a></li>
+  <li><a href="#23-como-atualizar-somente-o-computador" id="markdown-toc-23-como-atualizar-somente-o-computador">23. ¿Cómo actualizar solo la computadora?</a></li>
+  <li><a href="#24-como-enviar-altera%C3%A7%C3%B5es-para-o-github" id="markdown-toc-24-como-enviar-alterações-para-o-github">24. ¿Cómo enviar cambios a GitHub?</a></li>
+  <li><a href="#25-fluxo-recomendado-para-dois-computadores" id="markdown-toc-25-fluxo-recomendado-para-dois-computadores">25. Flujo recomendado para dos computadoras</a>    <ul>
+      <li><a href="#trabalhando-em-casa" id="markdown-toc-trabalhando-em-casa">Trabajar desde casa</a></li>
+      <li><a href="#chegando-ao-trabalho" id="markdown-toc-chegando-ao-trabalho">Llegar al trabajo</a></li>
+      <li><a href="#voltando-para-casa" id="markdown-toc-voltando-para-casa">Volver a casa</a></li>
+    </ul>
+  </li>
+  <li><a href="#26-regra-simples-para-lembrar" id="markdown-toc-26-regra-simples-para-lembrar">26. Regla sencilla para recordar</a></li>
+  <li><a href="#27-tabela-de-refer%C3%AAncia-r%C3%A1pida" id="markdown-toc-27-tabela-de-referência-rápida">27. Tabla de referencia rápida</a></li>
+  <li><a href="#28-aten%C3%A7%C3%A3o-especial-ao-reset---hard" id="markdown-toc-28-atenção-especial-ao-reset---hard">28. Atención especial a <code class="language-plaintext highlighter-rouge">reset --hard</code></a></li>
+  <li><a href="#29-exemplo-completo-do-pangolim" id="markdown-toc-29-exemplo-completo-do-pangolim">29. Ejemplo completo de Pangolim</a></li>
+  <li><a href="#30-fluxo-mental-definitivo" id="markdown-toc-30-fluxo-mental-definitivo">30. Resumen del flujo</a></li>
+</ul>
+
+<hr>
+
+<h2 id="1-o-cenário">1. El escenario</h2>
+
+<p>El proyecto está en GitHub y trabajas en dos computadoras:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    GH[GitHub]
+    CASA[Computadora de casa]
+    TRAB[Computadora del trabajo]
+
+    CASA -- push --&gt; GH
+    GH -- pull --&gt; CASA
+    TRAB -- push --&gt; GH
+    GH -- pull --&gt; TRAB
+</code></pre>
+
+<p>Al terminar un cambio en una computadora, el flujo habitual es:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Descripción del cambio"</span>
+git push
+</code></pre></div></div>
+
+<p>El <code class="language-plaintext highlighter-rouge">push</code> envía el commit a GitHub. Después, en la otra computadora:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+</code></pre></div></div>
+
+<p>El <code class="language-plaintext highlighter-rouge">pull</code> descarga los cambios y actualiza la copia local.</p>
+
+<h3 id="fluxo-básico">Flujo básico</h3>
+
+<pre><code class="language-mermaid">%%&#123;init: &#123;"flowchart": &#123;"rankSpacing": 120, "nodeSpacing": 50, "padding": 15}}}%%
+flowchart LR
+    A[Computadora A]
+    GH[(GitHub)]
+    B[Computadora B]
+
+    A -- "git add&lt;br/&gt;git commit&lt;br/&gt;git push" --&gt; GH
+    GH -- "git pull" --&gt; B
+</code></pre>
+
+<hr>
+
+<h2 id="2-antes-de-qualquer-coisa-verificar-o-estado">2. Antes que nada: comprueba el estado</h2>
+
+<p>Antes de actualizar el proyecto, ejecuta:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+</code></pre></div></div>
+
+<p>Ejemplo de salida:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+</code></pre></div></div>
+
+<p>Esto significa:</p>
+
+<ul>
+  <li>Estás en la rama <code class="language-plaintext highlighter-rouge">main</code> ;</li>
+  <li>tu rama local está sincronizada con <code class="language-plaintext highlighter-rouge">origin/main</code>;</li>
+  <li>no hay cambios locales pendientes.</li>
+</ul>
+
+<hr>
+
+<h2 id="3-o-que-é-origin">3. ¿Qué es <code class="language-plaintext highlighter-rouge">origin</code>?</h2>
+
+<p>Al clonar un repositorio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/usuario/projeto.git
+</code></pre></div></div>
+
+<p>Git suele crear un remoto llamado <code class="language-plaintext highlighter-rouge">origin</code>. Puedes comprobarlo con:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git remote <span class="nt">-v</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>origin  https://github.com/Portal-Pangolim/portal-pangolim.github.io.git (fetch)
+origin  https://github.com/Portal-Pangolim/portal-pangolim.github.io.git (push)
+</code></pre></div></div>
+
+<p>Es decir, <code class="language-plaintext highlighter-rouge">origin</code> es un alias del repositorio remoto en GitHub.</p>
+
+<hr>
+
+<h2 id="4-o-que-é-originmain">4. ¿Qué es <code class="language-plaintext highlighter-rouge">origin/main</code>?</h2>
+
+<p>Hay dos referencias importantes:</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">main</code></strong>: la rama <code class="language-plaintext highlighter-rouge">main</code> de tu computadora.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">origin/main</code></strong>: una referencia local que representa el último estado <em>conocido</em> de la rama <code class="language-plaintext highlighter-rouge">main</code> en el remoto <code class="language-plaintext highlighter-rouge">origin</code>.</li>
+</ul>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Tu computadora                    GitHub
+
+main                              main
+ │                                 │
+ └── tu trabajo local            └── versión remota
+
+          origin/main
+               │
+               └── copia local de la información remota
+</code></pre></div></div>
+
+<p>El <code class="language-plaintext highlighter-rouge">git fetch</code> es el comando que actualiza <code class="language-plaintext highlighter-rouge">origin/main</code>.</p>
+
+<blockquote>
+  <p><strong>Nota:</strong> los repositorios antiguos pueden usar <code class="language-plaintext highlighter-rouge">master</code> en lugar de <code class="language-plaintext highlighter-rouge">main</code>. Ajusta los comandos al nombre de tu rama.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="5-o-comando-mais-comum-git-pull">5. El comando más habitual: <code class="language-plaintext highlighter-rouge">git pull</code></h2>
+
+<p>Para actualizar tu computadora sin más:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+</code></pre></div></div>
+
+<p>Este es el comando que normalmente se usa a diario. Combina dos operaciones:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch  +  git merge
+</code></pre></div></div>
+
+<p>Si no hay commits locales divergentes, Git hace un <em>fast-forward</em> en lugar de crear un commit de merge.</p>
+
+<hr>
+
+<h2 id="6-exemplo-prático">6. Ejemplo práctico</h2>
+
+<p>La computadora de casa estaba en el commit <code class="language-plaintext highlighter-rouge">91ace6e</code>. Hiciste cambios y ejecutaste:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Actualización de la página de inicio"</span>
+git push
+</code></pre></div></div>
+
+<p>GitHub tiene el commit <code class="language-plaintext highlighter-rouge">ccbcd75</code>. La computadora del trabajo seguía en <code class="language-plaintext highlighter-rouge">91ace6e</code>, así que ejecutaste:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+</code></pre></div></div>
+
+<p>Git encontró <code class="language-plaintext highlighter-rouge">91ace6e → ccbcd75</code> y actualizó la computadora. Una salida habitual es:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>91ace6e..ccbcd75  main -&gt; origin/main
+Updating 91ace6e..ccbcd75
+Fast-forward
+</code></pre></div></div>
+
+<p>Esto significa que la actualización se realizó sin conflictos.</p>
+
+<hr>
+
+<h2 id="7-o-que-significa-fast-forward">7. ¿Qué significa <em>fast-forward</em>?</h2>
+
+<p>Imagina esta situación:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A---B---C
+</code></pre></div></div>
+
+<p>Tu computadora está en <code class="language-plaintext highlighter-rouge">A</code> y GitHub está en <code class="language-plaintext highlighter-rouge">C</code>. Si no se crearon commits locales distintos, Git simplemente avanza la rama:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A---B---C
+        ↑
+       main
+</code></pre></div></div>
+
+<p>Eso es un <strong>fast-forward</strong>: una situación sencilla y normalmente deseable.</p>
+
+<hr>
+
+<h2 id="8-quando-git-pull-é-suficiente">8. ¿Cuándo basta con <code class="language-plaintext highlighter-rouge">git pull</code>?</h2>
+
+<p>En la mayoría de los flujos de trabajo entre dos computadoras, <code class="language-plaintext highlighter-rouge">git pull</code> es suficiente:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Casa
+ ↓  git add . / git commit / git push
+GitHub
+ ↓
+Trabajo
+ ↓  git pull
+</code></pre></div></div>
+
+<p>No hace falta ejecutar <code class="language-plaintext highlighter-rouge">git fetch origin</code> seguido de <code class="language-plaintext highlighter-rouge">git reset --hard origin/main</code> cada vez.</p>
+
+<hr>
+
+<h2 id="9-o-que-faz-git-fetch-origin">9. ¿Qué hace <code class="language-plaintext highlighter-rouge">git fetch origin</code>?</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+</code></pre></div></div>
+
+<p>Esto descarga la información más reciente del repositorio remoto, pero <strong>no modifica</strong> los archivos del árbol de trabajo.</p>
+
+<p>Antes:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>main        → A
+origin/main → A
+</code></pre></div></div>
+
+<p>Alguien envía un commit nuevo a GitHub (<code class="language-plaintext highlighter-rouge">main → B</code>). Ejecutas <code class="language-plaintext highlighter-rouge">git fetch origin</code> y ahora:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>main        → A
+origin/main → B
+</code></pre></div></div>
+
+<p>Tu <code class="language-plaintext highlighter-rouge">main</code> sigue en <code class="language-plaintext highlighter-rouge">A</code>. Git simplemente detectó que el remoto avanzó a <code class="language-plaintext highlighter-rouge">B</code>.</p>
+
+<hr>
+
+<h2 id="10-fetch-é-útil-para-verificar-antes-de-atualizar">10. <code class="language-plaintext highlighter-rouge">fetch</code> sirve para consultar antes de actualizar</h2>
+
+<p>Después de <code class="language-plaintext highlighter-rouge">fetch</code>, puedes revisar qué cambió antes de modificar tu rama:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+git status
+git log <span class="nt">--oneline</span> <span class="nt">--decorate</span> <span class="nt">--graph</span> <span class="nt">--all</span>
+git diff main origin/main
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="11-o-comando-mais-agressivo-git-reset---hard-originmain">11. El comando más agresivo: <code class="language-plaintext highlighter-rouge">git reset --hard origin/main</code></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git reset <span class="nt">--hard</span> origin/main
+</code></pre></div></div>
+
+<p>Esto hace que tu rama actual apunte al mismo commit que <code class="language-plaintext highlighter-rouge">origin/main</code> <strong>y sobrescribe los archivos del directorio de trabajo</strong> para que coincidan con ese commit.</p>
+
+<p>Suele usarse junto con el <code class="language-plaintext highlighter-rouge">fetch</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+git reset <span class="nt">--hard</span> origin/main
+</code></pre></div></div>
+
+<p>En la práctica: <em>“Actualizar la información de GitHub y dejar mi rama local exactamente igual que <code class="language-plaintext highlighter-rouge">origin/main</code>.”</em></p>
+
+<hr>
+
+<h2 id="12-por-que-reset---hard-é-perigoso">12. ¿Por qué es <code class="language-plaintext highlighter-rouge">reset --hard</code> peligroso?</h2>
+
+<p>Porque descarta:</p>
+
+<ul>
+  <li>cambios locales <strong>sin commit</strong> en archivos versionados;</li>
+  <li>commits locales que <strong>todavía no se enviaron</strong> (<code class="language-plaintext highlighter-rouge">push</code>) y que no existen en el remoto.</li>
+</ul>
+
+<p>Ejemplo de divergencia:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GitHub:      A---B
+Computadora:  A---C
+</code></pre></div></div>
+
+<p>Si ejecutas <code class="language-plaintext highlighter-rouge">git reset --hard origin/main</code> aquí, el commit <code class="language-plaintext highlighter-rouge">C</code> deja de formar parte de tu rama.</p>
+
+<p>Antes de usar el comando, comprueba:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+</code></pre></div></div>
+
+<p>Si aparece algo como esto:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>modified: assets/css/style.css
+</code></pre></div></div>
+
+<p>Detente y comprueba si necesitas conservar este cambio.</p>
+
+<blockquote>
+  <p><strong>Nota:</strong> <code class="language-plaintext highlighter-rouge">reset --hard</code> normalmente no elimina <em>nuevos</em> archivos sin seguimiento, pero puede borrar archivos o directorios sin seguimiento que impidan escribir archivos versionados. Para eliminar archivos sin seguimiento de forma general existe <code class="language-plaintext highlighter-rouge">git clean</code>, que es aún más destructivo y debe usarse con mucho cuidado.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="13-quando-usar-fetch--reset---hard">13. ¿Cuándo usar <code class="language-plaintext highlighter-rouge">fetch</code> + <code class="language-plaintext highlighter-rouge">reset --hard</code>?</h2>
+
+<p>Úsalo cuando <strong>deliberadamente</strong> quieras dejar la copia local exactamente igual que el remoto. Por ejemplo, cuando:</p>
+
+<ul>
+  <li>no necesitas los cambios locales;</li>
+  <li>GitHub tiene la versión correcta;</li>
+  <li>quieres descartar los cambios locales;</li>
+  <li>quieres eliminar una divergencia local.</li>
+</ul>
+
+<p>Ejemplo típico: <em>“Cambié varios archivos localmente, no quiero guardar nada y quiero volver exactamente a lo que está en GitHub.”</em></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+git reset <span class="nt">--hard</span> origin/main
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="14-existem-alterações-locais-que-você-quer-manter">14. Hay cambios locales que quieres conservar</h2>
+
+<p>Si <code class="language-plaintext highlighter-rouge">git status</code> muestra:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>modified: arquivo.md
+</code></pre></div></div>
+
+<p>y quieres conservar el cambio, <strong>no</strong> uses <code class="language-plaintext highlighter-rouge">reset --hard</code>. Crea un commit:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Mis cambios"</span>
+git pull
+</code></pre></div></div>
+
+<p>Si las ramas divergieron, Git te pedirá que resuelvas la divergencia.</p>
+
+<hr>
+
+<h2 id="15-guardar-alterações-temporariamente-com-git-stash">15. Guarda cambios temporalmente con <code class="language-plaintext highlighter-rouge">git stash</code></h2>
+
+<p>El <code class="language-plaintext highlighter-rouge">git stash</code> guarda temporalmente los cambios sin commit:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git stash
+git pull
+git stash pop
+</code></pre></div></div>
+
+<p>Flujo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cambios locales
+       │
+       ▼
+   git stash
+       │
+       ▼
+   git pull
+       │
+       ▼
+  git stash pop
+</code></pre></div></div>
+
+<p>Si se produce un conflicto al restaurar el stash, Git indicará qué archivos están involucrados.</p>
+
+<blockquote>
+  <p><strong>Consejo:</strong> por defecto <code class="language-plaintext highlighter-rouge">stash</code> no guarda los archivos nuevos sin seguimiento. Para incluirlos, usa <code class="language-plaintext highlighter-rouge">git stash -u</code>.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="16-git-pull-informa-que-existem-alterações-locais">16. <code class="language-plaintext highlighter-rouge">git pull</code> informa que hay cambios locales</h2>
+
+<p>Puede aparecer un mensaje como este:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>error: Your local changes to the following files would be overwritten by merge:
+</code></pre></div></div>
+
+<p>Esto significa que <code class="language-plaintext highlighter-rouge">pull</code> sobrescribiría los cambios locales. Primero ejecuta <code class="language-plaintext highlighter-rouge">git status</code> y luego elige una estrategia.</p>
+
+<p><strong>Quiero conservar los cambios</strong> (commit):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Mis cambios"</span>
+git pull
+</code></pre></div></div>
+
+<p><strong>Quiero guardar los cambios temporalmente</strong> (stash):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git stash
+git pull
+git stash pop
+</code></pre></div></div>
+
+<p><strong>No quiero estos cambios</strong> (descartar):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git restore <span class="nb">.</span>
+git pull
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Advertencia:</strong> <code class="language-plaintext highlighter-rouge">git restore .</code> descarta los cambios no preparados de los archivos versionados. No se puede deshacer.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="17-o-git-diz-que-existem-commits-divergentes">17. Git indica que hay commits divergentes.</h2>
+
+<p>Hay divergencia cuando ambos lados tienen commits distintos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Tu computadora:  A---B
+GitHub:          A---C
+</code></pre></div></div>
+
+<p>Esto es distinto de:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Tu computadora:  A
+GitHub:          A---B
+</code></pre></div></div>
+
+<p>En el segundo caso, <code class="language-plaintext highlighter-rouge">git pull</code> normalmente lo resuelve con un fast-forward. En el primero, Git debe hacer merge (o rebase).</p>
+
+<p>Las versiones recientes de Git pueden pedirte que elijas una estrategia. Algunas opciones habituales son:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull <span class="nt">--no-rebase</span>   <span class="c"># fusiona</span>
+git pull <span class="nt">--rebase</span>      <span class="c"># reaplica tus commits sobre el remoto</span>
+git pull <span class="nt">--ff-only</span>     <span class="c"># solo avanza si es fast-forward; de lo contrario, aborta</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="18-o-que-é-um-conflito">18. ¿Qué es un conflicto?</h2>
+
+<p>Hay un conflicto cuando dos versiones modifican la misma parte de un archivo de forma incompatible.</p>
+
+<p>Ejemplo:</p>
+
+<ul>
+  <li>Computadora: <code class="language-plaintext highlighter-rouge">&lt;h1&gt;Pangolim&lt;/h1&gt;</code></li>
+  <li>GitHub: <code class="language-plaintext highlighter-rouge">&lt;h1&gt;Pangolim — Infraestrutura&lt;/h1&gt;</code></li>
+</ul>
+
+<p>El archivo puede quedar así:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+&lt;h1&gt;Pangolim&lt;/h1&gt;
+&#61;======
+&lt;h1&gt;Pangolim — Infraestrutura&lt;/h1&gt;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main
+</code></pre></div></div>
+
+<p>Debes elegir o combinar las versiones y quitar los marcadores <code class="language-plaintext highlighter-rouge">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code class="language-plaintext highlighter-rouge">=======</code> y <code class="language-plaintext highlighter-rouge">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. Después:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add arquivo
+git commit
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="19-como-cancelar-um-merge-com-conflito">19. ¿Cómo cancelar un merge con conflictos?</h2>
+
+<p>Si un <code class="language-plaintext highlighter-rouge">git pull</code> produjo un merge que quieres cancelar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git merge <span class="nt">--abort</span>
+</code></pre></div></div>
+
+<p>Esto intenta volver al estado anterior al merge. Después, analiza la situación:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="20-como-descobrir-onde-estou">20. ¿Cómo saber dónde estoy?</h2>
+
+<p>Para ver la rama actual:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch
+</code></pre></div></div>
+
+<p>La rama actual aparece marcada con <code class="language-plaintext highlighter-rouge">*</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>* main
+</code></pre></div></div>
+
+<p>También puedes usar <code class="language-plaintext highlighter-rouge">git status</code>.</p>
+
+<hr>
+
+<h2 id="21-como-ver-os-commits">21. ¿Cómo ver los commits?</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git log <span class="nt">--oneline</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ccbcd75 Actualización de la página de inicio
+91ace6e Cambios en el diseño
+</code></pre></div></div>
+
+<p>Para mostrar las fechas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git log <span class="nt">--pretty</span><span class="o">=</span>format:<span class="s2">"%h %ad %s"</span> <span class="nt">--date</span><span class="o">=</span>short
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ccbcd75 2026-09-30 Actualización de la página de inicio
+91ace6e 2026-09-29 Cambios en el diseño
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="22-como-verificar-se-estou-sincronizado">22. ¿Cómo comprobar si estoy sincronizado?</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+</code></pre></div></div>
+
+<p>Si aparece:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Your branch is up to date with 'origin/main'.
+</code></pre></div></div>
+
+<p>tu rama local está sincronizada con la referencia remota <em>conocida</em> de seguimiento. Para asegurarte de que está actualizada:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+git status
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="23-como-atualizar-somente-o-computador">23. ¿Cómo actualizar solo la computadora?</h2>
+
+<p>Si GitHub ya tiene la versión correcta, solo tienes que:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+</code></pre></div></div>
+
+<p>No hace falta ejecutar <code class="language-plaintext highlighter-rouge">git add</code>, <code class="language-plaintext highlighter-rouge">git commit</code> ni <code class="language-plaintext highlighter-rouge">git push</code>, ya que esas operaciones sirven para <strong>enviar</strong> los cambios locales.</p>
+
+<hr>
+
+<h2 id="24-como-enviar-alterações-para-o-github">24. ¿Cómo enviar cambios a GitHub?</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Descripción del cambio"</span>
+git push
+</code></pre></div></div>
+
+<p>Flujo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Editar archivos
+      ↓
+  git status
+      ↓
+  git add .
+      ↓
+  git commit
+      ↓
+  git push
+      ↓
+   GitHub
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="25-fluxo-recomendado-para-dois-computadores">25. Flujo recomendado para dos computadoras</h2>
+
+<h3 id="trabalhando-em-casa">Trabajar desde casa</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+<span class="c"># realiza los cambios</span>
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Descripción del cambio"</span>
+git push
+</code></pre></div></div>
+
+<h3 id="chegando-ao-trabalho">Llegar al trabajo</h3>
+
+<p>Antes de modificar archivos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git pull
+</code></pre></div></div>
+
+<p>Haz tu trabajo y luego:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Descripción del cambio"</span>
+git push
+</code></pre></div></div>
+
+<h3 id="voltando-para-casa">Volver a casa</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git pull
+</code></pre></div></div>
+
+<p>Y continúa trabajando.</p>
+
+<hr>
+
+<h2 id="26-regra-simples-para-lembrar">26. Regla sencilla para recordar</h2>
+
+<p><strong>Quiero descargar los cambios de GitHub:</strong></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+</code></pre></div></div>
+
+<p><strong>Solo quiero consultar o actualizar las referencias remotas:</strong></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+</code></pre></div></div>
+
+<p><strong>Quiero dejar mi rama exactamente igual que GitHub y descartar los cambios locales:</strong></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+git reset <span class="nt">--hard</span> origin/main
+</code></pre></div></div>
+
+<p><strong>Quiero enviar mis cambios:</strong></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Descrição"</span>
+git push
+</code></pre></div></div>
+
+<p><strong>Quiero comprobar el estado:</strong></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="27-tabela-de-referência-rápida">27. Tabla de referencia rápida</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Situación</th>
+      <th>Comando</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Ver el estado del proyecto</td>
+      <td><code class="language-plaintext highlighter-rouge">git status</code></td>
+    </tr>
+    <tr>
+      <td>Actualizar de forma normal</td>
+      <td><code class="language-plaintext highlighter-rouge">git pull</code></td>
+    </tr>
+    <tr>
+      <td>Consultar actualizaciones remotas</td>
+      <td><code class="language-plaintext highlighter-rouge">git fetch origin</code></td>
+    </tr>
+    <tr>
+      <td>Enviar cambios</td>
+      <td><code class="language-plaintext highlighter-rouge">git push</code></td>
+    </tr>
+    <tr>
+      <td>Ver commits</td>
+      <td><code class="language-plaintext highlighter-rouge">git log --oneline</code></td>
+    </tr>
+    <tr>
+      <td>Ver ramas</td>
+      <td><code class="language-plaintext highlighter-rouge">git branch</code></td>
+    </tr>
+    <tr>
+      <td>Guardar cambios temporalmente</td>
+      <td><code class="language-plaintext highlighter-rouge">git stash</code></td>
+    </tr>
+    <tr>
+      <td>Recuperar el stash</td>
+      <td><code class="language-plaintext highlighter-rouge">git stash pop</code></td>
+    </tr>
+    <tr>
+      <td>Descartar los cambios locales de los archivos versionados</td>
+      <td><code class="language-plaintext highlighter-rouge">git restore .</code></td>
+    </tr>
+    <tr>
+      <td>Dejar la copia local igual que el remoto</td>
+      <td><code class="language-plaintext highlighter-rouge">git fetch origin</code> + <code class="language-plaintext highlighter-rouge">git reset --hard origin/main</code></td>
+    </tr>
+    <tr>
+      <td>Cancelar el merge en curso</td>
+      <td><code class="language-plaintext highlighter-rouge">git merge --abort</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="28-atenção-especial-ao-reset---hard">28. Atención especial a <code class="language-plaintext highlighter-rouge">reset --hard</code></h2>
+
+<p>Recuerda la diferencia.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+</code></pre></div></div>
+
+<p>significa, de forma simplificada: <em>“Traer los cambios remotos e intentar integrarlos en mi trabajo.”</em></p>
+
+<p>En cambio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+git reset <span class="nt">--hard</span> origin/main
+</code></pre></div></div>
+
+<p>significa: <em>“Actualizar la información remota y descartar mi estado local para dejarlo igual que <code class="language-plaintext highlighter-rouge">origin/main</code>.”</em></p>
+
+<p>Por eso, <strong>no uses <code class="language-plaintext highlighter-rouge">reset --hard</code> como sustituto automático de <code class="language-plaintext highlighter-rouge">git pull</code></strong>.</p>
+
+<p>Para el flujo normal entre casa y el trabajo, prefiere:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git pull
+</code></pre></div></div>
+
+<p>Y usa <code class="language-plaintext highlighter-rouge">fetch</code> + <code class="language-plaintext highlighter-rouge">reset --hard</code> solo cuando quieras descartar conscientemente el estado local y dejar la copia igual que GitHub.</p>
+
+<hr>
+
+<h2 id="29-exemplo-completo-do-pangolim">29. Ejemplo completo de Pangolim</h2>
+
+<p>Supongamos que estás en casa:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="nx">C:\Users\seu_usuario\Documents\GitHub\Projetos\portal-pangolim.github.io</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Haz un cambio y luego:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Actualización de la documentación"</span>
+git push
+</code></pre></div></div>
+
+<p>En el trabajo:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="nx">C:\Users\seu_usuario\Documents\GitHub\Projetos\portal-pangolim.github.io</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Si Git muestra <code class="language-plaintext highlighter-rouge">Fast-forward</code>, la actualización se realizó con normalidad. Si el <code class="language-plaintext highlighter-rouge">git status</code> muestra:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nothing to commit, working tree clean
+</code></pre></div></div>
+
+<p>No hay cambios locales pendientes.</p>
+
+<hr>
+
+<h2 id="30-fluxo-mental-definitivo">30. Resumen del flujo</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    GH[GitHub origin/main]
+    CASA[main en la computadora de casa]
+    TRAB[main en la computadora del trabajo]
+
+    CASA -- "git push" --&gt; GH
+    GH -- "git pull" --&gt; CASA
+    TRAB -- "git push" --&gt; GH
+    GH -- "git pull" --&gt; TRAB
+</code></pre>
+
+<ul>
+  <li><strong>Al terminar un cambio:</strong> <code class="language-plaintext highlighter-rouge">git add .</code>, <code class="language-plaintext highlighter-rouge">git commit -m "..."</code>, <code class="language-plaintext highlighter-rouge">git push</code>.</li>
+  <li><strong>Cuando necesites recibir cambios:</strong> <code class="language-plaintext highlighter-rouge">git pull</code>.</li>
+  <li><strong>Para consultar solo los cambios remotos:</strong> <code class="language-plaintext highlighter-rouge">git fetch origin</code>.</li>
+  <li><strong>Para descartar el estado local e igualarlo al remoto:</strong> <code class="language-plaintext highlighter-rouge">git fetch origin</code> + <code class="language-plaintext highlighter-rouge">git reset --hard origin/main</code>.</li>
+</ul>
+
+<p>Regla práctica:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">pull</code> para sincronizar con normalidad;</li>
+  <li><code class="language-plaintext highlighter-rouge">fetch</code> para consultar o actualizar las referencias remotas;</li>
+  <li><code class="language-plaintext highlighter-rouge">reset --hard</code> para forzar que el estado local coincida con el remoto, sabiendo que se pueden perder cambios locales.</li>
+</ul>

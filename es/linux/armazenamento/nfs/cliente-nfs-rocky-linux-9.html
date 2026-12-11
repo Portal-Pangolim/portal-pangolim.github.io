@@ -1,0 +1,471 @@
+---
+layout: default
+validation: pending-lab
+description: Configuración de cliente NFS en Rocky Linux 9, montaje persistente y verificación del acceso según la identidad.
+title: Cliente NFS en Rocky Linux 9
+lang: es
+translation_of: /linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
+permalink: /es/linux/armazenamento/nfs/cliente-nfs-rocky-linux-9.html
+---
+<blockquote>
+  <p><strong>Ejemplo ficticio:</strong> los nombres de ejemplo usan example.com y las direcciones IP están reservadas para documentación. Adapta y valida la configuración en un laboratorio antes de usarla. Estas direcciones no son adecuadas para pruebas en Internet.</p>
+</blockquote>
+
+<h1 class="no_toc" id="cliente-nfs-no-rocky-linux-9">Cliente NFS en Rocky Linux 9</h1>
+
+<blockquote>
+  <p>Tutorial para instalar y configurar un cliente NFS en Rocky Linux 9.</p>
+</blockquote>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#objetivo" id="markdown-toc-objetivo">Objetivo</a></li>
+  <li><a href="#cen%C3%A1rio" id="markdown-toc-cenário">Escenario</a></li>
+  <li><a href="#verificar-conectividade" id="markdown-toc-verificar-conectividade">Verificar la conectividad</a></li>
+  <li><a href="#instalar-o-cliente-nfs" id="markdown-toc-instalar-o-cliente-nfs">Instalar el cliente NFS</a></li>
+  <li><a href="#verificar-os-compartilhamentos-dispon%C3%ADveis" id="markdown-toc-verificar-os-compartilhamentos-disponíveis">Verificar los recursos compartidos disponibles</a></li>
+  <li><a href="#criar-o-ponto-de-montagem" id="markdown-toc-criar-o-ponto-de-montagem">Crear el punto de montaje</a></li>
+  <li><a href="#montar-o-compartilhamento" id="markdown-toc-montar-o-compartilhamento">Montar el recurso compartido</a></li>
+  <li><a href="#confirmar-a-montagem" id="markdown-toc-confirmar-a-montagem">Confirmar el montaje</a></li>
+  <li><a href="#verificar-o-conte%C3%BAdo" id="markdown-toc-verificar-o-conteúdo">Verificar el contenido</a></li>
+  <li><a href="#testar-leitura" id="markdown-toc-testar-leitura">Probar el acceso de lectura</a></li>
+  <li><a href="#testar-escrita" id="markdown-toc-testar-escrita">Probar el acceso de escritura</a></li>
+  <li><a href="#verificar-informa%C3%A7%C3%B5es-da-montagem" id="markdown-toc-verificar-informações-da-montagem">Verificar la información del montaje</a></li>
+  <li><a href="#desmontar-o-compartilhamento" id="markdown-toc-desmontar-o-compartilhamento">Desmontar el recurso compartido</a></li>
+  <li><a href="#configurar-montagem-autom%C3%A1tica" id="markdown-toc-configurar-montagem-automática">Configurar el montaje automático</a></li>
+  <li><a href="#testar-o-arquivo-fstab" id="markdown-toc-testar-o-arquivo-fstab">Probar el archivo fstab</a></li>
+  <li><a href="#reiniciar-o-cliente" id="markdown-toc-reiniciar-o-cliente">Reiniciar el cliente</a></li>
+  <li><a href="#comandos-%C3%BAteis" id="markdown-toc-comandos-úteis">Comandos útiles</a></li>
+  <li><a href="#solu%C3%A7%C3%A3o-de-problemas" id="markdown-toc-solução-de-problemas">Solución de problemas</a>    <ul>
+      <li><a href="#compartilhamento-n%C3%A3o-aparece" id="markdown-toc-compartilhamento-não-aparece">El recurso compartido no aparece</a></li>
+      <li><a href="#erro" id="markdown-toc-erro">Error:</a></li>
+      <li><a href="#erro-1" id="markdown-toc-erro-1">Error:</a></li>
+      <li><a href="#confirmar-exporta%C3%A7%C3%B5es-do-servidor" id="markdown-toc-confirmar-exportações-do-servidor">Confirmar las exportaciones del servidor</a></li>
+    </ul>
+  </li>
+  <li><a href="#estrutura-final" id="markdown-toc-estrutura-final">Estructura final</a></li>
+  <li><a href="#pr%C3%B3ximos-passos" id="markdown-toc-próximos-passos">Próximos pasos</a></li>
+  <li><a href="#escrita-e-mapeamento-de-identidade" id="markdown-toc-escrita-e-mapeamento-de-identidade">Escritura y mapeo de identidad</a></li>
+</ul>
+
+<hr>
+<h2 id="objetivo">Objetivo</h2>
+
+<p>Al finalizar este tutorial, el cliente Rocky Linux podrá acceder a un recurso NFS exportado por un servidor Rocky Linux.</p>
+
+<p>En esta guía se configurará:</p>
+
+<ul>
+  <li>Cliente Rocky Linux</li>
+  <li>Montaje manual del recurso compartido</li>
+  <li>Montaje automático mediante <code class="language-plaintext highlighter-rouge">/etc/fstab</code></li>
+  <li>Pruebas de lectura y escritura</li>
+</ul>
+
+<blockquote>
+  <p>Este tutorial presupone que el servidor NFS ya está configurado.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="cenário">Escenario</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Equipo</th>
+      <th>IP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Servidor NFS</td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.16</code></td>
+    </tr>
+    <tr>
+      <td>Cliente Rocky Linux</td>
+      <td><code class="language-plaintext highlighter-rouge">192.0.2.24</code></td>
+    </tr>
+    <tr>
+      <td>Recurso compartido</td>
+      <td><code class="language-plaintext highlighter-rouge">/dados</code></td>
+    </tr>
+    <tr>
+      <td>Punto de montaje</td>
+      <td><code class="language-plaintext highlighter-rouge">/mnt/dados</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="verificar-conectividade">Verificar la conectividad</h2>
+
+<p>Antes de empezar, confirma que el cliente puede acceder al servidor.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ping <span class="nt">-c</span> 4 192.0.2.16
+</code></pre></div></div>
+
+<p>Prueba también el puerto NFS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nc <span class="nt">-zv</span> 192.0.2.16 2049
+</code></pre></div></div>
+
+<p>Si <code class="language-plaintext highlighter-rouge">nc</code> no está instalado:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> nmap-ncat
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="instalar-o-cliente-nfs">Instalar el cliente NFS</h2>
+
+<p>Instala las utilidades de NFS:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf <span class="nb">install</span> <span class="nt">-y</span> nfs-utils
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-os-compartilhamentos-disponíveis">Verificar los recursos compartidos disponibles</h2>
+
+<p>Lista los recursos compartidos exportados por el servidor:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> 192.0.2.16
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Export list for 192.0.2.16:
+/dados 192.0.2.0/24
+</code></pre></div></div>
+
+<p>Si aparece este error:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>clnt_create: RPC: Unable to receive
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<ul>
+  <li>Firewall</li>
+  <li>El servicio <code class="language-plaintext highlighter-rouge">nfs-server</code></li>
+  <li>El servicio <code class="language-plaintext highlighter-rouge">rpcbind</code></li>
+  <li>Conectividad de red</li>
+</ul>
+
+<hr>
+
+<h2 id="criar-o-ponto-de-montagem">Crear el punto de montaje</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /mnt/dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="montar-o-compartilhamento">Montar el recurso compartido</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-t</span> nfs 192.0.2.16:/dados /mnt/dados
+</code></pre></div></div>
+
+<p>También puedes especificar la versión de NFS al montarlo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-t</span> nfs <span class="nt">-o</span> <span class="nv">vers</span><span class="o">=</span>4.2 192.0.2.16:/dados /mnt/dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="confirmar-a-montagem">Confirmar el montaje</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount | <span class="nb">grep </span>dados
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.16:/dados on /mnt/dados type nfs4 (...)
+</code></pre></div></div>
+
+<p>O:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-h</span>
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Filesystem             Size  Used Avail Mounted on
+192.0.2.16:/dados       XXG   XXG   XXG /mnt/dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-o-conteúdo">Verificar el contenido</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-la</span> /mnt/dados
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>arquivo1.txt
+arquivo2.txt
+</code></pre></div></div>
+
+<p>Muestra un archivo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /mnt/dados/arquivo1.txt
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Arquivo 1
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="testar-leitura">Probar el acceso de lectura</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /mnt/dados/arquivo2.txt
+</code></pre></div></div>
+
+<p>Resultado esperado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Arquivo 2
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="testar-escrita">Probar el acceso de escritura</h2>
+
+<p>Crea un archivo:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">"Teste NFS"</span> <span class="o">&gt;</span> /mnt/dados/teste-nfs.txt
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> /mnt/dados
+</code></pre></div></div>
+
+<p>Lee el contenido:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat</span> /mnt/dados/teste-nfs.txt
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="verificar-informações-da-montagem">Verificar la información del montaje</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nfsstat <span class="nt">-m</span>
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/mnt/dados from 192.0.2.16:/dados
+ Flags: rw,vers=4.2,...
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="desmontar-o-compartilhamento">Desmontar el recurso compartido</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>umount /mnt/dados
+</code></pre></div></div>
+
+<p>Confirma:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount | <span class="nb">grep </span>dados
+</code></pre></div></div>
+
+<p>El comando no debería devolver ningún resultado.</p>
+
+<hr>
+
+<h2 id="configurar-montagem-automática">Configurar el montaje automático</h2>
+
+<p>Edita:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vim /etc/fstab
+</code></pre></div></div>
+
+<p>Agrega:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.16:/dados    /mnt/dados    nfs    defaults,_netdev    0 0
+</code></pre></div></div>
+
+<p>Descripción:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Opción</th>
+      <th>Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>defaults</td>
+      <td>Opciones predeterminadas</td>
+    </tr>
+    <tr>
+      <td>_netdev</td>
+      <td>Espera a que la red esté disponible antes del montaje</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="testar-o-arquivo-fstab">Probar el archivo fstab</h2>
+
+<p>Prueba sin reiniciar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-a</span>
+</code></pre></div></div>
+
+<p>Si no aparecen errores:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount | <span class="nb">grep </span>dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="reiniciar-o-cliente">Reiniciar el cliente</h2>
+
+<p>Después de reiniciar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>reboot
+</code></pre></div></div>
+
+<p>Confirma:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-h</span>
+</code></pre></div></div>
+
+<p>El recurso compartido debería montarse automáticamente.</p>
+
+<hr>
+
+<h2 id="comandos-úteis">Comandos útiles</h2>
+
+<p>Ver los recursos compartidos disponibles:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> 192.0.2.16
+</code></pre></div></div>
+
+<p>Montar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount <span class="nt">-t</span> nfs 192.0.2.16:/dados /mnt/dados
+</code></pre></div></div>
+
+<p>Desmontar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>umount /mnt/dados
+</code></pre></div></div>
+
+<p>Ver los montajes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mount | <span class="nb">grep </span>nfs
+</code></pre></div></div>
+
+<p>Ver las estadísticas:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nfsstat <span class="nt">-m</span>
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="solução-de-problemas">Solución de problemas</h2>
+
+<h3 id="compartilhamento-não-aparece">El recurso compartido no aparece</h3>
+
+<p>Verifica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> 192.0.2.16
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="erro">Error:</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RPC: Unable to receive
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status nfs-server
+systemctl status rpcbind
+</code></pre></div></div>
+
+<p>En el servidor.</p>
+
+<p>Comprueba también el firewall:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>firewall-cmd <span class="nt">--list-services</span>
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="erro-1">Error:</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Permission denied
+</code></pre></div></div>
+
+<p>Verifica:</p>
+
+<ul>
+  <li>Permisos del directorio exportado</li>
+  <li>Configuración de <code class="language-plaintext highlighter-rouge">/etc/exports</code></li>
+  <li>UID/GID del usuario</li>
+  <li><code class="language-plaintext highlighter-rouge">root_squash</code></li>
+  <li><code class="language-plaintext highlighter-rouge">anonuid</code></li>
+  <li><code class="language-plaintext highlighter-rouge">anongid</code></li>
+</ul>
+
+<hr>
+
+<h3 id="confirmar-exportações-do-servidor">Confirmar las exportaciones del servidor</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>showmount <span class="nt">-e</span> 192.0.2.16
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="estrutura-final">Estructura final</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Servidor Rocky Linux
+192.0.2.16
+        │
+        │
+        ▼
+Recurso compartido NFS
+        │
+        ▼
+Cliente Rocky Linux
+192.0.2.24
+        │
+        ▼
+/mnt/dados
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="próximos-passos">Próximos pasos</h2>
+
+<p>Al finalizar este tutorial, continúa con:</p>
+
+<ol>
+  <li>Cliente NFS en Windows</li>
+  <li>Permisos POSIX</li>
+  <li>UID/GID</li>
+  <li>root_squash</li>
+  <li>anonuid y anongid</li>
+  <li>Mapeo de identidad</li>
+  <li>NFSv3 frente a NFSv4</li>
+</ol>
+
+<h2 id="escrita-e-mapeamento-de-identidade">Escritura y mapeo de identidad</h2>
+
+<p><code class="language-plaintext highlighter-rouge">rw</code> no sustituye los permisos del servidor. Comprueba los UID/GID numéricos, la pertenencia a grupos, la umask y las ACL antes de dar por hecho que se puede escribir. Ejecuta los ejemplos de creación de archivos como la identidad autorizada; root remoto sigue sujeto a <code class="language-plaintext highlighter-rouge">root_squash</code>. En Windows, confirma qué funciones están disponibles en la edición instalada y cómo el cliente NFS mapea las identidades. La identidad anónima no equivale automáticamente a la del usuario autorizado. No habilites <code class="language-plaintext highlighter-rouge">no_root_squash</code> como solución genérica.</p>
+
+<p>Consulta <a href="{{ "/es/linux/armazenamento/nfs/servidor-nfs-rocky-linux-9.html" | relative_url }}#identidades-e-autoriza%C3%A7%C3%A3o-de-escrita">identidades y autorización en el servidor</a>. Las pruebas de aceptación y denegación en clientes Linux y Windows siguen pendientes de laboratorio.</p>

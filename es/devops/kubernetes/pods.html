@@ -1,0 +1,380 @@
+---
+layout: default
+description: 'Pods en Kubernetes: definición, ejecución de contenedores y comandos de consulta y diagnóstico.'
+title: ¿Qué es un Pod?
+lang: es
+translation_of: /devops/kubernetes/pods.html
+permalink: /es/devops/kubernetes/pods.html
+---
+<h1 class="no_toc" id="pods-no-kubernetes">Pods en Kubernetes</h1>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#o-que-%C3%A9-um-pod" id="markdown-toc-o-que-é-um-pod">¿Qué es un Pod?</a></li>
+  <li><a href="#como-funciona-um-pod" id="markdown-toc-como-funciona-um-pod">Cómo funciona un Pod</a></li>
+  <li><a href="#caracter%C3%ADsticas-dos-pods" id="markdown-toc-características-dos-pods">Características de los Pods</a>    <ul>
+      <li><a href="#ip-pr%C3%B3prio" id="markdown-toc-ip-próprio">Dirección IP propia</a></li>
+      <li><a href="#ef%C3%AAmeros" id="markdown-toc-efêmeros">Efímeros</a></li>
+      <li><a href="#compartilhamento-de-recursos" id="markdown-toc-compartilhamento-de-recursos">Uso compartido de recursos</a></li>
+    </ul>
+  </li>
+  <li><a href="#ciclo-de-vida-de-um-pod" id="markdown-toc-ciclo-de-vida-de-um-pod">Ciclo de vida de un Pod</a>    <ul>
+      <li><a href="#pending" id="markdown-toc-pending">Pending</a></li>
+      <li><a href="#running" id="markdown-toc-running">Running</a></li>
+      <li><a href="#succeeded" id="markdown-toc-succeeded">Succeeded</a></li>
+      <li><a href="#failed" id="markdown-toc-failed">Failed</a></li>
+      <li><a href="#unknown" id="markdown-toc-unknown">Unknown</a></li>
+    </ul>
+  </li>
+  <li><a href="#criando-um-pod-simples" id="markdown-toc-criando-um-pod-simples">Crear un Pod sencillo</a></li>
+  <li><a href="#consultando-pods" id="markdown-toc-consultando-pods">Consultar Pods</a></li>
+  <li><a href="#ver-detalhes-de-um-pod" id="markdown-toc-ver-detalhes-de-um-pod">Ver los detalles de un Pod</a></li>
+  <li><a href="#ver-logs-de-um-pod" id="markdown-toc-ver-logs-de-um-pod">Ver los registros de un Pod</a></li>
+  <li><a href="#acessar-um-container-dentro-do-pod" id="markdown-toc-acessar-um-container-dentro-do-pod">Acceder a un contenedor del Pod</a></li>
+  <li><a href="#excluir-um-pod" id="markdown-toc-excluir-um-pod">Eliminar un Pod</a></li>
+  <li><a href="#problemas-comuns" id="markdown-toc-problemas-comuns">Problemas comunes</a>    <ul>
+      <li><a href="#pod-em-pending" id="markdown-toc-pod-em-pending">Pod atascado en estado Pending</a></li>
+      <li><a href="#crashloopbackoff" id="markdown-toc-crashloopbackoff">CrashLoopBackOff</a></li>
+      <li><a href="#imagepullbackoff" id="markdown-toc-imagepullbackoff">ImagePullBackOff</a></li>
+    </ul>
+  </li>
+  <li><a href="#boas-pr%C3%A1ticas" id="markdown-toc-boas-práticas">Buenas prácticas</a></li>
+  <li><a href="#resumo" id="markdown-toc-resumo">Resumen</a></li>
+</ul>
+
+<hr>
+<h2 id="o-que-é-um-pod">¿Qué es un Pod?</h2>
+
+<p>El Pod es la unidad de ejecución más pequeña de Kubernetes.</p>
+
+<p>Representa uno o varios contenedores que comparten:</p>
+
+<ul>
+  <li>Dirección IP</li>
+  <li>Espacio de nombres de red</li>
+  <li>Almacenamiento</li>
+  <li>Configuración</li>
+</ul>
+
+<p>En la mayoría de los casos, un Pod contiene un solo contenedor.</p>
+
+<hr>
+
+<h2 id="como-funciona-um-pod">Cómo funciona un Pod</h2>
+
+<p>Cuando se crea una aplicación en Kubernetes, se ejecuta dentro de un Pod.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod nginx
+└── Contenedor nginx
+</code></pre></div></div>
+
+<p>Otro ejemplo con varios contenedores:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod de aplicación
+├── Contenedor app
+└── Contenedor log-agent
+</code></pre></div></div>
+
+<p>Los contenedores del mismo Pod pueden comunicarse mediante:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>localhost
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="características-dos-pods">Características de los Pods</h2>
+
+<h3 id="ip-próprio">Dirección IP propia</h3>
+
+<p>Cada Pod recibe una dirección IP única.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>10.244.1.15
+</code></pre></div></div>
+
+<p>Esta dirección IP puede cambiar si se vuelve a crear el Pod.</p>
+
+<h3 id="efêmeros">Efímeros</h3>
+
+<p>Los Pods son efímeros.</p>
+
+<p>Si se elimina un Pod:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod anterior → eliminado
+Pod nuevo → creado
+</code></pre></div></div>
+
+<p>El nuevo Pod tendrá:</p>
+
+<ul>
+  <li>Una nueva dirección IP</li>
+  <li>Un nuevo ID</li>
+  <li>Un nuevo ciclo de vida</li>
+</ul>
+
+<h3 id="compartilhamento-de-recursos">Uso compartido de recursos</h3>
+
+<p>Los contenedores del mismo Pod comparten:</p>
+
+<ul>
+  <li>Red</li>
+  <li>Volúmenes</li>
+  <li>Almacenamiento temporal</li>
+</ul>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Pod
+├── Aplicación
+└── Sidecar
+
+localhost:8080
+</code></pre></div></div>
+
+<p>El contenedor sidecar puede acceder a la aplicación mediante localhost.</p>
+
+<hr>
+
+<h2 id="ciclo-de-vida-de-um-pod">Ciclo de vida de un Pod</h2>
+
+<h3 id="pending">Pending</h3>
+
+<p>El Pod se creó, pero aún no está en ejecución.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Pending
+</code></pre></div></div>
+
+<p>Posibles causas:</p>
+
+<ul>
+  <li>Descarga de la imagen en curso</li>
+  <li>Falta de recursos</li>
+  <li>Problemas de planificación</li>
+</ul>
+
+<h3 id="running">Running</h3>
+
+<p>El Pod funciona normalmente.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Running
+</code></pre></div></div>
+
+<h3 id="succeeded">Succeeded</h3>
+
+<p>La ejecución finalizó correctamente.</p>
+
+<p>Es muy común en los Jobs.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Succeeded
+</code></pre></div></div>
+
+<h3 id="failed">Failed</h3>
+
+<p>La ejecución terminó con un error.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Failed
+</code></pre></div></div>
+
+<h3 id="unknown">Unknown</h3>
+
+<p>Kubernetes perdió la comunicación con el nodo.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>STATUS: Unknown
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="criando-um-pod-simples">Crear un Pod sencillo</h2>
+
+<p>Archivo:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">apiVersion</span><span class="pi">:</span> <span class="s">v1</span>
+<span class="na">kind</span><span class="pi">:</span> <span class="s">Pod</span>
+
+<span class="na">metadata</span><span class="pi">:</span>
+  <span class="na">name</span><span class="pi">:</span> <span class="s">nginx-pod</span>
+
+<span class="na">spec</span><span class="pi">:</span>
+  <span class="na">containers</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">nginx</span>
+    <span class="na">image</span><span class="pi">:</span> <span class="s">nginx:latest</span>
+</code></pre></div></div>
+
+<p>Aplicar:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl apply <span class="nt">-f</span> nginx-pod.yaml
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="consultando-pods">Consultar Pods</h2>
+
+<p>Listar Pods:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl get pods
+</code></pre></div></div>
+
+<p>Salida:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NAME        READY   STATUS
+nginx-pod   1/1     Running
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="ver-detalhes-de-um-pod">Ver los detalles de un Pod</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod nginx-pod
+</code></pre></div></div>
+
+<p>Muestra:</p>
+
+<ul>
+  <li>Eventos</li>
+  <li>Contenedores</li>
+  <li>Recursos</li>
+  <li>Dirección IP</li>
+  <li>Nodo donde se ejecuta el Pod</li>
+</ul>
+
+<hr>
+
+<h2 id="ver-logs-de-um-pod">Ver los registros de un Pod</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs nginx-pod
+</code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>192.0.2.1 - GET /
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="acessar-um-container-dentro-do-pod">Acceder a un contenedor del Pod</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> nginx-pod <span class="nt">--</span> bash
+</code></pre></div></div>
+
+<p>O bien:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl <span class="nb">exec</span> <span class="nt">-it</span> nginx-pod <span class="nt">--</span> sh
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="excluir-um-pod">Eliminar un Pod</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl delete pod nginx-pod
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="problemas-comuns">Problemas comunes</h2>
+
+<h3 id="pod-em-pending">Pod atascado en estado Pending</h3>
+
+<p>Comprueba lo siguiente:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME
+</code></pre></div></div>
+
+<p>Posibles causas:</p>
+
+<ul>
+  <li>Falta de CPU</li>
+  <li>Falta de memoria</li>
+  <li>Nodo no disponible</li>
+</ul>
+
+<h3 id="crashloopbackoff">CrashLoopBackOff</h3>
+
+<p>El contenedor se inicia y falla repetidamente.</p>
+
+<p>Comprueba lo siguiente:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl logs NOME
+</code></pre></div></div>
+
+<h3 id="imagepullbackoff">ImagePullBackOff</h3>
+
+<p>Error al descargar la imagen.</p>
+
+<p>Comprueba lo siguiente:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kubectl describe pod NOME
+</code></pre></div></div>
+
+<p>Problemas comunes:</p>
+
+<ul>
+  <li>Nombre de imagen incorrecto</li>
+  <li>Repositorio privado</li>
+  <li>Fallo de red</li>
+</ul>
+
+<hr>
+
+<h2 id="boas-práticas">Buenas prácticas</h2>
+
+<ul>
+  <li>Evita crear Pods directamente en producción.</li>
+  <li>Utiliza Deployments para administrar Pods.</li>
+  <li>Define límites de CPU y memoria.</li>
+  <li>Utiliza sondas de estado.</li>
+  <li>Supervisa los registros y eventos.</li>
+</ul>
+
+<hr>
+
+<h2 id="resumo">Resumen</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Concepto</th>
+      <th>Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pod</td>
+      <td>Unidad de ejecución más pequeña de Kubernetes</td>
+    </tr>
+    <tr>
+      <td>Contenedor</td>
+      <td>Proceso que se ejecuta dentro del Pod</td>
+    </tr>
+    <tr>
+      <td>Dirección IP propia</td>
+      <td>Cada Pod tiene una dirección IP</td>
+    </tr>
+    <tr>
+      <td>Efímeros</td>
+      <td>Se puede volver a crear en cualquier momento</td>
+    </tr>
+    <tr>
+      <td>Registros</td>
+      <td>kubectl logs</td>
+    </tr>
+    <tr>
+      <td>Acceso</td>
+      <td>kubectl exec</td>
+    </tr>
+    <tr>
+      <td>Detalles</td>
+      <td>kubectl describe pod</td>
+    </tr>
+    <tr>
+      <td>Gestión recomendada</td>
+      <td>Deployment</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>Importante: en entornos reales, rara vez creamos Pods directamente. Lo más habitual es crear un Deployment, que se encargará de crear, supervisar y volver a crear los Pods automáticamente, para garantizar la alta disponibilidad y la recuperación automática ante fallos.</p>
+</blockquote>

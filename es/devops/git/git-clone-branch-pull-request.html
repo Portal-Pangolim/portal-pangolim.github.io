@@ -1,0 +1,1091 @@
+---
+layout: default
+description: 'Flujo de colaboración con Git: clonar, crear una rama, abrir un pull request y fusionar cambios.'
+title: Flujo de GitHub - Clonar, crear una rama, abrir un pull request y fusionar
+lang: es
+translation_of: /devops/git/git-clone-branch-pull-request.html
+permalink: /es/devops/git/git-clone-branch-pull-request.html
+---
+<h1 class="no_toc" id="fluxo-github-clone--branch--alteração--revisão--commit--pull-request--merge">Flujo de GitHub: Clonar → Rama → Cambio → Revisión → Commit → Solicitud de incorporación de cambios → Merge</h1>
+
+<p>Este tutorial presenta un flujo completo para trabajar en un proyecto alojado en GitHub.</p>
+
+<p>El objetivo es realizar cambios sin modificar directamente <code class="language-plaintext highlighter-rouge">main</code>, para poder revisar los cambios en una <strong>solicitud de incorporación de cambios (pull request o PR)</strong> antes de incorporarlos a la rama principal.</p>
+
+<p>El flujo sigue estos pasos:</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    Clone["Clonar"] --&gt; Branch["Rama"]
+    Branch --&gt; Change["Cambio"]
+	  Change --&gt; Review["Revisión"]
+	  Review --&gt; Commit["Commit"]
+    Commit --&gt; Pull_Request["Solicitud de incorporación de cambios"]
+    Pull_Request --&gt; Merge["Fusión"]
+</code></pre>
+
+<p>Este flujo se utiliza ampliamente en proyectos profesionales y resulta especialmente útil para proyectos como <strong>Pangolim</strong>.</p>
+
+<hr>
+
+<div class="toc-title">Contenido</div>
+<ul id="markdown-toc">
+  <li><a href="#1-entendendo-o-fluxo" id="markdown-toc-1-entendendo-o-fluxo">1. Entender el flujo</a></li>
+  <li><a href="#2-pr%C3%A9-requisitos" id="markdown-toc-2-pré-requisitos">2. Requisitos previos</a></li>
+  <li><a href="#3-clone-o-reposit%C3%B3rio" id="markdown-toc-3-clone-o-repositório">3. Clonar el repositorio</a></li>
+  <li><a href="#4-verifique-o-reposit%C3%B3rio" id="markdown-toc-4-verifique-o-repositório">4. Comprobar el repositorio</a></li>
+  <li><a href="#5-atualize-a-main" id="markdown-toc-5-atualize-a-main">5. Actualizar main</a></li>
+  <li><a href="#6-crie-uma-branch" id="markdown-toc-6-crie-uma-branch">6. Crear una rama</a></li>
+  <li><a href="#7-fa%C3%A7a-as-altera%C3%A7%C3%B5es" id="markdown-toc-7-faça-as-alterações">7. Realizar los cambios</a></li>
+  <li><a href="#8-fa%C3%A7a-a-revis%C3%A3o-local" id="markdown-toc-8-faça-a-revisão-local">8. Revisar los cambios localmente</a></li>
+  <li><a href="#9-teste-o-projeto" id="markdown-toc-9-teste-o-projeto">9. Probar el proyecto</a></li>
+  <li><a href="#10-verifique-novamente-as-altera%C3%A7%C3%B5es" id="markdown-toc-10-verifique-novamente-as-alterações">10. Volver a comprobar los cambios</a></li>
+  <li><a href="#11-prepare-o-commit" id="markdown-toc-11-prepare-o-commit">11. Preparar el commit</a></li>
+  <li><a href="#12-envie-a-branch-para-o-github" id="markdown-toc-12-envie-a-branch-para-o-github">12. Enviar la rama a GitHub</a></li>
+  <li><a href="#13-abra-o-pull-request" id="markdown-toc-13-abra-o-pull-request">13. Abrir un pull request</a></li>
+  <li><a href="#14-revise-o-pull-request" id="markdown-toc-14-revise-o-pull-request">14. Revisar el pull request</a>    <ul>
+      <li><a href="#base" id="markdown-toc-base">Base</a></li>
+      <li><a href="#compare" id="markdown-toc-compare">Comparar</a></li>
+    </ul>
+  </li>
+  <li><a href="#15-crie-o-pull-request" id="markdown-toc-15-crie-o-pull-request">15. Crear el pull request</a></li>
+  <li><a href="#16-revis%C3%A3o-do-pull-request" id="markdown-toc-16-revisão-do-pull-request">16. Revisión del pull request</a></li>
+  <li><a href="#17-fazer-altera%C3%A7%C3%B5es-depois-do-pull-request" id="markdown-toc-17-fazer-alterações-depois-do-pull-request">17. Realizar cambios después de abrir un pull request</a></li>
+  <li><a href="#18-se-houver-conflitos-no-pull-request" id="markdown-toc-18-se-houver-conflitos-no-pull-request">18. Resolver conflictos del pull request</a></li>
+  <li><a href="#19-fazer-o-merge" id="markdown-toc-19-fazer-o-merge">19. Fusionar</a></li>
+  <li><a href="#20-atualizar-a-c%C3%B3pia-local" id="markdown-toc-20-atualizar-a-cópia-local">20. Actualizar la copia local</a></li>
+  <li><a href="#21-excluir-a-branch" id="markdown-toc-21-excluir-a-branch">21. Eliminar la rama</a></li>
+  <li><a href="#22-fluxo-completo-na-pr%C3%A1tica" id="markdown-toc-22-fluxo-completo-na-prática">22. Flujo completo en la práctica</a>    <ul>
+      <li><a href="#clone" id="markdown-toc-clone">Clonar</a></li>
+      <li><a href="#atualizar-main" id="markdown-toc-atualizar-main">Actualizar main</a></li>
+      <li><a href="#criar-branch" id="markdown-toc-criar-branch">Crear una rama</a></li>
+      <li><a href="#editar" id="markdown-toc-editar">Editar</a></li>
+      <li><a href="#revisar" id="markdown-toc-revisar">Revisar</a></li>
+      <li><a href="#testar" id="markdown-toc-testar">Probar</a></li>
+      <li><a href="#commit" id="markdown-toc-commit">Commit</a></li>
+      <li><a href="#push" id="markdown-toc-push">Enviar</a></li>
+      <li><a href="#pull-request" id="markdown-toc-pull-request">Pull Request</a></li>
+      <li><a href="#merge" id="markdown-toc-merge">Fusionar</a></li>
+      <li><a href="#atualizar-local" id="markdown-toc-atualizar-local">Actualizar la copia local</a></li>
+      <li><a href="#limpar" id="markdown-toc-limpar">Limpiar</a></li>
+    </ul>
+  </li>
+  <li><a href="#23-fluxo-visual-completo" id="markdown-toc-23-fluxo-visual-completo">23. Flujo visual completo</a></li>
+  <li><a href="#24-comandos-essenciais" id="markdown-toc-24-comandos-essenciais">24. Comandos esenciales</a></li>
+  <li><a href="#25-boas-pr%C3%A1ticas" id="markdown-toc-25-boas-práticas">25. Buenas prácticas</a>    <ul>
+      <li><a href="#n%C3%A3o-trabalhe-diretamente-na-main" id="markdown-toc-não-trabalhe-diretamente-na-main">No trabajes directamente en <code class="language-plaintext highlighter-rouge">main</code></a></li>
+      <li><a href="#use-nomes-descritivos-para-as-branches" id="markdown-toc-use-nomes-descritivos-para-as-branches">Usa nombres descriptivos para las ramas</a></li>
+      <li><a href="#fa%C3%A7a-commits-pequenos-e-objetivos" id="markdown-toc-faça-commits-pequenos-e-objetivos">Haz commits pequeños y bien delimitados</a></li>
+      <li><a href="#revise-antes-do-commit" id="markdown-toc-revise-antes-do-commit">Revisa antes de crear el commit</a></li>
+      <li><a href="#teste-antes-do-pull-request" id="markdown-toc-teste-antes-do-pull-request">Prueba antes de abrir un pull request</a></li>
+      <li><a href="#mantenha-a-branch-atualizada-durante-revis%C3%B5es-longas" id="markdown-toc-mantenha-a-branch-atualizada-durante-revisões-longas">Mantén la rama actualizada durante las revisiones largas</a></li>
+    </ul>
+  </li>
+  <li><a href="#26-regra-de-ouro" id="markdown-toc-26-regra-de-ouro">26. Regla de oro</a></li>
+</ul>
+
+<hr>
+
+<h2 id="1-entendendo-o-fluxo">1. Entender el flujo</h2>
+
+<p>Antes de empezar, es importante entender el propósito de cada paso.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Paso</th>
+      <th>Objetivo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Clonar</td>
+      <td>Descargar el repositorio a tu computadora</td>
+    </tr>
+    <tr>
+      <td>Rama</td>
+      <td>Crear un espacio de trabajo separado</td>
+    </tr>
+    <tr>
+      <td>Cambio</td>
+      <td>Modificar archivos</td>
+    </tr>
+    <tr>
+      <td>Revisar</td>
+      <td>Comprobar que los cambios sean correctos</td>
+    </tr>
+    <tr>
+      <td>Commit</td>
+      <td>Registrar los cambios</td>
+    </tr>
+    <tr>
+      <td>Solicitud de incorporación de cambios</td>
+      <td>Proponer la incorporación del cambio</td>
+    </tr>
+    <tr>
+      <td>Fusionar</td>
+      <td>Incorporar el cambio a <code class="language-plaintext highlighter-rouge">main</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>El flujo se puede representar así:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GitHub
+  │
+  │ git clone
+  ▼
+Computadora
+  │
+  │ crear una rama
+  ▼
+nova-home
+  │
+  ├── editar
+  ├── probar
+  └── revisar
+       │
+       │ commit
+       ▼
+GitHub
+  │
+  │ Solicitud de incorporación de cambios
+  ▼
+Revisión
+  │
+  │ Fusión
+  ▼
+main
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Cuándo usar este flujo en lugar de fusionar localmente:</strong> si ya conoces el flujo de merge local (rama → commit → push → <code class="language-plaintext highlighter-rouge">git merge</code> → <code class="language-plaintext highlighter-rouge">git push</code>), este tutorial presenta una alternativa más segura para proyectos con revisión, colaboración o un historial auditable: abres un <strong>pull request</strong> y lo fusionas en GitHub.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="2-pré-requisitos">2. Requisitos previos</h2>
+
+<p>Antes de empezar, asegúrate de tener:</p>
+
+<ul>
+  <li>Git;</li>
+  <li>un editor de código, como VS Code;</li>
+  <li>acceso al repositorio de GitHub.</li>
+</ul>
+
+<p>Comprueba que Git esté instalado:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nt">--version</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git version 2.x.x
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="3-clone-o-repositório">3. Clonar el repositorio</h2>
+
+<p>El primer paso es descargar el proyecto de GitHub en tu computadora.</p>
+
+<p>En GitHub, abre el repositorio y haz clic en:</p>
+
+<p><strong>Código → HTTPS</strong></p>
+
+<p>Copia la dirección del repositorio.</p>
+
+<p>Luego, en PowerShell, ve a la carpeta donde quieres guardar el proyecto.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="s2">"C:\Users\SEU_USUARIO\Documents\GitHub\Projetos"</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ejecuta:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">clone</span><span class="w"> </span><span class="nx">https://github.com/Portal-Pangolim/portal-pangolim.github.io.git</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Git creará una carpeta:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>portal-pangolim.github.io
+</code></pre></div></div>
+
+<p>Entra en esa carpeta:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cd</span><span class="w"> </span><span class="nx">portal-pangolim.github.io</span><span class="w">
+</span></code></pre></div></div>
+
+<blockquote>
+  <p>Si ya configuraste una clave SSH con GitHub, puedes usar <strong>Código → SSH</strong> en lugar de HTTPS. Git usará tu clave SSH para autenticar cada <code class="language-plaintext highlighter-rouge">push</code> o <code class="language-plaintext highlighter-rouge">pull</code>:</p>
+
+  <div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">clone</span><span class="w"> </span><span class="nx">git</span><span class="err">@</span><span class="nx">github.com:Portal-Pangolim/portal-pangolim.github.io.git</span><span class="w">
+</span></code></pre></div>  </div>
+</blockquote>
+
+<hr>
+
+<h2 id="4-verifique-o-repositório">4. Comprobar el repositorio</h2>
+
+<p>Comprueba el estado del repositorio:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Comprueba cuál es la rama actual:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">branch</span><span class="w"> </span><span class="nt">--show-current</span><span class="w">
+</span></code></pre></div></div>
+
+<p>El resultado normalmente será:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>main
+</code></pre></div></div>
+
+<p>También puedes listar las ramas locales:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">branch</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>* main
+</code></pre></div></div>
+
+<p>El <code class="language-plaintext highlighter-rouge">*</code> indica la rama actual.</p>
+
+<hr>
+
+<h2 id="5-atualize-a-main">5. Actualizar main</h2>
+
+<p>Antes de empezar un cambio nuevo, asegúrate de que <code class="language-plaintext highlighter-rouge">main</code> sea la rama actual y actualízala:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Así te aseguras de trabajar con la versión más reciente disponible en GitHub.</p>
+
+<blockquote>
+  <p>Si se fusionaron y eliminaron otras ramas en GitHub, también ejecuta <code class="language-plaintext highlighter-rouge">git fetch --prune</code> para eliminar las referencias locales de seguimiento a ramas remotas que ya no existen.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="6-crie-uma-branch">6. Crear una rama</h2>
+
+<p>No es necesario trabajar directamente en <code class="language-plaintext highlighter-rouge">main</code>.</p>
+
+<p>Crea una rama específica para tu cambio:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nt">-c</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Ejemplos de nombres:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nt">-c</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nt">-c</span><span class="w"> </span><span class="nx">corrige-menu</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nt">-c</span><span class="w"> </span><span class="nx">adiciona-tcp-ip</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nt">-c</span><span class="w"> </span><span class="nx">melhora-documentacao</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Comprueba:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">branch</span><span class="w"> </span><span class="nt">--show-current</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Resultado:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nova-home
+</code></pre></div></div>
+
+<p>Ahora estás trabajando en la rama de desarrollo.</p>
+
+<blockquote>
+  <p>Para dejar aún más claro el propósito de la rama, considera usar prefijos como <code class="language-plaintext highlighter-rouge">feature/nova-home</code>, <code class="language-plaintext highlighter-rouge">fix/corrige-menu</code> o <code class="language-plaintext highlighter-rouge">docs/adiciona-tcp-ip</code>.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="7-faça-as-alterações">7. Realizar los cambios</h2>
+
+<p>Abre el proyecto en VS Code:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">code</span><span class="w"> </span><span class="o">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Haz los cambios necesarios.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>index.md
+assets/css/style.css
+_layouts/default.html
+linux/tcp-ip.md
+</code></pre></div></div>
+
+<p>Guarda los archivos.</p>
+
+<hr>
+
+<h2 id="8-faça-a-revisão-local">8. Revisar los cambios localmente</h2>
+
+<p>Antes de crear el commit, comprueba qué cambió:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Luego:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">diff</span><span class="w">
+</span></code></pre></div></div>
+
+<p>El <code class="language-plaintext highlighter-rouge">git diff</code> muestra los cambios aún no preparados, comparando el directorio de trabajo con el área de preparación.</p>
+
+<p>Revisa:</p>
+
+<ul>
+  <li>código;</li>
+  <li>texto;</li>
+  <li>enlaces;</li>
+  <li>imágenes;</li>
+  <li>formato;</li>
+  <li>archivos modificados;</li>
+  <li>archivos que no deberían incluirse en el commit.</li>
+</ul>
+
+<hr>
+
+<h2 id="9-teste-o-projeto">9. Probar el proyecto</h2>
+
+<p>Si trabajas con Jekyll, ejecuta:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">bundle</span><span class="w"> </span><span class="nx">exec</span><span class="w"> </span><span class="nx">jekyll</span><span class="w"> </span><span class="nx">serve</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Abre:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://127.0.0.1:4000
+</code></pre></div></div>
+
+<p>Prueba el cambio en el navegador.</p>
+
+<p>Presta atención especialmente a:</p>
+
+<ul>
+  <li>página de inicio;</li>
+  <li>menús;</li>
+  <li>enlaces;</li>
+  <li>imágenes;</li>
+  <li>CSS;</li>
+  <li>navegación;</li>
+  <li>páginas modificadas;</li>
+</ul>
+
+<p>Cuando termines:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ctrl + C
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="10-verifique-novamente-as-alterações">10. Volver a comprobar los cambios</h2>
+
+<p>Después de las pruebas:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Y:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">diff</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Este es un buen momento para corregir cualquier problema antes de crear el commit.</p>
+
+<hr>
+
+<h2 id="11-prepare-o-commit">11. Preparar el commit</h2>
+
+<p>Añade los archivos modificados:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Comprueba qué se incluirá:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Si todo está correcto, crea el commit:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="s2">"Actualiza la página de inicio"</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Usa un mensaje que explique claramente qué se hizo.</p>
+
+<p>Ejemplos:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="s2">"Actualiza la página de inicio"</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="s2">"Corrige el menú de navegación"</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="s2">"Añade documentación de TCP/IP"</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="12-envie-a-branch-para-o-github">12. Enviar la rama a GitHub</h2>
+
+<p>Ahora envía la rama:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nt">-u</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span></code></pre></div></div>
+
+<p>La primera vez, el parámetro:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-u
+</code></pre></div></div>
+
+<p>establece la relación entre la rama local y la remota.</p>
+
+<p>Después de establecer la rama ascendente, puedes enviar los commits posteriores con:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h2 id="13-abra-o-pull-request">13. Abrir un pull request</h2>
+
+<p>Abre el repositorio en GitHub.</p>
+
+<p>GitHub normalmente mostrará un mensaje para avisarte de que enviaste una rama nueva.</p>
+
+<p>Haz clic en:</p>
+
+<p><strong>Comparar y crear un pull request</strong></p>
+
+<p>o ve a:</p>
+
+<p><strong>Solicitudes de incorporación de cambios → Nuevo pull request</strong></p>
+
+<p>Configura:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>base: main
+compare: nova-home
+</code></pre></div></div>
+
+<p>Esto significa:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nova-home
+     ↓
+   Solicitud de incorporación de cambios
+     ↓
+    main
+</code></pre></div></div>
+
+<blockquote>
+  <p>Si el cambio aún no está listo para la revisión final, puedes abrir un <strong>pull request como borrador</strong> para indicar que el trabajo sigue en curso, hacer seguimiento de su historial y recibir comentarios anticipados.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="14-revise-o-pull-request">14. Revisar el pull request</h2>
+
+<p>Antes de crear el pull request, comprueba la rama de destino y la rama de origen:</p>
+
+<h4 id="base">Base</h4>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>main
+</code></pre></div></div>
+
+<h4 id="compare">Comparar</h4>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nova-home
+</code></pre></div></div>
+
+<p>Comprueba también los archivos modificados.</p>
+
+<p>GitHub mostrará las diferencias entre las dos ramas.</p>
+
+<p>Comprueba:</p>
+
+<ul>
+  <li>archivos añadidos;</li>
+  <li>archivos modificados;</li>
+  <li>archivos eliminados;</li>
+  <li>líneas añadidas;</li>
+  <li>líneas eliminadas.</li>
+</ul>
+
+<p>Esta es una segunda revisión, esta vez directamente en GitHub.</p>
+
+<hr>
+
+<h2 id="15-crie-o-pull-request">15. Crear el pull request</h2>
+
+<p>Añade un título claro.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Actualiza la página de inicio de Pangolim
+</code></pre></div></div>
+
+<p>En la descripción, explica qué se hizo.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>## Cambios
+
+- Actualiza la página de inicio.
+- Ajusta el menú de navegación.
+- Corrige los estilos CSS.
+
+## Pruebas
+
+- Sitio probado localmente con Jekyll.
+- Navegación comprobada en el navegador.
+</code></pre></div></div>
+
+<p>Luego haz clic en:</p>
+
+<p><strong>Crear pull request</strong></p>
+
+<hr>
+
+<h2 id="16-revisão-do-pull-request">16. Revisión del pull request</h2>
+
+<p>El pull request permite revisar el cambio antes de fusionarlo.</p>
+
+<p>Vuelve a revisar los cambios en la pestaña <strong>Archivos modificados</strong> .</p>
+
+<p>Puedes:</p>
+
+<ul>
+  <li>comentar líneas específicas;</li>
+  <li>solicitar cambios;</li>
+  <li>aprobar el cambio;</li>
+  <li>comprobar los resultados de las pruebas automatizadas, si están disponibles.</li>
+</ul>
+
+<p>Si trabajas en un proyecto individual, puedes hacer esta revisión tú mismo.</p>
+
+<p>En un equipo, otra persona puede revisar el código.</p>
+
+<hr>
+
+<h2 id="17-fazer-alterações-depois-do-pull-request">17. Realizar cambios después de abrir un pull request</h2>
+
+<p>Puedes seguir enviando cambios a un pull request abierto.</p>
+
+<p>Si encuentras un problema, vuelve a la computadora y corrígelo en la misma rama:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Edita el archivo.</p>
+
+<p>Luego:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="s2">"Corrige el problema del menú"</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w">
+</span></code></pre></div></div>
+
+<p>El pull request se actualiza automáticamente.</p>
+
+<p>No es necesario crear otro pull request.</p>
+
+<hr>
+
+<h2 id="18-se-houver-conflitos-no-pull-request">18. Resolver conflictos del pull request</h2>
+
+<p>Si se incorporaron otros cambios a <code class="language-plaintext highlighter-rouge">main</code> mientras tu pull request estaba abierto, GitHub puede indicar que la rama <strong>ya no se puede fusionar automáticamente</strong> (<code class="language-plaintext highlighter-rouge">This branch has conflicts that must be resolved (Esta rama tiene conflictos que deben resolverse)</code>).</p>
+
+<p><strong>No fuerces la fusión en esta situación.</strong> Resuelve primero el conflicto:</p>
+
+<p>En la computadora, vuelve a tu rama e incorpora los cambios más recientes de <code class="language-plaintext highlighter-rouge">main</code>:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">fetch</span><span class="w"> </span><span class="nx">origin</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">merge</span><span class="w"> </span><span class="nx">origin/main</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Git indicará qué archivos tienen conflictos, igual que en una fusión local. Ábrelos y busca fragmentos como este:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+tu cambio
+&#61;======
+cambio realizado en main
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main
+</code></pre></div></div>
+
+<p>Resuelve los conflictos manualmente y luego ejecuta:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w">
+</span></code></pre></div></div>
+
+<p>El pull request se actualizará automáticamente y GitHub debería indicar que ya se puede fusionar.</p>
+
+<blockquote>
+  <p>Para cancelar esta fusión de <code class="language-plaintext highlighter-rouge">main</code> y volver al estado anterior, ejecuta <code class="language-plaintext highlighter-rouge">git merge --abort</code> antes de resolver manualmente los conflictos.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="19-fazer-o-merge">19. Fusionar</h2>
+
+<p>Cuando termine la revisión y todo esté correcto, haz clic en la siguiente opción de GitHub:</p>
+
+<p><strong>Fusionar el pull request</strong></p>
+
+<p>Luego:</p>
+
+<p><strong>Confirmar la fusión</strong></p>
+
+<p>GitHub incorpora el cambio a <code class="language-plaintext highlighter-rouge">main</code>.</p>
+
+<p>El flujo será:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nova-home
+    │
+    │ Solicitud de incorporación de cambios
+    ▼
+  revisión
+    │
+    │ Fusión
+    ▼
+   main
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="20-atualizar-a-cópia-local">20. Actualizar la copia local</h2>
+
+<p>Después de la fusión, vuelve a <code class="language-plaintext highlighter-rouge">main</code>:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nx">main</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Actualiza:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Tu rama local <code class="language-plaintext highlighter-rouge">main</code> ahora contiene los cambios incorporados mediante el pull request.</p>
+
+<hr>
+
+<h2 id="21-excluir-a-branch">21. Eliminar la rama</h2>
+
+<p>Después de fusionar el pull request, puedes eliminar la rama de desarrollo.</p>
+
+<p>GitHub suele ofrecer esta opción:</p>
+
+<p><strong>Eliminar la rama</strong></p>
+
+<p>En la computadora, puedes eliminar la rama local:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">branch</span><span class="w"> </span><span class="nt">-d</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Si también quieres eliminar manualmente la rama remota:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nt">--delete</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span></code></pre></div></div>
+
+<blockquote>
+  <p><strong>Advertencia:</strong> elimina la rama solo después de confirmar que el pull request se haya incorporado a <code class="language-plaintext highlighter-rouge">main</code>.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="22-fluxo-completo-na-prática">22. Flujo completo en la práctica</h2>
+
+<p>Supongamos que quieres cambiar la página de inicio de Pangolim.</p>
+
+<h3 id="clone">Clonar</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">clone</span><span class="w"> </span><span class="nx">https://github.com/Portal-Pangolim/portal-pangolim.github.io.git</span><span class="w">
+</span><span class="n">cd</span><span class="w"> </span><span class="nx">portal-pangolim.github.io</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="atualizar-main">Actualizar main</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nx">main</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="criar-branch">Crear una rama</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nt">-c</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="editar">Editar</h3>
+
+<p>Haz los cambios en VS Code.</p>
+
+<h3 id="revisar">Revisar</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">diff</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="testar">Probar</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">bundle</span><span class="w"> </span><span class="nx">exec</span><span class="w"> </span><span class="nx">jekyll</span><span class="w"> </span><span class="nx">serve</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Abre:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://127.0.0.1:4000
+</code></pre></div></div>
+
+<h3 id="commit">Commit</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="o">.</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="s2">"Actualiza la página de inicio"</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="push">Enviar</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nt">-u</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="pull-request">Solicitud de incorporación de cambios</h3>
+
+<p>En GitHub:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nova-home
+    ↓
+Pull Request
+    ↓
+main
+</code></pre></div></div>
+
+<h3 id="merge">Fusionar</h3>
+
+<p>En GitHub:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Fusionar el pull request
+↓
+Confirmar la fusión
+</code></pre></div></div>
+
+<h3 id="atualizar-local">Actualizar la copia local</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">switch</span><span class="w"> </span><span class="nx">main</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">pull</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nx">main</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="limpar">Limpiar</h3>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">branch</span><span class="w"> </span><span class="nt">-d</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span><span class="n">git</span><span class="w"> </span><span class="nx">push</span><span class="w"> </span><span class="nx">origin</span><span class="w"> </span><span class="nt">--delete</span><span class="w"> </span><span class="nx">nova-home</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Con esto termina el flujo de trabajo.</p>
+
+<hr>
+
+<h2 id="23-fluxo-visual-completo">23. Flujo visual completo</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                    GITHUB
+                       │
+                       │ clone
+                       ▼
+                ┌─────────────┐
+                │     main    │
+                └──────┬──────┘
+                       │
+                       │ switch -c
+                       ▼
+                ┌─────────────┐
+                │  nova-home  │
+                └──────┬──────┘
+                       │
+                       ▼
+                  CAMBIO
+                       │
+                       ▼
+                    PRUEBA
+                       │
+                       ▼
+                    REVISIÓN
+                       │
+                       ▼
+                    COMMIT
+                       │
+                       ▼
+                     PUSH
+                       │
+                       ▼
+                  GITHUB
+                       │
+                       ▼
+        SOLICITUD DE INCORPORACIÓN
+                       │
+                       ▼
+                   REVISIÓN
+                       │
+                       ▼
+                    FUSIÓN
+                       │
+                       ▼
+                ┌─────────────┐
+                │     main    │
+                └─────────────┘
+                       │
+                       ▼
+                GITHUB PAGES
+</code></pre></div></div>
+
+<hr>
+
+<h2 id="24-comandos-essenciais">24. Comandos esenciales</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Objetivo</th>
+      <th>Comando</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Clonar (HTTPS)</td>
+      <td><code class="language-plaintext highlighter-rouge">git clone URL</code></td>
+    </tr>
+    <tr>
+      <td>Clonar (SSH)</td>
+      <td><code class="language-plaintext highlighter-rouge">git clone git@github.com:usuario/repo.git</code></td>
+    </tr>
+    <tr>
+      <td>Entrar en la carpeta del proyecto</td>
+      <td><code class="language-plaintext highlighter-rouge">cd pasta</code></td>
+    </tr>
+    <tr>
+      <td>Ver la rama actual</td>
+      <td><code class="language-plaintext highlighter-rouge">git branch --show-current</code></td>
+    </tr>
+    <tr>
+      <td>Actualizar <code class="language-plaintext highlighter-rouge">main</code></td>
+      <td><code class="language-plaintext highlighter-rouge">git pull origin main</code></td>
+    </tr>
+    <tr>
+      <td>Eliminar referencias obsoletas de seguimiento remoto</td>
+      <td><code class="language-plaintext highlighter-rouge">git fetch --prune</code></td>
+    </tr>
+    <tr>
+      <td>Crear una rama</td>
+      <td><code class="language-plaintext highlighter-rouge">git switch -c nome-da-branch</code></td>
+    </tr>
+    <tr>
+      <td>Cambiar de rama</td>
+      <td><code class="language-plaintext highlighter-rouge">git switch nome-da-branch</code></td>
+    </tr>
+    <tr>
+      <td>Ver los cambios</td>
+      <td><code class="language-plaintext highlighter-rouge">git diff</code></td>
+    </tr>
+    <tr>
+      <td>Comprobar el estado</td>
+      <td><code class="language-plaintext highlighter-rouge">git status</code></td>
+    </tr>
+    <tr>
+      <td>Preparar los cambios</td>
+      <td><code class="language-plaintext highlighter-rouge">git add .</code></td>
+    </tr>
+    <tr>
+      <td>Crear un commit</td>
+      <td><code class="language-plaintext highlighter-rouge">git commit -m "mensagem"</code></td>
+    </tr>
+    <tr>
+      <td>Enviar la rama por primera vez</td>
+      <td><code class="language-plaintext highlighter-rouge">git push -u origin nome-da-branch</code></td>
+    </tr>
+    <tr>
+      <td>Enviar nuevos commits</td>
+      <td><code class="language-plaintext highlighter-rouge">git push</code></td>
+    </tr>
+    <tr>
+      <td>Incorporar las actualizaciones de <code class="language-plaintext highlighter-rouge">main</code> a la rama</td>
+      <td><code class="language-plaintext highlighter-rouge">git merge origin/main</code></td>
+    </tr>
+    <tr>
+      <td>Cancelar una fusión con conflictos</td>
+      <td><code class="language-plaintext highlighter-rouge">git merge --abort</code></td>
+    </tr>
+    <tr>
+      <td>Eliminar la rama local</td>
+      <td><code class="language-plaintext highlighter-rouge">git branch -d nome-da-branch</code></td>
+    </tr>
+    <tr>
+      <td>Eliminar la rama remota</td>
+      <td><code class="language-plaintext highlighter-rouge">git push origin --delete nome-da-branch</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2 id="25-boas-práticas">25. Buenas prácticas</h2>
+
+<h3 id="não-trabalhe-diretamente-na-main">No trabajes directamente en <code class="language-plaintext highlighter-rouge">main</code></h3>
+
+<p>Prefiere este flujo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>main
+ ↓
+rama
+ ↓
+cambio
+ ↓
+prueba
+ ↓
+commit
+ ↓
+Pull Request
+ ↓
+revisión
+ ↓
+fusión
+ ↓
+main
+</code></pre></div></div>
+
+<p>Para reforzar esta práctica, puedes habilitar las <strong>reglas de protección de ramas</strong> en GitHub (<strong>Configuración → Ramas</strong>), para que cada cambio de <code class="language-plaintext highlighter-rouge">main</code> pase por un pull request. También puedes exigir al menos una aprobación antes de fusionar.</p>
+
+<hr>
+
+<h3 id="use-nomes-descritivos-para-as-branches">Usa nombres descriptivos para las ramas</h3>
+
+<p>Ejemplos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nova-home
+corrige-menu
+adiciona-tcp-ip
+melhora-documentacao
+corrige-css
+</code></pre></div></div>
+
+<p>Evita nombres genéricos como:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>teste
+alteracao
+coisa
+branch1
+</code></pre></div></div>
+
+<p>Un prefijo como <code class="language-plaintext highlighter-rouge">feature/</code>, <code class="language-plaintext highlighter-rouge">fix/</code> o <code class="language-plaintext highlighter-rouge">docs/</code> también ayuda a identificar de inmediato el tipo de cambio.</p>
+
+<hr>
+
+<h3 id="faça-commits-pequenos-e-objetivos">Haz commits pequeños y bien delimitados</h3>
+
+<p>Cada commit debería representar un cambio lógico.</p>
+
+<p>Bien:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Actualiza la página de inicio
+</code></pre></div></div>
+
+<p>Bien:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Corrige la navegación del menú
+</code></pre></div></div>
+
+<p>Evita:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Cambios
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="revise-antes-do-commit">Revisa antes de crear el commit</h3>
+
+<p>Comprueba siempre:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">status</span><span class="w">
+</span></code></pre></div></div>
+
+<p>y:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">diff</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Antes de ejecutar:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">git</span><span class="w"> </span><span class="nx">commit</span><span class="w">
+</span></code></pre></div></div>
+
+<hr>
+
+<h3 id="teste-antes-do-pull-request">Prueba antes de abrir un pull request</h3>
+
+<p>El pull request no sustituye las pruebas locales.</p>
+
+<p>Sigue primero estos pasos:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Realizar cambios
+ ↓
+Probar
+ ↓
+Revisar
+ ↓
+Commit
+ ↓
+Push
+ ↓
+Pull Request
+</code></pre></div></div>
+
+<hr>
+
+<h3 id="mantenha-a-branch-atualizada-durante-revisões-longas">Mantén la rama actualizada durante las revisiones largas</h3>
+
+<p>Si un pull request permanece abierto mucho tiempo, pueden incorporarse otros cambios a <code class="language-plaintext highlighter-rouge">main</code> mientras tanto. Incorpora periódicamente estas actualizaciones a tu rama (sección 18) para evitar conflictos importantes al fusionar.</p>
+
+<hr>
+
+<h2 id="26-regra-de-ouro">26. Regla de oro</h2>
+
+<p>Recuerda esta secuencia al trabajar en Pangolim:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CLONAR
+  ↓
+RAMA
+  ↓
+CAMBIO
+  ↓
+REVISIÓN
+  ↓
+COMMIT
+  ↓
+PUSH
+  ↓
+PULL REQUEST
+  ↓
+REVISIÓN EN GITHUB
+  ↓
+FUSIÓN
+  ↓
+MAIN
+</code></pre></div></div>
+
+<p>O, de forma resumida:</p>
+
+<blockquote>
+  <p><strong>Nunca modifiques <code class="language-plaintext highlighter-rouge">main</code> directamente al desarrollar una función nueva. Crea una rama, realiza y revisa los cambios, envía la rama a GitHub e incorpora el trabajo a <code class="language-plaintext highlighter-rouge">main</code> mediante un pull request.</strong></p>
+</blockquote>
