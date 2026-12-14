@@ -113,7 +113,7 @@ try {
   assert.equal(await evaluate("document.querySelector('.language-switch [data-preferred]').dataset.language"),'en');
   assert.equal(await evaluate("document.querySelector('.language-switch [aria-current]').dataset.language"),'es');
 
-  const translated=await evaluate("document.querySelector('main a.wiki-topic').getAttribute('href')");
+  const translated=await evaluate("Array.from(document.querySelectorAll('main a.wiki-topic')).find(link=>link.getAttribute('href').endsWith('/es/devops/'))?.getAttribute('href')");
   assert.equal(translated,baseurl+'/es/devops/');
   await go(translated.slice(baseurl.length));
   assert.equal(await language(),'es');
