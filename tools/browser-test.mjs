@@ -494,6 +494,47 @@ try {
   const cards=await evaluate("Array.from(document.querySelectorAll('main .wiki-topic')).map(a=>new URL(a.href).pathname.split('/').at(-1)).sort()");
   assert.deepEqual(cards,['deployments.html','ingress.html','instalacao-cluster-rocky-containerd-calico.html','kubeconfig.html','kubectl.html','pods.html','services.html','troubleshooting.html','tutorial-kubernetes-rocky-linux.html'].sort());
  });
+ await run('LPIC-3: idiomas, banco, preenchimento e reflow em celular nos dois temas',async()=>{
+  mode='blocked';
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:320,height:900,deviceScaleFactor:1,mobile:true});
+  for(const [page,language] of [['/certificacoes/lpic3/simulado.html','pt-BR'],['/en/certificacoes/lpic3/simulado.html','en'],['/es/certificacoes/lpic3/simulado.html','es']]) {
+   await go(page);
+   await waitFor("document.querySelector('#lpic3-quiz > div select')");
+   assert.equal(await evaluate('document.documentElement.lang'),language);
+   assert.equal(await evaluate("document.querySelectorAll('main h1').length"),1);
+   for(const theme of ['pangolim','pangolim-dark']) {
+    await setTheme(theme);
+    const dimensions=await evaluate('({viewport:innerWidth,page:document.documentElement.scrollWidth})');
+    assert.ok(dimensions.page<=dimensions.viewport+1,JSON.stringify({page,theme,...dimensions}));
+   }
+  }
+  await go('/certificacoes/lpic3/simulado.html?browser=exam');
+  await waitFor("document.querySelector('#lpic3-quiz > div select')");
+  await evaluate("document.querySelector('#lpic3-quiz > div select').value='exam';document.querySelector('#lpic3-quiz > div button').click()");
+  await waitFor("document.querySelector('#lpic3-quiz [role=timer]')");
+  assert.match(await evaluate("document.querySelector('#lpic3-quiz > div:nth-child(2) p:nth-of-type(2)').textContent"),/1\/60/);
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+
+  await go('/certificacoes/lpic3/simulado.html?browser=bank');
+  await waitFor("document.querySelector('#lpic3-quiz > div select')");
+  await evaluate("document.querySelector('#lpic3-quiz > div select').value='bank';document.querySelector('#lpic3-quiz > div button').click()");
+  await waitFor("document.querySelector('#lpic3-quiz [role=timer]')");
+  assert.match(await evaluate("document.querySelector('#lpic3-quiz > div:nth-child(2) p:nth-of-type(2)').textContent"),/1\/300/);
+
+  await go('/certificacoes/lpic3/simulado.html?browser=fill');
+  await waitFor("document.querySelector('#lpic3-quiz > div select')");
+  await evaluate("document.querySelector('#lpic3-quiz > div select').value='301';document.querySelector('#lpic3-quiz > div button').click()");
+  await waitFor("document.querySelector('#lpic3-quiz form select')");
+  assert.match(await evaluate("document.querySelector('#lpic3-quiz > div:nth-child(2) p:nth-of-type(2)').textContent"),/1\/10/);
+  const fillPrompt=await evaluate(`(()=>{const jump=document.querySelector('#lpic3-quiz form select');for(let n=0;n<jump.options.length;n++){jump.value=String(n);jump.dispatchEvent(new Event('change'));const prompt=document.querySelector('#lpic3-quiz form legend')?.textContent||'';if(prompt.includes('maps domain SIDs')||prompt.includes('direct-hosted SMB'))return prompt;}return '';})()`);
+  assert.ok(fillPrompt,'Módulo 301.1 deve conter itens de preenchimento navegáveis.');
+  const fillAnswer=fillPrompt.includes('maps domain SIDs')?'winbindd':'445';
+  await evaluate(`(()=>{const input=document.querySelector('#lpic3-quiz form input[type=text]');input.value=${JSON.stringify(fillAnswer)};input.dispatchEvent(new Event('input',{bubbles:true}));window.confirm=()=>true;document.querySelector('#lpic3-quiz form button:last-child').click();})()`);
+  await waitFor("document.querySelector('#lpic3-quiz h2')");
+  assert.match(await evaluate("document.querySelector('#lpic3-quiz h2').textContent"),/1\/10/);
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('#lpic3-quiz details summary')).some(item=>item.textContent.startsWith('✓ 301.1'))"));
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+ });
  await run('Sem JavaScript: conteúdo e navegação utilizáveis em celular',async()=>{
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:320,height:900,deviceScaleFactor:1,mobile:true});
   await cdp.send('Emulation.setScriptExecutionDisabled',{value:true});
