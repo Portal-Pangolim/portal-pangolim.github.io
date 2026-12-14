@@ -7,7 +7,7 @@ import path from 'node:path';
 const siteRoot = process.env.PORTAL_VALIDATION_SITE;
 const googleVerificationFile = 'google98fb6ea68a51164e.html';
 const googleVerificationSha256 = '2d9789cf16df60763f35943b7c61bb710be76c96836e5d8092d3930128f79ce9';
-const publicHtmlPageCount = 423;
+const publicHtmlPageCount = 456;
 
 function htmlFiles(root) {
   const files = [];
