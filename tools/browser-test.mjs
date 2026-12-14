@@ -225,9 +225,9 @@ try {
   await screenshot('desktop-light');
  });
  await run('Categorias com ícones decorativos e seleção da página e de seus ancestrais',async()=>{
-  const labels=['DevOps','Programação','Linux','Redes','Squid','Monitoramento','Nutanix','VMware','WatchGuard','Windows','Troubleshooting'];
+  const labels=['Certificações','DevOps','Programação','Linux','Redes','Squid','Monitoramento','Nutanix','VMware','WatchGuard','Windows','Troubleshooting'];
   assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.sidebar-menu > details > summary span')).map(e=>e.textContent.trim())"),labels);
-  assert.equal(await evaluate("document.querySelectorAll('.sidebar-menu > details > summary > svg[aria-hidden=true][focusable=false]').length"),11);
+  assert.equal(await evaluate("document.querySelectorAll('.sidebar-menu > details > summary > svg[aria-hidden=true][focusable=false]').length"),12);
   for(const page of ['/devops/git/guia-pratico.html','/linux/index.html','/nutanix/volumes/configurando-volumes-nutanix.html']) {
    await go(page);
    assert.equal(await evaluate("document.querySelectorAll('.sidebar-menu a[aria-current=page]').length"),1);
