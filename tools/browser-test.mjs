@@ -525,13 +525,13 @@ try {
   await waitFor("document.querySelector('#lpic3-quiz > div select')");
   await evaluate("document.querySelector('#lpic3-quiz > div select').value='301';document.querySelector('#lpic3-quiz > div button').click()");
   await waitFor("document.querySelector('#lpic3-quiz form select')");
-  assert.match(await evaluate("document.querySelector('#lpic3-quiz > div:nth-child(2) p:nth-of-type(2)').textContent"),/1\/10/);
+  assert.match(await evaluate("document.querySelector('#lpic3-quiz > div:nth-child(2) p:nth-of-type(2)').textContent"),/1\/55/);
   const fillPrompt=await evaluate(`(()=>{const jump=document.querySelector('#lpic3-quiz form select');for(let n=0;n<jump.options.length;n++){jump.value=String(n);jump.dispatchEvent(new Event('change'));const prompt=document.querySelector('#lpic3-quiz form legend')?.textContent||'';if(prompt.includes('maps domain SIDs')||prompt.includes('direct-hosted SMB'))return prompt;}return '';})()`);
   assert.ok(fillPrompt,'Módulo 301.1 deve conter itens de preenchimento navegáveis.');
   const fillAnswer=fillPrompt.includes('maps domain SIDs')?'winbindd':'445';
   await evaluate(`(()=>{const input=document.querySelector('#lpic3-quiz form input[type=text]');input.value=${JSON.stringify(fillAnswer)};input.dispatchEvent(new Event('input',{bubbles:true}));window.confirm=()=>true;document.querySelector('#lpic3-quiz form button:last-child').click();})()`);
   await waitFor("document.querySelector('#lpic3-quiz h2')");
-  assert.match(await evaluate("document.querySelector('#lpic3-quiz h2').textContent"),/1\/10/);
+  assert.match(await evaluate("document.querySelector('#lpic3-quiz h2').textContent"),/1\/55/);
   assert.ok(await evaluate("Array.from(document.querySelectorAll('#lpic3-quiz details summary')).some(item=>item.textContent.startsWith('✓ 301.1'))"));
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
  });
